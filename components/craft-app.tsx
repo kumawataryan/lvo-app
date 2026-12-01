@@ -3,27 +3,59 @@
 import { InstallTile } from "@/components/install-prompt";
 import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
 import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download,  FastForward,  Folder, FolderPlus, Gem, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, SlidersHorizontal, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download,  FastForward,  Folder, FolderPlus, Gem, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
-import { AddIcon, BoyIcon, CakeIcon, CategoriesIcon, CraftShapesIcon, CrownIcon, CategoryOutlineIcon, DifficultyIcon, DifficultyStepsIcon, FlameIcon, GiftIcon, GirlIcon, HomeIcon, MoonIcon, ProfileIcon, SearchIcon, SparkleIcon } from "@/components/app-icons";
+import { SearchAlerts } from "@/components/search-alerts";
+import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
+import { rememberSearch } from "@/lib/search/recent";
+import { trackSearch } from "@/lib/search/client";
+import { RecentSearches } from "@/components/recent-searches";
+import { BoyIcon, CakeIcon, CategoriesIcon, CraftShapesIcon, CrownIcon, CategoryOutlineIcon, DifficultyIcon, DifficultyStepsIcon, FlameIcon, GiftIcon, GirlIcon, HomeIcon, MoonIcon, ProfileIcon, SearchIcon, SparkleIcon } from "@/components/app-icons";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
-import { EmailIcon, EmailShareButton, FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, PinterestIcon, PinterestShareButton, ThreadsIcon, ThreadsShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "react-share";
-import { useReactToPrint } from "react-to-print";
-import { fetchPublishedTemplates } from "@/lib/templates/client";
-import { DEFAULT_TEMPLATE_CATEGORIES, type AffiliateProductLink, type PublishedTemplate, type TemplateCategory } from "@/lib/templates/types";
+import { searchTemplates } from "@/lib/templates/client";
+import { templateQueryString } from "@/lib/templates/page-query";
+import { usePagedTemplates } from "@/lib/templates/use-paged-templates";
+import { releasePlayer, requestPlayer, type PlayerSlot } from "@/lib/video/player-slots";
+import { DEFAULT_TEMPLATE_CATEGORIES, type AffiliateProductLink, type PublishedTemplate, type TemplateCategory, type TemplatePage } from "@/lib/templates/types";
 import { embedFallbackRatio, parseVideoEmbedUrl } from "@/lib/templates/video-embed";
 import { useEmbedPlayer } from "@/lib/video/use-embed-player";
 import { useEmbedThumbnail } from "@/lib/video/use-embed-thumbnail";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { hasSession, loadSupabase } from "@/lib/supabase/lazy";
+import { warmUpVimeo } from "@/lib/vimeo/player-api";
 import { useStoryPlayer } from "@/components/story-player";
+import { SHOW_SPECIAL_SECTIONS } from "@/lib/features";
+import { categoryPath } from "@/lib/templates/category-path";
+import { categoryCopy } from "@/lib/templates/category-copy";
 import { startNavigationProgress } from "@/lib/navigation/progress";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
+
+// Parts people open rather than see straight away load on first use, so they don't slow down every page's start.
+const ShareOptionsGrid = dynamic(() => import("@/components/share-options").then((module) => module.ShareOptionsGrid), { ssr: false, loading: () => <div className="h-40" /> });
+const TemplateGallery = dynamic(() => import("@/components/template-gallery").then((module) => module.TemplateGallery), { ssr: false });
+const SearchDialog = dynamic(() => import("@/components/search-dialog").then((module) => module.SearchDialog), { ssr: false });
+const CategoriesDialog = dynamic(() => import("@/components/categories-dialog").then((module) => module.CategoriesDialog), { ssr: false });
+
+/** Stays out of the page until first opened; after that it stays, so closing can animate. */
+function useOpenedOnce(open: boolean) {
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
+  return opened;
+}
+
+function LazySearchDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return useOpenedOnce(props.open) ? <SearchDialog {...props} /> : null;
+}
+
+function LazyCategoriesDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return useOpenedOnce(props.open) ? <CategoriesDialog {...props} /> : null;
+}
 
 export type Tab = "templates" | "browse" | "search" | "stories" | "products" | "profile";
 export type Story = {
@@ -240,6 +272,10 @@ export type Template = {
   slug: string;
   category: string;
   categorySlug?: string;
+  /** Main (root) category ids of every category the template is in, for the home category filter. */
+  categoryRootIds: string[];
+  /** Every category id the template is assigned to, including subcategories. */
+  categoryIds: string[];
   time: string;
   downloadCount: number;
   badge: string | null;
@@ -274,6 +310,9 @@ export function mapPublishedTemplate(template: PublishedTemplate): Template {
     slug: template.slug,
     category: template.category.name,
     categorySlug: template.category.slug,
+    // Cached template data from before this field existed has only its primary category.
+    categoryRootIds: template.categoryRootIds ?? [template.category.parentId ?? template.category.id],
+    categoryIds: template.categoryIds ?? [template.category.id],
     time: `${template.durationMinutes} min`,
     downloadCount: template.downloadCount ?? 0,
     badge: template.badge ?? null,
@@ -317,7 +356,7 @@ export function useTemplateInteractions(): TemplateInteractions {
       return;
     }
 
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     const [likesResult, collectionsResult, kidsResult] = await Promise.all([
       supabase.from("template_likes").select("template_id").eq("user_id", nextUser.id),
       supabase.from("template_collections").select("id, name, template_collection_items(template_id)").eq("user_id", nextUser.id).order("created_at"),
@@ -335,23 +374,43 @@ export function useTemplateInteractions(): TemplateInteractions {
     }
   };
 
+  // Signed-out visitors have nothing to load, so they never download the database client. The listener reports the
+  // current session as soon as it starts, so asking for it separately would load everything twice.
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    void supabase.auth.getUser().then(({ data }: { data: { user: User | null } }) => loadInteractions(data.user));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
-      window.setTimeout(() => void loadInteractions(session?.user ?? null), 0);
+    if (!hasSession()) return;
+    let active = true;
+    let stop: (() => void) | undefined;
+    let loadedFor: string | null | undefined;
+    void loadSupabase().then((supabase) => {
+      if (!active) return;
+      const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
+        const nextUser = session?.user ?? null;
+        // Token refreshes repeat the same person.
+        if (loadedFor === (nextUser?.id ?? null)) return;
+        loadedFor = nextUser?.id ?? null;
+        window.setTimeout(() => { if (active) void loadInteractions(nextUser); }, 0);
+      });
+      stop = () => listener.subscription.unsubscribe();
     });
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      active = false;
+      stop?.();
+    };
   }, []);
 
-  const requireUser = () => {
+  const requireUser = async () => {
     if (user) return user;
+    // Tapped before the session finished loading: check rather than sending a signed-in person to the login page.
+    if (hasSession()) {
+      const { data } = await (await loadSupabase()).auth.getUser();
+      if (data.user) return data.user;
+    }
     router.push("/login");
     return null;
   };
 
   const toggleLike = async (templateId: string) => {
-    const activeUser = requireUser();
+    const activeUser = await requireUser();
     if (!activeUser) return;
     const wasLiked = liked.has(templateId);
     setLiked((current) => {
@@ -361,7 +420,7 @@ export function useTemplateInteractions(): TemplateInteractions {
       return next;
     });
 
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     const { error } = wasLiked
       ? await supabase.from("template_likes").delete().eq("user_id", activeUser.id).eq("template_id", templateId)
       : await supabase.from("template_likes").insert({ user_id: activeUser.id, template_id: templateId });
@@ -376,9 +435,9 @@ export function useTemplateInteractions(): TemplateInteractions {
   };
 
   const saveToCollection = async (templateId: string, options: { collectionId?: string; newName?: string }) => {
-    const activeUser = requireUser();
+    const activeUser = await requireUser();
     if (!activeUser) return false;
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     let collectionId = options.collectionId;
 
     if (!collectionId) {
@@ -407,9 +466,9 @@ export function useTemplateInteractions(): TemplateInteractions {
   };
 
   const removeSaved = async (templateId: string) => {
-    const activeUser = requireUser();
+    const activeUser = await requireUser();
     if (!activeUser) return false;
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     const { error } = await supabase.from("template_collection_items").delete().eq("template_id", templateId);
     if (error) return false;
     setSaved((current) => {
@@ -422,9 +481,9 @@ export function useTemplateInteractions(): TemplateInteractions {
   };
 
   const deleteCollection = async (collectionId: string) => {
-    const activeUser = requireUser();
+    const activeUser = await requireUser();
     if (!activeUser) return false;
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     const { error } = await supabase.rpc("delete_template_collection", { collection_id_input: collectionId });
     if (error) return false;
     const remaining = collections.filter((collection) => collection.id !== collectionId);
@@ -437,9 +496,9 @@ export function useTemplateInteractions(): TemplateInteractions {
 }
 
 type AppShellContextValue = {
-  templates: Template[];
-  templatesError: string | null;
+  initialPage: TemplatePage | null;
   categories: TemplateCategory[];
+  subcategories: TemplateCategory[];
   interactions: TemplateInteractions;
   subscribed: boolean;
   canAddTemplates: boolean;
@@ -474,27 +533,17 @@ export function tabRoute(tab: Tab): string {
   return TAB_ROUTES[tab] ?? "/";
 }
 
-function AppShell({ children, initialTemplates = [], initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialTemplates?: PublishedTemplate[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+function AppShell({ children, initialPage = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [templates, setTemplates] = useState<Template[]>(() => initialTemplates.map(mapPublishedTemplate));
-  const [templatesError, setTemplatesError] = useState<string | null>(null);
   const player = useStoryPlayer();
   const storyDetailRef = useRef<StoryDetailHandle | null>(null);
   const interactions = useTemplateInteractions();
-  const categories = (initialCategories.length ? initialCategories : DEFAULT_TEMPLATE_CATEGORIES)
+  const allCategories = initialCategories
     .filter((category) => category.slug !== "craft-classes" && category.slug !== "stories");
-
-  useEffect(() => {
-    if (initialTemplates.length) return;
-    const controller = new AbortController();
-    fetchPublishedTemplates(controller.signal)
-      .then((items) => setTemplates(items.map(mapPublishedTemplate)))
-      .catch((error: unknown) => {
-        if ((error as { name?: string }).name !== "AbortError") setTemplatesError("Unable to load templates.");
-      });
-    return () => controller.abort();
-  }, [initialTemplates.length]);
+  // Browse and search list main categories; subcategories are only used by the home category filter.
+  const categories = allCategories.filter((category) => !category.parentId);
+  const subcategories = allCategories.filter((category) => category.parentId);
 
   const openTemplate = (template: Template) => {
     router.push(`/t/${template.slug}`);
@@ -524,7 +573,7 @@ function AppShell({ children, initialTemplates = [], initialCategories = DEFAULT
   };
 
   const contextValue: AppShellContextValue = {
-    templates, templatesError, categories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
+    initialPage, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
     parentName, subscription, profileKids, activeTab, goToTab, openTemplate,
   };
 
@@ -576,65 +625,77 @@ type HomeFilters = {
 
 const EMPTY_HOME_FILTERS: HomeFilters = { ageMin: null, ageMax: null, category: null, gender: null, freeOnly: false, difficulty: null, sort: null };
 
-// Weekly top 10 first, then this month's popular picks, then everything else by all-time downloads.
-const POPULAR_BADGE_RANK: Record<string, number> = { "Top 10 this week": 0, "Popular this month": 1 };
-
-function sortHomeTemplates(templates: Template[], sort: HomeFilters["sort"]) {
-  if (!sort) return templates;
-  const sorted = [...templates];
-  if (sort === "new") {
-    sorted.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
-  } else {
-    sorted.sort((a, b) => (POPULAR_BADGE_RANK[a.badge ?? ""] ?? 2) - (POPULAR_BADGE_RANK[b.badge ?? ""] ?? 2) || b.downloadCount - a.downloadCount);
-  }
-  return sorted;
+function homeQuery(filters: HomeFilters, category: string | undefined) {
+  return templateQueryString({
+    category,
+    ageMin: filters.ageMin ?? undefined,
+    ageMax: filters.ageMax ?? undefined,
+    difficulty: filters.difficulty ? (filters.difficulty.toLowerCase() as PublishedTemplate["difficulty"]) : undefined,
+    free: filters.freeOnly || undefined,
+    gender: filters.gender ?? undefined,
+    sort: filters.sort ?? undefined,
+  });
 }
 
-function matchesHomeFilters(template: Template, filters: HomeFilters) {
-  if (filters.category && template.category !== filters.category) return false;
-  if (filters.freeOnly && !template.isFree) return false;
-  if (filters.difficulty && template.difficulty !== filters.difficulty) return false;
-  // Templates without a gender suit everyone, so they stay visible under either choice.
-  if (filters.gender && template.gender && template.gender !== filters.gender) return false;
-  if (filters.ageMax !== null && template.minimumAge !== null && filters.ageMax < template.minimumAge) return false;
-  if (filters.ageMin !== null && template.maximumAge !== null && filters.ageMin > template.maximumAge) return false;
-  return true;
+/** The cards of a paged list, plus what TemplateFeed needs to load more of it. */
+function useTemplateFeed(query: string, initialQuery: string, initialPage: TemplatePage | null) {
+  const { items, total, hasMore, failed, retry, loadMore } = usePagedTemplates(query, initialQuery, initialPage);
+  const templates = useMemo(() => (items ?? []).map(mapPublishedTemplate), [items]);
+  return { templates, total, paging: { loading: items === null, hasMore, failed, onRetry: retry, onEndReached: loadMore } };
 }
 
 export function TemplatesTabContent() {
-  const { templates, templatesError, categories, subscribed, canAddTemplates, trialOffer, currency, interactions, activeTab, goToTab, openTemplate } = useAppShell();
+  const { initialPage, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate } = useAppShell();
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_HOME_FILTERS);
   const filtersActive = Object.entries(filters).some(([key, value]) => value !== EMPTY_HOME_FILTERS[key as keyof HomeFilters]);
-  const visibleTemplates = useMemo(() => (filtersActive ? sortHomeTemplates(templates.filter((template) => matchesHomeFilters(template, filters)), filters.sort) : templates), [templates, filters, filtersActive]);
-  // Only offer categories that have templates in the feed, in the store's category order.
-  const categoryOptions = useMemo(() => {
-    const present = new Set(templates.map((template) => template.category));
-    const ordered = categories.filter((category) => present.has(category.name)).map((category) => ({ name: category.name, icon: category.icon }));
-    const known = new Set(ordered.map((category) => category.name));
-    return [...ordered, ...[...present].filter((name) => !known.has(name)).sort().map((name) => ({ name, icon: undefined }))];
-  }, [categories, templates]);
+  const category = [...categories, ...subcategories].find((item) => item.id === filters.category)?.slug;
+  const { templates, paging } = useTemplateFeed(homeQuery(filters, category), "", initialPage);
+  // Main categories in display order with their subcategories nested inside; the counts come with them.
+  const categoryGroups = useMemo<CategoryFilterGroup[]>(() => categories.filter((item) => item.templateCount).map((item) => ({
+    id: item.id,
+    name: item.name,
+    count: item.templateCount ?? 0,
+    children: subcategories.filter((child) => child.parentId === item.id && child.templateCount).map((child) => ({ id: child.id, name: child.name, count: child.templateCount ?? 0 })),
+  })), [categories, subcategories]);
+  const initialCount = initialPage?.data.length ?? 0;
   // Random position for the install tile, picked once in the browser so server and client markup match.
   const [installIndex, setInstallIndex] = useState<number | null>(null);
   useEffect(() => {
-    if (!templates.length) return;
-    setInstallIndex(Math.floor(Math.random() * Math.min(templates.length, 24)));
-  }, [templates.length]);
+    if (!initialCount) return;
+    setInstallIndex(Math.floor(Math.random() * Math.min(initialCount, 24)));
+  }, [initialCount]);
   // Promo tiles would crowd a filtered result list, so they only appear in the unfiltered feed.
   const inserts = filtersActive ? [] : [{ at: installIndex, node: <InstallTile /> }, { at: 10, node: <RequestTemplateCard /> }, ...(subscribed ? [] : [{ at: 4, node: <PlanCard currency={currency} /> }])];
   return (
     <section className="m-0 flex min-h-0 flex-1 flex-col bg-white p-0">
-      <TemplateTopBar canAddTemplates={canAddTemplates} subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
-      {templatesError ? <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-black/50">{templatesError}</div> : (
-        <>
-          <HomeFilterBar filters={filters} onChange={setFilters} categories={categoryOptions} active={filtersActive} />
-          <TemplateFeed templates={visibleTemplates} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
-        </>
-      )}
+      <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
+      <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} />
+      <TemplateFeed templates={templates} paging={paging} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
     </section>
   );
 }
 
-function HomeFilterBar({ filters, onChange, categories, active }: { filters: HomeFilters; onChange: (filters: HomeFilters) => void; categories: Array<{ name: string; icon?: string | null }>; active: boolean }) {
+type CategoryFilterGroup = {
+  id: string;
+  name: string;
+  count: number;
+  children: Array<{ id: string; name: string; count: number }>;
+};
+
+// The chip shows the picked category's name; a subcategory name that also exists in another group gets its group added.
+function categoryFilterLabel(groups: CategoryFilterGroup[], categoryId: string | null) {
+  if (!categoryId) return null;
+  for (const group of groups) {
+    if (group.id === categoryId) return group.name;
+    const child = group.children.find((item) => item.id === categoryId);
+    if (!child) continue;
+    const repeated = groups.some((other) => other.id !== group.id && other.children.some((item) => item.name === child.name));
+    return repeated ? `${child.name} · ${group.name}` : child.name;
+  }
+  return null;
+}
+
+function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel = "Category" }: { /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
   const update = (patch: Partial<HomeFilters>) => onChange({ ...filters, ...patch });
   const ageLabel = filters.ageMin === null || filters.ageMax === null
     ? "Age"
@@ -656,9 +717,9 @@ function HomeFilterBar({ filters, onChange, categories, active }: { filters: Hom
       <FilterMenu icon={<CakeIcon />} label={ageLabel} selected={filters.ageMin !== null} title="Age range" className="w-80">
         <AgeRangeSelector minimumAge={filters.ageMin} maximumAge={filters.ageMax} onChange={(ageMin, ageMax) => update({ ageMin, ageMax })} allowClear startAge={2} />
       </FilterMenu>
-      {categories.length > 1 ? (
-        <FilterMenu icon={<CraftShapesIcon />} label={filters.category ?? "Category"} selected={filters.category !== null} title="Category">
-          <FilterOptions options={categories.map((category) => ({ value: category.name, label: category.name, icon: <CategoryOutlineIcon name={category.name} icon={category.icon} className="h-5 w-5 shrink-0" /> }))} value={filters.category} onSelect={(category) => update({ category })} />
+      {categoryGroups.length > (categoryLabel === "Category" ? 1 : 0) || categoryGroups.some((group) => group.children.length) ? (
+        <FilterMenu icon={<CraftShapesIcon />} label={categoryFilterLabel(categoryGroups, filters.category) ?? categoryLabel} selected={filters.category !== null} title={categoryLabel} className="w-64">
+          <CategoryFilterOptions groups={categoryGroups} value={filters.category} onSelect={(category) => update({ category })} />
         </FilterMenu>
       ) : null}
       <FilterChip icon={<GiftIcon />} selected={filters.freeOnly} onClick={() => update({ freeOnly: !filters.freeOnly })}>Free</FilterChip>
@@ -727,12 +788,75 @@ function FilterOptions<T extends string>({ options, value, onSelect }: { options
   );
 }
 
+// Two-step menu: main categories first; one with subcategories opens its own list ("All …" plus each type),
+// with a back arrow. The menu reopens on the group holding the current choice.
+function CategoryFilterOptions({ groups, value, onSelect }: { groups: CategoryFilterGroup[]; value: string | null; onSelect: (value: string | null) => void }) {
+  const [openGroupId, setOpenGroupId] = useState<string | null>(() => groups.find((group) => group.children.some((child) => child.id === value))?.id ?? null);
+  const openGroup = groups.find((group) => group.id === openGroupId) ?? null;
+  const rowClass = (selected: boolean) => `flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition ${selected ? "bg-black/[0.06] font-semibold text-black" : "text-black/75 hover:bg-black/[0.04]"}`;
+  const count = (amount: number) => <span className="ml-auto shrink-0 pl-2 text-xs tabular-nums text-black/35">{amount}</span>;
+  // Tapping the current choice again clears it.
+  const pick = (id: string) => onSelect(value === id ? null : id);
+
+  if (openGroup) {
+    const allSelected = value === openGroup.id;
+    return (
+      <div className="flex max-h-80 flex-col gap-0.5 overflow-y-auto">
+        <button type="button" onClick={() => setOpenGroupId(null)} className="mb-1 flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-black transition hover:bg-black/[0.04]">
+          <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
+          <span className="truncate">{openGroup.name}</span>
+        </button>
+        <button type="button" data-closes-menu aria-pressed={allSelected} onClick={() => pick(openGroup.id)} className={rowClass(allSelected)}>
+          <span className="truncate">All {openGroup.name}</span>
+          {count(openGroup.count)}
+          {allSelected ? <Check className="h-4 w-4 shrink-0" strokeWidth={2.4} /> : null}
+        </button>
+        {openGroup.children.map((child) => {
+          const selected = value === child.id;
+          return (
+            <button key={child.id} type="button" data-closes-menu aria-pressed={selected} onClick={() => pick(child.id)} className={rowClass(selected)}>
+              <span className="truncate">{child.name}</span>
+              {count(child.count)}
+              {selected ? <Check className="h-4 w-4 shrink-0" strokeWidth={2.4} /> : null}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex max-h-80 flex-col gap-0.5 overflow-y-auto">
+      {groups.map((group) => {
+        const hasTypes = group.children.length > 0;
+        // A group counts as chosen when it, or one of its types, is the current filter.
+        const selected = value === group.id || group.children.some((child) => child.id === value);
+        return (
+          <button
+            key={group.id}
+            type="button"
+            data-closes-menu={hasTypes ? undefined : true}
+            aria-pressed={selected}
+            aria-haspopup={hasTypes ? "menu" : undefined}
+            onClick={() => (hasTypes ? setOpenGroupId(group.id) : pick(group.id))}
+            className={rowClass(selected)}
+          >
+            <span className="truncate">{group.name}</span>
+            {count(group.count)}
+            {hasTypes ? <ChevronRight className="h-4 w-4 shrink-0 text-black/35" strokeWidth={2.2} /> : selected ? <Check className="h-4 w-4 shrink-0" strokeWidth={2.4} /> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function BrowseTabContent() {
-  const { categories, canAddTemplates, subscribed, activeTab, goToTab } = useAppShell();
+  const { categories, subscribed, activeTab, goToTab } = useAppShell();
   const router = useRouter();
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-white">
-      <TemplateTopBar canAddTemplates={canAddTemplates} subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
+      <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
       <div className="mx-auto min-h-0 w-full max-w-none flex-1 overflow-y-auto px-4 pb-28 pt-4 whitespace-nowrap min-[1033px]:max-w-3xl">
         <p className="mb-2.5 text-xs font-medium text-black/40">Categories</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4">
@@ -740,7 +864,7 @@ export function BrowseTabContent() {
             <button
               key={category.id}
               onClick={() => {
-                router.push(`/categories/${category.slug}`);
+                router.push(categoryPath(category.slug));
               }}
               className="flex min-h-14 items-center gap-2 rounded-2xl bg-[#f2f2f2] px-4 text-left text-[15px] font-semibold text-black transition hover:bg-[#e9e9e9] active:scale-[0.98]"
             >
@@ -749,6 +873,7 @@ export function BrowseTabContent() {
             </button>
           ))}
         </div>
+        {SHOW_SPECIAL_SECTIONS ? <>
         <p className="mb-2.5 mt-8 text-xs font-medium text-black/40">Special</p>
         <div className="grid grid-cols-1 gap-3">
           <button
@@ -773,7 +898,7 @@ export function BrowseTabContent() {
             </span>
             <ChevronRight aria-hidden="true" className="h-4 w-4 text-white/45" strokeWidth={2} />
           </button>
-          <Link
+          <Link prefetch={false}
             href="/games"
             className="flex h-14 items-center justify-between rounded-2xl bg-brand px-4 text-white transition hover:bg-brand/90 active:scale-[0.98]"
           >
@@ -784,19 +909,20 @@ export function BrowseTabContent() {
             <ChevronRight aria-hidden="true" className="h-4 w-4 text-white/45" strokeWidth={2} />
           </Link>
         </div>
+        </> : null}
       </div>
     </section>
   );
 }
 
-export function SearchTabContent({ initialQuery = "" }: { initialQuery?: string }) {
-  const { templates, categories, subscribed, canAddTemplates, activeTab, goToTab, interactions, openTemplate } = useAppShell();
-  return <SearchScreen templates={templates} categories={categories.slice(0, 5)} onOpenDetail={openTemplate} subscribed={subscribed} canAddTemplates={canAddTemplates} activeTab={activeTab} onTabChange={goToTab} interactions={interactions} initialQuery={initialQuery} />;
+export function SearchTabContent() {
+  const { initialPage, subscribed, activeTab, goToTab, interactions, openTemplate } = useAppShell();
+  return <SearchScreen initialPage={initialPage} onOpenDetail={openTemplate} subscribed={subscribed} activeTab={activeTab} onTabChange={goToTab} interactions={interactions} />;
 }
 
 export function ProfileTabContent() {
-  const { templates, interactions, subscribed, canAddTemplates, isAdmin, activeTab, goToTab, parentName, subscription, profileKids } = useAppShell();
-  return <ProfileScreen templates={templates} interactions={interactions} subscribed={subscribed} canAddTemplates={canAddTemplates} isAdmin={isAdmin} activeTab={activeTab} onTabChange={goToTab} parentName={parentName} subscription={subscription} profileKids={profileKids} />;
+  const { interactions, subscribed, canAddTemplates, isAdmin, activeTab, goToTab, parentName, subscription, profileKids } = useAppShell();
+  return <ProfileScreen interactions={interactions} subscribed={subscribed} canAddTemplates={canAddTemplates} isAdmin={isAdmin} activeTab={activeTab} onTabChange={goToTab} parentName={parentName} subscription={subscription} profileKids={profileKids} />;
 }
 
 export function StoriesScreen({ onOpenStory }: { onOpenStory: (story: Story) => void }) {
@@ -1022,62 +1148,81 @@ function SceneMedia({ story, index, className }: { story: Story; index: number; 
   return <StoryArtwork story={story} className={className} large scene={index} />;
 }
 
-export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, canAddTemplates = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; canAddTemplates?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean }) {
+export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false, leading }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean; /** Replaces the logo on the left, e.g. with a back button and page title. */ leading?: ReactNode }) {
   const filterCategories = categoriesOverride ?? (categoryOptions ?? []).map((category) => category.name);
   const categoryIcons = new Map((categoryOptions ?? []).map((category) => [category.name, category.icon]));
+  const router = useRouter();
+  const pathname = usePathname();
+  // Every page gets the same navigation: pages that pass no handler (contact, policies, stories…) navigate
+  // directly, and the current section is worked out from the address when the page doesn't say.
+  const changeTab = onTabChange ?? ((tab: Tab) => {
+    startNavigationProgress(tabRoute(tab));
+    router.push(tabRoute(tab));
+  });
+  const currentTab: Tab | undefined = activeTab ?? (
+    pathname === "/" ? "templates"
+      : pathname === "/search" ? "search"
+        : pathname === "/browse" || pathname.startsWith("/categories/") ? "browse"
+          : pathname === "/profile" || pathname === "/liked" || pathname.startsWith("/collections/") ? "profile"
+            : undefined
+  );
   const desktopNavItems: { tab: Tab; label: string; icon: (props: { className?: string }) => ReactNode }[] = [
     { tab: "search", label: "Search", icon: SearchIcon },
-    { tab: "browse", label: "Category", icon: CategoriesIcon },
+    { tab: "browse", label: "Categories", icon: CategoriesIcon },
     { tab: "profile", label: "Profile", icon: ProfileIcon },
   ];
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  // ⌘K / Ctrl+K, or "/" when not typing in a field, opens the search popup from anywhere on the page.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing = Boolean(target?.closest("input, textarea, select, [contenteditable='true']"));
+      if ((event.key === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !typing)) {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <header className={`shrink-0 px-3 pb-3 pt-3 md:px-4 lg:px-5 ${dark ? "bg-brand text-white" : "bg-white text-black"}`}>
       <div className="flex items-center gap-3">
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
+        {leading ? <div className="flex min-w-0 items-center gap-3">{leading}</div> : <div className="flex shrink-0 items-center gap-2">
+          <Link prefetch={false}
             href="/"
             aria-label="Go to home"
             onClick={(event) => {
-              if (!onTabChange || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              onTabChange("templates");
+              changeTab("templates");
             }}
             className="transition active:scale-95"
           >
             <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} priority className="h-8 w-auto" />
           </Link>
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          {canAddTemplates ? (
-            <Link
-              href="/templates/new"
-              aria-label="Add template"
-              onClick={() => startNavigationProgress("/templates/new")}
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9]"
-            >
-              <AddIcon className="h-5 w-5" />
-            </Link>
-          ) : null}
-          {onTabChange ? (
-            <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
+        </div>}
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <nav aria-label="Main" className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab !== "profile").map(({ tab, label, icon: Icon }) => (
-                <Link
+                <Link prefetch={false}
                   key={tab}
                   href={tabRoute(tab)}
                   aria-label={label}
-                  aria-current={activeTab === tab ? "page" : undefined}
-                  // A real link (open in new tab, long-press, prefetch); normal clicks go through the app's tab switch.
-                  onNavigate={(event) => { event.preventDefault(); onTabChange(tab); }}
-                  className={`flex h-14 w-14 items-center justify-center rounded-2xl transition active:scale-95 ${activeTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
+                  aria-current={currentTab === tab ? "page" : undefined}
+                  // A real link (open in new tab, long-press, prefetch). Normal clicks go through the app's tab switch,
+                  // except Search and Categories on desktop, which open popups instead of leaving the page.
+                  onNavigate={(event) => { event.preventDefault(); if (tab === "search" && usesPopups()) setSearchOpen(true); else if (tab === "browse" && usesPopups()) setCategoriesOpen(true); else changeTab(tab); }}
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-95 sm:h-14 sm:w-14 sm:rounded-2xl ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
                 >
                   <Icon className="h-5 w-5" />
                 </Link>
               ))}
-            </div>
-          ) : null}
+          </nav>
           {subscribed ? null : (
-            <Link href="/subscription" aria-label="Subscribe" onClick={() => startNavigationProgress("/subscription")} className={`flex h-14 items-center gap-1.5 rounded-2xl px-4 text-xs font-medium shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition active:scale-95 ${dark ? "bg-white text-black" : "bg-brand text-white"}`}>
+            <Link prefetch={false} href="/subscription" aria-label="Subscribe" onClick={() => startNavigationProgress("/subscription")} className={`${alwaysShowNav ? "hidden sm:flex" : "flex"} h-14 items-center gap-1.5 rounded-2xl px-4 text-xs font-medium shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition active:scale-95 ${dark ? "bg-white text-black" : "bg-brand text-white"}`}>
               <SubscribeIcon />
               <span className="flex flex-col items-start leading-tight">
                 <span>Subscribe</span>
@@ -1085,23 +1230,21 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
               </span>
             </Link>
           )}
-          {onTabChange ? (
-            <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
+          <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab === "profile").map(({ tab, label, icon: Icon }) => (
-                <Link
+                <Link prefetch={false}
                   key={tab}
                   href={tabRoute(tab)}
                   aria-label={label}
-                  aria-current={activeTab === tab ? "page" : undefined}
+                  aria-current={currentTab === tab ? "page" : undefined}
                   // A real link (open in new tab, long-press, prefetch); normal clicks go through the app's tab switch.
-                  onNavigate={(event) => { event.preventDefault(); onTabChange(tab); }}
-                  className={`flex h-14 w-14 items-center justify-center rounded-2xl transition active:scale-95 ${activeTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
+                  onNavigate={(event) => { event.preventDefault(); changeTab(tab); }}
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-95 sm:h-14 sm:w-14 sm:rounded-2xl ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
                 >
                   <Icon className="h-5 w-5" />
                 </Link>
               ))}
-            </div>
-          ) : null}
+          </div>
         </div>
       </div>
       {categoryOptions?.length ? (
@@ -1137,160 +1280,191 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
           ))}
         </div>
       ) : null}
+      <LazyCategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
+      <LazySearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   );
 }
 
-export function CategoryDetailScreen({ category, subcategories, initialTemplates, subcategoryTemplates, subscribed = false }: { category: TemplateCategory; subcategories: TemplateCategory[]; initialTemplates: PublishedTemplate[]; subcategoryTemplates: Record<string, PublishedTemplate[]>; subscribed?: boolean }) {
+export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false }: { category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
   const router = useRouter();
-  const templates = useMemo(() => initialTemplates.map(mapPublishedTemplate), [initialTemplates]);
-  const templatesBySubcategory = useMemo(() => Object.fromEntries(
-    Object.entries(subcategoryTemplates).map(([slug, items]) => [slug, items.map(mapPublishedTemplate)]),
-  ), [subcategoryTemplates]);
-  const [activeSubcategory, setActiveSubcategory] = useState<string>();
-  const [ageMin, setAgeMin] = useState<number | null>(null);
-  const [ageMax, setAgeMax] = useState<number | null>(null);
-  const [freeOnly, setFreeOnly] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
-  const filtersActive = ageMin !== null || ageMax !== null || freeOnly;
-  const visibleTemplates = useMemo(() => {
-    const subcategoryTemplatesList = activeSubcategory ? templatesBySubcategory[activeSubcategory] ?? [] : templates;
-    return subcategoryTemplatesList.filter((template) => {
-      if (freeOnly && !template.isFree) return false;
-      if (ageMax !== null && template.minimumAge !== null && ageMax < template.minimumAge) return false;
-      if (ageMin !== null && template.maximumAge !== null && ageMin > template.maximumAge) return false;
-      return true;
-    });
-  }, [activeSubcategory, templatesBySubcategory, templates, ageMin, ageMax, freeOnly]);
+  // Read from the address (/categories/diy/paper), so the filter also follows links to another type of this same category.
+  const pathname = usePathname();
+  const activeSubcategory = typeOptions.find((subcategory) => categoryPath(category.slug, subcategory.slug) === pathname)?.slug;
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  // Same filters as the home page. The type is kept in the address instead of here (see chooseType).
+  const [otherFilters, setOtherFilters] = useState<HomeFilters>(EMPTY_HOME_FILTERS);
+  const typeId = typeOptions.find((subcategory) => subcategory.slug === activeSubcategory)?.id ?? null;
+  const filters: HomeFilters = { ...otherFilters, category: typeId };
+  const filtersActive = Object.entries(filters).some(([key, value]) => value !== EMPTY_HOME_FILTERS[key as keyof HomeFilters]);
+  const typeGroups: CategoryFilterGroup[] = typeOptions.map((subcategory) => ({ id: subcategory.id, name: subcategory.name, count: subcategory.templateCount ?? 0, children: [] }));
+  const { templates, total, paging } = useTemplateFeed(homeQuery(otherFilters, activeSubcategory ?? category.slug), homeQuery(EMPTY_HOME_FILTERS, initialCategory), initialPage);
+  const hasTemplates = Boolean(category.templateCount);
   const interactions = useTemplateInteractions();
+  // The chosen type has its own heading and subtext; otherwise the category's are shown.
+  const shownCategory = typeOptions.find((subcategory) => subcategory.slug === activeSubcategory) ?? category;
+  const { heading, subtext } = categoryCopy(shownCategory);
+
+  // The chosen type lives in the address (/categories/diy/paper), so refresh, back/forward and shared links keep it.
+  // replaceState updates the address without reloading the page from the server. It must get null: Next.js
+  // ignores calls that pass its own history.state, and usePathname would then keep the old value.
+  const chooseType = (slug: string | undefined) => {
+    window.history.replaceState(null, "", categoryPath(category.slug, slug));
+  };
+  const changeFilters = ({ category: nextTypeId, ...rest }: HomeFilters) => {
+    setOtherFilters({ ...rest, category: null });
+    if (nextTypeId !== typeId) chooseType(typeOptions.find((subcategory) => subcategory.id === nextTypeId)?.slug);
+  };
+  const navigate = (href: string) => {
+    startNavigationProgress(href);
+    router.push(href);
+  };
+
+  const intro = (
+    <div className="max-w-3xl">
+      <nav aria-label="Breadcrumb" className="mb-2 hidden text-xs min-[1033px]:block text-black/40">
+        <ol className="flex items-center gap-1.5">
+          <li><Link prefetch={false} href="/" onClick={() => startNavigationProgress("/")} className="transition hover:text-black">Home</Link></li>
+          <li aria-hidden="true" className="text-black/20">/</li>
+          {activeSubcategory ? (
+            <>
+              {/* Going up a level only clears the type, so it happens in place like the filter. */}
+              <li><Link prefetch={false} href={categoryPath(category.slug)} onNavigate={(event) => { event.preventDefault(); chooseType(undefined); }} className="transition hover:text-black">{category.name}</Link></li>
+              <li aria-hidden="true" className="text-black/20">/</li>
+            </>
+          ) : null}
+          <li aria-current="page" className="min-w-0 truncate text-black/60">{shownCategory.name}</li>
+        </ol>
+      </nav>
+      <h1 className="text-balance text-2xl font-semibold tracking-tight md:text-3xl">
+        {heading} <span className="whitespace-nowrap text-base font-normal tabular-nums tracking-normal text-black/40 md:text-lg">{total ?? ""}<span className="sr-only"> {total === 1 ? "item" : "items"}</span></span>
+      </h1>
+      {subtext ? <p className="mt-2 text-pretty text-sm leading-6 text-black/55 md:text-base">{subtext}</p> : null}
+    </div>
+  );
 
   return (
     <main className="h-dvh w-full overflow-hidden bg-white text-black">
       <div className="flex h-full w-full flex-col bg-white">
-        <div className="flex shrink-0 items-center gap-3 px-3 pb-2 pt-[calc(16px+env(safe-area-inset-top))] md:px-4 lg:px-5">
-          <button type="button" aria-label="Back to categories" onClick={() => router.push("/browse")} className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-95">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">{category.name}</h1>
-          <button
-            type="button"
-            aria-label="Filters"
-            aria-pressed={showFilters}
-            onClick={() => setShowFilters(true)}
-            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black text-white transition active:scale-95"
-          >
-            <SlidersHorizontal className="h-4.5 w-4.5" />
-            {filtersActive ? <span aria-hidden="true" className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-white" /> : null}
-          </button>
+        {/* The tab pages' top navbar, with the back button where the logo usually sits. */}
+        <div className="shrink-0 pt-[env(safe-area-inset-top)]">
+          <TemplateTopBar
+            subscribed={subscribed}
+            activeCategory=""
+            onCategoryChange={() => undefined}
+            categoriesOverride={[]}
+            activeTab="browse"
+            onTabChange={(tab) => navigate(tabRoute(tab))}
+            leading={(
+              <>
+                <button type="button" aria-label="Back" onClick={() => navigate(usesPopups() ? "/" : "/browse")} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] transition active:scale-95 hover:bg-[#e9e9e9]">
+                  <ArrowLeft className="h-5 w-5" />
+                </button>
+              </>
+            )}
+          />
         </div>
-        {visibleTemplates.length ? (
-          <div className="flex min-h-0 flex-1 flex-col">
-            {subcategories.length ? (
-              <div className="flex shrink-0 gap-2 overflow-x-auto px-3 pb-3 pt-3 md:px-4 lg:px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <button
-                  type="button"
-                  aria-pressed={!activeSubcategory}
-                  onClick={() => setActiveSubcategory(undefined)}
-                  className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-[15px] font-medium transition active:scale-95 ${!activeSubcategory ? "bg-black text-white" : "bg-black/[0.07] text-black/60"}`}
-                >
-                  All
-                </button>
-                {subcategories.map((subcategory) => (
-                  <button
-                    key={subcategory.id}
-                    type="button"
-                    aria-pressed={activeSubcategory === subcategory.slug}
-                    onClick={() => setActiveSubcategory((current) => current === subcategory.slug ? undefined : subcategory.slug)}
-                    className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-[15px] font-medium transition active:scale-95 ${activeSubcategory === subcategory.slug ? "bg-black text-white" : "bg-black/[0.07] text-black/60"}`}
-                  >
-                    {subcategory.name}
-                  </button>
-                ))}
+
+        {/* One feed for every state, so an open filter menu survives a choice that leaves no results. */}
+        <div className="min-h-0 flex-1">
+          <TemplateFeed
+            header={intro}
+            // No padding above: a sticky row stops below it, which would let cards show through under the top bar.
+            topPadding="pt-0"
+            stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel="Type" active={filtersActive} /> : undefined}
+            templates={templates}
+            paging={paging}
+            scrollResetKey={JSON.stringify(filters)}
+            onOpenDetail={(template) => navigate(`/t/${template.slug}`)}
+            subscribed={subscribed}
+            interactions={interactions}
+            empty={hasTemplates ? <EmptyFilterResults onClear={() => changeFilters(EMPTY_HOME_FILTERS)} /> : (
+              <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
+                <p className="text-sm font-semibold">No templates here yet</p>
+                <p className="mt-1 text-sm text-black/45">Check back soon, or explore another category.</p>
+                <button type="button" onClick={() => (usesPopups() ? setCategoriesOpen(true) : navigate("/browse"))} className="mt-5 h-11 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition active:scale-95">Browse categories</button>
               </div>
-            ) : null}
-            <TemplateFeed templates={visibleTemplates} onOpenDetail={(template) => router.push(`/t/${template.slug}`)} subscribed={subscribed} interactions={interactions} horizontalPadding="px-3 md:px-4 lg:px-5" />
-          </div>
-        ) : (
-          <div className="flex min-h-0 flex-1 flex-col">
-            {subcategories.length ? (
-              <div className="flex shrink-0 gap-2 overflow-x-auto px-3 pb-3 pt-3 md:px-4 lg:px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <button
-                  type="button"
-                  aria-pressed={!activeSubcategory}
-                  onClick={() => setActiveSubcategory(undefined)}
-                  className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-[15px] font-medium transition active:scale-95 ${!activeSubcategory ? "bg-black text-white" : "bg-black/[0.07] text-black/60"}`}
-                >
-                  All
-                </button>
-                {subcategories.map((subcategory) => (
-                  <button
-                    key={subcategory.id}
-                    type="button"
-                    aria-pressed={activeSubcategory === subcategory.slug}
-                    onClick={() => setActiveSubcategory((current) => current === subcategory.slug ? undefined : subcategory.slug)}
-                    className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-[15px] font-medium transition active:scale-95 ${activeSubcategory === subcategory.slug ? "bg-black text-white" : "bg-black/[0.07] text-black/60"}`}
-                  >
-                    {subcategory.name}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            <div className="flex flex-1 flex-col items-center justify-center px-4 pb-24 text-center">
-              <p className="text-sm font-semibold">No templates {filtersActive ? "match your filters" : "yet"}</p>
-              <p className="mt-1 text-sm text-black/40">{filtersActive ? "Try adjusting or clearing your filters." : "Check back soon."}</p>
-              {filtersActive ? (
-                <button type="button" onClick={() => { setAgeMin(null); setAgeMax(null); setFreeOnly(false); }} className="mt-5 rounded-xl bg-black px-5 py-2.5 text-sm font-medium text-white transition active:scale-95">
-                  Clear filters
-                </button>
-              ) : (
-                <button type="button" onClick={() => router.push("/browse")} className="mt-5 rounded-xl bg-black px-5 py-2.5 text-sm font-medium text-white transition active:scale-95">
-                  Browse categories
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-        <BottomNav active="browse" onChange={(tab) => router.push(tabRoute(tab))} />
+            )}
+          />
+        </div>
+        <BottomNav active="browse" onChange={(tab) => navigate(tabRoute(tab))} />
+        <LazyCategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
       </div>
-      {showFilters ? (
-        <SearchFiltersSheet
-          categories={[]}
-          categoryFilter="All"
-          onCategoryChange={() => undefined}
-          ageMin={ageMin}
-          ageMax={ageMax}
-          onAgeRangeChange={(minimumAge, maximumAge) => { setAgeMin(minimumAge); setAgeMax(maximumAge); }}
-          freeOnly={freeOnly}
-          onFreeOnlyChange={setFreeOnly}
-          onClose={() => setShowFilters(false)}
-        />
-      ) : null}
     </main>
   );
 }
 
-function SearchScreen({ templates, categories, onOpenDetail, subscribed, canAddTemplates, activeTab, onTabChange, interactions, initialQuery = "" }: { templates: Template[]; categories: TemplateCategory[]; onOpenDetail: (template: Template) => void; subscribed: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; interactions: TemplateInteractions; initialQuery?: string }) {
-  const router = useRouter();
-  const [query, setQuery] = useState(initialQuery.slice(0, 80));
-  const [serverSearch, setServerSearch] = useState<{ query: string; templates: Template[] } | null>(null);
-  const [categoryFilter, setCategoryFilter] = useState("All");
-  const [ageMin, setAgeMin] = useState<number | null>(null);
-  const [ageMax, setAgeMax] = useState<number | null>(null);
-  const [freeOnly, setFreeOnly] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
+// The typed text is kept here so typing is never held up; the address (?q=…) follows after a short pause.
+function MobileSearchField({ query, onCancel }: { query: string; onCancel: () => void }) {
+  const [text, setText] = useState(query);
+  const [written, setWritten] = useState(query);
+  const [seen, setSeen] = useState(query);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The address changed some other way (back, forward, a link): show that term.
+  if (query !== seen) {
+    setSeen(query);
+    if (query !== written) {
+      setWritten(query);
+      setText(query);
+    }
+  }
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  const filtersActive = categoryFilter !== "All" || ageMin !== null || ageMax !== null || freeOnly;
-  const isFiltering = query.trim().length > 0 || filtersActive;
+  const change = (value: string, delay: number) => {
+    setText(value);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      const term = value.trim();
+      setWritten(term);
+      const url = new URL(window.location.href);
+      if (term) url.searchParams.set("q", term);
+      else url.searchParams.delete("q");
+      window.history.replaceState(null, "", url);
+    }, delay);
+  };
+
+  return (
+    <>
+    <div className="flex h-14 w-full min-w-0 items-center gap-1 rounded-2xl bg-[#f2f2f2] pl-4 pr-2 ring-black/10 focus-within:ring-2">
+      <Search aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-black/45" />
+      <input
+        autoFocus={!query}
+        type="search"
+        enterKeyHint="search"
+        maxLength={80}
+        value={text}
+        onChange={(event) => change(event.target.value, 250)}
+        onKeyDown={(event) => { if (event.key === "Enter") { rememberSearch(text); change(text, 0); event.currentTarget.blur(); } }}
+        placeholder="Search templates"
+        aria-label="Search templates"
+        className="ml-1 h-full min-w-0 flex-1 bg-transparent text-base text-black outline-none placeholder:text-black/40 [&::-webkit-search-cancel-button]:hidden"
+      />
+      <button type="button" aria-label={text ? "Clear search" : "Cancel search"} onClick={() => (text ? change("", 0) : onCancel())} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black/45 transition active:scale-90">
+        <X className="h-5 w-5" />
+      </button>
+    </div>
+    {/* Before typing: the same recent searches as the desktop popup. */}
+    {text.trim() ? null : <div className="empty:hidden mt-3"><RecentSearches onPick={(term) => { rememberSearch(term); change(term, 0); }} /></div>}
+    </>
+  );
+}
+
+function SearchScreen({ initialPage, onOpenDetail, subscribed, activeTab, onTabChange, interactions }: { initialPage: TemplatePage | null; onOpenDetail: (template: Template) => void; subscribed: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; interactions: TemplateInteractions }) {
+  const router = useRouter();
+  // The term comes from the address; the search popup is where it is typed.
+  const query = (useSearchParams().get("q") ?? "").slice(0, 80);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [serverSearch, setServerSearch] = useState<{ query: string; templates: Template[]; failed?: boolean } | null>(null);
 
   useEffect(() => {
     const search = query.trim();
     if (!search) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      fetchPublishedTemplates(controller.signal, { search, limit: 24 })
+      searchTemplates(search, 48, controller.signal)
         .then((items) => setServerSearch({ query: search.toLowerCase(), templates: items.map(mapPublishedTemplate) }))
         .catch((error: unknown) => {
-          if ((error as { name?: string }).name !== "AbortError") setServerSearch({ query: search.toLowerCase(), templates: [] });
+          if ((error as { name?: string }).name !== "AbortError") setServerSearch({ query: search.toLowerCase(), templates: [], failed: true });
         });
     }, 250);
     return () => {
@@ -1299,215 +1473,43 @@ function SearchScreen({ templates, categories, onOpenDetail, subscribed, canAddT
     };
   }, [query]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const searchableTemplates = serverSearch?.query === q ? serverSearch.templates : templates;
-    return searchableTemplates.filter((template) => {
-      if (categoryFilter !== "All" && template.category !== categoryFilter) return false;
-      if (freeOnly && !template.isFree) return false;
-      if (ageMax !== null && template.minimumAge !== null && ageMax < template.minimumAge) return false;
-      if (ageMin !== null && template.maximumAge !== null && ageMin > template.maximumAge) return false;
-      if (q && serverSearch?.query !== q) {
-        const searchableText = `${template.name} ${template.category} ${template.tags.join(" ")}`.toLowerCase();
-        if (!q.split(/\s+/).every((term) => searchableText.includes(term))) return false;
-      }
-      return true;
-    });
-  }, [query, categoryFilter, ageMin, ageMax, freeOnly, serverSearch, templates]);
+  // Counted once someone settles on a term, not on every keystroke.
+  useEffect(() => {
+    const term = query.trim().toLowerCase();
+    if (!term || serverSearch?.query !== term || serverSearch.failed) return;
+    const timer = window.setTimeout(() => void trackSearch(term, serverSearch.templates.length > 0), 1500);
+    return () => window.clearTimeout(timer);
+  }, [query, serverSearch]);
 
-  const recentTemplates = useMemo(() => templates.slice(0, 20), [templates]);
-
-  const desktopNavItems: { tab: Tab; label: string; icon: (props: { className?: string }) => ReactNode }[] = [
-    { tab: "browse", label: "Category", icon: CategoriesIcon },
-    { tab: "profile", label: "Profile", icon: ProfileIcon },
-  ];
+  const { templates: recentTemplates } = useTemplateFeed("", "", initialPage);
+  // Results belong to the term they were fetched for; until they arrive the feed shows placeholders.
+  const results = serverSearch?.query === query.trim().toLowerCase() ? serverSearch : null;
 
   return (
     <section className="m-0 flex min-h-0 flex-1 flex-col bg-white p-0">
-      <header className="shrink-0 px-3 pb-6 pt-3 md:px-4 lg:px-5">
-        <div className="flex items-center gap-2">
-          <div className="hidden shrink-0 items-center gap-2 min-[1033px]:flex">
-            <Link
-              href="/"
-              aria-label="Go to home"
-              onClick={(event) => {
-                if (!onTabChange || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                onTabChange("templates");
-              }}
-              className="transition active:scale-95"
-            >
-              <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} priority className="h-8 w-auto" />
-            </Link>
-          </div>
-
-          <div className="flex min-w-0 flex-1 items-center">
-            <label className="flex h-14 w-full min-w-0 items-center gap-2 rounded-2xl bg-[#f2f2f2] px-4 text-black">
-              <Search className="h-4.5 w-4.5 shrink-0 text-black/45" />
-              <input
-                autoFocus
-                suppressHydrationWarning
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search templates"
-                aria-label="Search templates"
-                className="min-w-0 flex-1 bg-transparent text-base text-black outline-none placeholder:text-black/40"
-              />
-              <button
-                type="button"
-                aria-label={query ? "Clear search" : "Cancel search"}
-                onClick={() => (query ? setQuery("") : (onTabChange ? onTabChange("templates") : router.push("/")))}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-black/45 transition active:scale-90"
-              >
-                <X className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Search filters"
-                aria-pressed={showFilters}
-                onClick={() => setShowFilters(true)}
-                className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition active:scale-90"
-              >
-                <SlidersHorizontal className="h-4.5 w-4.5" />
-                {filtersActive ? <span aria-hidden="true" className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-white" /> : null}
-              </button>
-            </label>
-          </div>
-
-          <div className="hidden shrink-0 items-center gap-2 min-[1033px]:flex">
-            {canAddTemplates ? (
-              <Link
-                href="/templates/new"
-                aria-label="Add template"
-                onClick={() => startNavigationProgress("/templates/new")}
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9]"
-              >
-                <AddIcon className="h-5 w-5" />
-              </Link>
-            ) : null}
-            {onTabChange ? (
-              <div className="hidden shrink-0 items-center gap-2 min-[1033px]:flex">
-                {desktopNavItems.filter(({ tab }) => tab !== "profile").map(({ tab, label, icon: Icon }) => (
-                  <Link
-                    key={tab}
-                    href={tabRoute(tab)}
-                    aria-label={label}
-                    aria-current={activeTab === tab ? "page" : undefined}
-                    // A real link (open in new tab, long-press, prefetch); normal clicks go through the app's tab switch.
-                    onNavigate={(event) => { event.preventDefault(); onTabChange(tab); }}
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl transition active:scale-95 ${activeTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-            {subscribed ? null : (
-              <Link href="/subscription" aria-label="Subscribe" onClick={() => startNavigationProgress("/subscription")} className="flex h-14 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-brand px-4 text-xs font-medium text-white shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition active:scale-95">
-                <SubscribeIcon />
-                <span className="flex flex-col items-start leading-tight">
-                  <span>Subscribe</span>
-                  <span className="text-[11px] text-white/65">{PLAN_DETAILS.monthly.price}/mo</span>
-                </span>
-              </Link>
-            )}
-            {onTabChange ? (
-              <div className="hidden shrink-0 items-center gap-2 min-[1033px]:flex">
-                {desktopNavItems.filter(({ tab }) => tab === "profile").map(({ tab, label, icon: Icon }) => (
-                  <Link
-                    key={tab}
-                    href={tabRoute(tab)}
-                    aria-label={label}
-                    aria-current={activeTab === tab ? "page" : undefined}
-                    // A real link (open in new tab, long-press, prefetch); normal clicks go through the app's tab switch.
-                    onNavigate={(event) => { event.preventDefault(); onTabChange(tab); }}
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl transition active:scale-95 ${activeTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </header>
-      <TemplateFeed templates={isFiltering ? results : recentTemplates} onOpenDetail={onOpenDetail} subscribed={subscribed} interactions={interactions} topPadding="pt-0" horizontalPadding="px-3 md:px-4 lg:px-5" />
-      {showFilters ? (
-        <SearchFiltersSheet
-          categories={categories.map((category) => category.name)}
-          categoryFilter={categoryFilter}
-          onCategoryChange={setCategoryFilter}
-          ageMin={ageMin}
-          ageMax={ageMax}
-          onAgeRangeChange={(minimumAge, maximumAge) => { setAgeMin(minimumAge); setAgeMax(maximumAge); }}
-          freeOnly={freeOnly}
-          onFreeOnlyChange={setFreeOnly}
-          onClose={() => setShowFilters(false)}
-        />
-      ) : null}
+      {/* Desktop: the shared top bar, whose Search button opens the popup prefilled with this page's term. */}
+      <div className="hidden shrink-0 min-[1033px]:block">
+        <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={onTabChange} />
+      </div>
+      {/* Phones and tablets: this page is where you type. */}
+      <div className="shrink-0 px-3 pb-4 pt-[calc(12px+env(safe-area-inset-top))] md:px-4 min-[1033px]:hidden">
+        <MobileSearchField query={query} onCancel={() => (onTabChange ? onTabChange("templates") : router.push("/"))} />
+      </div>
+      <div className="hidden shrink-0 items-center gap-2 px-3 pb-3 min-[1033px]:flex md:px-4 lg:px-5">
+        {/* Same clear button as the home filters: first in the row. */}
+        {query ? (
+          <button type="button" aria-label="Clear search" onClick={() => router.push("/search")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-2xl">
+            <X className="h-5 w-5" strokeWidth={2.25} />
+          </button>
+        ) : null}
+        <button type="button" aria-label={query ? `Change search: ${query}` : "Search templates"} onClick={() => setSearchOpen(true)} className="min-w-0 truncate text-left text-lg font-semibold tracking-tight">
+          {query ? <>Results for &ldquo;{query}&rdquo;</> : "Search templates"}
+        </button>
+      </div>
+      <LazySearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      {SEARCH_ALERTS_ENABLED && query.trim().length >= 3 && serverSearch?.query === query.trim().toLowerCase() ? <div className="shrink-0 px-3 pb-3 md:px-4 lg:px-5"><SearchAlerts term={query.trim()} /></div> : null}
+      <TemplateFeed templates={query.trim() ? results?.templates ?? [] : recentTemplates} paging={query.trim() ? { loading: !results, hasMore: false, failed: false } : undefined} scrollResetKey={query} onOpenDetail={(template) => { rememberSearch(query); onOpenDetail(template); }} subscribed={subscribed} interactions={interactions} topPadding="pt-0" horizontalPadding="px-3 md:px-4 lg:px-5" />
     </section>
-  );
-}
-
-function SearchFiltersSheet({
-  categories,
-  categoryFilter,
-  onCategoryChange,
-  ageMin,
-  ageMax,
-  onAgeRangeChange,
-  freeOnly,
-  onFreeOnlyChange,
-  onClose,
-}: {
-  categories: string[];
-  categoryFilter: string;
-  onCategoryChange: (category: string) => void;
-  ageMin: number | null;
-  ageMax: number | null;
-  onAgeRangeChange: (minimumAge: number | null, maximumAge: number | null) => void;
-  freeOnly: boolean;
-  onFreeOnlyChange: (value: boolean) => void;
-  onClose: () => void;
-}) {
-  return (
-    <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DrawerContent widthClassName="max-w-none">
-        <div className="mx-auto w-full max-w-none min-[1033px]:max-w-3xl">
-          <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-black/15" />
-          <DrawerTitle className="text-lg font-semibold tracking-tight">Filters</DrawerTitle>
-          <DrawerDescription className="sr-only">Filter templates by category, age range, and free access.</DrawerDescription>
-          {categories.length ? (
-            <div className="mt-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-black/40">Category</p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {categories.map((category) => (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => onCategoryChange(categoryFilter === category ? "All" : category)}
-                    className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${categoryFilter === category ? "bg-black text-white" : "bg-black/[0.05] text-black/60 hover:bg-black/[0.08]"}`}
-                  >
-                    {category}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          <div className="mt-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-black/40">Age range</p>
-            <AgeRangeSelector className="mt-2.5" minimumAge={ageMin} maximumAge={ageMax} onChange={onAgeRangeChange} allowClear startAge={2} />
-          </div>
-          <div className="mt-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-black/40">Access</p>
-            <button type="button" aria-pressed={freeOnly} onClick={() => onFreeOnlyChange(!freeOnly)} className={`mt-2.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${freeOnly ? "bg-black text-white" : "bg-black/[0.05] text-black/60 hover:bg-black/[0.08]"}`}>
-              Free
-            </button>
-          </div>
-          <button type="button" onClick={onClose} className="mt-6 h-12 w-full rounded-xl bg-black text-sm font-semibold text-white transition active:scale-[0.98]">Show results</button>
-        </div>
-      </DrawerContent>
-    </Drawer>
   );
 }
 
@@ -1546,8 +1548,67 @@ function TrialOfferCard() {
   );
 }
 
+// Feed column counts, matching the Tailwind breakpoints the feed has always used (widest first).
+const FEED_COLUMN_BREAKPOINTS: Array<[query: string, columns: number]> = [
+  ["(min-width: 1536px)", 8],
+  ["(min-width: 1280px)", 6],
+  ["(min-width: 1033px)", 5],
+  ["(min-width: 1024px)", 4],
+  ["(min-width: 640px)", 3],
+];
+
+// Desktop opens Search and Categories as popups. Below this width (where the bottom bar shows) they are pages.
+function usesPopups() {
+  return window.matchMedia("(min-width: 1033px)").matches;
+}
+
+function feedColumnCount() {
+  return FEED_COLUMN_BREAKPOINTS.find(([query]) => window.matchMedia(query).matches)?.[1] ?? 2;
+}
+
+function subscribeToFeedColumns(onChange: () => void) {
+  const lists = FEED_COLUMN_BREAKPOINTS.map(([query]) => window.matchMedia(query));
+  lists.forEach((list) => list.addEventListener("change", onChange));
+  return () => lists.forEach((list) => list.removeEventListener("change", onChange));
+}
+
+// Cards are dealt into fixed columns in order (1st → column 1, 2nd → column 2, …), so grids read left to
+// right and a card that changes height (an image finishing loading) never pushes others into another
+// column, unlike CSS columns, which rebalance on every height change. Used by every template card grid.
+export function MasonryColumns({ items, className = "" }: { items: Array<{ key: string; node: ReactNode }>; className?: string }) {
+  const columnCount = useSyncExternalStore(subscribeToFeedColumns, feedColumnCount, () => 0);
+  if (!columnCount) {
+    // Server render and first paint, before the column count is known: the same items in CSS columns.
+    return (
+      <div className={`columns-2 gap-5 sm:columns-3 md:gap-6 lg:columns-4 min-[1033px]:columns-5 xl:columns-6 2xl:columns-8 ${className}`}>
+        {items.map((item) => <div key={item.key} className="mb-5 break-inside-avoid empty:hidden md:mb-6">{item.node}</div>)}
+      </div>
+    );
+  }
+  const columns: Array<typeof items> = Array.from({ length: columnCount }, () => []);
+  items.forEach((item, index) => columns[index % columnCount].push(item));
+  return (
+    <div className={`flex items-start gap-5 md:gap-6 ${className}`}>
+      {columns.map((column, columnIndex) => (
+        <div key={columnIndex} className="flex min-w-0 flex-1 flex-col gap-5 md:gap-6">
+          {/* empty:hidden drops tiles that render nothing (e.g. the install tile), so they leave no gap. */}
+          {column.map((item) => <div key={item.key} className="empty:hidden [contain-intrinsic-size:auto_320px] [content-visibility:auto]">{item.node}</div>)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const FEED_PLACEHOLDERS = Array.from({ length: 12 }, (_, index) => ({ key: `placeholder-${index}`, node: <div aria-hidden="true" className="aspect-[9/16] w-full animate-pulse rounded-[22px] bg-[#f2f2f2]" /> }));
+
+type FeedPaging = { loading: boolean; hasMore: boolean; failed: boolean; onRetry?: () => void; onEndReached?: () => void };
+
 function TemplateFeed(props: {
   dark?: boolean;
+  /** Full-width content above the cards that scrolls with them. */
+  header?: ReactNode;
+  /** Sits under the header, then sticks to the top while scrolling. Brings its own side padding. */
+  stickyHeader?: ReactNode;
   leading?: ReactNode;
   inserts?: Array<{ at: number | null; node: ReactNode }>;
   templates: Template[];
@@ -1559,6 +1620,8 @@ function TemplateFeed(props: {
   // Changing this scrolls the feed back to the top, e.g. when filters change.
   scrollResetKey?: string;
   empty?: ReactNode;
+  /** For lists loaded a page at a time. */
+  paging?: FeedPaging;
 }) {
   const { templates, leading = null, dark = false, topPadding = "pt-3", horizontalPadding = "px-3 md:px-4 lg:px-5", scrollResetKey } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -1566,27 +1629,64 @@ function TemplateFeed(props: {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [scrollResetKey]);
 
+  const { loading = false, hasMore = false, failed = false, onRetry, onEndReached } = props.paging ?? {};
+  // Loads the next page a little before the end is reached. Re-observing after each page also covers the case
+  // where the new cards don't fill the screen.
+  const endRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const target = endRef.current;
+    if (!target || !hasMore || failed || !onEndReached) return;
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) onEndReached(); }, { root: scrollRef.current, rootMargin: "600px 0px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, failed, onEndReached, templates.length]);
+
+  const items: Array<{ key: string; node: ReactNode }> = [];
+  if (leading) items.push({ key: "leading", node: leading });
+  templates.forEach((template, index) => {
+    (props.inserts ?? []).filter((item) => item.at === index).forEach((item, slot) => items.push({ key: `insert-${index}-${slot}`, node: item.node }));
+    items.push({
+      key: template.id,
+      node: (
+        <TemplateCard
+          template={template}
+          eager={index < 2}
+          onOpenDetail={() => props.onOpenDetail(template)}
+          interactions={props.interactions}
+          subscribed={props.subscribed}
+        />
+      ),
+    });
+  });
+
   return (
     <div ref={scrollRef} className={`relative m-0 h-full overscroll-y-contain ${horizontalPadding} pb-24 ${topPadding} overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dark ? "bg-black" : "bg-white"}`}>
-      <div className="columns-2 gap-5 sm:columns-3 md:gap-6 lg:columns-4 min-[1033px]:columns-5 xl:columns-6 2xl:columns-8">
-        {leading ? <div className="mb-5 break-inside-avoid md:mb-6">{leading}</div> : null}
-        {templates.map((template, index) => (
-          <Fragment key={template.id}>
-            {(props.inserts ?? []).filter((item) => item.at === index).map((item, slot) => <div key={slot} className="mb-5 break-inside-avoid md:mb-6">{item.node}</div>)}
-            <div className="mb-5 break-inside-avoid md:mb-6">
-              <TemplateCard
-                template={template}
-                eager={index < 2}
-                onOpenDetail={() => props.onOpenDetail(template)}
-                interactions={props.interactions}
-                subscribed={props.subscribed}
-              />
-            </div>
-          </Fragment>
-        ))}
-      </div>
-      {templates.length === 0 ? (props.empty ?? <div className="flex min-h-48 items-center justify-center px-8 text-center text-sm text-black/45">No templates match your search.</div>) : null}
+      {props.header ? <div className="mb-5 pt-2">{props.header}</div> : null}
+      {props.stickyHeader ? <div className="sticky top-0 z-30 -mx-3 mb-4 bg-white md:-mx-4 md:mb-5 lg:-mx-5">{props.stickyHeader}</div> : null}
+      <MasonryColumns items={loading && !failed ? FEED_PLACEHOLDERS : items} />
+      {failed ? (
+        <div className="flex min-h-32 flex-col items-center justify-center gap-3 px-8 text-center text-sm text-black/50">
+          <p>Templates didn&apos;t load.</p>
+          <button type="button" onClick={onRetry} className="h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition active:scale-95">Try again</button>
+        </div>
+      ) : !loading && templates.length === 0 ? (props.empty ?? <div className="flex min-h-48 items-center justify-center px-8 text-center text-sm text-black/45">No templates match your search.</div>) : null}
+      <div ref={endRef} aria-hidden="true" className={hasMore && !failed ? "flex h-16 items-center justify-center text-black/30" : ""}>{hasMore && !failed ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}</div>
     </div>
+  );
+}
+
+/** Up to three photos stacked like cards, with how many more there are. Fills a relative parent 4px larger than `size`. */
+function PhotoStack({ photos, size }: { photos: string[]; size: number }) {
+  const shown = photos.slice(0, 3);
+  return (
+    <>
+      {shown.map((src, depth) => ({ src, depth })).reverse().map(({ src, depth }) => (
+        <span key={`${src}-${depth}`} className="absolute bottom-0 right-0 overflow-hidden rounded-xl" style={{ width: size, height: size, transform: `translate(${-depth * 2}px, ${-depth * 2}px)` }}>
+          <Image src={src} alt="" fill sizes={`${size}px`} className="object-cover" />
+        </span>
+      ))}
+      {photos.length > 1 ? <span className="absolute bottom-0 right-0 flex items-center justify-center rounded-xl bg-black/35 text-sm font-semibold text-white" style={{ width: size, height: size }}>+{photos.length - 1}</span> : null}
+    </>
   );
 }
 
@@ -1615,8 +1715,8 @@ export function TemplateCard({
   const [wantsDetail, setWantsDetail] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelAnchorRef = useRef<HTMLButtonElement | null>(null);
-  const printContentRef = useRef<HTMLDivElement>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [panel, setPanel] = useState<"save" | "share" | null>(null);
   const [cardFeedback, setCardFeedback] = useState<{ action: "like" | "save"; active: boolean; nonce: number } | null>(null);
@@ -1633,13 +1733,7 @@ export function TemplateCard({
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
   }, []);
 
-  const runPrint = useReactToPrint({
-    contentRef: printContentRef,
-    documentTitle: () => `${template.slug}-template`,
-    print: async () => { await printTemplate(template); },
-    onAfterPrint: () => setPrinting(false),
-    onPrintError: () => setPrinting(false),
-  });
+  const runPrint = () => { void printTemplate(template).finally(() => setPrinting(false)); };
 
   const showFeedback = (action: "like" | "save", active: boolean) => {
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
@@ -1693,14 +1787,14 @@ export function TemplateCard({
       onPointerLeave={() => setHovered(false)}
     >
       <ReelMedia template={template} eager={eager} hovered={hovered} />
-      {template.badge ? <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-black/75 shadow-sm">{template.badge}</span> : null}
+      {template.badge ? <span className={`pointer-events-none absolute top-2 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-black/75 shadow-sm left-2`}>{template.badge}</span> : null}
       {onOpenDetail ? (
         <Link
           href={detailHref}
           // Fully preload the template page once the pointer lands on the card (or a finger touches it),
           // so it's usually ready by the time the click/tap completes. Not for every card in view: that
           // would render dozens of pages on the server.
-          prefetch={wantsDetail ? true : null}
+          prefetch={wantsDetail}
           aria-label={`View ${template.name}`}
           className="absolute inset-0 z-[1] rounded-[22px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           onClick={(event) => event.stopPropagation()}
@@ -1724,6 +1818,23 @@ export function TemplateCard({
           <LoaderCircle className="h-8 w-8 animate-spin text-white" strokeWidth={2.2} />
           <span className="text-[11px] font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">Downloading…</span>
         </span>
+      ) : null}
+
+      {/* One photo adds nothing to the card, so this needs at least two. */}
+      {template.galleryImages.length > 1 ? (
+        // Stops here so opening or using the gallery never opens the template underneath (portal events bubble too).
+        <div className={`template-card-gallery absolute bottom-2 z-20 ${hasVideo ? "left-11" : "left-2"}`} onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
+          <button
+            type="button"
+            aria-label={`View gallery of ${template.name}, ${template.galleryImages.length} ${template.galleryImages.length === 1 ? "photo" : "photos"}`}
+            title="View gallery"
+            onClick={() => setGalleryOpen(true)}
+            className="relative block h-11 w-11 touch-manipulation rounded-xl transition active:scale-95"
+          >
+            <PhotoStack photos={template.galleryImages} size={40} />
+          </button>
+          {galleryOpen ? createPortal(<TemplateGallery template={template} onClose={() => setGalleryOpen(false)} />, document.body) : null}
+        </div>
       ) : null}
 
       <div
@@ -1782,7 +1893,6 @@ export function TemplateCard({
       </Popover>
 
       {subscriptionPrompt ? <SubscriptionSheet template={template} onClose={() => setSubscriptionPrompt(false)} /> : null}
-      <div ref={printContentRef} className="hidden" aria-hidden="true" />
     </article>
   );
 }
@@ -1796,7 +1906,7 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
   const continueWithGoogle = async () => {
     setBusy(true);
     setError("");
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}` },
@@ -1999,7 +2109,7 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
   );
 }
 
-const DISCOVERY_GRID_SIZE = 36;
+const DISCOVERY_PLACEHOLDERS = 12;
 const DISCOVERY_PLACEHOLDER_RATIOS = ["aspect-[4/5]", "aspect-square", "aspect-[3/4]", "aspect-[5/6]"];
 
 function DiscoveryPlaceholderCard({ variant }: { variant: number }) {
@@ -2190,7 +2300,7 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
   );
 }
 
-export function TemplateDetail({ template, related, onBack, subscribed = false, canAddTemplates = false, signedIn = false, interactions, categoryTrail = null }: { template: Template; related: Template[]; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; interactions: TemplateInteractions; categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null }) {
+export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, interactions, categoryTrail = null }: { template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; interactions: TemplateInteractions; categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null }) {
   const router = useRouter();
   const [heartBurst, setHeartBurst] = useState(false);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
@@ -2206,15 +2316,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
-  const detailPrintContentRef = useRef<HTMLDivElement>(null);
 
-  const runDetailPrint = useReactToPrint({
-    contentRef: detailPrintContentRef,
-    documentTitle: () => `${template.slug}-template`,
-    print: async () => { await printTemplate(template); },
-    onAfterPrint: () => setPrinting(false),
-    onPrintError: () => setPrinting(false),
-  });
+  const runDetailPrint = () => { void printTemplate(template).finally(() => setPrinting(false)); };
 
   const liked = interactions.liked.has(template.id);
   const saved = interactions.saved.has(template.id);
@@ -2263,9 +2366,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     window.setTimeout(() => setHeartBurst(false), 850);
   };
 
-  const discoverySlots: Array<Template | null> = related.length >= DISCOVERY_GRID_SIZE
-    ? related
-    : [...related, ...Array.from({ length: DISCOVERY_GRID_SIZE - related.length }, () => null)];
+  // Placeholders only while the related cards are on their way.
+  const discoverySlots: Array<Template | null> = related ?? Array.from({ length: DISCOVERY_PLACEHOLDERS }, () => null);
 
   const photos = template.galleryImages;
   const heroMedia = (
@@ -2280,13 +2382,6 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
         key={template.id}
         template={template}
         active
-        mobileOverlay={
-          <div className="max-h-[24dvh] w-full overflow-y-auto text-white">
-            <h1 className="text-base font-semibold leading-5">{template.name}</h1>
-            <DetailDescription description={template.description} tags={[]} overlay />
-                {(template.downloadCount ?? 0) > 0 ? <p className="mt-0.5 text-[11px] text-white/90">{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
-          </div>
-        }
       />
       {heartBurst ? (
         <div className="heart-burst pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-white drop-shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
@@ -2298,8 +2393,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
   const suppliesSection = template.supplyItems.length ? (
     <section className="min-w-0">
-      <h2 className="mb-1 text-[11px] font-semibold text-black/50 min-[900px]:text-[13px]">Supplies Needed</h2>
-      <p className="break-words text-[11px] leading-5 text-black/80 min-[900px]:text-[13px]">
+      <h2 className="mb-1 text-sm font-semibold tracking-tight min-[900px]:mb-1 min-[900px]:text-[13px] min-[900px]:tracking-normal min-[900px]:text-black/50">Supplies Needed</h2>
+      <p className="break-words text-[13px] leading-5 text-black/75 min-[900px]:text-[13px] min-[900px]:leading-5 min-[900px]:text-black/80">
         {template.supplyItems.map((supply) => supply.name).join(", ")}
       </p>
     </section>
@@ -2316,12 +2411,12 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   ];
   const specsTable = (
     <section className="min-w-0">
-      <h2 className="mb-1.5 text-[11px] font-semibold text-black/50 min-[900px]:text-[13px]">What&apos;s Included</h2>
-      <div className="overflow-hidden rounded-lg border border-black/10 text-[11px] leading-4 min-[900px]:text-[12px]">
+      <h2 className="mb-2 text-sm font-semibold tracking-tight min-[900px]:mb-1.5 min-[900px]:text-[13px] min-[900px]:tracking-normal min-[900px]:text-black/50">What&apos;s Included</h2>
+      <div className="overflow-hidden rounded-2xl border border-black/10 text-[13px] leading-5 min-[900px]:rounded-lg min-[900px]:text-[12px] min-[900px]:leading-4">
         {specRows.map((row, index) => (
-          <div key={row.label} className={`flex items-center justify-between gap-3 px-2.5 py-1 ${index ? "border-t border-black/[0.06]" : ""}`}>
-            <span className="shrink-0 text-black/50">{row.label}</span>
-            <span className="break-words text-right text-black/80">{row.value}</span>
+          <div key={row.label} className={`flex items-center justify-between gap-4 px-3.5 py-2 min-[900px]:gap-3 min-[900px]:px-2.5 min-[900px]:py-1 ${index ? "border-t border-black/[0.06]" : ""}`}>
+            <span className="shrink-0 text-black/60 min-[900px]:text-black/50">{row.label}</span>
+            <span className="min-w-0 break-words text-right font-medium text-black/85 min-[900px]:font-normal min-[900px]:text-black/80">{row.value}</span>
           </div>
         ))}
       </div>
@@ -2385,38 +2480,22 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
               </PopoverContent>
             </Popover>
 
-
-          </div>
-
-          <div className="relative col-start-1 row-start-1 w-full overflow-hidden rounded-2xl bg-[#f2f2f2] min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:row-span-2 min-[900px]:h-full min-[900px]:rounded-none">
-            {heroMedia}
             {photos.length ? (
               <button
                 type="button"
                 aria-label={`View gallery, ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}
                 title="View gallery"
                 onClick={() => setGalleryTemplate(template)}
-                className="absolute bottom-28 right-3 z-20 h-14 w-14 touch-manipulation rounded-2xl transition active:scale-95 min-[900px]:hidden"
+                className="relative h-14 w-14 shrink-0 touch-manipulation overflow-hidden rounded-2xl border-2 border-white transition active:scale-95 min-[900px]:hidden"
               >
-                {photos.slice(0, 3).reverse().map((src, index, images) => {
-                  const depth = images.length - 1 - index;
-                  return (
-                    <span
-                      key={`${src}-${index}`}
-                      className="absolute bottom-0 right-0 h-[52px] w-[52px] overflow-hidden rounded-xl"
-                      style={{ transform: `translate(${-depth * 2}px, ${-depth * 2}px)` }}
-                    >
-                      <Image src={src} alt="" fill sizes="52px" className="object-cover" />
-                    </span>
-                  );
-                })}
-                {photos.length > 1 ? <span className="absolute bottom-0 right-0 flex h-[52px] w-[52px] items-center justify-center rounded-xl bg-black/35 text-sm font-semibold text-white">+{photos.length - 1}</span> : null}
+                <Image src={photos[0]} alt="" fill sizes="56px" className="object-cover" />
+                <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-black/40 text-sm font-semibold text-white">{photos.length}</span>
               </button>
             ) : null}
+          </div>
 
-
-
-
+          <div className="relative col-start-1 row-start-1 w-full overflow-hidden rounded-2xl bg-[#f2f2f2] min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:row-span-2 min-[900px]:h-full min-[900px]:rounded-none">
+            {heroMedia}
             <button type="button" aria-label="Back" onClick={onBack} className="absolute left-3 top-3 z-20 flex h-14 w-14 min-[900px]:left-4 min-[900px]:top-4 items-center justify-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition active:scale-95 hover:bg-black/30"><ArrowLeft className="h-7 w-7 min-[900px]:h-6 min-[900px]:w-6" /></button>
           </div>
 
@@ -2427,11 +2506,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                 {template.categorySlug ? (
                   <nav aria-label="Category" className="hidden min-[900px]:inline-flex min-[900px]:mb-3 h-6 items-stretch divide-x divide-white/20 overflow-hidden rounded-lg bg-brand text-[11px] font-semibold text-white">
                     {categoryTrail?.parent ? (
-                      <Link href={`/categories/${categoryTrail.parent.slug}`} aria-label={`Browse ${categoryTrail.parent.name}`} className="inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25">
+                      <Link prefetch={false} href={categoryPath(categoryTrail.parent.slug)} aria-label={`Browse ${categoryTrail.parent.name}`} className="inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25">
                         {categoryTrail.parent.name}
                       </Link>
                     ) : null}
-                    <Link href={`/categories/${template.categorySlug}`} aria-label={`Browse ${template.category}`} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "text-white/85" : ""}`}>
+                    <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug ?? "")} aria-label={`Browse ${template.category}`} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "text-white/85" : ""}`}>
                       {template.category}
                     </Link>
                   </nav>
@@ -2449,19 +2528,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                     onClick={() => setGalleryTemplate(template)}
                     className="relative mt-6 hidden h-14 w-14 shrink-0 touch-manipulation rounded-2xl transition active:scale-95 min-[900px]:block"
                   >
-                    {photos.slice(0, 3).reverse().map((src, index, images) => {
-                      const depth = images.length - 1 - index;
-                      return (
-                        <span
-                          key={`${src}-${index}`}
-                          className="absolute bottom-0 right-0 h-[52px] w-[52px] overflow-hidden rounded-xl"
-                          style={{ transform: `translate(${-depth * 2}px, ${-depth * 2}px)` }}
-                        >
-                          <Image src={src} alt="" fill sizes="52px" className="object-cover" />
-                        </span>
-                      );
-                    })}
-                    {photos.length > 1 ? <span className="absolute bottom-0 right-0 flex h-[52px] w-[52px] items-center justify-center rounded-xl bg-black/35 text-sm font-semibold text-white">+{photos.length - 1}</span> : null}
+                    <PhotoStack photos={photos} size={52} />
                   </button>
                 ) : null}
               </div>
@@ -2475,7 +2542,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                       {template.affiliateProducts.map((product) => (
                         <a key={product.name} href={product.href} target="_blank" rel="sponsored noopener noreferrer" aria-label={product.name} className="group block w-[21%] shrink-0 snap-start transition-transform duration-300 ease-out hover:-rotate-2">
                           <span className="relative block rounded-xl bg-white p-1.5 pb-2.5 shadow-lg">
-                            {product.imageUrl ? <img src={product.imageUrl} alt="" className="aspect-square w-full rounded-lg object-contain" /> : null}
+                            {product.imageUrl ? <Image src={product.imageUrl} alt="" width={160} height={160} className="aspect-square w-full rounded-lg object-contain" /> : null}
                             <span className="absolute bottom-0 left-1/2 max-w-[90%] -translate-x-1/2 translate-y-1/2 truncate rounded-md bg-white px-2 py-0.5 text-[10px] font-medium leading-3.5 text-black min-[900px]:text-[11px]">{product.shortName}</span>
                           </span>
                         </a>
@@ -2489,11 +2556,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
             <div className="mt-auto hidden shrink-0 flex-col gap-2 border-black/10 min-[900px]:flex min-[900px]:border-t min-[900px]:pt-3">
               <div className="mb-2 flex items-center gap-2 text-[10px] text-black/50 min-[900px]:text-[11px]">
-                <Link href="/contact" className="group">
+                <Link prefetch={false} href="/contact" className="group">
                   <span className="text-black/80 group-hover:text-black">Need a custom template?</span>
                 </Link>
                 <span aria-hidden="true" className="h-3 w-px bg-black/15" />
-                <Link href="/contact" className="group">
+                <Link prefetch={false} href="/contact" className="group">
                   <span className="text-black/80 group-hover:text-black">Need help?</span>
                 </Link>
               </div>
@@ -2512,8 +2579,16 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             </div>
           </div>
         </div>
-        {suppliesSection ? <div className="mb-4 w-full min-[900px]:hidden">{suppliesSection}</div> : null}
-        <div className="mb-4 w-full min-[900px]:hidden">{specsTable}</div>
+        {/* Phones and portrait tablets: everything to read sits below the video or image, never on top of it. */}
+        <div className="flex w-full flex-col gap-5 px-1 pb-6 pt-2 min-[900px]:hidden">
+          <div>
+            <h1 className="text-balance text-lg font-semibold leading-snug tracking-tight">{template.name}</h1>
+            <DetailDescription description={template.description} tags={[]} />
+            {(template.downloadCount ?? 0) > 0 ? <p className="mt-1.5 text-xs text-black/50">{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
+          </div>
+          {suppliesSection}
+          {specsTable}
+        </div>
         </div>
       ),
     },
@@ -2535,7 +2610,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       {gateOpen ? <EmailGateSheet template={template} onClose={() => setGateOpen(false)} onSignIn={() => { setGateOpen(false); setSignInOpen(true); }} /> : null}
       {/* This page has no bottom bar, so tablets (768–1032px) get the full top navigation too. */}
       <div className="hidden shrink-0 md:block">
-        <TemplateTopBar canAddTemplates={canAddTemplates} subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => { startNavigationProgress(tabRoute(tab)); router.push(tabRoute(tab)); }} alwaysShowNav />
+        <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => { startNavigationProgress(tabRoute(tab)); router.push(tabRoute(tab)); }} alwaysShowNav />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="w-full px-3 pb-10 pt-2 md:px-5 md:pb-16 lg:px-6">
@@ -2543,7 +2618,6 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
         </div>
       </div>
 
-      <div ref={detailPrintContentRef} className="hidden" aria-hidden="true" />
       {galleryTemplate ? <TemplateGallery template={galleryTemplate} onClose={() => setGalleryTemplate(null)} /> : null}
     </main>
   );
@@ -2556,7 +2630,7 @@ type DescriptionSearch = { count: number; lo: number; hi: number; done: boolean 
 
 const tagHref = (tag: string) => `/tags/${tag.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 
-function DetailDescription({ description, tags, overlay = false }: { description: string; tags: string[]; overlay?: boolean }) {
+function DetailDescription({ description, tags }: { description: string; tags: string[] }) {
   const textRef = useRef<HTMLParagraphElement | null>(null);
   const toggleRef = useRef<HTMLButtonElement | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -2588,30 +2662,30 @@ function DetailDescription({ description, tags, overlay = false }: { description
     const toggle = toggleRef.current;
     if (!container || !toggle) return;
     const lineHeight = Number.parseFloat(window.getComputedStyle(container).lineHeight);
-    const overflows = toggle.getBoundingClientRect().top - container.getBoundingClientRect().top >= lineHeight * (overlay ? 1 : COLLAPSED_DESCRIPTION_LINES);
+    const overflows = toggle.getBoundingClientRect().top - container.getBoundingClientRect().top >= lineHeight * COLLAPSED_DESCRIPTION_LINES;
     const lo = overflows ? search.lo : search.count;
     const hi = overflows ? search.count - 1 : search.hi;
     if (lo >= hi || hi < 0) setSearch({ count: Math.max(0, lo), lo, hi: lo, done: true });
     else setSearch({ count: Math.ceil((lo + hi) / 2), lo, hi, done: false });
-  }, [expanded, search, overlay]);
+  }, [expanded, search]);
 
   if (!tokens.length && !tags.length) return null;
   const truncated = search.count < tokens.length;
   const showToggle = tokens.length > 0 && (expanded || !search.done || truncated);
   return (
-    <div className={overlay ? "mt-0.5" : "mt-1.5"}>
+    <div className="mt-1.5">
       {tokens.length ? (
-        <p ref={textRef} className={overlay ? "text-[11px] leading-[15px] text-white/90" : "text-xs leading-4 min-[900px]:text-base min-[900px]:leading-6 text-black/65"}>
+        <p ref={textRef} className="text-[13px] leading-5 text-black/70 min-[900px]:text-base min-[900px]:leading-6 min-[900px]:text-black/65">
           {expanded ? <span className="whitespace-pre-line">{description}</span> : tokens.slice(0, search.count).join(" ")}
           {!expanded && truncated ? "… " : " "}
-          {showToggle ? <button ref={toggleRef} type="button" onClick={() => setExpanded((current) => !current)} className={`font-semibold ${overlay ? "text-[11px] text-white" : "text-xs min-[900px]:text-base text-black"}`}>{expanded ? "Show less" : "Read more"}</button> : null}
+          {showToggle ? <button ref={toggleRef} type="button" onClick={() => setExpanded((current) => !current)} className="text-[13px] font-semibold text-black min-[900px]:text-base">{expanded ? "Show less" : "Read more"}</button> : null}
         </p>
       ) : null}
       {tags.length ? (
-        <div className={`flex flex-wrap gap-1 text-[10px] min-[900px]:text-[11px] ${tokens.length ? "mt-2 min-[900px]:mt-4" : ""}`}>
-          {(tagsExpanded ? tags : tags.slice(0, COLLAPSED_TAG_COUNT)).map((tag) => <Link key={tag} href={tagHref(tag)} className="rounded bg-[#f2f2f2] px-2 py-0.5 text-black/60 transition hover:bg-[#e9e9e9] hover:text-black">{tag}</Link>)}
+        <div className={`flex flex-wrap gap-1.5 text-xs min-[900px]:gap-1 min-[900px]:text-[11px] ${tokens.length ? "mt-2 min-[900px]:mt-4" : ""}`}>
+          {(tagsExpanded ? tags : tags.slice(0, COLLAPSED_TAG_COUNT)).map((tag) => <Link prefetch={false} key={tag} href={tagHref(tag)} className="rounded-lg bg-[#f2f2f2] px-2.5 py-1 text-black/60 min-[900px]:rounded min-[900px]:px-2 min-[900px]:py-0.5 transition hover:bg-[#e9e9e9] hover:text-black">{tag}</Link>)}
           {tags.length > COLLAPSED_TAG_COUNT ? (
-            <button type="button" onClick={() => setTagsExpanded((current) => !current)} className="rounded bg-[#f2f2f2] px-2 py-0.5 font-medium text-black/60 transition hover:bg-[#e9e9e9] hover:text-black">
+            <button type="button" onClick={() => setTagsExpanded((current) => !current)} className="rounded-lg bg-[#f2f2f2] px-2.5 py-1 font-medium text-black/60 min-[900px]:rounded min-[900px]:px-2 min-[900px]:py-0.5 transition hover:bg-[#e9e9e9] hover:text-black">
               {tagsExpanded ? "Show less" : `+${tags.length - COLLAPSED_TAG_COUNT} more`}
             </button>
           ) : null}
@@ -2621,70 +2695,18 @@ function DetailDescription({ description, tags, overlay = false }: { description
   );
 }
 
-function ShareOptionsGrid({ template, onClose }: { template: Template; onClose: () => void }) {
-  const url = typeof window === "undefined" ? `/t/${template.slug}` : window.location.href;
-  const title = `Make ${template.name} with Lovely Vibes Only.`;
-
-  const shareToInstagram = async () => {
-    if (navigator.share) {
-      await navigator.share({ title: template.name, text: `${title} ${url}` }).catch(() => undefined);
-    } else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(url).catch(() => undefined);
-    }
-    onClose();
-  };
-
-  return (
-    <div className="grid grid-cols-4 gap-x-2 gap-y-4">
-      <ShareOption label="WhatsApp">
-        <WhatsappShareButton url={url} title={title} aria-label="Share on WhatsApp"><WhatsappIcon size={42} round /></WhatsappShareButton>
-      </ShareOption>
-      <ShareOption label="Facebook">
-        <FacebookShareButton url={url} hashtag="#LVOCrafts" aria-label="Share on Facebook"><FacebookIcon size={42} round /></FacebookShareButton>
-      </ShareOption>
-      <ShareOption label="Twitter">
-        <TwitterShareButton url={url} title={title} aria-label="Share on Twitter"><TwitterIcon size={42} round /></TwitterShareButton>
-      </ShareOption>
-      <ShareOption label="LinkedIn">
-        <LinkedinShareButton url={url} title={template.name} summary={title} aria-label="Share on LinkedIn"><LinkedinIcon size={42} round /></LinkedinShareButton>
-      </ShareOption>
-      <ShareOption label="Threads">
-        <ThreadsShareButton url={url} title={title} aria-label="Share on Threads"><ThreadsIcon size={42} round /></ThreadsShareButton>
-      </ShareOption>
-      <ShareOption label="Instagram">
-        <button type="button" aria-label="Share on Instagram" onClick={shareToInstagram} className="flex h-[42px] w-[42px] items-center justify-center rounded-full bg-gradient-to-br from-[#feda75] via-[#d62976] to-[#4f5bd5] text-white"><Share2 className="h-5 w-5" /></button>
-      </ShareOption>
-      <ShareOption label="Pinterest">
-        <PinterestShareButton url={url} media={url} description={title} aria-label="Share on Pinterest"><PinterestIcon size={42} round /></PinterestShareButton>
-      </ShareOption>
-      <ShareOption label="Email">
-        <EmailShareButton url={url} subject={template.name} body={title} aria-label="Share by email"><EmailIcon size={42} round /></EmailShareButton>
-      </ShareOption>
-    </div>
-  );
-}
-
-function ShareOption({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[11px] font-medium text-black/58">
-      {children}
-      <span>{label}</span>
-    </div>
-  );
-}
-
 export function BottomNav({ active, onChange, nowPlaying }: { active: Tab; onChange: (tab: Tab) => void; nowPlaying?: { story: Story; progress: number; playing: boolean; onOpen: () => void; onTogglePlaying: () => void } }) {
   const dark = active === "stories";
   const items: { tab: Tab; label: string; icon: NavIconName }[] = [
-    { tab: "templates", label: "Templates", icon: "templates" },
-    { tab: "browse", label: "Category", icon: "browse" },
+    { tab: "templates", label: "Home", icon: "templates" },
+    { tab: "browse", label: "Categories", icon: "browse" },
     { tab: "search", label: "Search", icon: "search" },
     // { tab: "products", label: "Products", icon: "products" },
     { tab: "profile", label: "Profile", icon: "profile" },
   ];
 
   return (
-        <nav className="mobile-nav" aria-label="Main navigation">
+    <nav className="mobile-nav" aria-label="Main navigation">
       <div className="mx-auto flex w-auto items-center justify-center gap-2">
         {items.map((item) => {
           const isNowPlaying = item.tab === "stories" && nowPlaying && active === "stories";
@@ -2723,7 +2745,7 @@ export function BottomNav({ active, onChange, nowPlaying }: { active: Tab; onCha
           }
 
           return (
-            <Link
+            <Link prefetch={false}
               key={item.tab}
               href={tabRoute(item.tab)}
               // A real link (long-press, open in new tab, prefetch); normal taps go through the app's tab switch.
@@ -2821,24 +2843,42 @@ function StoryThumbnailIcon({ story, progress, playing, dark, onTogglePlaying }:
   );
 }
 
-function ProfileScreen({ templates, interactions, subscribed = false, canAddTemplates = false, isAdmin = false, activeTab, onTabChange, parentName = "", subscription = null, profileKids = [] }: { templates: Template[]; interactions: TemplateInteractions; subscribed?: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+function ProfileScreen({ interactions, subscribed = false, canAddTemplates = false, isAdmin = false, onTabChange, parentName = "", subscription = null, profileKids = [] }: { interactions: TemplateInteractions; subscribed?: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>();
-  const savedTemplates = templates.filter((template) => interactions.saved.has(template.id));
-  const likedTemplates = templates.filter((template) => interactions.liked.has(template.id));
+  // Collection covers: just the first three pictures of each, read straight from the database.
+  const previewIds = useMemo(() => [...new Set(interactions.collections.flatMap((collection) => collection.templateIds.slice(0, 3)))], [interactions.collections]);
+  const [previewImages, setPreviewImages] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!previewIds.length) return;
+    let active = true;
+    void loadSupabase().then(async (supabase) => {
+      const { data }: { data: Array<{ id: string; thumbnail_path: string | null }> | null } = await supabase.from("templates").select("id, thumbnail_path").in("id", previewIds.slice(0, 100));
+      if (!active) return;
+      setPreviewImages(Object.fromEntries((data ?? []).flatMap(({ id, thumbnail_path: path }) => (path
+        ? [[id, path.startsWith("/lvo-files/") ? `/api/dropbox/content?path=${encodeURIComponent(path)}` : supabase.storage.from("template-media").getPublicUrl(path).data.publicUrl]]
+        : []))));
+    });
+    return () => { active = false; };
+  }, [previewIds]);
   const collectionCount = interactions.collections.filter((collection) => collection.templateIds.length > 0).length;
 
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    void supabase.auth.getUser().then((result: { data: { user: User | null } }) => {
-      if (result.data.user) setUser(result.data.user);
-      else router.replace("/login");
+    let active = true;
+    let stop: (() => void) | undefined;
+    void loadSupabase().then((supabase) => {
+      if (!active) return;
+      // Reports the current session straight away, then any change.
+      const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
+        if (nextSession?.user) setUser(nextSession.user);
+        else router.replace("/login");
+      });
+      stop = () => listener.subscription.unsubscribe();
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
-      if (nextSession?.user) setUser(nextSession.user);
-      else router.replace("/login");
-    });
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      active = false;
+      stop?.();
+    };
   }, [router]);
 
   if (!user) return <section className="h-full bg-white" aria-label="Loading profile" />;
@@ -2870,7 +2910,7 @@ function ProfileScreen({ templates, interactions, subscribed = false, canAddTemp
         : "bg-emerald-100 text-emerald-700";
 
   const signOut = async () => {
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     await supabase.auth.signOut();
     router.replace("/login");
     router.refresh();
@@ -2878,8 +2918,11 @@ function ProfileScreen({ templates, interactions, subscribed = false, canAddTemp
 
   return (
     <section className="flex h-full w-full flex-col bg-white text-black">
-      <TemplateTopBar canAddTemplates={canAddTemplates} subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={onTabChange} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-2">
+      {/* No top bar here. Desktop has no bottom bar either, so it gets a way back home. */}
+      <div className="hidden shrink-0 px-5 pt-3 min-[1033px]:block">
+        <button type="button" aria-label="Back to home" onClick={() => (onTabChange ? onTabChange("templates") : router.push("/"))} className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f2f2f2] transition hover:bg-[#e9e9e9] active:scale-95"><ArrowLeft className="h-5 w-5" /></button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-[calc(8px+env(safe-area-inset-top))]">
       <div className="mx-auto mt-4 w-full max-w-none whitespace-nowrap min-[1033px]:max-w-3xl">
       <div className="flex items-center gap-4">
         <div className="relative shrink-0">
@@ -2917,6 +2960,28 @@ function ProfileScreen({ templates, interactions, subscribed = false, canAddTemp
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}
+        {canAddTemplates ? (
+          <button type="button" onClick={() => router.push("/templates/categories")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Shapes className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage categories</span><span className="mt-1 block truncate text-xs text-black/45">Add, rename and order categories</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+          </button>
+        ) : null}
+        {SEARCH_ALERTS_ENABLED ? <SearchAlerts /> : null}
+        {isAdmin ? (
+          <button type="button" onClick={() => router.push("/templates/search-insights")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Search className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">What people search</span><span className="mt-1 block truncate text-xs text-black/45">Popular and missing searches</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+          </button>
+        ) : null}
+        {isAdmin ? (
+          <button type="button" onClick={() => router.push("/templates/redirects")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><ArrowLeftRight className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Redirects</span><span className="mt-1 block truncate text-xs text-black/45">Old links that point to new ones</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+          </button>
+        ) : null}
         {isAdmin ? (
           <button type="button" onClick={() => router.push("/templates/affiliate-products")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Share2 className="h-5 w-5" /></span>
@@ -2936,27 +3001,24 @@ function ProfileScreen({ templates, interactions, subscribed = false, canAddTemp
           <button type="button" onClick={() => router.push("/liked")} className="flex h-10 w-32 items-center justify-start gap-1.5 border-b-2 border-transparent px-1 text-left text-sm font-medium text-black/40 transition active:text-black">
             <Heart className="h-4 w-4" strokeWidth={2} />
             <span>Liked</span>
-            <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-black/[0.06] px-1.5 text-[10px] tabular-nums text-black/40">{likedTemplates.length}</span>
+            <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-black/[0.06] px-1.5 text-[10px] tabular-nums text-black/40">{interactions.liked.size}</span>
           </button>
         </div>
 
-        {savedTemplates.length ? (
+        {interactions.saved.size ? (
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {interactions.collections.filter((collection) => collection.templateIds.length > 0).map((collection) => {
-              const previews = collection.templateIds.flatMap((id) => {
-                const template = templates.find((item) => item.id === id);
-                return template ? [template] : [];
-              }).slice(0, 3);
+              const previews = collection.templateIds.slice(0, 3);
               return (
                 <button key={collection.id} type="button" onClick={() => router.push(`/collections/${collection.id}`)} className="block min-w-0 rounded-2xl bg-[#f2f2f2] px-3 pb-3 pt-2 text-left transition active:scale-[0.98]">
                   <span className="relative block h-28 w-full" aria-hidden="true">
-                    {previews.map((template, index) => (
+                    {previews.map((id, index) => (
                       <span
-                        key={template.id}
+                        key={id}
                         className="absolute top-1 aspect-[9/16] w-14 overflow-hidden rounded-lg border-2 border-[#f2f2f2] bg-white"
                         style={{ left: (previews.length - 1 - index) * 16, zIndex: index + 1, transform: `rotate(${(index - (previews.length - 1) / 2) * 5}deg)` }}
                       >
-                        {template.thumbnailUrl ?? template.galleryImages[0] ? <Image src={(template.thumbnailUrl ?? template.galleryImages[0])!} alt="" fill sizes="56px" className="object-cover" /> : template.videoSrc ? <video src={template.videoSrc} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <span className="block h-full w-full bg-[#e8e6e1]" />}
+                        {previewImages[id] ? <Image src={previewImages[id]} alt="" fill sizes="56px" className="object-cover" /> : null}
                       </span>
                     ))}
                   </span>
@@ -2972,7 +3034,7 @@ function ProfileScreen({ templates, interactions, subscribed = false, canAddTemp
             })}
           </div>
         ) : null}
-        {savedTemplates.length === 0 ? (
+        {interactions.saved.size === 0 ? (
           <div className="mt-4 flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-9 text-center">
             <Bookmark className="h-6 w-6 text-black/30" />
             <p className="mt-3 text-sm font-medium text-black/55">No saved templates yet</p>
@@ -2990,105 +3052,7 @@ function ProfileScreen({ templates, interactions, subscribed = false, canAddTemp
   );
 }
 
-function TemplateGallery({ template, onClose }: { template: Template; onClose: () => void }) {
-  const galleryImages = template.galleryImages;
-  const [activeImage, setActiveImage] = useState(0);
-  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
-  const multiple = galleryImages.length > 1;
-
-  useEffect(() => {
-    if (!carouselApi) return;
-    const updateActiveImage = () => setActiveImage(carouselApi.selectedScrollSnap());
-    carouselApi.on("select", updateActiveImage);
-    carouselApi.on("reInit", updateActiveImage);
-    return () => {
-      carouselApi.off("select", updateActiveImage);
-      carouselApi.off("reInit", updateActiveImage);
-    };
-  }, [carouselApi]);
-
-  useEffect(() => {
-    const html = document.documentElement;
-    const body = document.body;
-    const previousHtmlBackground = html.style.backgroundColor;
-    const previousBodyBackground = body.style.backgroundColor;
-    const previousBodyOverscroll = body.style.overscrollBehavior;
-
-    html.style.backgroundColor = "#000000";
-    body.style.backgroundColor = "#000000";
-    body.style.overscrollBehavior = "none";
-
-    return () => {
-      html.style.backgroundColor = previousHtmlBackground;
-      body.style.backgroundColor = previousBodyBackground;
-      body.style.overscrollBehavior = previousBodyOverscroll;
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      else if (event.key === "ArrowLeft") carouselApi?.scrollPrev();
-      else if (event.key === "ArrowRight") carouselApi?.scrollNext();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [carouselApi, onClose]);
-
-  const closeOnBackdrop = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) onClose();
-  };
-
-  return (
-    <div role="dialog" aria-modal="true" aria-label={`${template.name} gallery`} className="fixed inset-0 z-[2000] flex flex-col bg-black">
-      <div className="flex shrink-0 items-center justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))]">
-        <span aria-live="polite" className="flex h-9 min-w-12 items-center justify-center rounded-full bg-white/10 px-3 text-center text-xs font-semibold tabular-nums text-white backdrop-blur-md">
-          {activeImage + 1}/{galleryImages.length}
-        </span>
-        <button type="button" aria-label="Close gallery" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition active:scale-90"><X className="h-5 w-5" /></button>
-      </div>
-
-      <div onClick={closeOnBackdrop} className="relative mx-auto flex min-h-0 w-full max-w-3xl flex-1 items-center px-3 py-2">
-        <Carousel opts={{ align: "start", loop: multiple }} setApi={setCarouselApi} className="w-full">
-          <CarouselContent>
-            {galleryImages.map((imageSrc, index) => (
-              <CarouselItem key={`${imageSrc}-${index}`}>
-                <div className="relative h-[58dvh] w-full sm:h-[68dvh]">
-                  <Image src={imageSrc} alt={template.galleryAltText[index] || `${template.name} image ${index + 1}`} fill sizes="(min-width: 640px) 768px, 100vw" className="object-contain" priority={index === 0} />
-                </div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          {multiple ? (
-            <>
-              <CarouselPrevious className="absolute left-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition active:scale-90 disabled:opacity-30 sm:flex" />
-              <CarouselNext className="absolute right-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition active:scale-90 disabled:opacity-30 sm:flex" />
-            </>
-          ) : null}
-        </Carousel>
-      </div>
-
-      {multiple ? (
-        <div className="flex shrink-0 justify-center gap-2 overflow-x-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {galleryImages.map((imageSrc, index) => (
-            <button
-              key={`${imageSrc}-thumb-${index}`}
-              type="button"
-              aria-label={`Go to image ${index + 1}`}
-              aria-current={index === activeImage}
-              onClick={() => carouselApi?.scrollTo(index)}
-              className={`relative h-13 w-13 shrink-0 overflow-hidden rounded-lg transition ${index === activeImage ? "opacity-100 ring-2 ring-white" : "opacity-45 active:opacity-75"}`}
-            >
-              <Image src={imageSrc} alt="" fill sizes="52px" className="object-cover" />
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function DetailVideoPlayer({ template, active, mobileOverlay }: { template: Template; active: boolean; mobileOverlay?: ReactNode }) {
+function DetailVideoPlayer({ template, active }: { template: Template; active: boolean }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const youtubeContainerRef = useRef<HTMLDivElement | null>(null);
   const speedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -3100,6 +3064,7 @@ function DetailVideoPlayer({ template, active, mobileOverlay }: { template: Temp
   const [youtubeCurrentTime, setYoutubeCurrentTime] = useState(0);
   const [muted, setMuted] = useState(false);
   const [speeding, setSpeeding] = useState(false);
+  const [scrubbing, setScrubbing] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<number | null>(null);
   const videoSrc = template.videoSrc;
   const videoEmbedUrl = template.videoEmbedUrl;
@@ -3188,6 +3153,8 @@ function DetailVideoPlayer({ template, active, mobileOverlay }: { template: Temp
     else if (videoRef.current) videoRef.current.playbackRate = 1;
     setSpeeding(false);
   };
+
+  const seekPercent = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   const togglePlayback = () => {
     if (!hasMedia) return;
@@ -3314,51 +3281,56 @@ function DetailVideoPlayer({ template, active, mobileOverlay }: { template: Temp
           <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-black/55 text-white backdrop-blur"><Play className="ml-1 h-7 w-7" fill="currentColor" /></span>
         </div>
       ) : null}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent px-4 pb-4 pt-16">
-        {mobileOverlay ? <div className={`pointer-events-auto min-[900px]:hidden ${hasMedia ? "mb-2" : ""}`}>{mobileOverlay}</div> : null}
-        {hasMedia ? <div className="pointer-events-auto flex items-center gap-2 text-[10px] text-white/70">
-          <span className="shrink-0 tabular-nums">{formatTime(currentTime)}</span>
-          <input
-            type="range"
-            aria-label={`Seek ${template.name}`}
-            min={0}
-            max={duration || 0}
-            step="0.01"
-            value={Math.min(currentTime, duration || 0)}
-            onChange={(event) => {
-              const nextTime = Number(event.target.value);
-              if (embed) {
-                youtube.seekTo(nextTime);
-                setYoutubeCurrentTime(nextTime);
-              } else if (videoRef.current) {
-                videoRef.current.currentTime = nextTime;
-                setVideoCurrentTime(nextTime);
-              }
-            }}
-            className="detail-video-seek min-w-0 flex-1"
-            style={{ backgroundImage: `linear-gradient(to right, white ${duration > 0 ? Math.min(100, Math.max(0, currentTime / duration * 100)) : 0}%, rgb(255 255 255 / 25%) 0)` }}
-          />
-          <span className="shrink-0 text-right tabular-nums">{formatTime(duration)}</span>
+      {hasMedia ? (
+        <>
           <button
             type="button"
             aria-label={muted ? "Unmute video" : "Mute video"}
             onClick={() => setMuted((current) => !current)}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center ${muted ? "text-white/50" : "text-white"}`}
+            className="absolute bottom-4 right-3 z-10 flex h-14 w-14 touch-manipulation items-center justify-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition active:scale-95 hover:bg-black/30 min-[900px]:right-4"
           >
-            {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            {muted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
           </button>
-        </div> : null}
-      </div>
+          {scrubbing ? (
+            <p aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-8 z-10 text-center text-lg font-semibold tabular-nums text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
+              {formatTime(currentTime)}<span className="text-white/65"> / {formatTime(duration)}</span>
+            </p>
+          ) : null}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent" />
+          {/* A thin line on the bottom edge that thickens while dragging. The touch area is 40px tall, so it is easy to grab. */}
+          <div className="absolute inset-x-0 bottom-0 z-[9] h-10">
+            <input
+              type="range"
+              aria-label={`Seek ${template.name}`}
+              aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+              min={0}
+              max={duration || 0}
+              step="0.01"
+              value={Math.min(currentTime, duration || 0)}
+              onChange={(event) => {
+                const nextTime = Number(event.target.value);
+                if (embed) {
+                  youtube.seekTo(nextTime);
+                  setYoutubeCurrentTime(nextTime);
+                } else if (videoRef.current) {
+                  videoRef.current.currentTime = nextTime;
+                  setVideoCurrentTime(nextTime);
+                }
+              }}
+              // pan-y: sideways drags seek, while vertical swipes still scroll the page.
+              onPointerDown={() => setScrubbing(true)}
+              onPointerUp={() => setScrubbing(false)}
+              onPointerCancel={() => setScrubbing(false)}
+              className="peer absolute inset-0 m-0 h-full w-full cursor-pointer touch-pan-y opacity-0"
+            />
+            <div className={`pointer-events-none absolute inset-x-0 bottom-0 bg-white/35 transition-[height] duration-150 peer-focus-visible:h-2 ${scrubbing ? "h-2" : "h-1 peer-hover:h-1.5"}`}>
+              <div className="h-full bg-white" style={{ width: `${seekPercent}%` }} />
+            </div>
+          </div>
+        </>
+      ) : null}
     </div>
   );
-}
-
-function formatVideoDuration(totalSeconds: number) {
-  const seconds = Math.round(totalSeconds);
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const rest = String(seconds % 60).padStart(2, "0");
-  return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
 }
 
 function subscribeToHoverCapability(onChange: () => void) {
@@ -3371,7 +3343,8 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const youtubeContainerRef = useRef<HTMLDivElement | null>(null);
-  const [shouldLoad, setShouldLoad] = useState(eager);
+  // Cards are images. A player is only loaded once one is wanted, and dropped when it no longer is.
+  const [shouldLoad, setShouldLoad] = useState(false);
   // The feed fills its CSS columns top to bottom, so the cards across the top of the screen aren't simply
   // the first few in the list. Each card checks whether it's on screen when it first appears, and only
   // those load eagerly (they're often the Largest Contentful Paint); the rest stay lazy.
@@ -3387,13 +3360,11 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
   const videoEmbedUrl = template.videoEmbedUrl;
   const embed = useMemo(() => (videoEmbedUrl ? parseVideoEmbedUrl(videoEmbedUrl) : null), [videoEmbedUrl]);
   const hasVideo = Boolean(embed) || Boolean(videoSrc);
-  const { play: youtubePlay, pause: youtubePause, ready: youtubeReady, playing: youtubeStarted, duration: youtubeDuration } = useEmbedPlayer(youtubeContainerRef, shouldLoad ? embed : null, true, true);
+  const { play: youtubePlay, pause: youtubePause, ready: youtubeReady, playing: youtubeStarted } = useEmbedPlayer(youtubeContainerRef, shouldLoad ? embed : null, true, true);
   const intersectingRef = useRef(false);
-  const embedThumbnail = useEmbedThumbnail(embed, shouldLoad && !(template.thumbnailUrl ?? template.galleryImages[0]));
   const [inView, setInView] = useState(false);
-  const [videoDuration, setVideoDuration] = useState(0);
+  const embedThumbnail = useEmbedThumbnail(embed, inView && !(template.thumbnailUrl ?? template.galleryImages[0]));
   const [playingVideoSrc, setPlayingVideoSrc] = useState<string | null>(null);
-  const durationSeconds = embed ? youtubeDuration : videoDuration;
   const canHover = useSyncExternalStore(subscribeToHoverCapability, () => window.matchMedia("(hover: hover)").matches, () => true);
 
   useEffect(() => {
@@ -3403,26 +3374,59 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
     const observer = new IntersectionObserver(([entry]) => {
       intersectingRef.current = entry.isIntersecting;
       setInView(entry.isIntersecting);
-      if (entry.isIntersecting) setShouldLoad(true);
-      if (embed) return;
-      if (entry.isIntersecting) videoRef.current?.play().catch(() => undefined);
-      else videoRef.current?.pause();
-    // Vimeo mounts a full player iframe per card, so only start it once the card is really on screen;
-    // YouTube and direct video keep the 240px prefetch margin so they start a little early.
-    }, { rootMargin: embed?.provider === "vimeo" ? "0px" : "240px 0px", threshold: 0.01 });
-
+    }, { threshold: 0.01 });
     observer.observe(target);
     return () => observer.disconnect();
-  }, [embed, hasVideo]);
+  }, [hasVideo]);
 
-  // YouTube previews play only while hovered on devices that can hover; touch
-  // devices have no hover, so they keep playing while the card is in view.
-  const youtubeShouldPlay = canHover ? hovered && inView : inView;
+  // With a mouse, a video loads for the card being hovered. On touch screens it loads for cards that have settled
+  // on screen, two at most (see player-slots), and not at all if the visitor asked to save data.
+  const wanted = hasVideo && inView && (!canHover || hovered);
+  const [slot] = useState<PlayerSlot>(() => ({ grant: () => setShouldLoad(true), revoke: () => setShouldLoad(false) }));
   useEffect(() => {
-    if (!embed || !youtubeReady) return;
-    if (youtubeShouldPlay) youtubePlay();
-    else youtubePause();
-  }, [embed, youtubeReady, youtubeShouldPlay, youtubePlay, youtubePause]);
+    if (!wanted) return;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!canHover && (saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    // Just long enough that moving the mouse across the page doesn't start every card it crosses.
+    const timer = setTimeout(() => requestPlayer(slot, canHover), canHover ? 60 : 900);
+    return () => clearTimeout(timer);
+  }, [wanted, canHover, slot]);
+  // Given up once the card leaves the screen (or the page).
+  useEffect(() => {
+    if (!inView) return;
+    return () => releasePlayer(slot);
+  }, [inView, slot]);
+
+  const isVimeo = embed?.provider === "vimeo";
+  useEffect(() => {
+    if (!isVimeo || !inView || !canHover) return;
+    const timer = setTimeout(warmUpVimeo, 1200);
+    return () => clearTimeout(timer);
+  }, [isVimeo, inView, canHover]);
+
+  useEffect(() => {
+    if (embed) {
+      if (!youtubeReady) return;
+      if (wanted) youtubePlay();
+      else youtubePause();
+    } else if (wanted) videoRef.current?.play().catch(() => undefined);
+    else videoRef.current?.pause();
+  }, [embed, youtubeReady, wanted, shouldLoad, youtubePlay, youtubePause]);
+
+  const showingVideo = wanted && (embed ? youtubeStarted : shouldLoad && playingVideoSrc === videoSrc);
+  // Touch cards load quietly; with a mouse someone is waiting, so it shows that something is happening.
+  // It stops after 8 seconds, so a video that can't load doesn't look as if it's about to.
+  const waiting = canHover && wanted && !showingVideo;
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setGaveUp(true), 8000);
+    return () => {
+      clearTimeout(timer);
+      setGaveUp(false);
+    };
+  }, [waiting]);
+  const showSpinner = waiting && !gaveUp;
 
   const previewImage = template.thumbnailUrl ?? template.galleryImages[0];
 
@@ -3460,7 +3464,8 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
             style={{
               // YouTube fits inside its iframe; widen landscape embeds to crop them to the portrait card.
               width: embed.provider === "youtube" ? `${Math.max(1, embedFallbackRatio(embed) / (9 / 16)) * 100}%` : "100%",
-              opacity: youtubeStarted && youtubeShouldPlay ? 1 : 0,
+              opacity: showingVideo ? 1 : 0,
+              transition: "opacity 200ms ease",
             }}
           />
         </>
@@ -3468,22 +3473,23 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
         <video
           ref={videoRef}
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ opacity: playingVideoSrc === videoSrc ? 1 : 0 }}
+          style={{ opacity: showingVideo ? 1 : 0 }}
           src={shouldLoad ? videoSrc : undefined}
           muted
           loop
           playsInline
-          preload={eager ? "auto" : "metadata"}
+          preload="metadata"
           disablePictureInPicture
           onPlaying={() => setPlayingVideoSrc(videoSrc ?? null)}
           onError={() => setPlayingVideoSrc(null)}
           onCanPlay={(event) => { if (intersectingRef.current) event.currentTarget.play().catch(() => undefined); }}
-          onLoadedMetadata={(event) => setVideoDuration(event.currentTarget.duration || 0)}
         />
       ) : null}
-      {!hovered && Number.isFinite(durationSeconds) && durationSeconds > 0 ? (
-        <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-1 text-[10px] font-semibold tabular-nums text-white shadow-sm backdrop-blur-2xl"><Play aria-hidden="true" className="h-3 w-3 shrink-0" fill="currentColor" />{formatVideoDuration(durationSeconds)}</span>
-      ) : null}
+      {/* A plain play mark: it says "video", circles while one is on its way, and steps aside once it plays. */}
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2 left-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-opacity duration-200 ${showingVideo ? "opacity-0" : "opacity-100"}`}>
+        {showSpinner ? <span className="absolute inset-0 animate-spin rounded-full border-2 border-white/25 border-t-white" /> : null}
+        <Play className="ml-px h-2.5 w-2.5" fill="currentColor" strokeWidth={0} />
+      </span>
     </div>
   );
 }

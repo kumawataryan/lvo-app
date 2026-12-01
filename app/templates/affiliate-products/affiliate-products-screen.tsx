@@ -146,8 +146,8 @@ export function AffiliateProductsScreen({ initialProducts, subscribed }: { initi
   };
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col bg-white text-black">
-      <TemplateTopBar canAddTemplates={false} subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => router.push(tabRoute(tab))} alwaysShowNav />
+    <section className="fixed inset-0 flex flex-col bg-white text-black">
+      <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => router.push(tabRoute(tab))} alwaysShowNav />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
         <div className="mx-auto flex w-full max-w-3xl flex-col px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-2">
           <div className="flex items-center justify-between gap-3">

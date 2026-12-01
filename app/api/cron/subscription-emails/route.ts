@@ -1,5 +1,6 @@
 import { sendSubscriptionEmails } from "@/lib/email/subscription-emails";
 import { sendDueTrialEmails } from "@/lib/email/trial-emails";
+import { deleteOldSearches } from "@/lib/search/alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
       sendSubscriptionEmails({ dryRun }),
       sendDueTrialEmails({ dryRun }),
     ]);
+    if (!dryRun) await deleteOldSearches().catch((error) => console.error("Search cleanup failed", error));
     return Response.json({ subscriptions, trials });
   } catch (error) {
     console.error("Subscription email job failed", error);

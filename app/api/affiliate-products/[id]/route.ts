@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache";
+
 import { isTemplateAdmin } from "@/lib/auth/permissions";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { parseAffiliateProductInput } from "@/lib/templates/affiliate-validation";
@@ -39,6 +41,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     console.error("Unable to update affiliate product", error);
     return Response.json({ error: "Could not save this product." }, { status: 500 });
   }
+  revalidateTag("templates", { expire: 0 });
   return Response.json({ ok: true });
 }
 
@@ -53,5 +56,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     console.error("Unable to delete affiliate product", error);
     return Response.json({ error: "Could not delete this product." }, { status: 500 });
   }
+  revalidateTag("templates", { expire: 0 });
   return Response.json({ ok: true });
 }

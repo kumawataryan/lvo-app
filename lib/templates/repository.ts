@@ -2,9 +2,9 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AffiliateProductOption } from "@/lib/templates/affiliate";
-import { getTemplateBadgeMap } from "@/lib/templates/downloads";
 import type { SimilarTemplateOption } from "@/lib/templates/similar";
-import { ALL_TEMPLATE_CATEGORIES, DEFAULT_TEMPLATE_CATEGORIES, type AffiliateProductLink, type PublishedTemplate, type TemplateCategory, type TemplateDifficulty, type TemplateGender, type TemplateListFilters } from "@/lib/templates/types";
+import type { TemplateQuery } from "@/lib/templates/page-query";
+import { ALL_TEMPLATE_CATEGORIES, type AffiliateProductLink, type PublishedTemplate, type TemplateCategory, type TemplateDifficulty, type TemplateGender } from "@/lib/templates/types";
 
 type TemplateRow = {
   id: string;
@@ -27,11 +27,11 @@ type TemplateRow = {
   is_free: boolean;
   sort_order: number;
   published_at: string;
-  category?: { id: string; name: string; slug: string };
+  category?: { id: string; name: string; slug: string; parent_id?: string | null };
   category_assignments?: Array<{
     is_primary: boolean;
     sort_order: number;
-    category: { id: string; name: string; slug: string };
+    category: { id: string; name: string; slug: string; parent_id?: string | null };
   }>;
   gallery_images: Array<{ id: string; storage_path: string; alt_text: string; sort_order: number }>;
   template_supplies: Array<{
@@ -90,7 +90,7 @@ const templateSelection = `${templateFields}
   category_assignments:template_category_assignments!inner(
     is_primary,
     sort_order,
-    category:template_categories!inner(id, name, slug)
+    category:template_categories!inner(id, name, slug, parent_id)
   ),
   ${templateRelations}
 `;
@@ -104,7 +104,7 @@ const templateSelectionWithoutAge = `${templateBaseFields}
   category_assignments:template_category_assignments!inner(
     is_primary,
     sort_order,
-    category:template_categories!inner(id, name, slug)
+    category:template_categories!inner(id, name, slug, parent_id)
   ),
   ${templateRelations}
 `;
@@ -143,6 +143,9 @@ function mapTemplate(row: TemplateRow): PublishedTemplate {
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)[0]?.category ?? row.category;
 
   if (!category) throw new Error(`Template ${row.slug} has no category assignment.`);
+  const assignedCategories = row.category_assignments?.map((assignment) => assignment.category) ?? [category];
+  const categoryIds = [...new Set(assignedCategories.map((assigned) => assigned.id))];
+  const categoryRootIds = [...new Set(assignedCategories.map((assigned) => assigned.parent_id ?? assigned.id))];
   return {
     id: row.id,
     slug: row.slug,
@@ -165,7 +168,9 @@ function mapTemplate(row: TemplateRow): PublishedTemplate {
     isFeatured: row.is_featured,
     sortOrder: row.sort_order,
     publishedAt: row.published_at,
-    category,
+    category: { id: category.id, name: category.name, slug: category.slug, parentId: category.parent_id },
+    categoryIds,
+    categoryRootIds,
     galleryImages: [...row.gallery_images]
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((image) => ({ id: image.id, url: publicMediaUrl(image.storage_path)!, altText: image.alt_text, sortOrder: image.sort_order })),
@@ -183,38 +188,148 @@ function mapTemplate(row: TemplateRow): PublishedTemplate {
   };
 }
 
-export async function listRootTemplateCategories(): Promise<TemplateCategory[]> {
-  const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase
+/** Every visible category, in display order. */
+export async function listActiveCategoryRows(): Promise<TemplateCategory[]> {
+  // "*" so this also works before the heading/subtext columns are added.
+  const { data, error } = await createSupabaseServerClient()
     .from("template_categories")
-    .select("id, name, slug")
+    .select("*")
     .eq("is_active", true)
-    .in("slug", DEFAULT_TEMPLATE_CATEGORIES.map((category) => category.slug))
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
-
   if (error) throw new Error(`Unable to load template categories: ${error.message}`);
-  const categoriesBySlug = new Map((data ?? []).map((category) => [category.slug, category]));
-
-  return DEFAULT_TEMPLATE_CATEGORIES.map((fallback) => {
-    const category = categoriesBySlug.get(fallback.slug);
-    return category ? { ...fallback, id: category.id, name: category.name } : fallback;
-  });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    icon: ALL_TEMPLATE_CATEGORIES.find((category) => category.slug === row.slug)?.icon,
+    parentId: row.parent_id,
+    heading: row.heading ?? null,
+    subtext: row.subtext ?? null,
+  }));
 }
 
-export async function getTemplateCategoryBySlug(slug: string): Promise<TemplateCategory | null> {
-  const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("template_categories")
-    .select("id, name, slug")
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle();
+// Only what a card shows. Joining everything else would make lists several times heavier.
+const cardSelection = `
+  id, slug, title, duration_minutes, difficulty, download_count, video_path, video_embed_url, thumbnail_path, printable_path,
+  is_featured, is_free, sort_order, published_at, minimum_age, maximum_age, gender,
+  gallery_images:template_gallery_images(id, storage_path, alt_text, sort_order),
+  category_assignments:template_category_assignments!inner(is_primary, sort_order, category:template_categories!inner(id, name, slug, parent_id))
+`;
+// A second, separate join to filter by, so the filter doesn't hide a template's other categories.
+const categoryFilterJoin = ", in_category:template_category_assignments!inner(category_id)";
 
-  if (error) throw new Error(`Unable to load template category: ${error.message}`);
-  if (!data) return null;
-  const fallback = ALL_TEMPLATE_CATEGORIES.find((category) => category.slug === data.slug);
-  return { id: data.id, name: data.name, slug: data.slug, icon: fallback?.icon };
+function mapCard(row: Partial<TemplateRow>): PublishedTemplate {
+  return mapTemplate({ short_description: "", template_supplies: [], ...row } as TemplateRow);
+}
+
+type CardQueryOptions = {
+  offset: number;
+  limit: number;
+  categoryIds?: string[];
+  /** For the popular sort: badge by template id. Badged templates come first, then the rest by downloads. */
+  popularIds?: Map<string, string>;
+};
+
+/** One page of published cards, with the total number that match. */
+export async function queryCards(query: TemplateQuery, { offset, limit, categoryIds, popularIds }: CardQueryOptions) {
+  const supabase = createSupabaseServerClient();
+  const now = new Date().toISOString();
+  const build = () => {
+    let request = supabase
+      .from("templates")
+      .select(cardSelection + (categoryIds ? categoryFilterJoin : ""), { count: "exact" })
+      .eq("status", "published")
+      .lte("published_at", now);
+    if (categoryIds) request = request.in("in_category.category_id", categoryIds);
+    if (query.free) request = request.eq("is_free", true);
+    if (query.difficulty) request = request.eq("difficulty", query.difficulty);
+    // Templates without an age or gender suit everyone, so they stay in every result.
+    if (query.gender) request = request.or(`gender.is.null,gender.eq.${query.gender}`);
+    if (query.ageMax !== undefined) request = request.or(`minimum_age.is.null,minimum_age.lte.${query.ageMax}`);
+    if (query.ageMin !== undefined) request = request.or(`maximum_age.is.null,maximum_age.gte.${query.ageMin}`);
+    return request;
+  };
+  const rowsOf = (data: unknown) => (data as Partial<TemplateRow>[]).map(mapCard);
+  // Asking for a page past the end is an empty page, not an error.
+  const check = (error: { code?: string; message: string } | null) => { if (error && error.code !== "PGRST103") throw new Error(`Unable to load templates: ${error.message}`); };
+
+  const badged = [...(popularIds?.keys() ?? [])];
+  let first: PublishedTemplate[] = [];
+  if (badged.length) {
+    const { data, error } = await build().in("id", badged);
+    check(error);
+    const rank = (id: string) => (popularIds!.get(id) === "Top 10 this week" ? 0 : 1);
+    first = rowsOf(data ?? []).sort((a, b) => rank(a.id) - rank(b.id) || (b.downloadCount ?? 0) - (a.downloadCount ?? 0));
+  }
+
+  let rest = build();
+  if (badged.length) rest = rest.not("id", "in", `(${badged.join(",")})`);
+  if (query.sort === "popular") rest = rest.order("download_count", { ascending: false, nullsFirst: false });
+  if (query.sort === "new") rest = rest.order("published_at", { ascending: false });
+  const head = first.slice(offset, offset + limit);
+  const restOffset = Math.max(0, offset - first.length);
+  const restLimit = Math.max(1, limit - head.length);
+  const { data, error, count } = await rest
+    .order("sort_order", { ascending: true })
+    .order("published_at", { ascending: false })
+    .order("id", { ascending: true })
+    .range(restOffset, restOffset + restLimit - 1);
+  check(error);
+  return { templates: [...head, ...rowsOf(data ?? [])].slice(0, limit), total: first.length + (count ?? 0) };
+}
+
+/** Published templates in any of these categories, each counted once. */
+export async function countPublishedInCategories(categoryIds: string[]) {
+  const { count, error } = await createSupabaseServerClient()
+    .from("templates")
+    .select("id, in_category:template_category_assignments!inner(category_id)", { count: "exact", head: true })
+    .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
+    .in("in_category.category_id", categoryIds);
+  if (error) throw new Error(`Unable to count templates: ${error.message}`);
+  return count ?? 0;
+}
+
+/** Cards in feed order. Asked for in chunks, because ids travel in the request address. */
+export async function listCardsByIds(ids: string[]): Promise<PublishedTemplate[]> {
+  const unique = [...new Set(ids)];
+  const chunks = Array.from({ length: Math.ceil(unique.length / 100) }, (_, index) => unique.slice(index * 100, index * 100 + 100));
+  const supabase = createSupabaseServerClient();
+  const results = await Promise.all(chunks.map(async (chunk) => {
+    const { data, error } = await supabase.from("templates").select(cardSelection).in("id", chunk).eq("status", "published").lte("published_at", new Date().toISOString());
+    if (error) throw new Error(`Unable to load templates: ${error.message}`);
+    return (data as unknown as Partial<TemplateRow>[]).map(mapCard);
+  }));
+  return results.flat().sort((a, b) => a.sortOrder - b.sortOrder || b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id));
+}
+
+/** The newest templates in a category with what ranking needs. Capped, so it costs the same at any size. */
+export async function listRelatedCandidates(categoryId: string): Promise<PublishedTemplate[]> {
+  const { data, error } = await createSupabaseServerClient()
+    .from("templates")
+    .select(`${cardSelection}${categoryFilterJoin}, template_supplies(quantity, notes, sort_order, supply:supplies(id, name, icon)), tag_assignments:template_tag_assignments(tag:template_tags(id, name, slug))`)
+    .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
+    .eq("in_category.category_id", categoryId)
+    .order("sort_order", { ascending: true })
+    .order("published_at", { ascending: false })
+    .limit(80);
+  if (error) throw new Error(`Unable to load related templates: ${error.message}`);
+  return (data as unknown as Partial<TemplateRow>[]).map(mapCard);
+}
+
+export async function getPublishedSlugById(id: string): Promise<string | null> {
+  const { data, error } = await createSupabaseServerClient().from("templates").select("slug").eq("id", id).eq("status", "published").lte("published_at", new Date().toISOString()).maybeSingle();
+  if (error) throw new Error(`Unable to load template: ${error.message}`);
+  return data?.slug ?? null;
+}
+
+/** Template ids matching a search, best match first. */
+export async function searchPublishedTemplateIds(query: string, limit: number): Promise<string[]> {
+  const { data, error } = await createSupabaseServerClient().rpc("search_published_templates", { search_query: query, result_limit: limit, category_slug: null, featured_only: null });
+  if (error) throw new Error(`Unable to search templates: ${error.message}`);
+  return (data ?? []).map((match: { template_id: string }) => match.template_id);
 }
 
 export async function getTemplateTagBySlug(slug: string): Promise<TemplateTag | null> {
@@ -246,93 +361,6 @@ export async function listPublishedTemplatesByTag(tagSlug: string, options: { of
 }
 
 export type TemplateCategoryTrail = { category: TemplateCategory; parent: TemplateCategory | null };
-
-/** A category plus its parent (if any), with icons, for showing where a template lives. */
-export async function getTemplateCategoryTrail(categoryId: string): Promise<TemplateCategoryTrail | null> {
-  const supabase = createSupabaseServerClient();
-  const columns = "id, name, slug, icon, parent_id";
-  const toCategory = (row: { id: string; name: string; slug: string; icon: string | null; parent_id: string | null }): TemplateCategory => ({
-    id: row.id,
-    name: row.name,
-    slug: row.slug,
-    icon: row.icon ?? undefined,
-    parentId: row.parent_id,
-  });
-
-  const { data: category } = await supabase.from("template_categories").select(columns).eq("id", categoryId).maybeSingle();
-  if (!category) return null;
-  if (!category.parent_id) return { category: toCategory(category), parent: null };
-  const { data: parent } = await supabase.from("template_categories").select(columns).eq("id", category.parent_id).maybeSingle();
-  return { category: toCategory(category), parent: parent ? toCategory(parent) : null };
-}
-
-export async function listTemplateSubcategories(parentId: string): Promise<TemplateCategory[]> {
-  const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("template_categories")
-    .select("id, name, slug, parent_id")
-    .eq("parent_id", parentId)
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true })
-    .order("name", { ascending: true });
-
-  if (error) throw new Error(`Unable to load template subcategories: ${error.message}`);
-  return (data ?? []).map((category) => ({
-    id: category.id,
-    name: category.name,
-    slug: category.slug,
-    parentId: category.parent_id,
-  }));
-}
-
-async function listPublishedTemplatesUnbadged(filters: TemplateListFilters = {}) {
-  const supabase = createSupabaseServerClient();
-  if (filters.search) {
-    const limit = Math.min(Math.max(filters.limit ?? 50, 1), 100);
-    const { data: matches, error: searchError } = await supabase.rpc("search_published_templates", {
-      search_query: filters.search,
-      result_limit: limit,
-      category_slug: filters.category ?? null,
-      featured_only: filters.featured ?? null,
-    });
-    if (searchError) throw new Error(`Unable to search templates: ${searchError.message}`);
-    const rankedIds = (matches ?? []).map((match: { template_id: string }) => match.template_id);
-    if (!rankedIds.length) return [];
-
-    const { data, error } = await supabase
-      .from("templates")
-      .select(templateSelection)
-      .in("id", rankedIds)
-      .eq("status", "published")
-      .lte("published_at", new Date().toISOString());
-    if (error) throw new Error(`Unable to load search results: ${error.message}`);
-    const rank = new Map(rankedIds.map((id: string, index: number) => [id, index]));
-    return (data as unknown as TemplateRow[])
-      .map(mapTemplate)
-      .sort((a, b) => (rank.get(a.id) ?? rankedIds.length) - (rank.get(b.id) ?? rankedIds.length));
-  }
-
-  const execute = (selection: string, categoryPath: string) => {
-    let query = supabase
-      .from("templates")
-      .select(selection)
-      .eq("status", "published")
-      .lte("published_at", new Date().toISOString())
-      .order("sort_order", { ascending: true })
-      .order("published_at", { ascending: false });
-
-    if (filters.category) query = query.eq(categoryPath, filters.category);
-    if (filters.featured !== undefined) query = query.eq("is_featured", filters.featured);
-    return query.limit(Math.min(Math.max(filters.limit ?? 50, 1), 100));
-  };
-
-  let { data, error } = await execute(templateSelection, "category_assignments.category.slug");
-  if (error) ({ data, error } = await execute(templateSelectionWithoutAge, "category_assignments.category.slug"));
-  if (error) ({ data, error } = await execute(legacyTemplateSelection, "template_categories.slug"));
-  if (error) ({ data, error } = await execute(legacyTemplateSelectionWithoutAge, "template_categories.slug"));
-  if (error) throw new Error(`Unable to load templates: ${error.message}`);
-  return (data as unknown as TemplateRow[]).map(mapTemplate);
-}
 
 export async function getPublishedTemplateBySlug(slug: string) {
   const supabase = createSupabaseServerClient();
@@ -378,24 +406,6 @@ export async function getPublishedTemplateBySlug(slug: string) {
   return data ? mapTemplate(data as unknown as TemplateRow) : null;
 }
 
-export async function getPublishedTemplateById(id: string) {
-  const supabase = createSupabaseServerClient();
-  const execute = (selection: string) => supabase
-    .from("templates")
-    .select(selection)
-    .eq("id", id)
-    .eq("status", "published")
-    .lte("published_at", new Date().toISOString())
-    .maybeSingle();
-
-  let { data, error } = await execute(templateSelection);
-  if (error) ({ data, error } = await execute(templateSelectionWithoutAge));
-  if (error) ({ data, error } = await execute(legacyTemplateSelection));
-  if (error) ({ data, error } = await execute(legacyTemplateSelectionWithoutAge));
-  if (error) throw new Error(`Unable to load template: ${error.message}`);
-  return data ? mapTemplate(data as unknown as TemplateRow) : null;
-}
-
 // Active affiliate products that template authors can pick from.
 export async function listActiveAffiliateProducts(): Promise<AffiliateProductOption[]> {
   // (type comes from ./affiliate)
@@ -409,12 +419,23 @@ export async function listActiveAffiliateProducts(): Promise<AffiliateProductOpt
   return (data ?? []).map((row) => ({ id: row.id, name: row.name, shortName: row.short_name, imageUrl: affiliateImageUrl(row.image_path) }));
 }
 
-// Published template lists, each with its "Top 10 this week" / "Popular this month" badge when it has one.
-export async function listPublishedTemplates(filters: TemplateListFilters = {}) {
-  const templates = await listPublishedTemplatesUnbadged(filters);
-  if (!templates.length) return templates;
-  const badges = await getTemplateBadgeMap().catch(() => new Map<string, string>());
-  return templates.map((template) => ({ ...template, badge: badges.get(template.id) ?? null }));
-}
-
 // Published templates an author can pick as similar to another template.
+
+/**
+ * The current slug for an old template or category link, or null if there is no redirect (or the
+ * target is no longer public). Before the slug_redirects migration is applied this simply returns null.
+ */
+export async function resolveSlugRedirect(kind: "template" | "category", oldSlug: string): Promise<string | null> {
+  const supabase = createSupabaseServerClient();
+  const [table, column] = kind === "template" ? ["templates", "template_id"] : ["template_categories", "category_id"];
+  const { data, error } = await supabase
+    .from("slug_redirects")
+    .select(`target:${table}(slug)`)
+    .eq("old_slug", oldSlug)
+    .not(column, "is", null)
+    .maybeSingle();
+  if (error || !data) return null;
+  const target = (data as unknown as { target: { slug: string } | Array<{ slug: string }> | null }).target;
+  const slug = Array.isArray(target) ? target[0]?.slug : target?.slug;
+  return slug && slug !== oldSlug ? slug : null;
+}

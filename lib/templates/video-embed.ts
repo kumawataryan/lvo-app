@@ -59,3 +59,13 @@ export function videoEmbedPreviewSrc(embed: VideoEmbed) {
   }
   return `https://www.youtube-nocookie.com/embed/${embed.id}?autoplay=1&mute=1&loop=1&playlist=${embed.id}&controls=0&rel=0&modestbranding=1&playsinline=1`;
 }
+
+/**
+ * The Vimeo player's own address. Giving the SDK a ready-made iframe skips the lookup request it otherwise makes first.
+ * With `autoplay` the video starts as soon as it can, instead of after a ready/play exchange with the page.
+ */
+export function vimeoPlayerSrc(embed: Pick<Extract<VideoEmbed, { provider: "vimeo" }>, "id" | "hash">, autoplay: boolean) {
+  const params = new URLSearchParams({ controls: "0", muted: "1", autoplay: autoplay ? "1" : "0", playsinline: "1", keyboard: "0", pip: "0", dnt: "1", title: "0", byline: "0", portrait: "0" });
+  if (embed.hash) params.set("h", embed.hash);
+  return `https://player.vimeo.com/video/${embed.id}?${params}`;
+}

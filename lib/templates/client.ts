@@ -1,11 +1,23 @@
-import type { PublishedTemplate } from "@/lib/templates/types";
+import type { PublishedTemplate, TemplatePage } from "@/lib/templates/types";
 
-export async function fetchPublishedTemplates(signal?: AbortSignal, options: { search?: string; limit?: number } = {}) {
-  const params = new URLSearchParams();
-  if (options.search) params.set("search", options.search);
-  if (options.limit) params.set("limit", String(options.limit));
-  const response = await fetch(`/api/templates${params.size ? `?${params}` : ""}`, { signal });
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal });
   if (!response.ok) throw new Error("Unable to load templates.");
-  const payload = await response.json() as { data: PublishedTemplate[] };
-  return payload.data;
+  return response.json() as Promise<T>;
+}
+
+/** `query` comes from templateQueryString(). */
+export function fetchTemplatePage(query: string, offset: number, signal?: AbortSignal) {
+  const params = [query, offset ? `offset=${offset}` : ""].filter(Boolean).join("&");
+  return getJson<TemplatePage>(`/api/templates${params ? `?${params}` : ""}`, signal);
+}
+
+export async function searchTemplates(search: string, limit: 8 | 48, signal?: AbortSignal) {
+  // Same text for the same search, so it shares one cached response.
+  const term = search.trim().toLowerCase().replace(/\s+/g, " ");
+  return (await getJson<{ data: PublishedTemplate[] }>(`/api/templates?${new URLSearchParams({ search: term, limit: String(limit) })}`, signal)).data;
+}
+
+export async function fetchRelatedTemplates(slug: string, signal?: AbortSignal) {
+  return (await getJson<{ data: PublishedTemplate[] }>(`/api/templates/related?slug=${encodeURIComponent(slug)}`, signal)).data;
 }

@@ -7,6 +7,11 @@ export type TemplateCategory = {
   slug: string;
   icon?: string;
   parentId?: string | null;
+  /** Published templates in it, counting each once across its visible subcategories. */
+  templateCount?: number;
+  /** Category page text saved by an admin; empty falls back to category-copy.ts. */
+  heading?: string | null;
+  subtext?: string | null;
 };
 
 export const ALL_TEMPLATE_CATEGORIES: TemplateCategory[] = [
@@ -78,6 +83,10 @@ export type PublishedTemplate = {
   sortOrder: number;
   publishedAt: string;
   category: TemplateCategory;
+  /** Ids of every category the template is assigned to (main categories and subcategories). */
+  categoryIds: string[];
+  /** Main (root) category ids of every category the template is assigned to. */
+  categoryRootIds: string[];
   galleryImages: TemplateGalleryImage[];
   supplies: TemplateSupply[];
   specs: TemplateSpec[];
@@ -86,9 +95,5 @@ export type PublishedTemplate = {
   tags: string[];
 };
 
-export type TemplateListFilters = {
-  category?: string;
-  search?: string;
-  featured?: boolean;
-  limit?: number;
-};
+/** One page of cards; `nextOffset` is null on the last page. */
+export type TemplatePage = { data: PublishedTemplate[]; total: number; nextOffset: number | null };

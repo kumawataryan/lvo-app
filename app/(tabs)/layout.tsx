@@ -9,7 +9,7 @@ import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { getActivePurchase, hasActiveSubscription } from "@/lib/payments/repository";
 import { isTrialOfferEligible } from "@/lib/trials/server";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { getCachedCategories, getCachedTemplates } from "@/lib/templates/cached";
+import { getCachedCategories, getFirstPage } from "@/lib/templates/cached";
 import { DEFAULT_TEMPLATE_CATEGORIES } from "@/lib/templates/types";
 
 export default async function TabsLayout({ children }: { children: ReactNode }) {
@@ -26,8 +26,8 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
   const accessPromise = userPromise.then((user) => (user ? hasActiveSubscription(supabase, user.id).catch(() => false) : false));
   const trialPromise = userPromise.then((user) => (user ? isTrialOfferEligible(user.id).catch(() => false) : false));
   const headersPromise = headers();
-  const [initialTemplates, initialCategories, user, purchase, onboarding, hasAccess, trialOffer, headerStore] = await Promise.all([
-    getCachedTemplates(),
+  const [initialPage, initialCategories, user, purchase, onboarding, hasAccess, trialOffer, headerStore] = await Promise.all([
+    getFirstPage().catch(() => null),
     getCachedCategories(),
     userPromise,
     purchasePromise,
@@ -51,7 +51,7 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
 
   return (
     <AppShell
-      initialTemplates={initialTemplates}
+      initialPage={initialPage}
       initialCategories={initialCategories}
       canAddTemplates={canUserAddTemplates(user)}
       isAdmin={isTemplateAdmin(user)}

@@ -2,6 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function refreshAuthSession(request: NextRequest) {
+  // Signed-out visitors have no session to refresh.
+  if (!request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

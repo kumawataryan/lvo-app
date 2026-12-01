@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   images: {
     // Vercel's image CDN keeps optimized images for 31 days instead of re-fetching/re-optimizing them.
     minimumCacheTTL: 60 * 60 * 24 * 31,
+    // Each size of each image is a billed transformation, so only the sizes the layout really uses are offered.
+    deviceSizes: [384, 640, 828, 1200],
+    imageSizes: [64, 128, 256],
     localPatterns: [
       {
         pathname: "/**",

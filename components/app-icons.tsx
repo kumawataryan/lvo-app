@@ -4,7 +4,7 @@
 import type React from "react";
 import {
   Amphora, BookA, BookOpen, Box, Cake, Calculator, ClipboardList, Flame, FlaskConical, Flower, Flower2, Gem, Gift,
-  GraduationCap, Hammer, Hand, House, LayoutGrid, Mars, MessageCircle, MoonStar, Palette, PartyPopper, PawPrint, PenLine,
+  GraduationCap, Hammer, Hand, House, Mars, MessageCircle, MoonStar, Palette, PartyPopper, PawPrint, PenLine,
   Pencil, Plus, Puzzle, Recycle, Rocket, Scissors, Search, Shapes, Snowflake, Sofa,
   Sparkles, Sun, UserRound, Users, Venus, WandSparkles, type LucideIcon,
 } from "lucide-react";
@@ -22,7 +22,7 @@ function outline(Icon: LucideIcon, defaultClassName = "h-5 w-5 shrink-0") {
 
 /* Navigation */
 export const HomeIcon = outline(House, "h-5 w-5 shrink-0");
-export const CategoriesIcon = outline(LayoutGrid, "h-5 w-5 shrink-0");
+export const CategoriesIcon = outline(Shapes, "h-5 w-5 shrink-0");
 export const SearchIcon = outline(Search, "h-5 w-5 shrink-0");
 export const ProfileIcon = outline(UserRound, "h-5 w-5 shrink-0");
 export const AddIcon = outline(Plus, "h-5 w-5 shrink-0");

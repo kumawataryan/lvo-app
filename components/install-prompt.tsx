@@ -7,8 +7,6 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-const DISMISSED_KEY = "lvo-install-dismissed";
-
 // A homepage grid tile that offers to install the app. It shows nothing unless installing is possible.
 export function InstallTile() {
   const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null);
@@ -19,11 +17,6 @@ export function InstallTile() {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
 
     if (window.matchMedia("(display-mode: standalone)").matches) return;
-    try {
-      if (localStorage.getItem(DISMISSED_KEY) === "1") return;
-    } catch {
-      // Storage can be blocked; keep the tile available.
-    }
 
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
@@ -39,15 +32,6 @@ export function InstallTile() {
     }
     return () => window.removeEventListener("beforeinstallprompt", onBeforeInstall);
   }, []);
-
-  const dismiss = () => {
-    setHidden(true);
-    try {
-      localStorage.setItem(DISMISSED_KEY, "1");
-    } catch {
-      // Ignore blocked storage.
-    }
-  };
 
   const install = async () => {
     if (!deferred) return;
@@ -70,7 +54,6 @@ export function InstallTile() {
         ) : (
           <button type="button" onClick={install} className="h-10 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98]">Install Lovely.diy App</button>
         )}
-        <button type="button" onClick={dismiss} className="mt-2 w-full text-center text-xs text-black/45 transition hover:text-black">Not now</button>
       </div>
     </div>
   );

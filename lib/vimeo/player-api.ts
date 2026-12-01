@@ -16,7 +16,7 @@ export type VimeoPlayerInstance = {
 };
 
 type VimeoNamespace = {
-  Player: new (element: HTMLElement, options: Record<string, unknown>) => VimeoPlayerInstance;
+  Player: new (element: HTMLElement, options?: Record<string, unknown>) => VimeoPlayerInstance;
 };
 
 declare global {
@@ -64,4 +64,22 @@ export function loadVimeoPlayerApi(): Promise<VimeoNamespace> {
     }
   });
   return apiPromise;
+}
+
+let warmed = false;
+
+/** Opens connections and fetches the player's script ahead of time, once, so the first video starts sooner. No video is loaded. */
+export function warmUpVimeo() {
+  if (warmed) return;
+  warmed = true;
+  for (const origin of ["https://player.vimeo.com", "https://f.vimeocdn.com", "https://i.vimeocdn.com", "https://vod-adaptive-ak.vimeocdn.com"]) {
+    for (const crossOrigin of [false, true]) {
+      const link = document.createElement("link");
+      link.rel = "preconnect";
+      link.href = origin;
+      if (crossOrigin) link.crossOrigin = "anonymous";
+      document.head.appendChild(link);
+    }
+  }
+  loadVimeoPlayerApi().catch(() => { warmed = false; });
 }

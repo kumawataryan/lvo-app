@@ -8,6 +8,7 @@ import { isOnboardingCompleted } from "@/lib/onboarding/server";
 import { hasActiveSubscription } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { getCachedTemplateContent, getCachedTemplateSlugById } from "@/lib/templates/cached";
+import { resolveSlugRedirect } from "@/lib/templates/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -66,10 +67,15 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
     return { user, onboardingCompleted, subscribed };
   })();
   const [content, { user, onboardingCompleted, subscribed }] = await Promise.all([contentPromise, accountPromise]);
-  // Drafted or deleted templates are no longer published, so visitors go back to the homepage.
-  if (!content) redirect("/");
+  if (!content) {
+    // An old link from before the slug was changed moves permanently to the current one.
+    const currentSlug = await resolveSlugRedirect("template", slug);
+    if (currentSlug) permanentRedirect(`/t/${currentSlug}`);
+    // Drafted or deleted templates are no longer published, so visitors go back to the homepage.
+    redirect("/");
+  }
   if (user && !onboardingCompleted) redirect("/onboarding");
-  const { template, related, categoryTrail } = content;
+  const { template, categoryTrail } = content;
 
-  return <TemplateDetailClient subscribed={subscribed} signedIn={Boolean(user)} canAddTemplates={canUserAddTemplates(user)} initialTemplate={template} initialRelated={related} categoryTrail={categoryTrail} />;
+  return <TemplateDetailClient subscribed={subscribed} signedIn={Boolean(user)} canAddTemplates={canUserAddTemplates(user)} initialTemplate={template} categoryTrail={categoryTrail} />;
 }

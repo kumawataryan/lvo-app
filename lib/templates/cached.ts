@@ -1,80 +1,149 @@
 import "server-only";
 
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
-import { getTemplateBadge } from "./downloads";
+import { getTemplateBadgeMap } from "./downloads";
+import { PAGE_SIZE, type TemplateQuery } from "./page-query";
 import { rankSimilarTemplates } from "./similar";
-import { getPublishedTemplateById, getPublishedTemplateBySlug, getTemplateCategoryBySlug, getTemplateCategoryTrail, listPublishedTemplates, listRootTemplateCategories, listTemplateSubcategories } from "./repository";
-import { DEFAULT_TEMPLATE_CATEGORIES } from "./types";
+import {
+  countPublishedInCategories, getPublishedTemplateBySlug, getPublishedSlugById, getTemplateTagBySlug, listActiveCategoryRows, listCardsByIds,
+  listPublishedTemplatesByTag, listRelatedCandidates, queryCards, searchPublishedTemplateIds, type TemplateCategoryTrail,
+} from "./repository";
+import type { PublishedTemplate, TemplateCategory, TemplatePage } from "./types";
 
-// Public (non-user-specific) template data, shared across requests. Invalidated by revalidateTag("templates", "max") on writes.
-export const getCachedTemplates = unstable_cache(
-  async () => listPublishedTemplates().catch((error) => {
-    console.error("Failed to preload templates", error);
+// Built to stay the same cost however many templates there are: nothing here loads them all. Small, shared things
+// (categories, badges, first pages, one template) are cached on the server. Longer tails (filters, later pages,
+// searches, related) are only cached by the CDN through the API's Cache-Control, so they don't fill the data cache.
+// Writes refresh everything at once (revalidateTag("templates")). Errors are thrown, never cached as empty results.
+const options = { revalidate: 900, tags: ["templates"] };
+
+const loadCategoryRows = unstable_cache(async () => listActiveCategoryRows(), ["category-rows-v1"], options);
+const getCategoryRows = cache(() => loadCategoryRows());
+// As entries, because a Map doesn't survive the cache.
+const loadBadges = unstable_cache(async () => [...(await getTemplateBadgeMap())], ["badges-v1"], options);
+const getBadges = cache(async () => new Map(await loadBadges().catch(() => [])));
+
+const withBadges = (templates: PublishedTemplate[], badges: Map<string, string>) => templates.map((template) => ({ ...template, badge: badges.get(template.id) ?? null }));
+
+/** A category's own id plus its visible subcategories. Null when there is no such category. */
+async function categoryIdsFor(slug: string) {
+  const rows = await getCategoryRows();
+  const category = rows.find((row) => row.slug === slug);
+  return category ? [category.id, ...rows.filter((row) => row.parentId === category.id).map((row) => row.id)] : null;
+}
+
+/** One page of cards, for the API. Not stored in the data cache (the CDN keeps the response). */
+export async function listTemplatePage(query: TemplateQuery, offset: number): Promise<TemplatePage> {
+  const [categoryIds, badges] = await Promise.all([query.category ? categoryIdsFor(query.category) : undefined, getBadges()]);
+  if (categoryIds === null) return { data: [], total: 0, nextOffset: null };
+  const { templates, total } = await queryCards(query, { offset, limit: PAGE_SIZE, categoryIds, popularIds: query.sort === "popular" ? badges : undefined });
+  const next = offset + PAGE_SIZE;
+  return { data: withBadges(templates, badges), total, nextOffset: next < total ? next : null };
+}
+
+const loadFirstPage = unstable_cache(async (category: string | null) => listTemplatePage(category ? { category } : {}, 0), ["first-page-v1"], options);
+
+/** The first, unfiltered page of the home feed or a category, rendered on the server. */
+export const getFirstPage = cache((category?: string) => loadFirstPage(category ?? null));
+
+const loadCounts = unstable_cache(async () => {
+  const rows = await getCategoryRows();
+  return Promise.all(rows.map(async (row) => [row.id, await countPublishedInCategories([row.id, ...rows.filter((child) => child.parentId === row.id).map((child) => child.id)])] as const));
+}, ["category-counts-v1"], options);
+
+/** Every visible category with how many published templates it holds (each counted once). */
+export const getCategoriesWithCounts = cache(async (): Promise<TemplateCategory[]> => {
+  const [rows, counts] = await Promise.all([getCategoryRows(), loadCounts()]);
+  const countById = new Map(counts);
+  return rows.map((row) => ({ ...row, templateCount: countById.get(row.id) ?? 0 }));
+});
+
+/** Main categories that have templates, followed by their non-empty subcategories. */
+export async function getCachedCategories(): Promise<TemplateCategory[]> {
+  try {
+    const filled = (await getCategoriesWithCounts()).filter((category) => category.templateCount);
+    const roots = filled.filter((category) => !category.parentId && category.slug !== "craft-classes" && category.slug !== "stories");
+    const rootIds = new Set(roots.map((root) => root.id));
+    return [...roots, ...filled.filter((category) => category.parentId && rootIds.has(category.parentId))];
+  } catch (error) {
+    console.error("Failed to load template categories", error);
     return [];
-  }),
-  ["published-templates"],
-  { revalidate: 60, tags: ["templates"] },
-);
+  }
+}
 
-export const getCachedCategories = unstable_cache(
-  async () => listRootTemplateCategories().catch((error) => {
-    console.error("Failed to preload template categories", error);
-    return DEFAULT_TEMPLATE_CATEGORIES;
-  }),
-  ["root-categories"],
-  { revalidate: 300, tags: ["templates"] },
-);
+/** A category and its non-empty types. */
+export async function getCachedCategoryPage(slug: string) {
+  const categories = await getCategoriesWithCounts();
+  const category = categories.find((item) => item.slug === slug);
+  if (!category) return null;
+  return { category, types: categories.filter((item) => item.parentId === category.id) };
+}
 
-export const getCachedCategoryPage = unstable_cache(
-  async (slug: string) => {
-    const category = await getTemplateCategoryBySlug(slug).catch(() => null);
-    if (!category) return null;
-    const subcategories = await listTemplateSubcategories(category.id).catch(() => []);
-    const [parentTemplates, ...subcategoryResults] = await Promise.all([
-      listPublishedTemplates({ category: slug }).catch(() => []),
-      ...subcategories.map((subcategory) => listPublishedTemplates({ category: subcategory.slug }).catch(() => [])),
-    ]);
-    const subcategoryTemplates = Object.fromEntries(
-      subcategories.map((subcategory, index) => [subcategory.slug, subcategoryResults[index] ?? []]),
-    );
-    const templates = Array.from(
-      new Map([...parentTemplates, ...subcategoryResults.flat()].map((template) => [template.id, template])).values(),
-    );
-    return { category, subcategories, templates, subcategoryTemplates };
-  },
-  ["category-page"],
-  { revalidate: 60, tags: ["templates"] },
-);
+/** A category plus its main category (if any), for showing where a template lives. */
+export async function getCachedCategoryTrail(categoryId: string): Promise<TemplateCategoryTrail | null> {
+  const rows = await getCategoryRows();
+  const category = rows.find((row) => row.id === categoryId);
+  return category ? { category, parent: rows.find((row) => row.id === category.parentId) ?? null } : null;
+}
 
-const RELATED_TEMPLATE_LIMIT = 49;
+// Thrown rather than returned, so made-up addresses don't each leave an entry in the cache.
+const NOT_FOUND = "TEMPLATE_NOT_FOUND";
+const loadTemplate = unstable_cache(async (slug: string) => {
+  const template = await getPublishedTemplateBySlug(slug);
+  if (!template) throw new Error(NOT_FOUND);
+  return template;
+}, ["template-v1"], options);
 
-export const getCachedTemplateContent = unstable_cache(
-  async (slug: string) => {
-    const template = await getPublishedTemplateBySlug(slug).catch(() => null);
-    if (!template) return null;
-    const [relatedResult, categoryTrail, badge] = await Promise.all([
-      listPublishedTemplates({ category: template.category.slug, limit: RELATED_TEMPLATE_LIMIT }).catch(() => []),
-      getTemplateCategoryTrail(template.category.id).catch(() => null),
-      getTemplateBadge(template.id).catch(() => null),
-    ]);
-    // Author-picked similar templates come first (in the order chosen), then the automatic ranking for the rest.
-    const pickedIds = template.similarTemplateIds.filter((id) => id !== template.id);
-    const picked = (await Promise.all(pickedIds.map((id) => getPublishedTemplateById(id).catch(() => null)))).filter((item): item is NonNullable<typeof item> => item !== null);
-    const pickedSet = new Set(picked.map((item) => item.id));
-    const rest = rankSimilarTemplates(template, relatedResult.filter((item) => item.id !== template.id && !pickedSet.has(item.id)));
-    return { template: { ...template, badge }, related: [...picked, ...rest], categoryTrail };
-  },
-  ["template-content"],
-  { revalidate: 60, tags: ["templates"] },
-);
+/** A template for its own page. Related templates load separately, after the page is showing. */
+export const getCachedTemplateContent = cache(async (slug: string) => {
+  const [template, badges, rows] = await Promise.all([
+    loadTemplate(slug).catch((error: unknown) => {
+      if (error instanceof Error && error.message === NOT_FOUND) return null;
+      throw error;
+    }),
+    getBadges(),
+    getCategoryRows(),
+  ]);
+  if (!template) return null;
+  const category = rows.find((row) => row.id === template.category.id);
+  const categoryTrail: TemplateCategoryTrail | null = category ? { category, parent: rows.find((row) => row.id === category.parentId) ?? null } : null;
+  return { template: { ...template, badge: badges.get(template.id) ?? null }, categoryTrail };
+});
+
+const RELATED_LIMIT = 24;
+
+/** Author-picked similar templates first (in their order), then the closest matches from the same category. */
+export async function listRelatedTemplates(slug: string): Promise<PublishedTemplate[] | null> {
+  const content = await getCachedTemplateContent(slug);
+  if (!content) return null;
+  const { template } = content;
+  const pickedIds = template.similarTemplateIds.filter((id) => id !== template.id);
+  const [picked, candidates, badges] = await Promise.all([pickedIds.length ? listCardsByIds(pickedIds) : [], listRelatedCandidates(template.category.id), getBadges()]);
+  const pickedById = new Map(picked.map((item) => [item.id, item]));
+  const rest = rankSimilarTemplates(template, candidates.filter((item) => item.id !== template.id && !pickedById.has(item.id)));
+  // Tags and supplies were only needed for ranking.
+  const cards = [...pickedIds.flatMap((id) => pickedById.get(id) ?? []), ...rest].slice(0, RELATED_LIMIT).map((item) => ({ ...item, tags: [], supplies: [] }));
+  return withBadges(cards, badges);
+}
+
+/** Search results, best match first. */
+export async function searchTemplates(search: string, limit: number): Promise<PublishedTemplate[]> {
+  const [ids, badges] = await Promise.all([searchPublishedTemplateIds(search, limit), getBadges()]);
+  if (!ids.length) return [];
+  const byId = new Map((await listCardsByIds(ids)).map((template) => [template.id, template]));
+  return withBadges(ids.flatMap((id) => byId.get(id) ?? []), badges);
+}
+
+/** Cards for saved or liked templates. */
+export async function getCardsByIds(ids: string[]) {
+  return ids.length ? withBadges(await listCardsByIds(ids), await getBadges()) : [];
+}
+
+export const getCachedTag = unstable_cache(async (slug: string) => getTemplateTagBySlug(slug), ["tag-v1"], options);
+export const getCachedTagPage = unstable_cache(async (slug: string, offset: number, limit: number) => listPublishedTemplatesByTag(slug, { offset, limit }), ["tag-page-v1"], options);
 
 // Resolves an old id-based link to the template's current slug (null if it is no longer published).
-export const getCachedTemplateSlugById = unstable_cache(
-  async (id: string) => {
-    const template = await getPublishedTemplateById(id).catch(() => null);
-    return template?.slug ?? null;
-  },
-  ["template-slug-by-id"],
-  { revalidate: 60, tags: ["templates"] },
-);
+export async function getCachedTemplateSlugById(id: string) {
+  return getPublishedSlugById(id);
+}

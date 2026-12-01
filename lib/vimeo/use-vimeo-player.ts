@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { YoutubePlayerHandle } from "@/lib/youtube/use-youtube-player";
-import { vimeoPageUrl } from "@/lib/templates/video-embed";
+import { vimeoPlayerSrc } from "@/lib/templates/video-embed";
 import { loadVimeoPlayerApi, type VimeoPlayerInstance } from "./player-api";
 
 type VimeoVideo = { id: string; hash?: string };
@@ -30,34 +30,24 @@ export function useVimeoPlayer(
 
     let destroyed = false;
     let resizeObserver: ResizeObserver | null = null;
-    let mutationObserver: MutationObserver | null = null;
     const mountNode = document.createElement("div");
     mountNode.style.cssText = "position:absolute;inset:0;width:100%;height:100%;overflow:hidden;";
     container.appendChild(mountNode);
 
+    // Starts loading straight away, alongside the SDK rather than after it.
+    const iframe = document.createElement("iframe");
+    iframe.src = vimeoPlayerSrc({ id: videoId, hash: videoHash }, cover);
+    iframe.allow = "autoplay; fullscreen; encrypted-media";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.title = "Video";
+    iframe.tabIndex = -1;
+    mountNode.appendChild(iframe);
+
     loadVimeoPlayerApi().then((Vimeo) => {
       if (destroyed) return;
-      const player = new Vimeo.Player(mountNode, {
-        url: vimeoPageUrl({ provider: "vimeo", id: videoId, hash: videoHash }),
-        controls: false,
-        muted: true,
-        loop: false,
-        autoplay: false,
-        playsinline: true,
-        keyboard: false,
-        pip: false,
-        dnt: true,
-        title: false,
-        byline: false,
-        portrait: false,
-      });
-      // The SDK builds the iframe asynchronously (after an oEmbed lookup), so `player.element`
-      // is still the mount node here. Style the real iframe whenever it exists, or it keeps
-      // Vimeo's fixed default size instead of filling the container.
+      const player = new Vimeo.Player(iframe);
       let ratio = 0;
       const applyLayout = () => {
-        const iframe = mountNode.querySelector("iframe");
-        if (!iframe) return;
         const base = "border:0;pointer-events:none;max-width:none;";
         if (!cover || !ratio) {
           iframe.style.cssText = `position:absolute;inset:0;width:100%;height:100%;${base}`;
@@ -67,8 +57,6 @@ export function useVimeoPlayer(
         const width = Math.max(container.clientWidth, container.clientHeight * ratio);
         iframe.style.cssText = `position:absolute;left:50%;top:50%;width:${width}px;height:${width / ratio}px;transform:translate(-50%,-50%);${base}`;
       };
-      mutationObserver = new MutationObserver(applyLayout);
-      mutationObserver.observe(mountNode, { childList: true });
       resizeObserver = new ResizeObserver(applyLayout);
       resizeObserver.observe(container);
       applyLayout();
@@ -103,7 +91,6 @@ export function useVimeoPlayer(
     return () => {
       destroyed = true;
       resizeObserver?.disconnect();
-      mutationObserver?.disconnect();
       playerRef.current?.destroy().catch(() => undefined);
       playerRef.current = null;
       if (mountNode.parentNode === container) container.removeChild(mountNode);

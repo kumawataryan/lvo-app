@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { Check, ChevronDown, FileText, Link2, LoaderCircle, Plus, Search, Sparkles, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, FileText, Link2, LoaderCircle, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { VIDEO_LINK_ERROR, parseVideoEmbedUrl, videoEmbedPreviewSrc } from "@/lib/templates/video-embed";
@@ -137,7 +137,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
   const [seoOpen, setSeoOpen] = useState(Boolean(initialData?.metaTitle || initialData?.metaDescription));
   const [categoryIds, setCategoryIds] = useState<string[]>(initialData?.categoryIds ?? []);
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
-  const [openCategoryId, setOpenCategoryId] = useState(categories.find((category) => !category.parentId)?.id ?? "");
+  const [categorySearch, setCategorySearch] = useState("");
   const [minimumAge, setMinimumAge] = useState(String(initialData?.minimumAge ?? 4));
   const [maximumAge, setMaximumAge] = useState(String(initialData?.maximumAge ?? 8));
   const [duration, setDuration] = useState(String(initialData?.durationMinutes ?? 15));
@@ -249,6 +249,25 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
       ? current.filter((id) => id !== categoryId)
       : [...current, categoryId]);
   };
+  // The first category is the template's main one (shown on its card), so "make main" moves it to the front.
+  const makeMainCategory = (categoryId: string) => {
+    setCategoryIds((current) => [categoryId, ...current.filter((id) => id !== categoryId)]);
+  };
+  // Subcategory names repeat across groups (Animals, Nature, Tracing), so they're always shown with their group.
+  const categoryLabel = (categoryId: string) => {
+    const category = categories.find((item) => item.id === categoryId);
+    if (!category) return "";
+    const parent = category.parentId ? categories.find((item) => item.id === category.parentId) : null;
+    return parent ? `${parent.name} › ${category.name}` : category.name;
+  };
+  const categoryNeedle = categorySearch.trim().toLowerCase();
+  const categoryGroups = rootCategories
+    .map((root) => {
+      const children = categories.filter((category) => category.parentId === root.id);
+      const rootMatches = !categoryNeedle || root.name.toLowerCase().includes(categoryNeedle);
+      return { root, rootMatches, children: rootMatches ? children : children.filter((child) => child.name.toLowerCase().includes(categoryNeedle)) };
+    })
+    .filter((group) => group.rootMatches || group.children.length);
 
   const addTags = (value: string) => {
     const candidates = value
@@ -408,7 +427,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-white text-black">
-      <TemplateTopBar canAddTemplates={false} subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => router.push(tabRoute(tab))} alwaysShowNav />
+      <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => router.push(tabRoute(tab))} alwaysShowNav />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
       <div className="mx-auto flex w-full max-w-3xl flex-col px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-2">
         <div className="flex items-center justify-between gap-3">
@@ -494,6 +513,9 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                 titleSlug={slugify(title)}
                 onUseSuggestion={(suggestion) => { setSlug(suggestion); setError(""); }}
               />
+              {initialData && normalizedSlug && normalizedSlug !== initialData.slug ? (
+                <span className="text-black/40">/t/{initialData.slug} will redirect here.</span>
+              ) : null}
               {slugTouched && slug !== slugify(title) ? (
                 <button type="button" onClick={() => { setSlug(slugify(title)); setSlugTouched(false); }} className="shrink-0 font-semibold text-black/55 underline-offset-2 hover:underline">Reset</button>
               ) : null}
@@ -505,24 +527,42 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
           </Field>
 
           <Field label="Categories">
-            <button type="button" onClick={() => setCategoryPickerOpen(true)} className="flex h-12 w-full items-center rounded-xl bg-[#f2f2f2] px-4 text-left transition active:scale-[0.99]">
-              <span className={`min-w-0 flex-1 truncate text-sm ${categoryIds.length ? "font-medium text-black" : "text-black/35"}`}>
-                {categoryIds.length ? `${categoryIds.length} selected` : "Choose categories"}
-              </span>
-              <ChevronDown aria-hidden="true" className="h-4 w-4 text-black/40" />
-            </button>
             {categoryIds.length ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {categoryIds.map((id) => {
-                  const category = categories.find((item) => item.id === id);
-                  return category ? (
-                    <button key={id} type="button" onClick={() => toggleCategory(id)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-xs font-medium text-white">
-                      {category.name}<X aria-hidden="true" className="h-3 w-3 text-white/65" />
-                    </button>
-                  ) : null;
-                })}
+              <div className="rounded-xl bg-[#f2f2f2] p-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {categoryIds.map((id, index) => {
+                    const isMain = index === 0;
+                    return (
+                      <span key={id} className={`inline-flex h-9 items-center rounded-lg text-sm font-medium ${isMain ? "bg-brand text-white" : "bg-white text-black"}`}>
+                        <button
+                          type="button"
+                          onClick={() => { if (!isMain) makeMainCategory(id); }}
+                          aria-label={isMain ? `${categoryLabel(id)} (main category)` : `Make ${categoryLabel(id)} the main category`}
+                          title={isMain ? "Main category" : "Make main"}
+                          className={`flex h-full items-center gap-1.5 pl-2.5 pr-1 ${isMain ? "cursor-default" : ""}`}
+                        >
+                          <Star aria-hidden="true" className={`h-3.5 w-3.5 ${isMain ? "fill-current" : "text-black/25"}`} />
+                          {categoryLabel(id)}
+                        </button>
+                        <button type="button" aria-label={`Remove ${categoryLabel(id)}`} onClick={() => toggleCategory(id)} className={`flex h-full items-center px-2 ${isMain ? "text-white/70" : "text-black/35"}`}>
+                          <X aria-hidden="true" className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                  <button type="button" onClick={() => setCategoryPickerOpen(true)} className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-black/55 transition hover:bg-white/60">
+                    <Plus aria-hidden="true" className="h-3.5 w-3.5" />Add
+                  </button>
+                </div>
+                <p className="mt-2 px-1 text-xs text-black/40">
+                  <Star aria-hidden="true" className="mb-0.5 mr-1 inline h-3 w-3 fill-current" />The main category is shown on the template card.{categoryIds.length > 1 ? " Tap another to make it main." : ""}
+                </p>
               </div>
-            ) : null}
+            ) : (
+              <button type="button" onClick={() => setCategoryPickerOpen(true)} className="flex h-12 w-full items-center gap-2 rounded-xl border border-dashed border-black/15 bg-[#f2f2f2] px-4 text-left text-sm text-black/45 transition active:scale-[0.99]">
+                <Plus aria-hidden="true" className="h-4 w-4" />Choose categories
+              </button>
+            )}
           </Field>
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -781,41 +821,48 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
         )}
       </div>
       </div>
-      <Drawer open={categoryPickerOpen} onOpenChange={setCategoryPickerOpen}>
+      <Drawer open={categoryPickerOpen} onOpenChange={(open) => { setCategoryPickerOpen(open); if (!open) setCategorySearch(""); }}>
         <DrawerContent>
           <DrawerTitle className="text-lg font-semibold tracking-tight">Categories</DrawerTitle>
-          <DrawerDescription className="sr-only">Choose one or more categories for this template.</DrawerDescription>
-          <div className="mt-4 max-h-[60dvh] space-y-2 overflow-y-auto">
-            {rootCategories.map((root) => {
-              const children = categories.filter((category) => category.parentId === root.id);
-              const options = children.length ? children : [root];
-              const selectedCount = options.filter((category) => categoryIds.includes(category.id)).length;
-              const open = openCategoryId === root.id;
+          <DrawerDescription className="mt-1 text-sm text-black/45">Pick a whole group with &ldquo;General&rdquo;, or a more specific type. You can choose several.</DrawerDescription>
+          {categories.length > 12 ? (
+            <label className="mt-4 flex h-11 items-center gap-2 rounded-xl bg-[#f2f2f2] px-3.5 ring-black/10 focus-within:ring-2">
+              <Search aria-hidden="true" className="h-4 w-4 text-black/35" />
+              <input value={categorySearch} onChange={(event) => setCategorySearch(event.target.value)} placeholder="Search categories" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
+              {categorySearch ? (
+                <button type="button" aria-label="Clear search" onClick={() => setCategorySearch("")} className="text-black/35"><X className="h-4 w-4" /></button>
+              ) : null}
+            </label>
+          ) : null}
+          <div className="mt-4 max-h-[52dvh] space-y-4 overflow-y-auto pb-1">
+            {categoryGroups.length === 0 ? <p className="py-6 text-center text-sm text-black/45">No categories match &ldquo;{categorySearch.trim()}&rdquo;.</p> : null}
+            {categoryGroups.map(({ root, rootMatches, children }) => {
+              const options = [...(rootMatches ? [{ category: root, label: children.length || categoryNeedle ? "General" : root.name }] : []), ...children.map((child) => ({ category: child, label: child.name }))];
+              const selectedCount = [root, ...categories.filter((category) => category.parentId === root.id)].filter((category) => categoryIds.includes(category.id)).length;
               return (
-                <div key={root.id} className="rounded-2xl bg-[#f2f2f2]">
-                  <button type="button" aria-expanded={open} onClick={() => setOpenCategoryId(open ? "" : root.id)} className="flex h-12 w-full items-center px-4 text-left">
-                    <span className="min-w-0 flex-1 text-sm font-semibold">{root.name}</span>
-                    {selectedCount ? <span className="mr-2 text-xs font-medium text-black/45">{selectedCount}</span> : null}
-                    <ChevronDown aria-hidden="true" className={`h-4 w-4 text-black/35 transition-transform ${open ? "rotate-180" : ""}`} />
-                  </button>
-                  {open ? (
-                    <div className="flex flex-wrap gap-2 px-3 pb-3">
-                      {options.map((category) => {
-                        const selected = categoryIds.includes(category.id);
-                        return (
-                          <button key={category.id} type="button" aria-pressed={selected} onClick={() => toggleCategory(category.id)} className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium ${selected ? "bg-brand text-white" : "bg-white text-black/55"}`}>
-                            {selected ? <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.5} /> : null}
-                            {category.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                </div>
+                <section key={root.id}>
+                  <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-black/45">
+                    {root.name}
+                    {selectedCount ? <span className="rounded-full bg-brand px-1.5 py-px text-[10px] text-white">{selectedCount}</span> : null}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {options.map(({ category, label }) => {
+                      const selected = categoryIds.includes(category.id);
+                      return (
+                        <button key={category.id} type="button" aria-pressed={selected} onClick={() => toggleCategory(category.id)} className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition active:scale-95 ${selected ? "bg-brand text-white" : "bg-[#f2f2f2] text-black/70 hover:bg-[#e9e9e9]"}`}>
+                          {selected ? <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.5} /> : null}
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
               );
             })}
           </div>
-          <button type="button" onClick={() => setCategoryPickerOpen(false)} disabled={!categoryIds.length} className="mt-5 h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white disabled:bg-black/20">Done</button>
+          <button type="button" onClick={() => { setCategoryPickerOpen(false); setCategorySearch(""); }} className="mt-5 h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white">
+            {categoryIds.length ? `Done · ${categoryIds.length} selected` : "Close"}
+          </button>
         </DrawerContent>
       </Drawer>
 

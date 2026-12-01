@@ -1,5 +1,11 @@
 {
+  "regions": [
+    "icn1"
+  ],
   "crons": [
-    { "path": "/api/cron/subscription-emails", "schedule": "0 9 * * *" }
+    {
+      "path": "/api/cron/subscription-emails",
+      "schedule": "0 9 * * *"
+    }
   ]
 }

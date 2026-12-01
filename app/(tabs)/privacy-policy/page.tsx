@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { TemplateTopBar, useAppShell } from "@/components/craft-app";
+import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -37,6 +38,7 @@ export default function PrivacyPolicyPage() {
             <p><span className="font-medium text-black">b. Parent profile information.</span> During onboarding, you may optionally enter a display name for yourself (up to 60 characters). This field is optional and can be skipped.</p>
             <p><span className="font-medium text-black">c. Kids Profiles.</span> You may create up to 5 child profiles on your account to organize templates for your children. For each Kids Profile, we store only: a first name you provide (up to 40 characters), a birth year (not a full date of birth), a gender (boy or girl), and a cartoon avatar you select from a fixed set of illustrated characters (for example, a fox, bear, bunny, lion, panda, or owl). We do not collect a child's last name, exact birthdate, photograph, school, address, or any other identifying detail. This information is entered solely by you, the adult account holder — children never interact with our sign-up flow, log in, or submit information directly. You can view, edit, or delete any Kids Profile at any time from your account. See Section 4 ("Children's Privacy") for more detail, including the representation you make to us when you create a Kids Profile.</p>
             <p><span className="font-medium text-black">d. Activity and content data.</span> We store the templates you or a Kids Profile "like" or save, the collections/folders you create (including collections automatically created for each Kids Profile), and records of which templates you have downloaded, tied to your subscription entitlement.</p>
+            <p><span className="font-medium text-black">Searches.</span> We count the terms searched on the Service. These counts are not linked to your account, device, or IP address.{SEARCH_ALERTS_ENABLED ? <> Only if you turn on search alerts, we also store your browser's push subscription and the terms you search on that device (up to the 30 most recent), linked to your account if you are signed in, so we can notify you when we publish a matching template. You can turn alerts off in your Profile, which deletes that device's subscription and its saved terms.</> : null} Search counts{SEARCH_ALERTS_ENABLED ? " and saved terms" : ""} are deleted after about 180 days.</p>
             <p><span className="font-medium text-black">e. Payment information.</span> When you subscribe or make a purchase, payment is processed directly by our payment processors — Razorpay, PayPal, or Stripe. We never see, collect, or store your full card number, CVV, expiry date, or bank account details. We receive and store only: the plan and billing type you purchased, the amount and currency charged, the status of your subscription, renewal/cancellation dates, and the order, subscription, customer, and payment identifiers issued to us by the processor so we can verify and manage your entitlement.</p>
             <p><span className="font-medium text-black">f. Technical and log data.</span> Like most online services, our hosting and authentication infrastructure automatically records standard technical information such as your IP address, browser and device type, and access timestamps, for the purposes of operating, securing, and troubleshooting the Service.</p>
             <p><span className="font-medium text-black">g. Cookies and session data.</span> We use strictly necessary cookies set by our authentication provider, Supabase, solely to keep you signed in and maintain your session while you use the Service.</p>
@@ -52,6 +54,7 @@ export default function PrivacyPolicyPage() {
               <li>To let you organize saved and printable templates for yourself and each of your children through Kids Profiles.</li>
               <li>To process payments, activate and manage your subscription, and grant or restrict access to templates accordingly.</li>
               <li>To send essential transactional emails, such as sign-up confirmation and password-reset emails, sent through Supabase's built-in email system.</li>
+              <li>To understand what people search for{SEARCH_ALERTS_ENABLED ? " and, if you turn on search alerts, to notify you about new templates matching your searches" : ""}.</li>
               <li>To respond to support requests you send to hi@lovely.diy.</li>
               <li>To maintain the security of the Service, prevent fraud and abuse, and enforce our Terms &amp; Conditions.</li>
               <li>To comply with applicable legal, tax, and accounting obligations.</li>
@@ -80,6 +83,7 @@ export default function PrivacyPolicyPage() {
               <li><span className="font-medium text-black">Supabase</span> — authentication, database, and file-storage infrastructure that underlies our account, Kids Profile, and template-storage systems.</li>
               <li><span className="font-medium text-black">Razorpay, PayPal, and Stripe</span> — payment processing for subscriptions and purchases.</li>
               <li><span className="font-medium text-black">Dropbox</span> — storage and delivery of certain template files.</li>
+              {SEARCH_ALERTS_ENABLED ? <li><span className="font-medium text-black">Your browser's push service</span> (such as Google, Apple, Mozilla, or Microsoft) — delivery of search alerts, if you turn them on.</li> : null}
               <li><span className="font-medium text-black">Google</span> — if you choose to sign in with Google.</li>
             </ul>
             <p>Each of these providers processes information under its own privacy policy and only to the extent necessary to provide their service to us. We may also disclose information if required to do so by law, subpoena, or governmental request, or to protect the rights, property, or safety of lovely.diy, our users, or the public. If our business is ever sold, merged, or transferred, your information may be transferred as part of that transaction, subject to the commitments described in this Privacy Policy.</p>
