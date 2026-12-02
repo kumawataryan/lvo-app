@@ -35,25 +35,58 @@ const primaryButton = "flex h-14 w-full items-center justify-center gap-2 rounde
 const secondaryButton = "flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.99] disabled:opacity-40";
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-async function postJson(url: string, body?: unknown) {
-  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
-  const data = (await response.json().catch(() => ({}))) as { error?: string; code?: string; username?: string; status?: InstagramStatus };
-  return { ok: response.ok, data };
+type ApiResult = { error?: string; code?: string; username?: string; status?: InstagramStatus };
+
+/** POST with a time limit, so a stalled request (common right after switching back from the Instagram app) ends in a retry message, not an endless spinner. */
+async function postJson(url: string, body?: unknown): Promise<{ ok: boolean; data: ApiResult }> {
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const data = (await response.json().catch(() => ({}))) as ApiResult;
+    return { ok: response.ok, data };
+  } catch {
+    return { ok: false, data: { error: "That took too long. Check your connection and tap again." } };
+  }
 }
 
-export function InstagramScreen({ initial }: { initial: InstagramState | null }) {
+function pendingState(from: InstagramState | null, username: string, code: string): InstagramState {
+  return {
+    username,
+    code,
+    status: "pending",
+    accessUntil: from?.accessUntil ?? null,
+    rejectReason: null,
+    active: from?.active ?? false,
+    endingSoon: from?.endingSoon ?? false,
+  };
+}
+
+export function InstagramScreen({ initial: serverState }: { initial: InstagramState | null }) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
+  // Set the moment the server confirms a request, so the page moves on without waiting for a reload.
+  const [submitted, setSubmitted] = useState<InstagramState | null>(null);
+  const initial = submitted ?? serverState;
+  const onSubmitted = (next: InstagramState) => {
+    setSubmitted(next);
+    setEditing(false);
+    router.refresh();
+  };
   const showWizard = editing || !initial || initial.status === "started" || initial.status === "rejected";
 
   return (
     <main className="fixed inset-0 h-[100dvh] w-screen overflow-y-auto overscroll-contain bg-white text-black">
       <div className="mx-auto w-full max-w-xl px-5 pb-[calc(32px+env(safe-area-inset-bottom))] md:px-6">
         {showWizard ? (
-          <Wizard initial={initial} onCancelEdit={editing ? () => setEditing(false) : undefined} />
+          <Wizard initial={initial} onCancelEdit={editing ? () => setEditing(false) : undefined} onSubmitted={onSubmitted} />
         ) : initial.status === "pending" ? (
           <><BackBar /><Pending state={initial} onChangeUsername={() => setEditing(true)} /></>
         ) : (
-          <><BackBar /><Approved state={initial} onChangeUsername={() => setEditing(true)} /></>
+          <><BackBar /><Approved state={initial} onChangeUsername={() => setEditing(true)} onSubmitted={onSubmitted} /></>
         )}
       </div>
     </main>
@@ -74,7 +107,7 @@ function BackBar({ onBack, label }: { onBack?: () => void; label?: string }) {
   );
 }
 
-function Wizard({ initial, onCancelEdit }: { initial: InstagramState | null; onCancelEdit?: () => void }) {
+function Wizard({ initial, onCancelEdit, onSubmitted }: { initial: InstagramState | null; onCancelEdit?: () => void; onSubmitted: (next: InstagramState) => void }) {
   const router = useRouter();
   const resuming = initial?.status === "started" && !onCancelEdit;
   const [step, setStep] = useState<Step>(1);
@@ -123,14 +156,13 @@ function Wizard({ initial, onCancelEdit }: { initial: InstagramState | null; onC
     setBusy(true);
     setError("");
     const { ok, data } = await postJson("/api/instagram-access/submit");
+    setBusy(false);
     if (!ok) {
-      setBusy(false);
       setError(data.error || "Something went wrong. Please try again.");
       return;
     }
     window.sessionStorage.removeItem(STEP_KEY);
-    onCancelEdit?.();
-    router.refresh();
+    onSubmitted(pendingState(initial, data.username ?? username, data.code ?? code));
   };
 
   return (
@@ -268,8 +300,7 @@ function Pending({ state, onChangeUsername }: { state: InstagramState; onChangeU
   );
 }
 
-function Approved({ state, onChangeUsername }: { state: InstagramState; onChangeUsername: () => void }) {
-  const router = useRouter();
+function Approved({ state, onChangeUsername, onSubmitted }: { state: InstagramState; onChangeUsername: () => void; onSubmitted: (next: InstagramState) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const until = state.accessUntil ? dateFormat.format(new Date(state.accessUntil)) : "";
@@ -283,7 +314,7 @@ function Approved({ state, onChangeUsername }: { state: InstagramState; onChange
       setError(data.error || "Something went wrong. Please try again.");
       return;
     }
-    router.refresh();
+    onSubmitted(pendingState(state, state.username, state.code));
   };
 
   return (

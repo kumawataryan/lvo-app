@@ -24,6 +24,7 @@ export async function sendBrevoEmail({ to, subject, html, text }: { to: string; 
     const response = await fetch(BREVO_ENDPOINT, {
       method: "POST",
       headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         sender: { name: "Lovely Vibes Only", email: fromEmail },
         to: [{ email: to }],
@@ -52,6 +53,7 @@ export async function addBrevoContact(email: string, source: string) {
     const response = await fetch("https://api.brevo.com/v3/contacts", {
       method: "POST",
       headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         email,
         updateEnabled: true,

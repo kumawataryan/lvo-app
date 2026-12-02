@@ -2,6 +2,8 @@ import "server-only";
 
 import { randomInt } from "node:crypto";
 
+import { after } from "next/server";
+
 import { escapeHtml, sendBrevoEmail } from "@/lib/email/brevo";
 import { notifyAdmins } from "@/lib/push/admin";
 import {
@@ -143,7 +145,8 @@ export async function submitInstagramRequest(userId: string): Promise<Result<Ins
 
   const row = data as InstagramSubscription;
   const renewal = existing.status === "approved";
-  await Promise.all([
+  // Sent after the response so a slow email or push never keeps the user waiting on "I've sent it".
+  after(() => Promise.all([
     sendUserEmail(userId, renewal ? "renewal_received" : "request_received", row),
     notifyAdmin(row, renewal),
     notifyAdmins({
@@ -151,7 +154,7 @@ export async function submitInstagramRequest(userId: string): Promise<Result<Ins
       body: `@${row.ig_username} · code ${row.code}`,
       url: "/templates/instagram",
     }),
-  ]).catch((emailError) => console.error("Instagram request notifications failed", emailError));
+  ]).catch((emailError) => console.error("Instagram request notifications failed", emailError)));
   return { ok: true, value: row };
 }
 
@@ -200,7 +203,7 @@ export async function approveInstagramSubscriptions(userIds: string[], adminId: 
     updated += 1;
     // Silent monthly extensions for people who already had access; an email only when access starts or restarts.
     if (row.status === "pending" || !hasInstagramAccess(row, now)) {
-      await sendUserEmail(row.user_id, "approved", { ...row, access_until: accessUntil }).catch((emailError) => console.error("Approval email failed", emailError));
+      after(() => sendUserEmail(row.user_id, "approved", { ...row, access_until: accessUntil }).catch((emailError) => console.error("Approval email failed", emailError)));
     }
   }
   return updated;
@@ -223,7 +226,7 @@ export async function rejectInstagramSubscription(userId: string, reason: Reject
     })
     .eq("user_id", userId);
   if (error) throw new Error(`Unable to reject: ${error.message}`);
-  await sendUserEmail(userId, "rejected", { ...existing, reject_reason: reason }).catch((emailError) => console.error("Rejection email failed", emailError));
+  after(() => sendUserEmail(userId, "rejected", { ...existing, reject_reason: reason }).catch((emailError) => console.error("Rejection email failed", emailError)));
   return true;
 }
 

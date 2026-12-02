@@ -10,7 +10,7 @@ export async function POST() {
   try {
     const result = await submitInstagramRequest(user.id);
     if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
-    return Response.json({ status: result.value.status });
+    return Response.json({ status: result.value.status, username: result.value.ig_username, code: result.value.code });
   } catch (error) {
     console.error("Instagram submit failed", error);
     if (isInstagramTableMissing(error)) return Response.json({ error: TABLE_MISSING_MESSAGE }, { status: 503 });
