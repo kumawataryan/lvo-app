@@ -1,0 +1,38 @@
+import { redirect } from "next/navigation";
+
+import { InstagramScreen, type InstagramState } from "./instagram-screen";
+import { getInstagramSubscription, RENEWAL_WINDOW_DAYS, type InstagramSubscription } from "@/lib/instagram/server";
+import { getFamilyOnboarding } from "@/lib/onboarding/server";
+import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+function toState(row: InstagramSubscription): InstagramState {
+  const now = Date.now();
+  const endsAt = row.access_until ? new Date(row.access_until).getTime() : 0;
+  return {
+    username: row.ig_username,
+    code: row.code,
+    status: row.status,
+    accessUntil: row.access_until,
+    rejectReason: row.reject_reason,
+    active: endsAt > now,
+    endingSoon: endsAt > now && endsAt - now <= RENEWAL_WINDOW_DAYS * 24 * 60 * 60 * 1000,
+  };
+}
+
+export default async function InstagramSubscriptionPage() {
+  if (!isSupabaseConfigured()) redirect("/subscription");
+
+  const supabase = await createSupabaseAuthServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent("/subscription/instagram")}`);
+  const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);
+  if (!onboarding?.completed) redirect("/onboarding");
+
+  const row = await getInstagramSubscription(user.id).catch((error) => {
+    console.error("Unable to load Instagram subscription", error);
+    return null;
+  });
+  return <InstagramScreen initial={row ? toState(row) : null} />;
+}

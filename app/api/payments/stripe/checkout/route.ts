@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const origin = new URL(request.url).origin;
 
   try {
-    const purchaseId = await createPendingPurchase(supabase, {
+    const purchaseId = await createPendingPurchase({
       userId: user.id,
       planId: body.planId,
       billingType: plan.billingType,

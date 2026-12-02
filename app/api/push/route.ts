@@ -1,21 +1,8 @@
 import { getSessionUser } from "@/lib/auth/session";
+import { isPushEndpoint, isPushKey as isKey } from "@/lib/push/validate";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
 import { cleanSearchTerm } from "@/lib/search/term";
 import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
-
-// The server later posts to this address, so only the browsers' own push services are accepted.
-function isPushEndpoint(value: unknown): value is string {
-  if (typeof value !== "string" || value.length > 1000) return false;
-  try {
-    const { protocol, hostname, port } = new URL(value);
-    return protocol === "https:" && !port && (hostname === "fcm.googleapis.com" || /\.(push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/.test(hostname));
-  } catch {
-    return false;
-  }
-}
-
-const isKey = (value: unknown, bytes: number): value is string =>
-  typeof value === "string" && /^[\w-]+={0,2}$/.test(value) && Buffer.from(value, "base64url").length === bytes;
 
 export async function POST(request: Request) {
   if (!SEARCH_ALERTS_ENABLED) return Response.json({ error: "Search alerts are turned off." }, { status: 404 });

@@ -15,15 +15,17 @@ export async function recordFreeDownload(userId: string, templateId: string) {
   if (error) console.error("Unable to record free download", error);
 }
 
-// A user qualifies once they've downloaded enough free templates and have never paid or claimed a trial.
+// A user qualifies once they've downloaded enough free templates and have never paid, claimed a trial or had Instagram access.
 export async function isTrialOfferEligible(userId: string) {
   const supabase = createSupabaseServiceRoleClient();
-  const [{ count: downloads }, { data: purchase }, { data: trial }] = await Promise.all([
+  const [{ count: downloads }, { data: purchase }, { data: trial }, { data: instagram }] = await Promise.all([
     supabase.from("template_downloads").select("template_id", { count: "exact", head: true }).eq("user_id", userId),
     supabase.from("purchases").select("id").eq("user_id", userId).limit(1).maybeSingle(),
     supabase.from("free_trials").select("user_id").eq("user_id", userId).maybeSingle(),
+    // Anyone who has ever had Instagram access already knows the paid library.
+    supabase.from("instagram_subscriptions").select("user_id").eq("user_id", userId).not("access_until", "is", null).maybeSingle(),
   ]);
-  return (downloads ?? 0) >= TRIAL_DOWNLOAD_THRESHOLD && !purchase && !trial;
+  return (downloads ?? 0) >= TRIAL_DOWNLOAD_THRESHOLD && !purchase && !trial && !instagram;
 }
 
 // Starts a 30-day trial. Re-checks eligibility on the server so the client can't claim it directly.

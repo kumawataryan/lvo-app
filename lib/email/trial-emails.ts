@@ -137,12 +137,11 @@ export async function sendDueTrialEmails({ dryRun = false, now = new Date() } = 
   if (dryRun) return { sent: 0, dryRun: true };
 
   const userIds = trials.map((trial) => trial.user_id);
-  const { data: purchases } = await supabase
-    .from("purchases")
-    .select("user_id")
-    .in("user_id", userIds)
-    .in("status", ["active", "completed"]);
-  const subscribed = new Set((purchases ?? []).map((row) => row.user_id));
+  const [{ data: purchases }, { data: instagram }] = await Promise.all([
+    supabase.from("purchases").select("user_id").in("user_id", userIds).in("status", ["active", "completed"]),
+    supabase.from("instagram_subscriptions").select("user_id").in("user_id", userIds).gt("access_until", now.toISOString()),
+  ]);
+  const subscribed = new Set([...(purchases ?? []), ...(instagram ?? [])].map((row) => row.user_id));
 
   let sent = 0;
   for (const trial of trials.slice(0, BATCH_LIMIT)) {

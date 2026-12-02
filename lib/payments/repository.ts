@@ -3,12 +3,14 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
-import type { Gateway, PlanId } from "@/lib/payments/plans";
+import { PLAN_DETAILS, type Gateway, type PlanId } from "@/lib/payments/plans";
+import { notifyAdmins } from "@/lib/push/admin";
 
 type PurchaseStatus = "created" | "authenticated" | "active" | "paused" | "halted" | "cancelled" | "completed" | "failed";
 
+// Purchases are written only by the server (service role). Signed-in users can read their own rows but never
+// insert or update them, otherwise anyone could grant themselves an "active" plan.
 export async function createPendingPurchase(
-  supabase: SupabaseClient,
   params: {
     userId: string;
     planId: PlanId;
@@ -23,7 +25,7 @@ export async function createPendingPurchase(
     externalReference?: string;
   },
 ) {
-  const { data, error } = await supabase
+  const { data, error } = await createSupabaseServiceRoleClient()
     .from("purchases")
     .insert({
       user_id: params.userId,
@@ -52,9 +54,10 @@ function hasNotEnded() {
 }
 
 export async function hasActiveSubscription(supabase: SupabaseClient, userId: string) {
-  // A paid plan or a free-month trial both grant access. Both are checked at once, since every
-  // page that shows download buttons waits on this.
-  const [purchaseResult, trialResult] = await Promise.all([
+  // A paid plan, a free-month trial or an approved Instagram subscription each grant access. They're checked at
+  // once, since every page that shows download buttons waits on this.
+  const now = new Date().toISOString();
+  const [purchaseResult, trialResult, instagramResult] = await Promise.all([
     supabase
       .from("purchases")
       .select("id")
@@ -67,13 +70,19 @@ export async function hasActiveSubscription(supabase: SupabaseClient, userId: st
       .from("free_trials")
       .select("user_id")
       .eq("user_id", userId)
-      .gt("ends_at", new Date().toISOString())
+      .gt("ends_at", now)
+      .maybeSingle(),
+    supabase
+      .from("instagram_subscriptions")
+      .select("user_id")
+      .eq("user_id", userId)
+      .gt("access_until", now)
       .maybeSingle(),
   ]);
 
   if (purchaseResult.data) return true;
   if (purchaseResult.error) throw new Error(`Unable to check subscription: ${purchaseResult.error.message}`);
-  return Boolean(trialResult.data);
+  return Boolean(trialResult.data || instagramResult.data);
 }
 
 export async function findPurchaseByRazorpayId(field: "razorpay_order_id" | "razorpay_subscription_id", value: string) {
@@ -124,17 +133,44 @@ export async function markPurchaseStatus(
   },
 ) {
   const supabase = createSupabaseServiceRoleClient();
-  const { error } = await supabase
-    .from("purchases")
-    .update({
-      status: updates.status,
-      ...(updates.razorpayPaymentId ? { razorpay_payment_id: updates.razorpayPaymentId } : {}),
-      ...(updates.currentPeriodEnd !== undefined ? { current_period_end: updates.currentPeriodEnd } : {}),
-      ...(updates.cancelAtPeriodEnd !== undefined ? { cancel_at_period_end: updates.cancelAtPeriodEnd } : {}),
-    })
-    .eq("id", id);
+  const fields = {
+    status: updates.status,
+    ...(updates.razorpayPaymentId ? { razorpay_payment_id: updates.razorpayPaymentId } : {}),
+    ...(updates.currentPeriodEnd !== undefined ? { current_period_end: updates.currentPeriodEnd } : {}),
+    ...(updates.cancelAtPeriodEnd !== undefined ? { cancel_at_period_end: updates.cancelAtPeriodEnd } : {}),
+  };
 
+  // A purchase becoming paid for the first time is a new subscriber. Updating only rows that were never paid
+  // makes this atomic, so the verify route and the webhook racing each other still notify once, and renewals
+  // (already active) never do.
+  if (PAID_STATUSES.includes(updates.status)) {
+    const { data: activated, error } = await supabase
+      .from("purchases")
+      .update(fields)
+      .eq("id", id)
+      .in("status", NEVER_PAID_STATUSES)
+      .select("plan_id, gateway, amount, currency")
+      .maybeSingle();
+    if (error) throw new Error(`Unable to update purchase: ${error.message}`);
+    if (activated) {
+      await notifyNewSubscriber(activated);
+      return;
+    }
+  }
+
+  const { error } = await supabase.from("purchases").update(fields).eq("id", id);
   if (error) throw new Error(`Unable to update purchase: ${error.message}`);
+}
+
+const PAID_STATUSES: PurchaseStatus[] = ["active", "completed"];
+// Only checkouts that were never paid count as new subscribers; a paused plan resuming does not.
+const NEVER_PAID_STATUSES: PurchaseStatus[] = ["created", "authenticated", "failed"];
+
+async function notifyNewSubscriber(purchase: { plan_id: PlanId; gateway: Gateway; amount: number; currency: string }) {
+  const plan = PLAN_DETAILS[purchase.plan_id]?.name ?? purchase.plan_id;
+  const price = new Intl.NumberFormat("en-IN", { style: "currency", currency: purchase.currency, maximumFractionDigits: 2 }).format(purchase.amount / 100);
+  const gateway = purchase.gateway.charAt(0).toUpperCase() + purchase.gateway.slice(1);
+  await notifyAdmins({ title: "New subscriber 🎉", body: `${plan} plan · ${price} via ${gateway}`, url: "/" });
 }
 
 export async function setCancelAtPeriodEnd(id: string, cancelAtPeriodEnd: boolean) {

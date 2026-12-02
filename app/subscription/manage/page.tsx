@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { ManageSubscriptionScreen } from "./manage-screen";
+import { getInstagramSubscription } from "@/lib/instagram/server";
 import { getActivePurchase } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
@@ -17,7 +18,10 @@ export default async function ManageSubscriptionPage() {
   if (!onboarding?.completed) redirect("/onboarding");
 
   const purchase = await getActivePurchase(supabase, user.id).catch(() => null);
-  if (!purchase) redirect("/subscription");
+  if (!purchase) {
+    const instagram = await getInstagramSubscription(user.id).catch(() => null);
+    redirect(instagram && instagram.status !== "started" ? "/subscription/instagram" : "/subscription");
+  }
 
   return <ManageSubscriptionScreen purchase={purchase} />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { InstagramGlyph } from "@/components/instagram-glyph";
 import { InstallTile } from "@/components/install-prompt";
 import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
 import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -2900,9 +2901,9 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     ? subscriptionDate ? `Ending · ${subscriptionDate}` : "Ending"
     : subscription?.status === "completed" && subscription.billingType === "one_time"
       ? "Lifetime"
-      : subscription ? subscriptionDate ? `Active · Renews ${subscriptionDate}` : "Active" : "Inactive";
+      : subscription ? subscriptionDate ? `Active · Renews ${subscriptionDate}` : "Active" : subscribed ? "Active" : "Inactive";
   const subscriptionStatusTone = !subscription
-    ? "bg-black/[0.06] text-black/45"
+    ? subscribed ? "bg-emerald-100 text-emerald-700" : "bg-black/[0.06] text-black/45"
     : subscription.cancelAtPeriodEnd
       ? "bg-red-100 text-red-700"
       : subscription.billingType === "one_time"
@@ -2972,6 +2973,13 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
           <button type="button" onClick={() => router.push("/templates/search-insights")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Search className="h-5 w-5" /></span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">What people search</span><span className="mt-1 block truncate text-xs text-black/45">Popular and missing searches</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+          </button>
+        ) : null}
+        {isAdmin ? (
+          <button type="button" onClick={() => router.push("/templates/instagram")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><InstagramGlyph className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Instagram subscribers</span><span className="mt-1 block truncate text-xs text-black/45">Approve requests and monthly renewals</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}

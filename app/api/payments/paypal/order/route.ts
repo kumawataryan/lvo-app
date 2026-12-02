@@ -1,5 +1,5 @@
 import { isPaypalConfigured, paypalFetch } from "@/lib/paypal/client";
-import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
+import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { createPendingPurchase } from "@/lib/payments/repository";
 import { amountInCents, paypalAmountString } from "@/lib/payments/plans";
 
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const origin = new URL(request.url).origin;
 
   try {
-    const purchaseId = await createPendingPurchase(supabase, {
+    const purchaseId = await createPendingPurchase({
       userId: user.id,
       planId: "lifetime",
       billingType: "one_time",
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       }),
     });
 
-    await supabase.from("purchases").update({ paypal_order_id: order.id }).eq("id", purchaseId);
+    await createSupabaseServiceRoleClient().from("purchases").update({ paypal_order_id: order.id }).eq("id", purchaseId);
 
     const approveUrl = order.links?.find((link: { rel: string; href: string }) => link.rel === "approve")?.href;
     if (!approveUrl) throw new Error("PayPal did not return an approval link.");

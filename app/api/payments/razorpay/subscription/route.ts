@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       notes: { user_id: user.id, plan_id: planId },
     });
 
-    await createPendingPurchase(supabase, {
+    await createPendingPurchase({
       userId: user.id,
       planId,
       billingType: "subscription",
