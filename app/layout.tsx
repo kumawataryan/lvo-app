@@ -1,4 +1,7 @@
-import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { PhoneHintProvider } from "@/components/phone-hint";
+import { METADATA_BASE, SITE_NAME, pageMeta } from "@/lib/seo";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { StoryPlayerProvider } from "@/components/story-player";
 import { Geist } from "next/font/google";
@@ -6,24 +9,37 @@ import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
 import { RouteProgress } from "@/components/route-progress";
 import { Suspense } from "react";
+import { DownloadLimitPaywall } from "@/components/download-limit-paywall";
+import { PrintPrompt } from "@/components/print-prompt";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
-  title: "Lovely Vibes Only Craft Library",
-  description: "Premium art and craft templates for calm, easy making.",
+  ...pageMeta(),
+  metadataBase: METADATA_BASE,
+  // Pages give a short title ("Sets"); the site name is added after it.
+  title: { default: SITE_NAME, template: "%s | Lovely" },
+  applicationName: "Lovely",
+  // Not public yet. Remove this, and the X-Robots-Tag header in next.config.ts, to let search engines in.
   robots: { index: false, follow: false },
   other: {
     "google-adsense-account": "ca-pub-6918828347390330",
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Phones get the phone layout in the very first HTML. Tablets and computers pick theirs up in the browser.
+  const requestHeaders = await headers();
+  const phone = /Mobi/i.test(requestHeaders.get("user-agent") ?? "");
+  // A sign-in cookie on the request: signed-in visitors get the top bar without the logo.
+  const signedIn = /(?:^|;\s*)sb-[^=]*-auth-token/.test(requestHeaders.get("cookie") ?? "");
   return (
     <html lang="en" suppressHydrationWarning className={cn("h-full antialiased", "font-sans", geist.variable)}>
       <body suppressHydrationWarning className="h-full overflow-hidden">
         <Suspense fallback={null}><RouteProgress /></Suspense>
-        <Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider></Toaster>
+        <PhoneHintProvider phone={phone} signedIn={signedIn}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /></Toaster></PhoneHintProvider>
       </body>
     </html>
   );

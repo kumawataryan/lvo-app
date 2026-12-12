@@ -65,19 +65,33 @@ body {
 .mobile-nav {
   position: fixed;
   z-index: 2100;
+  /* Two white capsules over the page: the logo, and the tabs beside it. They slide away while the page is scrolled down (see BottomNav). */
   bottom: 0;
-  left: 50%;
+  left: 0;
+  right: 0;
   display: flex;
-  min-height: 5rem;
-  width: max-content;
-  margin-inline: auto;
-  align-items: center;
-  border-top: 0;
-  background: transparent;
-  padding: 0.5rem 0.75rem max(0.5rem, env(safe-area-inset-bottom));
-  pointer-events: auto;
-  transform: translateX(-50%);
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem max(0.625rem, env(safe-area-inset-bottom));
+  /* Only the capsules take taps: the page shows, and can be touched, around them. */
+  pointer-events: none;
+  transition: transform 0.25s ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* With the search popup open the bar stays in view, above the popup's dimmed backdrop. */
+.mobile-nav[data-raised="true"] {
+  z-index: 2110;
+}
+
+.mobile-nav[data-hidden="true"] {
+  transform: translateY(calc(100% + 1rem));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav {
+    transition: none;
+  }
 }
 
 @media (min-width: 1033px) {
@@ -304,13 +318,6 @@ input {
     display: none;
   }
 
-  /* Touch screens have no hover, so the gallery button stays visible there. */
-  .template-card-gallery {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 150ms ease;
-  }
-
   .template-card-desktop-actions {
     display: flex;
     opacity: 0;
@@ -318,8 +325,6 @@ input {
     transition: opacity 150ms ease;
   }
 
-  .template-card:hover .template-card-gallery,
-  .template-card:focus-within .template-card-gallery,
   .template-card:hover .template-card-desktop-actions,
   .template-card:focus-within .template-card-desktop-actions {
     opacity: 1;
@@ -352,4 +357,87 @@ input {
 }
 @media (prefers-reduced-motion: reduce) {
   .route-progress-active .route-progress-bar { animation: none; transform: scaleX(0.6); }
+}
+
+/* Onboarding celebration: confetti falls once, avatars hop. Disabled for reduced motion. */
+@keyframes ob-confetti-fall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--ob-drift, 0px), 70vh, 0) rotate(540deg); opacity: 0; }
+}
+@keyframes ob-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-14px); }
+  60% { transform: translateY(0); }
+  75% { transform: translateY(-5px); }
+}
+@keyframes ob-float {
+  50% { transform: translateY(-6px) rotate(var(--ob-tilt, 0deg)); }
+}
+.ob-confetti { position: absolute; top: 0; animation: ob-confetti-fall 2.8s ease-in forwards; }
+.ob-hop { animation: ob-hop 0.9s ease-out both; }
+.ob-float { animation: ob-float 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ob-confetti { display: none; }
+  .ob-hop, .ob-float { animation: none; }
+}
+
+/* Kid avatars: a gentle idle loop (float, breathe, blink). Each avatar is offset by --kav-d so a row never moves in sync. */
+.kav-anim .kav-float { animation: kav-float 3.4s ease-in-out infinite; animation-delay: var(--kav-d, 0s); }
+.kav-anim .kav-squish { transform-origin: 50px 86px; animation: kav-squish 3.4s ease-in-out infinite; animation-delay: var(--kav-d, 0s); }
+.kav-anim .kav-shadow { transform-origin: 50px 91px; animation: kav-shadow 3.4s ease-in-out infinite; animation-delay: var(--kav-d, 0s); }
+.kav-anim .kav-look { animation: kav-look 7s ease-in-out infinite; animation-delay: var(--kav-d, 0s); }
+.kav-anim .kav-blink { transform-box: fill-box; transform-origin: center; animation: kav-blink 4.6s infinite; animation-delay: var(--kav-d, 0s); }
+@keyframes kav-float { 50% { transform: translateY(-3px); } }
+@keyframes kav-squish { 50% { transform: scale(0.98, 1.03); } }
+@keyframes kav-shadow { 50% { transform: scale(0.88); } }
+@keyframes kav-look { 0%, 34%, 100% { transform: translateX(0); } 40%, 54% { transform: translateX(1.8px); } 62%, 74% { transform: translateX(-1.8px); } }
+@keyframes kav-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .kav-anim .kav-float, .kav-anim .kav-squish, .kav-anim .kav-shadow, .kav-anim .kav-blink, .kav-anim .kav-look { animation: none; }
+}
+
+/* Onboarding desktop wall of crafts: columns drift slowly and pause under the pointer. */
+@keyframes ob-marquee { to { transform: translateY(-50%); } }
+.ob-marquee { animation: ob-marquee var(--ob-speed, 100s) linear infinite; will-change: transform; }
+.ob-marquee-reverse { animation-direction: reverse; }
+.ob-stage:hover .ob-marquee { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .ob-marquee { animation: none; }
+}
+
+/* Login scene: characters bob, their arms keep busy, and the director (components/scene/director.ts) poses them. */
+@keyframes ps-bob { 50% { transform: translateY(-2px); } }
+.ps-bob { animation: ps-bob 2.8s ease-in-out infinite; animation-delay: var(--ps-d, 0s); }
+@keyframes ps-arm { from { transform: rotate(var(--a0)); } to { transform: rotate(var(--a1)); } }
+@keyframes ps-arm-far { from { transform: rotate(var(--b0)); } to { transform: rotate(var(--b1)); } }
+.ps-arm { transform-origin: 0px 12px; transform: rotate(var(--a0)); animation: ps-arm var(--at, 1.6s) ease-in-out infinite alternate; animation-delay: var(--ps-d, 0s); }
+.ps-arm.ps-far { transform: rotate(var(--b0)); animation-name: ps-arm-far; }
+@keyframes ps-leg { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes ps-wiggle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes ps-screen { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.ps-screen { animation: ps-screen 2.2s ease-in-out infinite; }
+.ps-actor [data-hold] { display: none; }
+.ps-actor[data-carry="tool"] [data-hold="tool"], .ps-actor[data-carry="sheet"] [data-hold="sheet"], .ps-actor[data-carry="craft"] [data-hold="craft"],
+.ps-actor[data-carry="sheets"] [data-hold="sheets"], .ps-actor[data-carry="tablet"] [data-hold="tablet"], .ps-actor[data-carry="book"] [data-hold="book"] { display: inline; }
+.ps-actor[data-sit="1"] .ps-legs { display: none; }
+.ps-actor[data-sit="1"] .ps-body { transform: translateY(6px); }
+.ps-actor[data-face="r"] .ps-flip, .ps-actor[data-face="br"] .ps-flip { transform: translate(32px, 0) scale(-1, 1); }
+.ps-actor[data-face="bl"] .ps-face, .ps-actor[data-face="br"] .ps-face { display: none; }
+.ps-actor[data-sit="1"][data-face="br"] .ps-reach, .ps-actor[data-sit="1"][data-face="bl"] .ps-reach { transform-origin: 6.6px 22px; transform: rotate(34deg); }
+.ps-actor[data-walk="1"] .ps-bob { animation-duration: 0.34s; }
+.ps-actor[data-walk="1"] .ps-leg-a, .ps-actor[data-drag="1"] .ps-leg-a { animation: ps-leg 0.17s ease-in-out infinite alternate; }
+.ps-actor[data-walk="1"] .ps-leg-b, .ps-actor[data-drag="1"] .ps-leg-b { animation: ps-leg 0.17s ease-in-out -0.17s infinite alternate; }
+.ps-actor[data-drag="1"] .ps-bob { transform-origin: 50% 20%; animation: ps-wiggle 0.28s ease-in-out infinite alternate; }
+.ps-tag { position: absolute; top: 2px; transform: translateX(-50%); padding: 1px 5px; border-radius: 999px; background: #fff; font-size: 7.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; box-shadow: 0 2px 6px -2px rgba(90, 70, 200, 0.45); pointer-events: none; }
+@keyframes ps-zzz { 0% { opacity: 0; transform: translate(0, 4px) scale(0.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(5px, -9px) scale(1.1); } }
+.ps-zzz { position: absolute; top: -2px; font-size: 7px; font-weight: 800; color: #9a6cf0; pointer-events: none; animation: ps-zzz 2.4s ease-out infinite; }
+.ps-zzz i { font-style: normal; font-size: 5px; vertical-align: top; }
+.ps-label { position: absolute; transform: translate(-50%, 0); padding: 3px 9px; border-radius: 999px; background: #fff; font-size: 9.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 12px -4px rgba(90, 70, 200, 0.4); pointer-events: none; z-index: 2400; }
+.ps-bubble { position: absolute; bottom: 100%; width: 22px; height: 22px; margin-left: -11px; border-radius: 999px; background: #fff; box-shadow: 0 4px 10px -3px rgba(90, 70, 200, 0.5); display: grid; place-items: center; pointer-events: none; transform-origin: 50% 120%; }
+.ps-bubble svg { width: 14px; height: 14px; }
+.ps-bubble.ps-big { width: 34px; height: 34px; margin-left: -17px; }
+.ps-bubble.ps-big svg { width: 24px; height: 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .ps-bob, .ps-arm, .ps-screen { animation: none; }
 }

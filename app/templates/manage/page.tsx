@@ -6,6 +6,7 @@ import { publicMediaUrl } from "@/lib/templates/repository";
 import { ManageTemplatesScreen } from "./manage-templates-screen";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Your templates" };
 
 const PAGE_SIZE = 20;
 

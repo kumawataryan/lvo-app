@@ -7,6 +7,7 @@ import { listActiveAffiliateProducts } from "@/lib/templates/repository";
 import { AddTemplateForm } from "./add-template-form";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Add template" };
 
 export default async function AddTemplatePage() {
   const supabase = await createSupabaseAuthServerClient();

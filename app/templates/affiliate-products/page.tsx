@@ -7,6 +7,7 @@ import { affiliateImageUrl } from "@/lib/templates/repository";
 import { AffiliateProductsScreen, type AdminAffiliateProduct } from "./affiliate-products-screen";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Affiliate products" };
 
 export default async function AffiliateProductsPage() {
   const authClient = await createSupabaseAuthServerClient();

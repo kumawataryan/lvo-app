@@ -11,7 +11,7 @@ export function RecentSearches({ onPick, empty = null }: { onPick: (query: strin
   if (!recent.length) return empty;
   return (
     <div>
-      <p className="px-1 pb-2 pt-1 text-xs font-medium text-black/40">Recent searches</p>
+      <p className="px-1 pb-2 pt-1 text-xs font-medium text-black/55">Recent searches</p>
       <ul>
         {recent.map((item) => (
           <li key={item} className="flex items-center rounded-xl transition hover:bg-black/[0.04]">

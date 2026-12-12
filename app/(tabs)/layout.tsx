@@ -6,8 +6,9 @@ import AppShell from "@/components/craft-app";
 import { getSessionUser } from "@/lib/auth/session";
 import { canUserAddTemplates, isTemplateAdmin } from "@/lib/auth/permissions";
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
-import { getActivePurchase, hasActiveSubscription } from "@/lib/payments/repository";
+import { getAccess } from "@/lib/payments/repository";
 import { isTrialOfferEligible } from "@/lib/trials/server";
+import { getCachedSets } from "@/lib/sets/server";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getCachedCategories, getFirstPage } from "@/lib/templates/cached";
 import { DEFAULT_TEMPLATE_CATEGORIES } from "@/lib/templates/types";
@@ -20,23 +21,24 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
   const supabase = await createSupabaseAuthServerClient();
   // Everything below runs in parallel: public data is cached, user data is fetched concurrently.
   const userPromise = getSessionUser(supabase);
-  const purchasePromise = userPromise.then((user) => (user ? getActivePurchase(supabase, user.id).catch(() => null) : null));
+  // Access comes from a paid plan, an active free-month trial or Instagram access: checked together.
+  const accessPromise = userPromise.then((user) => (user ? getAccess(supabase, user.id).catch(() => null) : null));
   const onboardingPromise = userPromise.then((user) => (user ? getFamilyOnboarding(supabase, user.id).catch(() => null) : undefined));
-  // Access comes from a paid plan or an active free-month trial, so these checks join the same batch.
-  const accessPromise = userPromise.then((user) => (user ? hasActiveSubscription(supabase, user.id).catch(() => false) : false));
   const trialPromise = userPromise.then((user) => (user ? isTrialOfferEligible(user.id).catch(() => false) : false));
   const headersPromise = headers();
-  const [initialPage, initialCategories, user, purchase, onboarding, hasAccess, trialOffer, headerStore] = await Promise.all([
+  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore] = await Promise.all([
     getFirstPage().catch(() => null),
     getCachedCategories(),
+    // The home feed shows a few sets between the crafts. Sent with the page, so they don't pop in afterwards and push the cards down.
+    getCachedSets().catch(() => []),
     userPromise,
-    purchasePromise,
-    onboardingPromise,
     accessPromise,
+    onboardingPromise,
     trialPromise,
     headersPromise,
   ]);
-  const subscribed = Boolean(purchase) || hasAccess;
+  const purchase = access?.purchase ?? null;
+  const subscribed = access?.subscribed ?? false;
   // Rupees for India (and when the country is unknown); dollars elsewhere. Vercel sets this header on each request.
   const country = headerStore.get("x-vercel-ip-country");
   const currency: "INR" | "USD" = country && country !== "IN" ? "USD" : "INR";
@@ -53,6 +55,7 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
     <AppShell
       initialPage={initialPage}
       initialCategories={initialCategories}
+      initialSets={sets.slice(0, 3)}
       canAddTemplates={canUserAddTemplates(user)}
       isAdmin={isTemplateAdmin(user)}
       trialOffer={trialOffer}

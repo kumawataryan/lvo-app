@@ -48,9 +48,9 @@ export function AgeRangeSelector({
         })}
       </div>
       <div className="mt-2 flex items-center justify-between gap-2">
-        <p className="text-xs text-black/35">{hasRange ? `Selected: ${minimumAge}–${maximumAge} years` : "Any age"}</p>
+        <p className="text-xs text-black/55">{hasRange ? `Selected: ${minimumAge}–${maximumAge} years` : "Any age"}</p>
         {allowClear && hasRange ? (
-          <button type="button" onClick={() => onChange(null, null)} className="text-xs font-medium text-black/45 transition hover:text-black/70">
+          <button type="button" onClick={() => onChange(null, null)} className="text-xs font-medium text-black/55 transition hover:text-black/70">
             Clear
           </button>
         ) : null}

@@ -33,16 +33,16 @@ export function CraftClassesScreen({ classes }: { classes: CraftClassVideo[] }) 
 
         <div className="shrink-0 px-4 pb-1 pt-2 md:px-5 lg:px-6">
           <label className="flex h-12 max-w-md items-center gap-2.5 rounded-2xl bg-[#f2f2f2] px-4">
-            <Search className="h-4.5 w-4.5 shrink-0 text-black/40" />
+            <Search className="h-4.5 w-4.5 shrink-0 text-black/55" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search craft classes"
               aria-label="Search craft classes"
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-black/40"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-black/55"
             />
             {query ? (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-black/40 transition active:scale-90">
+              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-black/55 transition active:scale-90">
                 <X className="h-4 w-4" />
               </button>
             ) : null}
@@ -81,7 +81,7 @@ export function CraftClassesScreen({ classes }: { classes: CraftClassVideo[] }) 
           ) : (
             <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-24 text-center">
               <p className="text-sm font-semibold">No classes yet</p>
-              <p className="mt-1 text-sm text-black/40">{query ? "Try another search." : "Check back soon."}</p>
+              <p className="mt-1 text-sm text-black/55">{query ? "Try another search." : "Check back soon."}</p>
             </div>
           )}
         </section>

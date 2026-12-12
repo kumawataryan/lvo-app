@@ -106,7 +106,7 @@ export function InstagramAdminScreen({ items, notSetUp, subscribed }: { items: A
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
         <div className="mx-auto flex w-full max-w-3xl flex-col px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-2">
           <p className="text-2xl font-semibold tracking-tight">Instagram subscribers</p>
-          <p className="mt-1 text-sm text-black/50">People who subscribe to @{INSTAGRAM_HANDLE} on Instagram. Each approval gives {ACCESS_PERIOD_DAYS} days of access.</p>
+          <p className="mt-1 text-sm text-black/60">People who subscribe to @{INSTAGRAM_HANDLE} on Instagram. Each approval gives {ACCESS_PERIOD_DAYS} days of access.</p>
           <AdminNotifications />
 
           {notSetUp ? (
@@ -118,17 +118,17 @@ export function InstagramAdminScreen({ items, notSetUp, subscribed }: { items: A
             <>
               <div role="tablist" className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-[#f2f2f2] p-1">
                 {TABS.map((item) => (
-                  <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => switchTab(item.id)} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition ${tab === item.id ? "bg-white text-black shadow-sm" : "text-black/50"}`}>
+                  <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => switchTab(item.id)} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition ${tab === item.id ? "bg-white text-black shadow-sm" : "text-black/60"}`}>
                     {item.label}
                     {counts[item.id] ? <span className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 text-[10px] tabular-nums ${tab === item.id ? "bg-brand text-white" : "bg-black/10 text-black/60"}`}>{counts[item.id]}</span> : null}
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-xs leading-5 text-black/45">{help}</p>
+              <p className="mt-3 text-xs leading-5 text-black/55">{help}</p>
 
               {inTab.length > 5 ? (
                 <label className="mt-4 flex h-12 items-center gap-2 rounded-xl bg-[#f2f2f2] px-4 ring-black/10 focus-within:ring-2">
-                  <Search aria-hidden="true" className="h-4 w-4 text-black/35" />
+                  <Search aria-hidden="true" className="h-4 w-4 text-black/55" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search username, email or code" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
                 </label>
               ) : null}
@@ -143,7 +143,7 @@ export function InstagramAdminScreen({ items, notSetUp, subscribed }: { items: A
 
               <ul className="mt-3 space-y-2">
                 {visible.length === 0 ? (
-                  <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/50">
+                  <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/60">
                     {needle ? "Nobody matches your search." : tab === "requests" ? "No requests waiting." : tab === "renewals" ? "Nobody is due for renewal." : "No active subscribers yet."}
                   </li>
                 ) : null}
@@ -160,8 +160,8 @@ export function InstagramAdminScreen({ items, notSetUp, subscribed }: { items: A
                         <a href={`https://www.instagram.com/${item.username}/`} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 text-sm font-semibold underline-offset-2 hover:underline">
                           <InstagramGlyph className="h-4 w-4 shrink-0" /><span className="truncate">@{item.username}</span>
                         </a>
-                        <p className="mt-1 truncate text-xs text-black/50">{item.email ?? "No email"}</p>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-black/45">
+                        <p className="mt-1 truncate text-xs text-black/60">{item.email ?? "No email"}</p>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-black/55">
                           {tab === "requests" ? <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-black">{item.code}</span> : null}
                           <span className={item.daysLeft !== null && item.daysLeft <= 0 ? "text-red-600" : ""}>{accessLabel(item)}</span>
                           {tab === "requests" && item.requestedAt ? <span>· asked {dateTimeFormat.format(new Date(item.requestedAt))}</span> : null}
@@ -199,7 +199,7 @@ export function InstagramAdminScreen({ items, notSetUp, subscribed }: { items: A
         <DrawerContent>
           <div aria-hidden="true" className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-black/15 md:hidden" />
           <DrawerTitle className="text-xl font-semibold tracking-tight">{rejecting?.daysLeft !== null && (rejecting?.daysLeft ?? 0) > 0 ? "Revoke" : "Reject"} @{rejecting?.username}?</DrawerTitle>
-          <DrawerDescription className="mt-2 text-sm leading-6 text-black/50">
+          <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">
             {rejecting?.daysLeft !== null && (rejecting?.daysLeft ?? 0) > 0 ? "Their access ends right away. " : ""}We&apos;ll email them the reason you pick, with a link to try again.
           </DrawerDescription>
           {error ? <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}

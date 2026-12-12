@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, CheckCircle2, Clock, Copy, LoaderCircle } from "lucide-react";
+import { Check, CheckCircle2, Clock, Copy, LoaderCircle } from "lucide-react";
 
 import { InstagramGlyph } from "@/components/instagram-glyph";
+import { BackButton } from "@/components/back-button";
 import {
   INSTAGRAM_BILLING_HELP_URL,
   INSTAGRAM_DM_URL,
@@ -99,10 +100,8 @@ function BackBar({ onBack, label }: { onBack?: () => void; label?: string }) {
   const leave = () => { if (window.history.length > 1) router.back(); else router.push("/"); };
   return (
     <div className="flex items-center gap-3 pb-3 pt-4 md:pt-6">
-      <button type="button" aria-label="Back" onClick={onBack ?? leave} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95">
-        <ArrowLeft className="h-5 w-5" />
-      </button>
-      {label ? <span className="text-xs font-semibold text-black/45">{label}</span> : null}
+      <BackButton onClick={onBack ?? leave} />
+      {label ? <span className="text-xs font-semibold text-black/55">{label}</span> : null}
     </div>
   );
 }
@@ -187,7 +186,7 @@ function Wizard({ initial, onCancelEdit, onSubmitted }: { initial: InstagramStat
           <label className="mt-6 block">
             <span className="mb-2 block text-sm font-medium">Your Instagram username</span>
             <div className="flex h-14 items-center rounded-2xl bg-[#f2f2f2] pl-4 text-base ring-black/10 focus-within:ring-2">
-              <span className="shrink-0 text-black/35">@</span>
+              <span className="shrink-0 text-black/55">@</span>
               <input
                 required
                 autoCapitalize="none"
@@ -228,7 +227,7 @@ function Wizard({ initial, onCancelEdit, onSubmitted }: { initial: InstagramStat
             <InstagramGlyph />Open Instagram
           </a>
           <button type="button" onClick={() => goTo(3)} className={`${secondaryButton} mt-2`}>I&apos;ve subscribed, next</button>
-          <p className="mt-4 text-center text-xs text-black/40">Signed in on Instagram as @{username}? Use that account to subscribe.</p>
+          <p className="mt-4 text-center text-xs text-black/55">Signed in on Instagram as @{username}? Use that account to subscribe.</p>
         </div>
       ) : null}
 
@@ -289,13 +288,13 @@ function Pending({ state, onChangeUsername }: { state: InstagramState; onChangeU
         We&apos;re checking that <span className="font-semibold text-black">@{state.username}</span> subscribes to @{INSTAGRAM_HANDLE}. We&apos;ll email you when your account is unlocked, usually within a few hours.
         {state.active && state.accessUntil ? ` Your current access continues until ${dateFormat.format(new Date(state.accessUntil))}.` : ""}
       </p>
-      <p className="mt-6 text-xs font-semibold text-black/45">Haven&apos;t sent the DM yet? Send this code to @{INSTAGRAM_HANDLE}:</p>
+      <p className="mt-6 text-xs font-semibold text-black/55">Haven&apos;t sent the DM yet? Send this code to @{INSTAGRAM_HANDLE}:</p>
       <CodeBox code={state.code} />
       <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" onClick={() => { void navigator.clipboard?.writeText(state.code).catch(() => undefined); }} className={`${secondaryButton} mt-3`}>
         <InstagramGlyph className="h-4 w-4" />Copy code &amp; open DM
       </a>
-      <Link href="/browse" className={`${primaryButton} mt-6`}>Browse free templates</Link>
-      <button type="button" onClick={onChangeUsername} className="mt-4 w-full text-center text-sm font-medium text-black/50 underline underline-offset-2">Entered the wrong username?</button>
+      <Link prefetch={false} href="/browse" className={`${primaryButton} mt-6`}>Browse free templates</Link>
+      <button type="button" onClick={onChangeUsername} className="mt-4 w-full text-center text-sm font-medium text-black/60 underline underline-offset-2">Entered the wrong username?</button>
     </section>
   );
 }
@@ -334,9 +333,9 @@ function Approved({ state, onChangeUsername, onSubmitted }: { state: InstagramSt
       )}
 
       <dl className="mt-6 divide-y divide-black/[0.06] rounded-2xl bg-[#f2f2f2] px-4 text-sm">
-        <div className="flex justify-between gap-3 py-3"><dt className="text-black/50">Plan</dt><dd className="font-medium">Instagram subscription</dd></div>
-        <div className="flex justify-between gap-3 py-3"><dt className="text-black/50">Instagram</dt><dd className="truncate font-medium">@{state.username}</dd></div>
-        <div className="flex justify-between gap-3 py-3"><dt className="text-black/50">{state.active ? "Active until" : "Ended"}</dt><dd className="font-medium">{until}</dd></div>
+        <div className="flex justify-between gap-3 py-3"><dt className="text-black/60">Plan</dt><dd className="font-medium">Instagram subscription</dd></div>
+        <div className="flex justify-between gap-3 py-3"><dt className="text-black/60">Instagram</dt><dd className="truncate font-medium">@{state.username}</dd></div>
+        <div className="flex justify-between gap-3 py-3"><dt className="text-black/60">{state.active ? "Active until" : "Ended"}</dt><dd className="font-medium">{until}</dd></div>
       </dl>
 
       {error ? <p role="alert" className="mt-4 text-center text-sm font-medium text-red-600">{error}</p> : null}
@@ -345,14 +344,14 @@ function Approved({ state, onChangeUsername, onSubmitted }: { state: InstagramSt
           {busy ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}I&apos;m still subscribed
         </button>
       ) : (
-        <Link href="/browse" className={`${primaryButton} mt-6`}>Browse templates</Link>
+        <Link prefetch={false} href="/browse" className={`${primaryButton} mt-6`}>Browse templates</Link>
       )}
       {!state.active ? (
         <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer" className={`${secondaryButton} mt-2`}><InstagramGlyph className="h-4 w-4" />Subscribe again on Instagram</a>
       ) : null}
 
-      <button type="button" onClick={onChangeUsername} className="mt-5 w-full text-center text-sm font-medium text-black/50 underline underline-offset-2">Changed your Instagram username?</button>
-      <p className="mx-auto mt-6 max-w-xs text-center text-[11px] leading-snug text-black/35">
+      <button type="button" onClick={onChangeUsername} className="mt-5 w-full text-center text-sm font-medium text-black/60 underline underline-offset-2">Changed your Instagram username?</button>
+      <p className="mx-auto mt-6 max-w-xs text-center text-xs leading-snug text-black/55">
         Instagram bills this subscription. To cancel or ask for a refund, use{" "}
         <a href={INSTAGRAM_BILLING_HELP_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Instagram&apos;s settings</a>.
       </p>

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
 
@@ -137,12 +138,17 @@ function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
   return toasts.map((toastItem) => {
-    const image = (toastItem.data as { image?: string } | undefined)?.image
+    // `note` is a second, quieter line; `action` is a link at the end of the toast (e.g. to the plans).
+    const { image, note, action } = (toastItem.data ?? {}) as { image?: string; note?: string; action?: { label: string; href: string } }
     return (
       <Toast key={toastItem.id} toast={toastItem} className="rounded-2xl border-0 bg-black text-white shadow-none">
         <ToastContent className="justify-start gap-2.5 px-2 py-2">
           {image ? <Image src={image} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : null}
-          <ToastTitle className={image ? "text-sm font-semibold" : "text-center text-sm font-semibold"} />
+          <div className={note || action ? "min-w-0 flex-1" : "contents"}>
+            <ToastTitle className={image ? "text-sm font-semibold" : "text-center text-sm font-semibold"} />
+            {note ? <p className="mt-0.5 text-xs text-white/75">{note}</p> : null}
+          </div>
+          {action ? <Link prefetch={false} href={action.href} onClick={() => toast.close(toastItem.id)} className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-black transition active:scale-95">{action.label}</Link> : null}
         </ToastContent>
       </Toast>
     )

@@ -6,7 +6,7 @@ import { TemplateTopBar, useAppShell } from "@/components/craft-app";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-const inputClass = "mt-1.5 w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm text-black outline-none transition placeholder:text-black/35 focus:border-black/40";
+const inputClass = "mt-1.5 w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm text-black outline-none transition placeholder:text-black/55 focus:border-black/40";
 
 export default function ContactPage() {
   const { subscribed } = useAppShell();

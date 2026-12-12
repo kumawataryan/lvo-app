@@ -3,8 +3,8 @@
 
 import type React from "react";
 import {
-  Amphora, BookA, BookOpen, Box, Cake, Calculator, ClipboardList, Flame, FlaskConical, Flower, Flower2, Gem, Gift,
-  GraduationCap, Hammer, Hand, House, Mars, MessageCircle, MoonStar, Palette, PartyPopper, PawPrint, PenLine,
+  Amphora, BookA, Bookmark, LayoutGrid, BookOpen, Box, Cake, Calculator, ClipboardList, Flame, FlaskConical, Flower, Flower2, Gift,
+  GraduationCap, Hammer, Hand, Mars, MessageCircle, MoonStar, Palette, PartyPopper, PawPrint, PenLine,
   Pencil, Plus, Puzzle, Recycle, Rocket, Scissors, Search, Shapes, Snowflake, Sofa,
   Sparkles, Sun, UserRound, Users, Venus, WandSparkles, type LucideIcon,
 } from "lucide-react";
@@ -21,12 +21,39 @@ function outline(Icon: LucideIcon, defaultClassName = "h-5 w-5 shrink-0") {
 }
 
 /* Navigation */
-export const HomeIcon = outline(House, "h-5 w-5 shrink-0");
-export const CategoriesIcon = outline(Shapes, "h-5 w-5 shrink-0");
+/** The home mark, drawn for this site: a soft-cornered house with an arched door, in the same line weight as the other icons. */
+export function HomeIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M4.55 10.5 10.6 5.2a2.1 2.1 0 0 1 2.8 0l6.05 5.3c.5.4.75 1 .75 1.6v6.3a2.35 2.35 0 0 1-2.35 2.35H6.15A2.35 2.35 0 0 1 3.8 18.4v-6.3c0-.6.25-1.2.75-1.6Z" />
+      <path d="M9.75 20.75v-4.4a2.25 2.25 0 0 1 4.5 0v4.4" />
+    </svg>
+  );
+}
+export const CategoriesIcon = outline(LayoutGrid, "h-5 w-5 shrink-0");
 export const SearchIcon = outline(Search, "h-5 w-5 shrink-0");
 export const ProfileIcon = outline(UserRound, "h-5 w-5 shrink-0");
 export const AddIcon = outline(Plus, "h-5 w-5 shrink-0");
-export const CrownIcon = outline(Gem, "h-5 w-5 shrink-0");
+export const SavedIcon = outline(Bookmark, "h-5 w-5 shrink-0");
+/** The mark for new crafts, drawn for this site: one soft four-point star with a small twinkle beside it, in the same line weight as the other icons. */
+export function NewIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M10.25 5.25c.45 4.3 2.45 6.300 6.750 6.750-4.300.45-6.300 2.450-6.750 6.750-.45-4.300-2.450-6.300-6.750-6.750 4.300-.45 6.300-2.450 6.750-6.750Z" />
+      <path d="M18.75 3.5v4M16.75 5.5h4" />
+    </svg>
+  );
+}
+
+/** The plan mark, drawn for this site: a crown with soft points over a band, in the same line weight as the other icons. */
+export function CrownIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M3.75 7.9 8.2 11.5 12 4.75l3.8 6.75 4.45-3.6-1.55 8.75a1.35 1.35 0 0 1-1.33 1.1H6.63a1.35 1.35 0 0 1-1.33-1.1L3.75 7.9Z" />
+      <path d="M7 20.75h10" />
+    </svg>
+  );
+}
 export const MoonIcon = outline(MoonStar, "h-5 w-5 shrink-0");
 
 /* Filters and sorting */

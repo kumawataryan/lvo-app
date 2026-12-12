@@ -123,6 +123,20 @@ export async function getActivePurchase(supabase: SupabaseClient, userId: string
   return data;
 }
 
+/**
+ * The active paid plan (if any) and whether anything grants access, for pages that need both. One batch of three
+ * queries, where getActivePurchase plus hasActiveSubscription asked about purchases twice.
+ */
+export async function getAccess(supabase: SupabaseClient, userId: string) {
+  const now = new Date().toISOString();
+  const [purchase, trial, instagram] = await Promise.all([
+    getActivePurchase(supabase, userId),
+    supabase.from("free_trials").select("user_id").eq("user_id", userId).gt("ends_at", now).maybeSingle(),
+    supabase.from("instagram_subscriptions").select("user_id").eq("user_id", userId).gt("access_until", now).maybeSingle(),
+  ]);
+  return { purchase, subscribed: Boolean(purchase || trial.data || instagram.data) };
+}
+
 export async function markPurchaseStatus(
   id: string,
   updates: {

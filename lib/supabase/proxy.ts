@@ -1,5 +1,26 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+
+/**
+ * An account can be signed in on 2 devices at a time (see the device_limit migration). A device that passed the
+ * check is remembered in a signed cookie for a minute, so most requests skip the database call.
+ */
+const DEVICE_COOKIE = "ld-device";
+const DEVICE_OK_SECONDS = 60;
+
+function signDevice(value: string) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return key ? createHmac("sha256", key).update(value).digest("base64url") : null;
+}
+
+function devicePassed(cookie: string | undefined, sessionId: string) {
+  const [id, expires, signature] = cookie?.split(".") ?? [];
+  if (id !== sessionId || !signature || !(Number(expires) > Date.now())) return false;
+  const expected = signDevice(`${id}.${expires}`);
+  return Boolean(expected && expected.length === signature.length && timingSafeEqual(Buffer.from(expected), Buffer.from(signature)));
+}
 
 export async function refreshAuthSession(request: NextRequest) {
   // Signed-out visitors have no session to refresh.
@@ -21,6 +42,40 @@ export async function refreshAuthSession(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getClaims();
-  return response;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const sessionId = typeof claims?.session_id === "string" ? claims.session_id : null;
+  // Admins test on many devices, so the limit doesn't apply to them.
+  if (!claims?.sub || !sessionId || (claims.app_metadata as { role?: unknown } | undefined)?.role === "admin") return response;
+  if (devicePassed(request.cookies.get(DEVICE_COOKIE)?.value, sessionId)) return response;
+
+  const { data: status, error } = await supabase.rpc("device_status");
+  // If the check itself fails, let the request through: a database hiccup must not lock everyone out.
+  if (error || (status !== "over_limit" && status !== "gone")) {
+    const expires = Date.now() + DEVICE_OK_SECONDS * 1000;
+    const signature = error ? null : signDevice(`${sessionId}.${expires}`);
+    if (signature) response.cookies.set(DEVICE_COOKIE, `${sessionId}.${expires}.${signature}`, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: DEVICE_OK_SECONDS });
+    return response;
+  }
+
+  const { pathname, search } = request.nextUrl;
+  const isApi = pathname.startsWith("/api/");
+
+  // This sign-in was ended from another device: forget it here too.
+  if (status === "gone") {
+    const signedOut = isApi
+      ? NextResponse.json({ error: "You were signed out from another device.", code: "signed_out" }, { status: 401 })
+      : NextResponse.redirect(new URL("/login?reason=signed-out", request.url));
+    request.cookies.getAll().forEach(({ name }) => { if (name.startsWith("sb-")) signedOut.cookies.delete(name); });
+    return signedOut;
+  }
+
+  // Both slots are taken. Only the devices screen (to free a slot) and the sign-in callbacks stay open.
+  if (pathname === "/devices" || pathname.startsWith("/auth/")) return response;
+  const blocked = isApi
+    ? NextResponse.json({ error: "This account is already signed in on 2 devices.", code: "device_limit" }, { status: 403 })
+    : NextResponse.redirect(new URL(`/devices?next=${encodeURIComponent(pathname + search)}`, request.url));
+  // A session refreshed during this request must still reach the browser.
+  response.cookies.getAll().forEach((cookie) => blocked.cookies.set(cookie));
+  return blocked;
 }

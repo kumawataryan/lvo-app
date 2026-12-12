@@ -8,7 +8,16 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "127.0.0.1", "*.local"],
   // Site is not public yet: ask crawlers not to index or follow anything, including non-HTML assets.
   async headers() {
-    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    // Pictures in /public never change under the same name, so browsers keep them for a month instead of asking
+    // the CDN again on every visit (each of those checks is a billed request).
+    const keep = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }];
+    return [
+      { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/avatars/:path*", headers: keep },
+      { source: "/icons/:path*", headers: keep },
+      { source: "/affiliate/:path*", headers: keep },
+      { source: "/lovely-logo.png", headers: keep },
+    ];
   },
   // Keep visited pages in the client router cache so back/forward and repeat taps are instant.
   experimental: { staleTimes: { dynamic: 30, static: 300 } },

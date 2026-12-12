@@ -22,7 +22,7 @@ export default function TermsAndConditionsPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-2">
           <h1 className="mt-6 text-3xl font-semibold tracking-tight">Terms &amp; Conditions</h1>
-          <p className="mt-2 text-sm text-black/50">Effective date: September 15, 2026</p>
+          <p className="mt-2 text-sm text-black/60">Effective date: September 15, 2026</p>
 
           <p className="mt-6 text-base leading-7 text-black/70">
             These Terms &amp; Conditions ("Terms") govern your access to and use of lovely.diy, including its website (the "Service"), operated by Anchal Kharbanda, an individual proprietor doing business as "Lovely Vibes Only," based in Jaipur, Rajasthan, India ("we," "us," or "our"). By creating an account, browsing templates, or purchasing a subscription, you agree to these Terms. If you do not agree, please do not use the Service.

@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/lib/auth/session";
 import { notFound, redirect } from "next/navigation";
 
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
@@ -7,11 +8,12 @@ import { CollectionScreen } from "./collection-screen";
 import { hasActiveSubscription } from "@/lib/payments/repository";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Collection" };
 
 export default async function CollectionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createSupabaseAuthServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser(supabase);
   if (!user) redirect("/login");
 
   const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);

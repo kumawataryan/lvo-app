@@ -320,7 +320,7 @@ export function ImportTemplatesPanel({ categories }: { categories: Category[] })
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{csvFile?.name ?? "Choose CSV file"}</span>
-            <span className="mt-0.5 block truncate text-xs text-black/40">{csvFile ? "Ready" : "Template details + tags"}</span>
+            <span className="mt-0.5 block truncate text-xs text-black/55">{csvFile ? "Ready" : "Template details + tags"}</span>
           </span>
           <input type="file" accept=".csv,text/csv" onChange={selectCsv} className="sr-only" />
         </label>
@@ -331,7 +331,7 @@ export function ImportTemplatesPanel({ categories }: { categories: Category[] })
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{folderFiles.length ? `${folderFiles.length} files` : "Choose media folder"}</span>
-            <span className="mt-0.5 block truncate text-xs text-black/40">Videos, images &amp; PDFs</span>
+            <span className="mt-0.5 block truncate text-xs text-black/55">Videos, images &amp; PDFs</span>
           </span>
           <input type="file" multiple onChange={selectFolder} className="sr-only" {...folderInputProps} />
         </label>
@@ -348,7 +348,7 @@ export function ImportTemplatesPanel({ categories }: { categories: Category[] })
                 <span className="mt-0.5 shrink-0">
                   {row.status === "done" ? <CheckCircle2 className="h-4.5 w-4.5 text-green-600" />
                     : row.status === "error" ? <AlertCircle className="h-4.5 w-4.5 text-red-600" />
-                    : row.status === "uploading" ? <LoaderCircle className="h-4.5 w-4.5 animate-spin text-black/40" />
+                    : row.status === "uploading" ? <LoaderCircle className="h-4.5 w-4.5 animate-spin text-black/55" />
                     : row.errors.length ? <AlertCircle className="h-4.5 w-4.5 text-amber-500" />
                     : <span className="block h-4.5 w-4.5 rounded-full border-2 border-black/15" />}
                 </span>
@@ -359,7 +359,7 @@ export function ImportTemplatesPanel({ categories }: { categories: Category[] })
                       {row.errors.map((error) => <li key={error}>{error}</li>)}
                     </ul>
                   ) : row.message ? (
-                    <p className={`mt-0.5 text-xs ${row.status === "error" ? "text-red-600" : "text-black/45"}`}>{row.message}</p>
+                    <p className={`mt-0.5 text-xs ${row.status === "error" ? "text-red-600" : "text-black/55"}`}>{row.message}</p>
                   ) : null}
                 </div>
               </div>

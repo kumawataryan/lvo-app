@@ -8,6 +8,7 @@ import { categoryPath } from "@/lib/templates/category-path";
 import { RedirectsScreen, type AdminRedirect } from "./redirects-screen";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Redirects" };
 
 type RedirectRow = {
   id: string;

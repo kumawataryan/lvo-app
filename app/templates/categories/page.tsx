@@ -7,6 +7,7 @@ import { categoryCopy } from "@/lib/templates/category-copy";
 import { ManageCategoriesScreen, type AdminTemplateCategory } from "./manage-categories-screen";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Manage categories" };
 
 export default async function ManageCategoriesPage() {
   const authClient = await createSupabaseAuthServerClient();

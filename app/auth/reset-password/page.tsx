@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import Image from "next/image";
-import { ArrowLeft, Check, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { AuthButton, AuthShell, AuthTitle, Notice, authField } from "@/components/auth-shell";
+import { loadSupabase } from "@/lib/supabase/lazy";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [ready, setReady] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -18,20 +20,24 @@ export default function ResetPasswordPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    supabase.auth.getUser().then(({ data }: Awaited<ReturnType<typeof supabase.auth.getUser>>) => {
-      if (!data.user) setMessage("This reset link is invalid or has expired. Request a new one from the login page.");
+    loadSupabase().then((supabase) => supabase.auth.getUser()).then(({ data }) => {
+      if (!data.user) setExpired(true);
       setReady(true);
     });
   }, []);
 
+  // Focus the field on computers once the link has been checked. On phones the keyboard would cover the page.
+  useEffect(() => {
+    if (ready && !expired && window.matchMedia("(hover: hover)").matches) passwordRef.current?.focus();
+  }, [ready, expired]);
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (password.length < 6 || password !== confirmPassword) return;
+    if (password.length < 6 || password !== confirmPassword || loading) return;
 
     setLoading(true);
     setMessage(null);
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
 
@@ -43,76 +49,45 @@ export default function ResetPasswordPage() {
     router.refresh();
   };
 
+  const matches = confirmPassword.length > 0 && password === confirmPassword;
+
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-[#f4f3f0] text-black">
-      <div className="flex min-h-dvh w-full flex-col bg-white px-5 pb-8 pt-5">
-        <Link href="/login" aria-label="Back to sign in" className="ml-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-95">
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col">
-          <div className="my-auto py-10">
-            <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} priority className="h-10 w-auto" />
-
-            <h1 className="mt-6 text-3xl font-semibold tracking-tight">Set a new password</h1>
-            <p className="mt-2 text-sm leading-6 text-black/50">Choose a password to use next time you sign in.</p>
-
-            <form onSubmit={submit} className="mt-8 space-y-3">
-              <label htmlFor="new-password" className="sr-only">New password</label>
-              <div className="relative">
-                <input
-                  id="new-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  required
-                  minLength={6}
-                  autoFocus
-                  disabled={!ready}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="New password"
-                  className="h-13 w-full rounded-xl bg-[#f2f2f2] px-4 pr-12 text-base outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  tabIndex={-1}
-                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-black/40 transition hover:text-black/70"
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-              <label htmlFor="confirm-password" className="sr-only">Confirm new password</label>
-              <div className="relative">
-                <input
-                  id="confirm-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  required
-                  minLength={6}
-                  disabled={!ready}
-                  value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
-                  placeholder="Confirm new password"
-                  aria-invalid={confirmPassword.length > 0 && password !== confirmPassword}
-                  className="h-13 w-full rounded-xl bg-[#f2f2f2] px-4 pr-12 text-base outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2 aria-invalid:ring-2 aria-invalid:ring-red-300"
-                />
-                {confirmPassword && password === confirmPassword ? <Check aria-hidden="true" className="absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-emerald-600" /> : null}
-              </div>
-              <div className="min-h-5 px-1 text-xs">
-                {password.length > 0 && password.length < 6 ? <p className="text-black/45">Use at least 6 characters.</p> : null}
-                {confirmPassword.length > 0 && password !== confirmPassword ? <p className="text-red-600">Passwords don’t match.</p> : null}
-              </div>
-              <button type="submit" disabled={loading || !ready || password.length < 6 || password !== confirmPassword} className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-black text-sm font-semibold text-white transition active:scale-[0.99] disabled:bg-black/20">
-                {loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : "Update password"}
-              </button>
-            </form>
-
-            {message ? <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{message}</p> : null}
-          </div>
+    <AuthShell back={{ label: "Back to sign in", href: "/login" }}>
+      {expired ? (
+        <div>
+          <AuthTitle sub="Request a new one to reset your password.">Link expired</AuthTitle>
+          <Link href="/forgot-password" className="mt-4 flex h-14 w-full items-center justify-center rounded-2xl bg-black min-[1033px]:mt-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,.55)] transition hover:bg-neutral-800 active:scale-[.98]">Request a new link</Link>
         </div>
-      </div>
-    </main>
+      ) : (
+        <div>
+          <AuthTitle>Set a new password</AuthTitle>
+
+          <form onSubmit={submit} className="mt-4 space-y-2.5 min-[1033px]:mt-8 min-[1033px]:space-y-3">
+            <label htmlFor="new-password" className="sr-only">New password</label>
+            <div className="relative">
+              <input ref={passwordRef} id="new-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={6} disabled={!ready} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="New password" className={`${authField} pr-12`} />
+              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} tabIndex={-1} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-black/55 transition hover:text-black/70">
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
+
+            <label htmlFor="confirm-password" className="sr-only">Confirm new password</label>
+            <div className="relative">
+              <input id="confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={6} disabled={!ready} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm new password" aria-invalid={confirmPassword.length > 0 && !matches} className={`${authField} pr-12 aria-invalid:ring-2 aria-invalid:ring-red-300`} />
+              {matches ? <Check aria-hidden="true" className="absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-emerald-600 duration-200 animate-in zoom-in-50" /> : null}
+            </div>
+
+            <div className="min-h-5 px-1 text-xs">
+              {password.length > 0 && password.length < 6 ? <p className="text-black/55">Use at least 6 characters.</p> : null}
+              {confirmPassword.length > 0 && !matches ? <p className="text-red-600">Passwords don’t match.</p> : null}
+            </div>
+
+            <AuthButton type="submit" loading={loading} disabled={!ready || password.length < 6 || !matches} className={password ? "" : "max-[1032px]:hidden"}>Update password</AuthButton>
+          </form>
+
+          {message ? <Notice>{message}</Notice> : null}
+        </div>
+      )}
+    </AuthShell>
   );
 }

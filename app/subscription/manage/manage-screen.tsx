@@ -1,10 +1,11 @@
 "use client";
 
-import { LoaderCircle, X } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { PLAN_DETAILS, type Gateway, type PlanId } from "@/lib/payments/plans";
+import { BackButton } from "@/components/back-button";
 
 type Purchase = {
   id: string;
@@ -63,7 +64,7 @@ export function ManageSubscriptionScreen({ purchase }: { purchase: Purchase }) {
   return (
     <main className="fixed inset-0 overflow-y-auto bg-[#f4f3f0] text-black">
       <div className="min-h-dvh w-screen max-w-none bg-white px-5 pb-8 pt-5">
-      <button type="button" aria-label="Close" onClick={() => { if (window.history.length > 1) router.back(); else router.push("/profile"); }} className="ml-auto flex h-10 w-10 items-center justify-center rounded-lg bg-[#f2f2f2] transition active:scale-95"><X className="h-5 w-5" /></button>
+      <BackButton onClick={() => { if (window.history.length > 1) router.back(); else router.push("/profile"); }} />
       <div className="mx-auto w-full max-w-none min-[1033px]:max-w-2xl">
         <h1 className="mt-4 text-xl font-semibold tracking-tight">Subscription</h1>
 
@@ -82,10 +83,10 @@ export function ManageSubscriptionScreen({ purchase }: { purchase: Purchase }) {
         <section className="mt-8" aria-label="Subscription details">
           <h2 className="text-sm font-semibold">Plan details</h2>
           <dl className="mt-3 divide-y divide-black/[0.07] rounded-2xl bg-[#f2f2f2] px-4">
-            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/45">Billing cycle</dt><dd className="text-right text-sm font-medium">{purchase.billing_type === "one_time" ? "One-time" : plan.period.replace("per ", "Every ")}</dd></div>
-            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/45">{purchase.cancel_at_period_end ? "Access ends" : purchase.billing_type === "one_time" ? "Expires" : "Next renewal"}</dt><dd className="text-right text-sm font-medium">{purchase.billing_type === "one_time" ? "Never" : renewsOn ?? "Not available"}</dd></div>
-            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/45">Member since</dt><dd className="text-right text-sm font-medium">{purchasedOn ?? "Not available"}</dd></div>
-            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/45">Payment provider</dt><dd className="text-right text-sm font-medium capitalize">{purchase.gateway}</dd></div>
+            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/55">Billing cycle</dt><dd className="text-right text-sm font-medium">{purchase.billing_type === "one_time" ? "One-time" : plan.period.replace("per ", "Every ")}</dd></div>
+            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/55">{purchase.cancel_at_period_end ? "Access ends" : purchase.billing_type === "one_time" ? "Expires" : "Next renewal"}</dt><dd className="text-right text-sm font-medium">{purchase.billing_type === "one_time" ? "Never" : renewsOn ?? "Not available"}</dd></div>
+            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/55">Member since</dt><dd className="text-right text-sm font-medium">{purchasedOn ?? "Not available"}</dd></div>
+            <div className="flex items-center justify-between gap-6 py-4"><dt className="text-sm text-black/55">Payment provider</dt><dd className="text-right text-sm font-medium capitalize">{purchase.gateway}</dd></div>
           </dl>
         </section>
 

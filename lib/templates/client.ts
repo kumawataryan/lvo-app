@@ -6,9 +6,12 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-/** `query` comes from templateQueryString(). */
-export function fetchTemplatePage(query: string, offset: number, signal?: AbortSignal) {
-  const params = [query, offset ? `offset=${offset}` : ""].filter(Boolean).join("&");
+/**
+ * `query` comes from templateQueryString(). `version` is the list's total as the first page reported it: sending it
+ * with later pages keeps them in step with that first page, instead of an older cached copy.
+ */
+export function fetchTemplatePage(query: string, offset: number, signal?: AbortSignal, version?: number) {
+  const params = [query, offset ? `offset=${offset}` : "", version !== undefined ? `v=${version}` : ""].filter(Boolean).join("&");
   return getJson<TemplatePage>(`/api/templates${params ? `?${params}` : ""}`, signal);
 }
 

@@ -51,11 +51,11 @@ export function AdminNotifications() {
   return (
     <div className="mt-5 flex items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white">
-        {state === "on" ? <Bell className="h-5 w-5" fill="currentColor" /> : state === "off" ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-black/40" />}
+        {state === "on" ? <Bell className="h-5 w-5" fill="currentColor" /> : state === "off" ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-black/55" />}
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{state === "on" ? "Notifications on" : "Notifications"}</p>
-        <p className="mt-0.5 text-xs leading-5 text-black/50">{error || text}</p>
+        <p className="mt-0.5 text-xs leading-5 text-black/60">{error || text}</p>
       </div>
       {state === "on" || state === "off" ? (
         <button type="button" disabled={busy} onClick={() => void toggle()} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition active:scale-95 disabled:opacity-50 ${state === "on" ? "bg-white text-black" : "bg-black text-white"}`}>

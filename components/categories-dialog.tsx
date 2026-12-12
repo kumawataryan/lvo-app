@@ -71,7 +71,7 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
   const tile = (key: string, name: string, templateCount: number | undefined, selected: boolean, onClick: () => void, hasTypes = false) => (
     <button key={key} type="button" aria-current={selected ? "page" : undefined} onClick={onClick} className={`flex h-14 min-w-0 items-center gap-2 rounded-2xl px-4 text-left text-[15px] font-medium transition active:scale-[0.98] ${selected ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}>
       <span className="min-w-0 flex-1 truncate">{name}</span>
-      {templateCount ? <span className={`shrink-0 text-sm font-normal tabular-nums ${selected ? "text-white/70" : "text-black/40"}`}>{templateCount}<span className="sr-only"> {templateCount === 1 ? "item" : "items"}</span></span> : null}
+      {templateCount ? <span className={`shrink-0 text-sm font-normal tabular-nums ${selected ? "text-white/90" : "text-black/55"}`}>{templateCount}<span className="sr-only"> {templateCount === 1 ? "item" : "items"}</span></span> : null}
       {hasTypes ? <ChevronRight aria-hidden="true" className={`-mr-1 h-4 w-4 shrink-0 ${selected ? "text-white/70" : "text-black/30"}`} strokeWidth={2.2} /> : null}
     </button>
   );
@@ -118,7 +118,7 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>}
-      <p className="mt-3 text-left text-[10px] leading-none text-black/40">Tap outside to close</p>
+      <p className="mt-3 text-left text-xs leading-none text-black/55">Tap outside to close</p>
     </>
   );
 }

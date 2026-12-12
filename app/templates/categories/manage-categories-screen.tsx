@@ -37,7 +37,7 @@ type Step = "edit" | "review" | "delete" | "discard";
 
 // Craft Classes and Stories have their own pages, so they aren't edited here.
 const SPECIAL_SLUGS = new Set(["craft-classes", "stories"]);
-const inputClass = "h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2";
+const inputClass = "h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const sameName = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
@@ -47,7 +47,7 @@ function Field({ label, hint, children }: { label: string; hint?: ReactNode; chi
     <div className="block">
       <span className="mb-2 block text-sm font-medium">{label}</span>
       {children}
-      {hint ? <div className="mt-1.5 text-xs text-black/40">{hint}</div> : null}
+      {hint ? <div className="mt-1.5 text-xs text-black/55">{hint}</div> : null}
     </div>
   );
 }
@@ -185,9 +185,9 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
         <div className="min-w-0 flex-1">
           <p className={`flex items-center gap-1.5 truncate text-sm ${child ? "font-medium" : "font-semibold"}`}>
             {category.name}
-            {category.isActive ? null : <EyeOff aria-label="Hidden" className="h-3.5 w-3.5 shrink-0 text-black/45" />}
+            {category.isActive ? null : <EyeOff aria-label="Hidden" className="h-3.5 w-3.5 shrink-0 text-black/55" />}
           </p>
-          <p className="truncate text-xs text-black/45">{plural(category.templateCount, "template")}{category.isActive ? "" : " · Hidden"}</p>
+          <p className="truncate text-xs text-black/55">{plural(category.templateCount, "template")}{category.isActive ? "" : " · Hidden"}</p>
         </div>
         <Pencil aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-black/25" />
       </button>
@@ -208,10 +208,10 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
               <Plus className="h-4 w-4" />Add category
             </button>
           </div>
-          <p className="mt-1 text-sm text-black/50">Tap a category to edit it.</p>
+          <p className="mt-1 text-sm text-black/60">Tap a category to edit it.</p>
 
           <ul className="mt-6 space-y-3">
-            {roots.length === 0 ? <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/50">No categories yet.</li> : null}
+            {roots.length === 0 ? <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/60">No categories yet.</li> : null}
             {roots.map((root) => {
               const children = childrenOf(root.id);
               return (
@@ -219,7 +219,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
                   {row(root, false)}
                   <div className="space-y-1.5 px-1.5 pb-1">
                     {children.map((child) => <div key={child.id}>{row(child, true)}</div>)}
-                    <button type="button" onClick={() => openNew(root.id)} className="flex h-10 w-full items-center gap-2 rounded-xl px-3 text-xs font-semibold text-black/50 transition hover:bg-white/60">
+                    <button type="button" onClick={() => openNew(root.id)} className="flex h-10 w-full items-center gap-2 rounded-xl px-3 text-xs font-semibold text-black/60 transition hover:bg-white/60">
                       <Plus className="h-3.5 w-3.5" />Add to {root.name}
                     </button>
                   </div>
@@ -239,7 +239,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
               {step === "discard" ? (
                 <>
                   <DrawerTitle className="text-xl font-semibold tracking-tight">Discard changes?</DrawerTitle>
-                  <DrawerDescription className="mt-2 text-sm leading-6 text-black/50">Your edits to {draft.name.trim() ? `"${draft.name.trim()}"` : "this category"} haven&apos;t been saved.</DrawerDescription>
+                  <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">Your edits to {draft.name.trim() ? `"${draft.name.trim()}"` : "this category"} haven&apos;t been saved.</DrawerDescription>
                   <button type="button" onClick={close} className="mt-6 h-12 w-full rounded-xl bg-red-600 text-sm font-semibold text-white transition active:scale-[0.99]">Discard</button>
                   <button type="button" onClick={() => setStep("edit")} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black">Keep editing</button>
                 </>
@@ -247,7 +247,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
                 <>
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600"><Trash2 className="h-5 w-5" /></div>
                   <DrawerTitle className="mt-5 text-xl font-semibold tracking-tight">Delete &ldquo;{original?.name}&rdquo;?</DrawerTitle>
-                  <DrawerDescription className="mt-2 text-sm leading-6 text-black/50">It has no templates, so nothing else changes. This can&apos;t be undone.</DrawerDescription>
+                  <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">It has no templates, so nothing else changes. This can&apos;t be undone.</DrawerDescription>
                   <button type="button" disabled={saving} onClick={() => void remove()} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-sm font-semibold text-white transition active:scale-[0.99] disabled:opacity-60">
                     {saving ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}Delete category
                   </button>
@@ -256,7 +256,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
               ) : step === "review" ? (
                 <>
                   <DrawerTitle className="text-xl font-semibold tracking-tight">Please confirm</DrawerTitle>
-                  <DrawerDescription className="mt-2 text-sm leading-6 text-black/50">Saving will change what parents see:</DrawerDescription>
+                  <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">Saving will change what parents see:</DrawerDescription>
                   <ul className="mt-4 space-y-2">
                     {consequences.map((item) => <li key={item}><Notice tone="warn">{item}</Notice></li>)}
                   </ul>
@@ -270,7 +270,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <DrawerTitle className="text-xl font-semibold tracking-tight">{original ? "Edit category" : draft.parentId ? `New in ${groupName(draft.parentId)}` : "New main category"}</DrawerTitle>
-                      <DrawerDescription className="mt-1 text-sm text-black/45">
+                      <DrawerDescription className="mt-1 text-sm text-black/55">
                         {original ? `${plural(original.templateCount, "template")}${originalHasChildren ? ` · ${plural(childrenOf(original.id).length, "subcategory")}`.replace("subcategorys", "subcategories") : ""}` : draft.parentId ? "A subcategory, shown inside its main category." : "Shown in Browse and the home filters."}
                       </DrawerDescription>
                     </div>
@@ -315,7 +315,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
                         </span>
                       )}
                     >
-                      <textarea aria-label="Subtext" rows={4} maxLength={400} value={draft.subtext} onChange={(event) => setDraft({ ...draft, subtext: event.target.value })} className="w-full resize-none rounded-xl bg-[#f2f2f2] px-4 py-3 text-sm leading-6 outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" placeholder="What people will find here, in a sentence or two." />
+                      <textarea aria-label="Subtext" rows={4} maxLength={400} value={draft.subtext} onChange={(event) => setDraft({ ...draft, subtext: event.target.value })} className="w-full resize-none rounded-xl bg-[#f2f2f2] px-4 py-3 text-sm leading-6 outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" placeholder="What people will find here, in a sentence or two." />
                     </Field>
 
                     <Field
@@ -324,7 +324,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
                     >
                       {draft.slugUnlocked ? (
                         <div className="flex h-12 items-center rounded-xl bg-[#f2f2f2] pl-4 text-sm ring-black/10 focus-within:ring-2">
-                          <span className="shrink-0 text-black/35">{draft.parentId ? "" : "/categories/"}</span>
+                          <span className="shrink-0 text-black/55">{draft.parentId ? "" : "/categories/"}</span>
                           <input required maxLength={80} value={draft.slug} onChange={(event) => setDraft({ ...draft, slug: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })} className="h-full min-w-0 flex-1 bg-transparent pr-4 outline-none" />
                         </div>
                       ) : (
@@ -347,7 +347,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
                     <button type="button" role="switch" aria-checked={draft.isActive} onClick={() => setDraft({ ...draft, isActive: !draft.isActive })} className="flex w-full items-center gap-3 rounded-xl bg-[#f2f2f2] px-4 py-3 text-left">
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">Visible on the site</span>
-                        <span className="mt-0.5 block text-xs text-black/45">Turn off to hide it without deleting anything.</span>
+                        <span className="mt-0.5 block text-xs text-black/55">Turn off to hide it without deleting anything.</span>
                       </span>
                       <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.isActive ? "bg-brand" : "bg-black/20"}`}>
                         <span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-all ${draft.isActive ? "left-6" : "left-1"}`} />
@@ -355,7 +355,7 @@ export function ManageCategoriesScreen({ initialCategories, subscribed }: { init
                     </button>
 
                     {original && !canDelete ? (
-                      <p className="text-xs leading-5 text-black/40">
+                      <p className="text-xs leading-5 text-black/55">
                         Only empty categories can be deleted. To remove this one, first {[original.templateCount ? `move its ${plural(original.templateCount, "template")}` : "", originalHasChildren ? "remove its subcategories" : ""].filter(Boolean).join(" and ")}, or just hide it.
                       </p>
                     ) : null}

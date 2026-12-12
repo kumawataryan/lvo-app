@@ -439,8 +439,8 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
 
         {editing ? null : (
         <div className="mt-4 inline-flex w-fit gap-1 rounded-xl bg-[#f2f2f2] p-1">
-          <button type="button" onClick={() => setMode("single")} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${mode === "single" ? "bg-white shadow-sm" : "text-black/50"}`}>Add one</button>
-          <button type="button" onClick={() => setMode("import")} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${mode === "import" ? "bg-white shadow-sm" : "text-black/50"}`}>Import CSV</button>
+          <button type="button" onClick={() => setMode("single")} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${mode === "single" ? "bg-white shadow-sm" : "text-black/60"}`}>Add one</button>
+          <button type="button" onClick={() => setMode("import")} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${mode === "import" ? "bg-white shadow-sm" : "text-black/60"}`}>Import CSV</button>
         </div>
         )}
 
@@ -451,16 +451,16 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
             <div className="flex gap-3">
               <div className="min-w-0 flex-1">
                 <div className="relative">
-                  <Link2 aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/35" strokeWidth={2.25} />
+                  <Link2 aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/55" strokeWidth={2.25} />
                   <input
                     type="url"
                     value={videoUrl}
                     onChange={(event) => { setVideoUrl(event.target.value); setError(""); }}
                     placeholder="YouTube or Vimeo link"
-                    className="h-12 w-full rounded-xl bg-[#f2f2f2] pl-11 pr-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2"
+                    className="h-12 w-full rounded-xl bg-[#f2f2f2] pl-11 pr-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2"
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-black/35">
+                <p className="mt-1.5 text-xs text-black/55">
                   {videoUrl && !videoLinkEmbed
                     ? VIDEO_LINK_ERROR
                     : images.length
@@ -489,7 +489,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
               <span className="text-sm font-medium">Title</span>
               {ai.trigger}
             </div>
-            <input required maxLength={120} autoFocus value={title} onChange={(event) => { setTitle(event.target.value); if (!slugTouched) setSlug(slugify(event.target.value)); }} placeholder="Paper flower bouquet" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" />
+            <input required maxLength={120} autoFocus value={title} onChange={(event) => { setTitle(event.target.value); if (!slugTouched) setSlug(slugify(event.target.value)); }} placeholder="Paper flower bouquet" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
             {ai.results}
           </div>
 
@@ -503,7 +503,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
               placeholder="paper-flower-bouquet"
               aria-invalid={slugTaken}
               aria-describedby="slug-status"
-              className={`h-12 w-full rounded-xl bg-[#f2f2f2] px-4 font-mono text-sm outline-none transition placeholder:text-black/35 focus:ring-2 ${slugTaken ? "ring-2 ring-red-500/70" : "ring-black/10"}`}
+              className={`h-12 w-full rounded-xl bg-[#f2f2f2] px-4 font-mono text-sm outline-none transition placeholder:text-black/55 focus:ring-2 ${slugTaken ? "ring-2 ring-red-500/70" : "ring-black/10"}`}
             />
             <div id="slug-status" aria-live="polite" className="mt-1.5 flex min-h-5 items-start justify-between gap-3 text-xs">
               <SlugStatus
@@ -514,7 +514,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                 onUseSuggestion={(suggestion) => { setSlug(suggestion); setError(""); }}
               />
               {initialData && normalizedSlug && normalizedSlug !== initialData.slug ? (
-                <span className="text-black/40">/t/{initialData.slug} will redirect here.</span>
+                <span className="text-black/55">/t/{initialData.slug} will redirect here.</span>
               ) : null}
               {slugTouched && slug !== slugify(title) ? (
                 <button type="button" onClick={() => { setSlug(slugify(title)); setSlugTouched(false); }} className="shrink-0 font-semibold text-black/55 underline-offset-2 hover:underline">Reset</button>
@@ -523,7 +523,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
           </Field>
 
           <Field label="Description" optional aiActive={aiField === "description"}>
-            <textarea maxLength={400} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="A simple activity with clear steps." className="w-full resize-none rounded-xl bg-[#f2f2f2] px-4 py-3 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" />
+            <textarea maxLength={400} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="A simple activity with clear steps." className="w-full resize-none rounded-xl bg-[#f2f2f2] px-4 py-3 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
           </Field>
 
           <Field label="Categories">
@@ -544,7 +544,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                           <Star aria-hidden="true" className={`h-3.5 w-3.5 ${isMain ? "fill-current" : "text-black/25"}`} />
                           {categoryLabel(id)}
                         </button>
-                        <button type="button" aria-label={`Remove ${categoryLabel(id)}`} onClick={() => toggleCategory(id)} className={`flex h-full items-center px-2 ${isMain ? "text-white/70" : "text-black/35"}`}>
+                        <button type="button" aria-label={`Remove ${categoryLabel(id)}`} onClick={() => toggleCategory(id)} className={`flex h-full items-center px-2 ${isMain ? "text-white/90" : "text-black/55"}`}>
                           <X aria-hidden="true" className="h-3.5 w-3.5" />
                         </button>
                       </span>
@@ -554,12 +554,12 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                     <Plus aria-hidden="true" className="h-3.5 w-3.5" />Add
                   </button>
                 </div>
-                <p className="mt-2 px-1 text-xs text-black/40">
+                <p className="mt-2 px-1 text-xs text-black/55">
                   <Star aria-hidden="true" className="mb-0.5 mr-1 inline h-3 w-3 fill-current" />The main category is shown on the template card.{categoryIds.length > 1 ? " Tap another to make it main." : ""}
                 </p>
               </div>
             ) : (
-              <button type="button" onClick={() => setCategoryPickerOpen(true)} className="flex h-12 w-full items-center gap-2 rounded-xl border border-dashed border-black/15 bg-[#f2f2f2] px-4 text-left text-sm text-black/45 transition active:scale-[0.99]">
+              <button type="button" onClick={() => setCategoryPickerOpen(true)} className="flex h-12 w-full items-center gap-2 rounded-xl border border-dashed border-black/15 bg-[#f2f2f2] px-4 text-left text-sm text-black/55 transition active:scale-[0.99]">
                 <Plus aria-hidden="true" className="h-4 w-4" />Choose categories
               </button>
             )}
@@ -587,7 +587,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
           <Field label="Best for">
             <div className="flex h-12 w-full items-center gap-1 rounded-xl bg-[#f2f2f2] p-1" role="group" aria-label="Best for">
               {([[null, "Both"], ["boy", "Boys"], ["girl", "Girls"]] as const).map(([value, label]) => (
-                <button key={label} type="button" aria-pressed={gender === value} onClick={() => setGender(value)} className={`h-full flex-1 rounded-lg text-sm font-semibold transition-colors ${gender === value ? "bg-black text-white" : "text-black/45"}`}>
+                <button key={label} type="button" aria-pressed={gender === value} onClick={() => setGender(value)} className={`h-full flex-1 rounded-lg text-sm font-semibold transition-colors ${gender === value ? "bg-black text-white" : "text-black/55"}`}>
                   {label}
                 </button>
               ))}
@@ -611,7 +611,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
           </div>
 
           <Field label="Supplies (comma separated)" optional aiActive={aiField === "supplies"}>
-            <input value={supplies} onChange={(event) => setSupplies(event.target.value)} placeholder="Paper, scissors, glue" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" />
+            <input value={supplies} onChange={(event) => setSupplies(event.target.value)} placeholder="Paper, scissors, glue" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
           </Field>
 
           <Field label="Affiliate products" optional>
@@ -622,14 +622,14 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
               return (
                 <div className="relative">
                   <button type="button" aria-expanded={affiliateOpen} onClick={() => setAffiliateOpen((open) => !open)} className="flex h-12 w-full items-center justify-between gap-3 rounded-xl bg-[#f2f2f2] px-4 text-left text-sm outline-none ring-black/10 transition focus:ring-2">
-                    <span className={`min-w-0 truncate ${selectedNames.length ? "text-black" : "text-black/35"}`}>{selectedNames.length ? selectedNames.join(", ") : "Select products"}</span>
+                    <span className={`min-w-0 truncate ${selectedNames.length ? "text-black" : "text-black/55"}`}>{selectedNames.length ? selectedNames.join(", ") : "Select products"}</span>
                     <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-black/60 transition ${affiliateOpen ? "rotate-180" : ""}`} strokeWidth={2.25} />
                   </button>
                   {affiliateOpen ? (
                     <div className="absolute left-0 right-0 z-20 mt-2 rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/10">
                       <div className="flex h-10 items-center gap-2 rounded-lg bg-[#f2f2f2] px-3">
-                        <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-black/40" />
-                        <input autoFocus value={affiliateQuery} onChange={(event) => setAffiliateQuery(event.target.value)} placeholder="Search products" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-black/35" />
+                        <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-black/55" />
+                        <input autoFocus value={affiliateQuery} onChange={(event) => setAffiliateQuery(event.target.value)} placeholder="Search products" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-black/55" />
                       </div>
                       <ul className="mt-2 max-h-64 overflow-y-auto">
                         {visible.length ? visible.map((option) => {
@@ -638,33 +638,33 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                             <li key={option.id}>
                               <button type="button" role="option" aria-selected={selected} onClick={() => setAffiliateIds((current) => (selected ? current.filter((id) => id !== option.id) : [...current, option.id]))} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition hover:bg-[#f2f2f2]">
                                 {option.imageUrl ? <img src={option.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded bg-white object-contain" /> : null}
-                                <span className="min-w-0 flex-1 truncate">{option.shortName}<span className="text-black/45"> · {option.name}</span></span>
+                                <span className="min-w-0 flex-1 truncate">{option.shortName}<span className="text-black/55"> · {option.name}</span></span>
                                 <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${selected ? "border-brand bg-brand text-white" : "border-black/20"}`}>{selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}</span>
                               </button>
                             </li>
                           );
-                        }) : <li className="px-2 py-3 text-sm text-black/45">No products match.</li>}
+                        }) : <li className="px-2 py-3 text-sm text-black/55">No products match.</li>}
                       </ul>
                     </div>
                   ) : null}
                 </div>
               );
             })() : (
-              <p className="text-sm text-black/50">No affiliate products are available yet.</p>
+              <p className="text-sm text-black/60">No affiliate products are available yet.</p>
             )}
           </Field>
 
           <Field label="Similar templates" optional>
             <div className="relative">
               <button type="button" aria-expanded={similarOpen} onClick={() => setSimilarOpen((open) => !open)} className="flex h-12 w-full items-center justify-between gap-3 rounded-xl bg-[#f2f2f2] px-4 text-left text-sm outline-none ring-black/10 transition focus:ring-2">
-                <span className={`min-w-0 truncate ${similarSelected.length ? "text-black" : "text-black/35"}`}>{similarSelected.length ? similarSelected.map((option) => option.title).join(", ") : "Search any template"}</span>
+                <span className={`min-w-0 truncate ${similarSelected.length ? "text-black" : "text-black/55"}`}>{similarSelected.length ? similarSelected.map((option) => option.title).join(", ") : "Search any template"}</span>
                 <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-black/60 transition ${similarOpen ? "rotate-180" : ""}`} strokeWidth={2.25} />
               </button>
               {similarOpen ? (
                 <div className="absolute left-0 right-0 z-20 mt-2 rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/10">
                   <div className="flex h-10 items-center gap-2 rounded-lg bg-[#f2f2f2] px-3">
-                    <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-black/40" />
-                    <input autoFocus value={similarQuery} onChange={(event) => setSimilarQuery(event.target.value)} placeholder="Search all templates" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-black/35" />
+                    <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-black/55" />
+                    <input autoFocus value={similarQuery} onChange={(event) => setSimilarQuery(event.target.value)} placeholder="Search all templates" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-black/55" />
                   </div>
                   <ul className="mt-2 max-h-64 overflow-y-auto">
                     {similarResults.length ? similarResults.map((option) => {
@@ -678,7 +678,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                           </button>
                         </li>
                       );
-                    }) : <li className="px-2 py-3 text-sm text-black/45">No templates match.</li>}
+                    }) : <li className="px-2 py-3 text-sm text-black/55">No templates match.</li>}
                   </ul>
                 </div>
               ) : null}
@@ -695,7 +695,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                     placeholder="Label, e.g. Resolution"
                     maxLength={60}
                     aria-label="Spec label"
-                    className="h-12 min-w-0 flex-1 rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2"
+                    className="h-12 min-w-0 flex-1 rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2"
                   />
                   <input
                     value={spec.value}
@@ -703,13 +703,13 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                     placeholder="Value, e.g. 300 DPI"
                     maxLength={200}
                     aria-label="Spec value"
-                    className="h-12 min-w-0 flex-1 rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2"
+                    className="h-12 min-w-0 flex-1 rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2"
                   />
                   <button
                     type="button"
                     aria-label="Remove spec"
                     onClick={() => setSpecs((current) => current.filter((item) => item.id !== spec.id))}
-                    className="flex h-12 w-10 shrink-0 items-center justify-center rounded-xl text-black/50 transition hover:bg-[#f2f2f2] hover:text-black"
+                    className="flex h-12 w-10 shrink-0 items-center justify-center rounded-xl text-black/60 transition hover:bg-[#f2f2f2] hover:text-black"
                   >
                     <X aria-hidden="true" className="h-4 w-4" />
                   </button>
@@ -763,10 +763,10 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
                 onBlur={() => addTags(tagInput)}
                 placeholder={tags.length ? "Add another…" : "Type a tag and press Enter"}
                 aria-label="Add a search tag"
-                className="h-8 min-w-32 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-black/35 disabled:hidden"
+                className="h-8 min-w-32 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-black/55 disabled:hidden"
               />
             </div>
-            {tags.length ? <p className="mt-1.5 text-right text-xs text-black/35">{tags.length}/20</p> : null}
+            {tags.length ? <p className="mt-1.5 text-right text-xs text-black/55">{tags.length}/20</p> : null}
           </Field>
 
           <Field label="Images" optional={videoReady}>
@@ -795,14 +795,14 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
           {seoOpen ? (
             <div className="mt-5 space-y-8">
               <Field label="Meta title" optional aiActive={aiField === "meta"}>
-                <input maxLength={70} value={metaTitle} onChange={(event) => setMetaTitle(event.target.value)} placeholder={title || "Paper flower bouquet"} className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" />
-                <span className="mt-1.5 block text-right text-[11px] tabular-nums text-black/35">{metaTitle.length}/70</span>
+                <input maxLength={70} value={metaTitle} onChange={(event) => setMetaTitle(event.target.value)} placeholder={title || "Paper flower bouquet"} className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
+                <span className="mt-1.5 block text-right text-[11px] tabular-nums text-black/55">{metaTitle.length}/70</span>
               </Field>
               <Field label="Meta description" optional aiActive={aiField === "meta"}>
-                <textarea maxLength={180} rows={3} value={metaDescription} onChange={(event) => setMetaDescription(event.target.value)} placeholder="What a parent will make, and what they need." className="w-full resize-none rounded-xl bg-[#f2f2f2] px-4 py-3 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" />
-                <span className="mt-1.5 block text-right text-[11px] tabular-nums text-black/35">{metaDescription.length}/180</span>
+                <textarea maxLength={180} rows={3} value={metaDescription} onChange={(event) => setMetaDescription(event.target.value)} placeholder="What a parent will make, and what they need." className="w-full resize-none rounded-xl bg-[#f2f2f2] px-4 py-3 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
+                <span className="mt-1.5 block text-right text-[11px] tabular-nums text-black/55">{metaDescription.length}/180</span>
               </Field>
-              <p className="text-xs text-black/40">Shown in search results and link previews. Leave empty to use the title and short description.</p>
+              <p className="text-xs text-black/55">Shown in search results and link previews. Leave empty to use the title and short description.</p>
             </div>
           ) : null}
         </div>
@@ -824,24 +824,24 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
       <Drawer open={categoryPickerOpen} onOpenChange={(open) => { setCategoryPickerOpen(open); if (!open) setCategorySearch(""); }}>
         <DrawerContent>
           <DrawerTitle className="text-lg font-semibold tracking-tight">Categories</DrawerTitle>
-          <DrawerDescription className="mt-1 text-sm text-black/45">Pick a whole group with &ldquo;General&rdquo;, or a more specific type. You can choose several.</DrawerDescription>
+          <DrawerDescription className="mt-1 text-sm text-black/55">Pick a whole group with &ldquo;General&rdquo;, or a more specific type. You can choose several.</DrawerDescription>
           {categories.length > 12 ? (
             <label className="mt-4 flex h-11 items-center gap-2 rounded-xl bg-[#f2f2f2] px-3.5 ring-black/10 focus-within:ring-2">
-              <Search aria-hidden="true" className="h-4 w-4 text-black/35" />
+              <Search aria-hidden="true" className="h-4 w-4 text-black/55" />
               <input value={categorySearch} onChange={(event) => setCategorySearch(event.target.value)} placeholder="Search categories" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
               {categorySearch ? (
-                <button type="button" aria-label="Clear search" onClick={() => setCategorySearch("")} className="text-black/35"><X className="h-4 w-4" /></button>
+                <button type="button" aria-label="Clear search" onClick={() => setCategorySearch("")} className="text-black/55"><X className="h-4 w-4" /></button>
               ) : null}
             </label>
           ) : null}
           <div className="mt-4 max-h-[52dvh] space-y-4 overflow-y-auto pb-1">
-            {categoryGroups.length === 0 ? <p className="py-6 text-center text-sm text-black/45">No categories match &ldquo;{categorySearch.trim()}&rdquo;.</p> : null}
+            {categoryGroups.length === 0 ? <p className="py-6 text-center text-sm text-black/55">No categories match &ldquo;{categorySearch.trim()}&rdquo;.</p> : null}
             {categoryGroups.map(({ root, rootMatches, children }) => {
               const options = [...(rootMatches ? [{ category: root, label: children.length || categoryNeedle ? "General" : root.name }] : []), ...children.map((child) => ({ category: child, label: child.name }))];
               const selectedCount = [root, ...categories.filter((category) => category.parentId === root.id)].filter((category) => categoryIds.includes(category.id)).length;
               return (
                 <section key={root.id}>
-                  <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-black/45">
+                  <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-black/55">
                     {root.name}
                     {selectedCount ? <span className="rounded-full bg-brand px-1.5 py-px text-[10px] text-white">{selectedCount}</span> : null}
                   </p>
@@ -872,7 +872,7 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
             <div aria-hidden="true" className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-black/15" />
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600"><Trash2 className="h-5 w-5" /></div>
             <DrawerTitle className="mt-5 text-xl font-semibold tracking-tight">Delete template?</DrawerTitle>
-            <DrawerDescription className="mt-2 text-sm leading-6 text-black/50">&ldquo;{title}&rdquo; and its files will be permanently removed. This can&apos;t be undone.</DrawerDescription>
+            <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">&ldquo;{title}&rdquo; and its files will be permanently removed. This can&apos;t be undone.</DrawerDescription>
             {deleteError ? <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{deleteError}</p> : null}
             <button type="button" disabled={deleting} onClick={() => void deleteTemplate()} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-sm font-semibold text-white transition active:scale-[0.99] disabled:opacity-50">{deleting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Deleting…</> : "Delete"}</button>
             <button type="button" disabled={deleting} onClick={() => setDeleteOpen(false)} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black disabled:opacity-50">Cancel</button>
@@ -884,10 +884,10 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
 }
 
 function SlugStatus({ slug, check, autoAdjusted, titleSlug, onUseSuggestion }: { slug: string; check: { available: boolean; suggestion: string } | null; autoAdjusted: boolean; titleSlug: string; onUseSuggestion: (slug: string) => void }) {
-  if (!slug) return <span className="text-black/35">Made from the title.</span>;
+  if (!slug) return <span className="text-black/55">Made from the title.</span>;
   if (!check) {
     return (
-      <span className="flex items-center gap-1.5 text-black/40">
+      <span className="flex items-center gap-1.5 text-black/55">
         <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
         Checking /t/{slug}
       </span>
@@ -918,7 +918,7 @@ function Field({ label, optional = false, aiActive = false, children }: { label:
   return (
     <div className="block">
       <span className="mb-2 flex h-5 items-center gap-1.5 text-sm font-medium">
-        {label}{optional ? <span className="text-xs font-normal text-black/35">Optional</span> : null}
+        {label}{optional ? <span className="text-xs font-normal text-black/55">Optional</span> : null}
         {aiActive ? <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-black/60 animate-in fade-in duration-200"><Sparkles aria-hidden="true" className="h-3.5 w-3.5 animate-pulse" />AI writing</span> : null}
       </span>
       {/* The glow is an overlay, so it never shifts the layout while the AI types. */}
@@ -943,7 +943,7 @@ function FilePicker({ icon, title, detail, selected, accept, onChange, required 
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{title}</span>
-        <span className="mt-0.5 block truncate text-xs text-black/40">{detail}</span>
+        <span className="mt-0.5 block truncate text-xs text-black/55">{detail}</span>
       </span>
       <span className="shrink-0 rounded-lg bg-[#f2f2f2] px-3 py-2 text-xs font-semibold text-black/70">
         {selected ? "Replace" : "Choose"}

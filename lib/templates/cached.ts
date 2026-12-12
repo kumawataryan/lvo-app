@@ -15,13 +15,17 @@ import type { PublishedTemplate, TemplateCategory, TemplatePage } from "./types"
 // Built to stay the same cost however many templates there are: nothing here loads them all. Small, shared things
 // (categories, badges, first pages, one template) are cached on the server. Longer tails (filters, later pages,
 // searches, related) are only cached by the CDN through the API's Cache-Control, so they don't fill the data cache.
-// Writes refresh everything at once (revalidateTag("templates")). Errors are thrown, never cached as empty results.
-const options = { revalidate: 900, tags: ["templates"] };
+// Writes refresh everything at once (revalidateTag("templates")), so entries can live for a day: each time one
+// expires it is rebuilt by a function and written again, which is paid for. Errors are thrown, never cached as
+// empty results.
+const options = { revalidate: 86400, tags: ["templates"] };
+// Download rankings change without anyone saving a template, so what carries them is refreshed more often.
+const ranked = { revalidate: 21600, tags: ["templates"] };
 
 const loadCategoryRows = unstable_cache(async () => listActiveCategoryRows(), ["category-rows-v1"], options);
 const getCategoryRows = cache(() => loadCategoryRows());
 // As entries, because a Map doesn't survive the cache.
-const loadBadges = unstable_cache(async () => [...(await getTemplateBadgeMap())], ["badges-v1"], options);
+const loadBadges = unstable_cache(async () => [...(await getTemplateBadgeMap())], ["badges-v1"], ranked);
 const getBadges = cache(async () => new Map(await loadBadges().catch(() => [])));
 
 const withBadges = (templates: PublishedTemplate[], badges: Map<string, string>) => templates.map((template) => ({ ...template, badge: badges.get(template.id) ?? null }));
@@ -42,7 +46,7 @@ export async function listTemplatePage(query: TemplateQuery, offset: number): Pr
   return { data: withBadges(templates, badges), total, nextOffset: next < total ? next : null };
 }
 
-const loadFirstPage = unstable_cache(async (category: string | null) => listTemplatePage(category ? { category } : {}, 0), ["first-page-v1"], options);
+const loadFirstPage = unstable_cache(async (category: string | null) => listTemplatePage(category ? { category } : {}, 0), ["first-page-v1"], ranked);
 
 /** The first, unfiltered page of the home feed or a category, rendered on the server. */
 export const getFirstPage = cache((category?: string) => loadFirstPage(category ?? null));
@@ -58,6 +62,35 @@ export const getCategoriesWithCounts = cache(async (): Promise<TemplateCategory[
   const countById = new Map(counts);
   return rows.map((row) => ({ ...row, templateCount: countById.get(row.id) ?? 0 }));
 });
+
+const loadCategoryCovers = unstable_cache(async () => {
+  const rows = await getCategoryRows();
+  const roots = rows.filter((row) => !row.parentId);
+  const lists = await Promise.all(roots.map(async (row) => {
+    const categoryIds = [row.id, ...rows.filter((child) => child.parentId === row.id).map((child) => child.id)];
+    const { templates } = await queryCards({ category: row.slug }, { offset: 0, limit: 12, categoryIds });
+    return [row.id, templates.flatMap((template) => template.thumbnailUrl ?? template.galleryImages?.[0]?.url ?? [])] as const;
+  }));
+  // A craft can sit in several categories. Each card gets pictures the cards before it have not used, as far as
+  // its crafts allow, so the page does not show the same craft on every card.
+  const used = new Set<string>();
+  return lists.map(([id, pictures]) => {
+    const fresh = pictures.filter((picture) => !used.has(picture));
+    const chosen = [...fresh, ...pictures.filter((picture) => used.has(picture))].slice(0, 3);
+    chosen.forEach((picture) => used.add(picture));
+    return [id, chosen] as const;
+  });
+}, ["category-covers-v2"], options);
+
+/** The pictures of the first three crafts of every main category, by category id: what the Categories page shows on each card. */
+export async function getCategoryCovers(): Promise<Record<string, string[]>> {
+  try {
+    return Object.fromEntries(await loadCategoryCovers());
+  } catch (error) {
+    console.error("Failed to load category covers", error);
+    return {};
+  }
+}
 
 /** Main categories that have templates, followed by their non-empty subcategories. */
 export async function getCachedCategories(): Promise<TemplateCategory[]> {

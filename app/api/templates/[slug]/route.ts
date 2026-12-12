@@ -16,7 +16,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   try {
     const template = await getPublishedTemplateBySlug(slug);
     if (!template) return Response.json({ error: "Template not found." }, { status: 404 });
-    return Response.json({ data: template }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
+    return Response.json({ data: template }, { headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" } });
   } catch (error) {
     console.error("Failed to load template", error);
     return Response.json({ error: "Unable to load template." }, { status: 500 });

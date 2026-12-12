@@ -20,7 +20,7 @@ type PurchaseRow = {
 export type PlannedEmail = { purchaseId: string; userId: string; key: LifecycleEmailKey };
 
 function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://lovely.diy").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovely.diy").replace(/\/$/, "");
 }
 
 function formatDate(value: string | null) {

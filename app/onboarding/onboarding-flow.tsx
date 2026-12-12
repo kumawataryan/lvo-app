@@ -1,132 +1,384 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, LoaderCircle, Mars, Plus, Trash2, Venus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { FamilyOnboarding } from "@/lib/onboarding/server";
+import { ArrowRight, Bell, Check, Download, EllipsisVertical, LoaderCircle, Menu, MonitorOff, Plus, Scissors, Share } from "lucide-react";
 
-const AVATARS = ["fox", "bear", "bunny", "lion", "panda", "frog", "koala", "cat", "dog", "owl", "unicorn", "dino"].map((id, index) => ({ id, src: `/avatars/avatar_${String(index + 1).padStart(2, "0")}.png` }));
-type Kid = { id?: string; name: string; birthYear: string; avatar: string; gender: string | null };
-type Screen = "parent" | "onboarding" | "list" | "edit";
-const GENDERS = [{ id: "boy", label: "Boy", icon: Mars }, { id: "girl", label: "Girl", icon: Venus }];
-const freshKid = (index: number): Kid => ({ name: "", birthYear: "", avatar: AVATARS[index % AVATARS.length].id, gender: "boy" });
-const avatarFor = (id: string) => AVATARS.find((avatar) => avatar.id === id) ?? AVATARS[0];
+import { KidAvatar } from "@/components/kid-avatar";
+import { KidFields, freshKid, kidReady, saveKids, toKidDraft, type KidDraft } from "@/components/kid-fields";
+import { PlanOffer } from "@/components/plan-offer";
+import { ErrorNote, Footer, PrimaryButton, TextButton, Title } from "@/components/step-ui";
+import { enablePush, pushSupported } from "@/lib/search/client";
+import { fetchTemplatePage } from "@/lib/templates/client";
+import { templateQueryString, type TemplateQuery } from "@/lib/templates/page-query";
+import type { PublishedTemplate } from "@/lib/templates/types";
+import type { FamilyOnboarding, UserRole } from "@/lib/onboarding/server";
+import { craftImage } from "@/components/craft-wall";
+import { VideoStage } from "@/components/video-stage";
 
-export function OnboardingFlow({ initialFamily }: { initialFamily: FamilyOnboarding }) {
+type Kid = KidDraft;
+type Screen = "role" | "details" | "value" | "premium" | "stay" | "welcome";
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+
+/** The steps that show the progress bar. */
+const STEPS: Screen[] = ["role", "details"];
+const ROLES: { id: UserRole; label: string; hint: string }[] = [
+  { id: "parent", label: "Parent", hint: "I have kids at home" },
+  { id: "teacher", label: "Teacher", hint: "I teach a class" },
+];
+const CONFETTI = ["#ff7bac", "#ffd23f", "#5be0a1", "#6c9bff", "#a78bfa", "#ff8a3d"];
+
+const DESKTOP = "(min-width: 1033px)";
+const subscribeDesktop = (listener: () => void) => { const query = window.matchMedia(DESKTOP); query.addEventListener("change", listener); return () => query.removeEventListener("change", listener); };
+
+const buzz = (ms = 10) => { try { navigator.vibrate?.(ms); } catch { /* not supported */ } };
+const ageOf = (kid: Kid | undefined) => (kid?.birthYear ? new Date().getFullYear() - Number(kid.birthYear) : null);
+
+/** The ages the saved kids should get crafts for: from the youngest to the oldest. */
+function craftAges(kids: Kid[]): Pick<TemplateQuery, "ageMin" | "ageMax"> {
+  const ages = kids.map(ageOf).filter((age): age is number => age !== null && Number.isFinite(age)).map((age) => Math.min(Math.max(age, 0), 16));
+  return ages.length ? { ageMin: Math.min(...ages), ageMax: Math.max(...ages) } : {};
+}
+
+// The value screen turns the number of crafts into time away from screens. A craft keeps a child busy for about
+// half an hour, and the screen says so, so the figure is an estimate people can check, not a promise.
+const MINUTES_PER_CRAFT = 30;
+
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+// Off for now: onboarding does not ask people to install the app. Set to true to bring the install step back.
+const OFFER_INSTALL: boolean = false;
+
+/**
+ * How this device can install the app. Browsers differ: some hand us an install prompt, the rest need the person
+ * to use a menu, and the menu is in a different place on each. Null means this browser cannot install at all.
+ */
+type InstallWay = { prompt: true } | { prompt: false; steps: ReactNode[] } | null;
+const site = <span className="font-semibold">lovely.diy</span>;
+const choose = (label: string) => <>Choose <span className="font-semibold">{label}</span></>;
+function installWay(hasPrompt: boolean): InstallWay {
+  if (isStandalone()) return null;
+  if (hasPrompt) return { prompt: true };
+  const ua = navigator.userAgent;
+  const steps = (...items: ReactNode[]): InstallWay => ({ prompt: false, steps: items });
+  // Apps like Instagram and Facebook open links in their own mini browser, which cannot install anything.
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|Twitter|LinkedInApp|Snapchat|Pinterest|; wv\)/.test(ua);
+  const share = <Share className="h-5 w-5 shrink-0" aria-label="Share" />;
+  const dots = <EllipsisVertical className="h-5 w-5 shrink-0" aria-label="menu" />;
+  const bars = <Menu className="h-5 w-5 shrink-0" aria-label="menu" />;
+
+  // iPads say they are a Mac, but a Mac has no touch screen.
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+    const safari = !inApp && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua);
+    return safari ? steps(<>Tap {share} in Safari</>, choose("Add to Home Screen")) : steps(<>Open {site} in Safari</>, <>Tap {share} at the bottom</>, choose("Add to Home Screen"));
+  }
+  if (/Android/.test(ua)) {
+    if (inApp) return steps(<>Open {site} in Chrome</>, <>Tap {dots} at the top</>, choose("Add to Home screen"));
+    if (/SamsungBrowser/.test(ua)) return steps(<>Tap {bars} at the bottom</>, choose("Add to"), choose("Home screen"));
+    if (/Firefox/.test(ua)) return steps(<>Tap {dots} in Firefox</>, choose("Add app to Home screen"));
+    return steps(<>Tap {dots} at the top</>, choose("Add to Home screen"));
+  }
+  // Safari on a Mac (macOS 14 and later) installs from the Share menu.
+  if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua)) return steps(<>Click {share} in the toolbar</>, choose("Add to Dock"));
+  // Desktop Chrome and Edge give a prompt when they can install; without one there is nothing to offer. Firefox cannot.
+  return null;
+}
+const joinNames = (names: string[]) => (names.length <= 1 ? names[0] ?? "" : `${names.slice(0, -1).join(", ")} & ${names.at(-1)}`);
+
+/** Counts up to a number, so the figure lands instead of just appearing. Shows it at once for reduced motion. */
+function CountUp({ to }: { to: number }) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      const progress = instant ? 1 : Math.min(1, (now - start) / 900);
+      setValue(Math.round(to * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [to]);
+  return <>{value}</>;
+}
+
+
+/* ---------- saved progress: every step is kept on this device, so coming back continues where they stopped ---------- */
+
+type Progress = { screen: Screen; role: UserRole | null; pendingKids: Kid[]; onboardingKid: Kid };
+const SCREENS: Screen[] = ["role", "details", "value", "premium", "stay", "welcome"];
+/** Screens that come after the children were saved to the account. */
+const AFTER_SAVE: Screen[] = ["value", "premium", "stay", "welcome"];
+const noSubscribe = () => () => {};
+const isKid = (value: unknown): value is Kid => Boolean(value) && typeof value === "object" && typeof (value as Kid).name === "string" && typeof (value as Kid).birthYear === "string" && typeof (value as Kid).avatar === "string";
+
+/** The saved progress, or null when there is none or it no longer fits the account (for example after a reset). */
+function readProgress(raw: string, family: FamilyOnboarding): Progress | null {
+  if (!raw) return null;
+  try {
+    const saved = JSON.parse(raw) as Partial<Progress>;
+    if (!saved.screen || !SCREENS.includes(saved.screen) || !isKid(saved.onboardingKid) || !Array.isArray(saved.pendingKids) || !saved.pendingKids.every(isKid)) return null;
+    // The later screens only exist once the role was saved to the account. Without it, start again.
+    if (AFTER_SAVE.includes(saved.screen) && !family.role) return null;
+    return { screen: saved.screen, role: saved.role === "parent" || saved.role === "teacher" ? saved.role : null, pendingKids: saved.pendingKids.slice(0, 4), onboardingKid: saved.onboardingKid };
+  } catch { return null; }
+}
+
+/** What this device can be offered after the plans: installing the app and turning on notifications. */
+const stayOfferFor = (hasInstallPrompt: boolean) => ({ install: OFFER_INSTALL ? installWay(hasInstallPrompt) : null, push: pushSupported() && Notification.permission === "default" });
+
+type FlowProps = { initialFamily: FamilyOnboarding; showPlans?: boolean; inIndia?: boolean; /** Keeps saved progress apart for each account on a shared device. */ userId?: string };
+
+/** Reads the saved progress first (only the browser has it), then shows the flow from the right step. */
+export function OnboardingFlow(props: FlowProps) {
+  const storageKey = `lovely:onboarding:${props.userId ?? "guest"}`;
+  const raw = useSyncExternalStore(noSubscribe, () => { try { return localStorage.getItem(storageKey) ?? ""; } catch { return ""; } }, () => null);
+  // Before the browser takes over there is nothing to resume from yet, so only the backdrop is shown.
+  if (raw === null) return <main aria-busy="true" className="fixed inset-0 bg-[#1c1a24] min-[1033px]:bg-white" />;
+  return <Flow {...props} storageKey={storageKey} resume={readProgress(raw, props.initialFamily)} />;
+}
+
+function Flow({ initialFamily, showPlans = false, inIndia = true, storageKey, resume }: FlowProps & { storageKey: string; resume: Progress | null }) {
   const router = useRouter();
-  const initialKids = initialFamily.kids.map((kid) => ({ id: kid.id, name: kid.name, birthYear: String(kid.birthYear), avatar: kid.avatar, gender: kid.gender }));
-  const [screen, setScreen] = useState<Screen>(initialFamily.completed ? "list" : "parent");
-  const [parentName, setParentName] = useState(initialFamily.parentName);
+  const initialKids: Kid[] = initialFamily.kids.map(toKidDraft);
+  // Drafts are only worth restoring from before the save; after it, the account holds the real children.
+  const drafts = resume && !AFTER_SAVE.includes(resume.screen) ? resume : null;
+  const [stayOffer, setStayOffer] = useState<{ install: InstallWay; push: boolean }>(() => stayOfferFor(false));
+  const [screen, setScreen] = useState<Screen>(() => {
+    if (!resume) return "role";
+    // Subscribers have no plans to see, and a device with nothing to offer skips that step too.
+    const saved = !showPlans && (resume.screen === "value" || resume.screen === "premium") ? "stay" : resume.screen;
+    return saved === "stay" && !stayOffer.install && !stayOffer.push ? "welcome" : saved;
+  });
+  const [dir, setDir] = useState<"forward" | "back">("forward");
+  const [role, setRole] = useState<UserRole | null>(resume?.role ?? initialFamily.role);
+  const [parentName] = useState(initialFamily.parentName);
   const [kids, setKids] = useState<Kid[]>(initialKids);
-  const [pendingKids, setPendingKids] = useState<Kid[]>([]);
-  const [onboardingKid, setOnboardingKid] = useState<Kid>(() => freshKid(initialKids.length));
-  const [editKid, setEditKid] = useState<Kid | null>(null);
-  const [editIndex, setEditIndex] = useState<number | null>(null);
-  const [confirmRemove, setConfirmRemove] = useState(false);
-  const [yearOpen, setYearOpen] = useState(false);
-  const [yearPage, setYearPage] = useState(0);
+  // Starting over keeps what was entered before: existing kids are preloaded and the last one is shown for editing.
+  const [pendingKids, setPendingKids] = useState<Kid[]>(drafts?.pendingKids ?? initialKids.slice(0, -1));
+  const [onboardingKid, setOnboardingKid] = useState<Kid>(() => drafts?.onboardingKid ?? initialKids.at(-1) ?? freshKid(0));
+  // Every change of step or of what was typed is kept, so a reload or a later visit continues from here.
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify({ screen, role, pendingKids, onboardingKid } satisfies Progress)); } catch { /* storage unavailable: they simply start again */ }
+  }, [storageKey, screen, role, pendingKids, onboardingKid]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const year = useMemo(() => new Date().getFullYear(), []);
-  const years = useMemo(() => Array.from({ length: 12 }, (_, i) => year - yearPage * 12 - i).filter((item) => item >= 1920), [year, yearPage]);
-  const formKid = screen === "edit" ? editKid : onboardingKid;
+  const [crafts, setCrafts] = useState<PublishedTemplate[]>([]);
+  const [picks, setPicks] = useState<PublishedTemplate[]>([]);
+  // How many crafts suit these kids, as the catalogue reports it. Null until it is known.
+  const [craftTotal, setCraftTotal] = useState<number | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [pushState, setPushState] = useState<"idle" | "busy" | "on" | "denied" | "failed">("idle");
+  const installPrompt = useRef<InstallEvent | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ready = kidReady(onboardingKid);
+  const kidNames = kids.map((kid) => kid.name.trim()).filter(Boolean);
+  // "for age 5", "for ages 3–6": the ages the craft count was worked out for.
+  const kidAges = craftAges(kids);
+  const ageLabel = kidAges.ageMin === undefined ? "for every age" : kidAges.ageMin === kidAges.ageMax ? `for age ${kidAges.ageMin}` : `for ages ${kidAges.ageMin}–${kidAges.ageMax}`;
+  // Who the crafts are for, in words: the kids by name, a teacher's class, or simply "your kids".
+  const forWhom = kidNames.length ? joinNames(kidNames.slice(0, 2)) : role === "teacher" ? "your class" : "your kids";
+
+  /** What to offer next, decided from what this device can really do. Nothing to offer means no extra screen. */
+  const stayScreen = (): Screen => {
+    const offer = stayOfferFor(Boolean(installPrompt.current));
+    if (!offer.install && !offer.push) return "welcome";
+    setStayOffer(offer);
+    return "stay";
+  };
+  const go = (next: Screen, direction: "forward" | "back" = "forward") => { setDir(direction); setError(null); setScreen(next); };
+  /** Lets a tap register visually before moving on. */
+  const advance = (action: () => void) => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(action, 260); };
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  // The browser offers "install" once, early, so it is caught here and used later when the person taps.
+  useEffect(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    const onInstallable = (event: Event) => { event.preventDefault(); installPrompt.current = event as InstallEvent; };
+    window.addEventListener("beforeinstallprompt", onInstallable);
+    return () => window.removeEventListener("beforeinstallprompt", onInstallable);
+  }, []);
+
+  // One early fetch feeds the craft videos and the craft picks shown on later screens.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTemplatePage(templateQueryString({ sort: "popular" }), 0, controller.signal).then((page) => setCrafts(page.data.filter(craftImage))).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if ((screen !== "value" && screen !== "welcome" && screen !== "premium") || picks.length) return;
+    const controller = new AbortController();
+    fetchTemplatePage(templateQueryString({ ...craftAges(kids), sort: "popular" }), 0, controller.signal).then((page) => { setCraftTotal(page.total); setPicks(page.data.filter(craftImage).slice(0, 4)); }).catch(() => {});
+    return () => controller.abort();
+  }, [screen, kids, picks.length]);
 
   function updateForm(patch: Partial<Kid>) {
     setError(null);
-    if (screen === "edit") setEditKid((kid) => kid ? { ...kid, ...patch } : kid);
-    else setOnboardingKid((kid) => ({ ...kid, ...patch }));
+    setOnboardingKid((kid) => ({ ...kid, ...patch }));
   }
 
-  async function persist(items: Kid[]) {
+  /** Marks setup as finished. Until this runs, reloading or coming back always returns to onboarding. */
+  const [finishing, setFinishing] = useState(false);
+  async function finish() {
+    setFinishing(true); setError(null);
+    const done = await fetch("/api/onboarding/complete", { method: "POST" }).then((response) => response.ok).catch(() => false);
+    setFinishing(false);
+    if (!done) setError("We couldn’t finish setting up. Check your connection and try again.");
+    else try { localStorage.removeItem(storageKey); } catch { /* nothing saved */ }
+    return done;
+  }
+
+  async function finishOnboarding(items: Kid[]) {
     setSaving(true); setError(null);
-    try {
-      const payload = items.map((kid, index) => ({ ...kid, name: kid.name.trim() || `Child ${index + 1}` }));
-      const response = await fetch("/api/onboarding", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ parentName, kids: payload }) });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) { setError(result.error ?? "We couldn’t save your details."); return null; }
-      return (result.kids ?? payload) as Kid[];
-    } finally { setSaving(false); }
+    // Saved, but setup is not finished yet: that happens when they leave the last screen (see finish).
+    const result = await saveKids(items, { parentName, role, complete: false });
+    setSaving(false);
+    if ("error" in result) { setError(result.error); return; }
+    buzz(16); setKids(result.kids); go(showPlans ? "value" : stayScreen());
   }
 
-  function valid() {
-    if (formKid?.birthYear) return true;
-    setError("Choose a birth year."); return false;
-  }
-
-  function openEdit(index: number | null) {
-    setEditIndex(index); setEditKid(index === null ? freshKid(kids.length) : { ...kids[index] });
-    setConfirmRemove(false); setError(null); setScreen("edit");
-  }
-
-  async function saveEdit() {
-    if (!valid() || !editKid) return;
-    const next = editIndex === null ? [...kids, editKid] : kids.map((kid, index) => index === editIndex ? editKid : kid);
-    const saved = await persist(next);
-    if (saved) { setKids(saved); setEditKid(null); setScreen("list"); }
-  }
-
-  async function removeKid() {
-    if (editIndex === null) return;
-    const saved = await persist(kids.filter((_, index) => index !== editIndex));
-    if (saved) { setKids(saved); setEditKid(null); setScreen("list"); }
+  function addAnother() {
+    if (!ready) return;
+    buzz();
+    setPendingKids((items) => [...items, onboardingKid]);
+    setOnboardingKid(freshKid(pendingKids.length + 1));
+    go("details");
   }
 
   function back() {
-    setError(null);
-    if (screen === "onboarding" && pendingKids.length) {
-      setOnboardingKid(pendingKids.at(-1)!); setPendingKids((items) => items.slice(0, -1)); return;
-    }
-    if (screen === "onboarding") setScreen("parent");
-    else if (screen === "edit") setScreen("list");
-    else router.replace("/profile");
+    if (screen === "details" && pendingKids.length) { setOnboardingKid(pendingKids.at(-1)!); setPendingKids((items) => items.slice(0, -1)); go("details", "back"); return; }
+    if (screen === "details") go("role", "back");
   }
 
-  function openYears() {
-    const selected = Number(formKid?.birthYear);
-    setYearPage(selected ? Math.floor((year - selected) / 12) : 0); setYearOpen(true);
-  }
-
-  const onboarding = screen === "parent" || screen === "onboarding";
+  const step = STEPS.indexOf(screen) + 1;
+  // Unknown until the page is live in the browser. The video is mounted in one place only: the side panel on
+  // desktop, or behind the welcome card on phones.
+  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => null);
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-[#f4f3f0] text-black">
-      <div className="flex min-h-dvh w-full flex-col bg-white px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
-        <header className="flex h-11 items-center justify-between">
-          {screen === "parent" ? <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} priority className="h-7 w-auto" /> : <button type="button" aria-label="Go back" disabled={saving} onClick={back} className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f2f2f2] active:scale-95"><ArrowLeft className="h-5 w-5" /></button>}
-          {onboarding ? <div className="flex gap-1" aria-label={`Step ${screen === "parent" ? 1 : 2} of 2`}><span className="h-1 w-5 rounded-full bg-black" /><span className={`h-1 w-5 rounded-full ${screen === "onboarding" ? "bg-black" : "bg-black/12"}`} /></div> : null}
+    <main className="fixed inset-0 overflow-y-auto bg-[#f4f3f0] text-black min-[1033px]:flex min-[1033px]:bg-white">
+      {/* Desktop only: craft videos play beside the form. */}
+      <aside className="ob-stage sticky top-0 hidden h-dvh w-[44%] max-w-[680px] shrink-0 overflow-hidden bg-[#f4f3f0] min-[1033px]:block">
+        {desktop ? <VideoStage crafts={crafts} /> : null}
+      </aside>
+
+      <div className={`relative flex min-h-dvh w-full flex-1 flex-col bg-white min-[1033px]:px-12 max-[1032px]:pt-24`}>
+      {desktop === false ? <div className="fixed inset-0 overflow-hidden bg-[#1c1a24]"><VideoStage crafts={crafts} /></div> : <div aria-hidden className="fixed inset-0 bg-[#1c1a24] min-[1033px]:hidden" />}
+      <div className="relative z-10 mb-[max(0.5rem,env(safe-area-inset-bottom))] mt-auto flex w-[calc(100%-1rem)] max-w-md flex-col self-center rounded-[28px] bg-white px-5 pt-5 shadow-[0_18px_50px_-12px_rgba(0,0,0,.6)] min-[1033px]:static min-[1033px]:mx-auto min-[1033px]:mb-0 min-[1033px]:mt-0 min-[1033px]:w-full min-[1033px]:max-w-xl min-[1033px]:flex-1 min-[1033px]:self-auto min-[1033px]:rounded-none min-[1033px]:shadow-none">
+        <header className={`items-center justify-between min-[1033px]:absolute min-[1033px]:inset-x-0 min-[1033px]:top-0 min-[1033px]:flex min-[1033px]:h-auto min-[1033px]:px-10 min-[1033px]:justify-end min-[1033px]:pt-8 ${step ? "flex h-4" : "hidden"}`}>
+          {step ? <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step} className="flex items-center gap-1.5">{STEPS.map((id, index) => <span key={id} className={`h-2 rounded-full transition-all duration-300 ${index + 1 === step ? "w-5 bg-black" : index + 1 < step ? "w-2 bg-black" : "w-2 bg-black/15"}`} />)}</div> : null}
         </header>
 
-        <div className="mx-auto flex w-full max-w-none flex-1 flex-col min-[1033px]:max-w-3xl">
-        {screen === "parent" ? <section className="flex flex-1 flex-col pt-[18vh]">
-          <h1 className="text-3xl font-semibold tracking-tight">Your name</h1>
-          <input aria-label="Your name" autoFocus maxLength={60} autoComplete="name" value={parentName} onChange={(e) => setParentName(e.target.value)} placeholder="Name (optional)" className="mt-8 h-14 rounded-xl bg-[#f2f2f2] px-4 outline-none ring-black/10 placeholder:text-black/35 focus:ring-2" />
-          <div className="mt-auto pt-10"><button type="button" onClick={() => setScreen("onboarding")} className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-black text-sm font-semibold text-white">Continue <ArrowRight className="h-4 w-4" /></button><button type="button" onClick={() => { setParentName(""); setScreen("onboarding"); }} className="mt-2 h-12 w-full text-sm font-medium text-black/45">Skip</button></div>
-        </section> : null}
+        <div key={screen} className={`flex flex-col duration-300 min-[1033px]:flex-1 animate-in fade-in motion-reduce:animate-none min-[1033px]:justify-center min-[1033px]:pb-10 min-[1033px]:[&>section]:flex-none ${dir === "back" ? "slide-in-from-left-6" : "slide-in-from-right-6"}`}>
+          {screen === "role" ? <section className="flex flex-1 flex-col pb-5 pt-3 min-[1033px]:pb-0 min-[1033px]:pt-8">
+            <Title eyebrow="Quick setup · under a minute">Which describes you best?</Title>
+            <div className="mt-5 grid grid-cols-2 gap-3 min-[1033px]:mt-8" role="radiogroup" aria-label="I am a">
+              {ROLES.map((option) => { const selected = role === option.id; return (
+                <button key={option.id} type="button" role="radio" aria-checked={selected} onClick={() => { buzz(); setRole(option.id); advance(() => go("details")); }} className={`relative flex h-28 flex-col items-start justify-end rounded-3xl p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg active:scale-[.98] min-[1033px]:h-44 min-[1033px]:p-6 ${selected ? "bg-black text-white" : "bg-[#f2f2f2]"}`}>
+                  <span aria-hidden className={`absolute right-3.5 top-3.5 flex h-5 w-5 items-center justify-center rounded-full border-2 ${selected ? "border-white" : "border-black/25"}`}>{selected ? <span className="h-2.5 w-2.5 rounded-full bg-white duration-150 animate-in zoom-in-50" /> : null}</span>
+                  <span className="text-lg font-semibold">{option.label}</span><span className={`mt-0.5 text-sm ${selected ? "text-white/90" : "text-black/55"}`}>{option.hint}</span>
+                </button>
+              ); })}
+            </div>
+          </section> : null}
 
-        {screen === "list" ? <section className="flex flex-1 flex-col pt-10">
-          <h1 className="text-3xl font-semibold tracking-tight">Manage kids</h1>
-          <div className="mt-8 overflow-hidden rounded-2xl border border-black/8">
-            {kids.map((kid, index) => <button key={kid.id ?? index} type="button" onClick={() => openEdit(index)} className={`flex min-h-20 w-full items-center gap-3 px-4 text-left active:bg-black/[.03] ${index ? "border-t border-black/8" : ""}`}><Image src={avatarFor(kid.avatar).src} alt="" width={48} height={48} className="h-12 w-12 rounded-full bg-[#f2f2f2] object-cover" /><span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold">{kid.name}</span><span className="mt-0.5 block text-sm text-black/45">Born {kid.birthYear}</span></span><ChevronRight className="h-5 w-5 text-black/25" /></button>)}
-            {!kids.length ? <div className="px-4 py-8 text-center text-sm text-black/45">No children added yet</div> : null}
-          </div>
-          {kids.length < 5 ? <button type="button" onClick={() => openEdit(null)} className="mt-3 flex h-13 items-center justify-center gap-2 rounded-xl border border-black/15 text-sm font-semibold"><Plus className="h-4 w-4" /> Add child</button> : null}
-        </section> : null}
+          {screen === "details" ? <section className="flex flex-1 flex-col pt-3 min-[1033px]:pt-8">
+            <Title eyebrow="Last step">Add your child</Title>
+            <div className="mt-6"><KidFields kid={onboardingKid} onChange={updateForm} autoFocus onEnter={() => { if (ready && !saving) void finishOnboarding([...pendingKids, onboardingKid]); }} /></div>
+            {error ? <ErrorNote>{error}</ErrorNote> : null}
+            <Footer>
+              <PrimaryButton back={back} disabled={!ready} loading={saving} onClick={() => void finishOnboarding([...pendingKids, onboardingKid])}>Continue <ArrowRight className="h-4 w-4" /></PrimaryButton>
+              {ready && pendingKids.length < 4 ? <TextButton disabled={saving} onClick={addAnother}><span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" />Add another child</span></TextButton> : null}
+              {!ready && !kids.length && !pendingKids.length ? <TextButton disabled={saving} onClick={() => void finishOnboarding([])}>I’ll add my kids later</TextButton> : null}
+            </Footer>
+          </section> : null}
 
-        {(screen === "onboarding" || screen === "edit") && formKid ? <section className="flex flex-1 flex-col pt-10">
-          <h1 className="text-3xl font-semibold tracking-tight">{screen === "onboarding" ? "Add your child" : editIndex === null ? "Add child" : `Edit ${formKid.name || "child"}`}</h1>
-          <div className="mt-8">
-            <div className="-mx-5 overflow-x-auto pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><div className="ml-5 flex w-max gap-3">{AVATARS.map((item, index) => { const selected = formKid.avatar === item.id; return <button key={item.id} type="button" aria-label={`Avatar ${index + 1}`} aria-pressed={selected} onClick={() => updateForm({ avatar: item.id })} className={`relative h-[72px] w-[72px] shrink-0 rounded-full bg-[#f2f2f2] active:scale-90 ${selected ? "ring-2 ring-black ring-offset-2" : ""}`}><Image src={item.src} alt="" width={72} height={72} className="h-full w-full rounded-full object-cover" />{selected ? <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-black text-white"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span> : null}</button>; })}</div></div>
-            <div className="mt-7 space-y-3"><input aria-label="Child name" autoFocus maxLength={40} value={formKid.name} onChange={(e) => updateForm({ name: e.target.value })} placeholder="Name" className="h-14 w-full rounded-xl bg-[#f2f2f2] px-4 outline-none ring-black/10 placeholder:text-black/35 focus:ring-2" /><button type="button" onClick={openYears} className={`flex h-14 w-full items-center justify-between rounded-xl bg-[#f2f2f2] px-4 text-left ${formKid.birthYear ? "text-black" : "text-black/35"}`}><span>Birth year</span><span className="font-semibold text-black">{formKid.birthYear || "Choose"}</span></button><div className="flex h-14 w-full items-center gap-1 rounded-xl bg-[#f2f2f2] p-1" role="group" aria-label="Gender (optional)">{GENDERS.map((option) => { const selected = formKid.gender === option.id; const Icon = option.icon; return <button key={option.id} type="button" aria-pressed={selected} onClick={() => updateForm({ gender: selected ? null : option.id })} className={`flex h-full flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors ${selected ? "bg-black text-white" : "text-black/40"}`}><Icon className="h-4 w-4" strokeWidth={2.25} />{option.label}</button>; })}</div></div>
-          </div>
-          {error ? <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
-          <div className="mt-auto pt-8">
-            {screen === "onboarding" ? <><button type="button" disabled={saving || !formKid.birthYear} onClick={async () => { if (!valid()) return; const saved = await persist([...pendingKids, formKid]); if (saved) { router.replace("/"); router.refresh(); } }} className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-black text-sm font-semibold text-white disabled:bg-black/20">{saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}Continue</button>{formKid.birthYear && pendingKids.length < 4 ? <button type="button" onClick={() => { if (!valid()) return; setPendingKids((items) => [...items, formKid]); setOnboardingKid(freshKid(pendingKids.length + 1)); }} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-black/15 text-sm font-semibold"><Plus className="h-4 w-4" /> Add another child</button> : <button type="button" disabled={saving} onClick={async () => { const saved = await persist([]); if (saved) { router.replace("/"); router.refresh(); } }} className="mt-2 h-12 w-full rounded-xl border border-black/15 text-sm font-semibold">Skip for now</button>}</> : confirmRemove ? <div className="rounded-2xl bg-red-50 p-4"><p className="text-sm font-semibold text-red-800">Remove {formKid.name || "this child"}?</p><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={() => setConfirmRemove(false)} className="h-11 rounded-xl bg-white text-sm font-semibold">Cancel</button><button type="button" disabled={saving} onClick={() => void removeKid()} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-red-600 text-sm font-semibold text-white">{saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}Remove</button></div></div> : <><button type="button" disabled={saving || !formKid.birthYear} onClick={() => void saveEdit()} className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-black text-sm font-semibold text-white disabled:bg-black/20">{saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}{editIndex === null ? "Add child" : "Save changes"}</button>{editIndex !== null ? <button type="button" onClick={() => setConfirmRemove(true)} className="mt-2 flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold text-red-600"><Trash2 className="h-4 w-4" /> Remove child</button> : null}</>}
-          </div>
-        </section> : null}
+          {/* Before any prices: what is waiting for their kids, and what it could replace. Skipping happens on the plans. */}
+          {screen === "value" ? <section className="flex flex-1 flex-col items-center pt-2 text-center min-[1033px]:pt-8">
+            {/* Their own crafts, fanned out, with the child in front. */}
+            <div className="relative h-40 w-28 min-[1033px]:h-52 min-[1033px]:w-36" aria-hidden>
+              {picks.slice(0, 3).map((craft, index) => <span key={craft.id} className={`absolute inset-0 overflow-hidden rounded-2xl border-4 border-white bg-[#f2f2f2] shadow-[0_12px_28px_-12px_rgba(0,0,0,.45)] duration-500 animate-in fade-in zoom-in-90 ${index === 0 ? "z-20" : index === 1 ? "z-10 -translate-x-[62%] -rotate-[10deg] scale-90" : "z-10 translate-x-[62%] rotate-[10deg] scale-90"}`}><Image src={craftImage(craft)!} alt="" fill sizes="144px" className="object-cover" /></span>)}
+              {kids.length ? <span className="absolute -bottom-5 left-1/2 z-30 flex -translate-x-1/2 -space-x-3">{kids.slice(0, 3).map((kid, index) => <span key={kid.id ?? index} className="ob-hop rounded-full border-4 border-white bg-white" style={{ animationDelay: `${0.2 + index * 0.1}s` }}><KidAvatar avatar={kid.avatar} size={52} /></span>)}</span> : null}
+            </div>
+
+            <div className="mt-9"><Title eyebrow="Ready and waiting">{craftTotal ? `${craftTotal} crafts are waiting for ${forWhom}` : `Crafts are waiting for ${forWhom}`}</Title></div>
+
+            {craftTotal ? <div className="mt-5 grid w-full grid-cols-2 gap-2 text-left duration-300 animate-in fade-in">
+              <div className="rounded-3xl bg-[#f2f2f2] p-4">
+                <Scissors className="h-5 w-5 text-black/55" />
+                <p className="mt-3 text-4xl font-semibold leading-none tracking-tight tabular-nums"><CountUp to={craftTotal} /></p>
+                <p className="mt-1.5 text-sm text-black/60">crafts {ageLabel}</p>
+              </div>
+              <div className="rounded-3xl bg-black p-4 text-white">
+                <MonitorOff className="h-5 w-5 text-white/50" />
+                <p className="mt-3 text-4xl font-semibold leading-none tracking-tight tabular-nums"><CountUp to={Math.round((craftTotal * MINUTES_PER_CRAFT) / 60)} /><span className="ml-1 text-xl">hrs</span></p>
+                <p className="mt-1.5 text-sm text-white/60">away from screens</p>
+              </div>
+            </div> : null}
+
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-black/55">{craftTotal ? `Each craft is about ${MINUTES_PER_CRAFT} minutes ` : "Every craft is time "}{kidNames[0] ? `${kidNames[0]} spends` : role === "teacher" ? "your class spends" : "your kids spend"} making something, not watching something.</p>
+            <Footer>
+              <PrimaryButton onClick={() => go("premium")}>Swap screen time for craft time <ArrowRight className="h-4 w-4" /></PrimaryButton>
+            </Footer>
+          </section> : null}
+
+          {screen === "premium" ? <PlanOffer kids={kids} picks={picks} inIndia={inIndia} onPaid={() => { buzz(16); go(stayScreen()); }} onSignedOut={() => router.push("/login?next=/onboarding")} onSkip={() => go(stayScreen())} beforeLeaving={finish} /> : null}
+
+          {screen === "stay" ? <section className="flex flex-1 flex-col pt-3 min-[1033px]:pt-8">
+            <div className="flex items-center gap-4">
+              {stayOffer.install
+                ? <Image src="/icons/icon-192.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-[18px] shadow-[0_8px_20px_-8px_rgba(0,0,0,.35)]" />
+                : <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] bg-[#f2f2f2]"><Bell className="h-7 w-7" /></span>}
+              <div className="min-w-0">
+                <Title eyebrow="Last thing">{stayOffer.install ? "Install the Lovely app" : "Get new craft alerts"}</Title>
+                <p className="mt-1 text-sm text-black/60">{stayOffer.install ? "Open your crafts in one tap." : "Know when new crafts arrive."}</p>
+              </div>
+            </div>
+
+            {stayOffer.install ? <div className="mt-6">
+              {installed ? <p className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-50 text-[15px] font-semibold text-emerald-700 duration-200 animate-in fade-in"><Check className="h-4 w-4" strokeWidth={3} />Installed</p>
+                : stayOffer.install.prompt ? <PrimaryButton onClick={async () => { const prompt = installPrompt.current; if (!prompt) return; buzz(); await prompt.prompt(); const { outcome } = await prompt.userChoice; installPrompt.current = null; if (outcome === "accepted") setInstalled(true); }}><Download className="h-4 w-4" />Install app</PrimaryButton>
+                : <ol className="space-y-2">{stayOffer.install.steps.map((text, index) => <li key={index} className="flex h-14 items-center gap-2 rounded-2xl bg-[#f2f2f2] px-4 text-[15px] font-medium"><span className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-white">{index + 1}</span>{text}</li>)}</ol>}
+            </div> : null}
+
+            {stayOffer.push ? <div className={stayOffer.install ? "mt-2" : "mt-6"}>
+              {stayOffer.install ? <div className="flex h-14 items-center gap-3 rounded-2xl bg-[#f2f2f2] pl-4 pr-2">
+                <Bell className="h-5 w-5 shrink-0" />
+                <p className="min-w-0 flex-1 truncate text-[15px] font-medium">New craft alerts</p>
+                {pushState === "on" ? <span className="flex items-center gap-1.5 pr-2 text-sm font-semibold text-emerald-700 duration-200 animate-in fade-in"><Check className="h-4 w-4" strokeWidth={3} />On</span>
+                  : <button type="button" disabled={pushState === "busy"} onClick={async () => { buzz(); setPushState("busy"); setPushState(await enablePush()); }} className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold transition active:scale-95 disabled:opacity-60">{pushState === "busy" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}Turn on</button>}
+              </div>
+                : pushState === "on" ? <p className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-50 text-[15px] font-semibold text-emerald-700 duration-200 animate-in fade-in"><Check className="h-4 w-4" strokeWidth={3} />Notifications on</p>
+                : <PrimaryButton loading={pushState === "busy"} onClick={async () => { buzz(); setPushState("busy"); setPushState(await enablePush()); }}><Bell className="h-4 w-4" />Turn on notifications</PrimaryButton>}
+              {pushState === "denied" ? <p className="mt-2 px-1 text-xs text-black/60">Notifications are blocked. Allow them in your browser settings.</p> : pushState === "failed" ? <p className="mt-2 px-1 text-xs text-black/60">That didn’t work. Try again later from your profile.</p> : null}
+            </div> : null}
+
+            <Footer>
+              {installed || pushState === "on" ? <PrimaryButton onClick={() => go("welcome")}>Continue <ArrowRight className="h-4 w-4" /></PrimaryButton> : <TextButton onClick={() => go("welcome")}>Not now</TextButton>}
+            </Footer>
+          </section> : null}
+
+          {screen === "welcome" ? <section className="relative flex flex-1 flex-col items-center pt-3 text-center min-[1033px]:pt-8">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden">{Array.from({ length: 20 }, (_, i) => <span key={i} className="ob-confetti block h-2.5 w-1.5 rounded-[2px]" style={{ left: `${(i * 37) % 100}%`, background: CONFETTI[i % CONFETTI.length], animationDelay: `${(i % 7) * 0.12}s`, ["--ob-drift" as string]: `${((i % 5) - 2) * 18}px` }} />)}</div>
+            {kids.length ? <div className="flex -space-x-3">{kids.slice(0, 5).map((kid, index) => <span key={kid.id ?? index} className="ob-hop rounded-full border-4 border-white bg-white" style={{ animationDelay: `${0.15 + index * 0.1}s` }}><KidAvatar avatar={kid.avatar} size={72} /></span>)}</div> : null}
+            <h1 className="mt-6 text-[28px] font-semibold leading-tight tracking-tight min-[1033px]:text-4xl">{kidNames[0] ? `${kidNames[0]}’s crafts are ready!` : parentName.trim() ? `You’re all set, ${parentName.trim().split(" ")[0]}!` : "You’re all set!"}</h1>
+            <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-black/55 max-[1032px]:hidden">{kids.length ? `We made a collection for each child${kidNames[0] ? `, like “For ${kidNames[0]}”` : ""}. Save crafts there as you find them.` : "You can add your children any time from your profile."}</p>
+            {picks.length ? <div className="group mt-6 flex w-full flex-col items-center min-[1033px]:mt-8">
+              <span className="text-sm font-semibold text-black/55">{kidNames.length ? `Best for ${joinNames(kidNames.slice(0, 2))}` : "Picked for you"}</span>
+              <span className="relative mt-4 block h-44 w-32 min-[1033px]:h-52 min-[1033px]:w-40" aria-hidden>
+                {picks.slice(0, 3).map((craft, index) => <span key={craft.id} className={`absolute inset-0 overflow-hidden rounded-2xl border-4 border-white bg-[#f2f2f2] shadow-[0_12px_28px_-12px_rgba(0,0,0,.45)] transition-transform duration-300 ${index === 0 ? "z-20 group-hover:-translate-y-1" : index === 1 ? "z-10 -translate-x-[58%] -rotate-[9deg] scale-90 group-hover:-translate-x-[64%]" : "z-10 translate-x-[58%] rotate-[9deg] scale-90 group-hover:translate-x-[64%]"}`}><Image src={craftImage(craft)!} alt="" fill sizes="160px" className="object-cover" /></span>)}
+              </span>
+            </div> : null}
+            <Footer>
+              {error ? <ErrorNote>{error}</ErrorNote> : null}
+              <PrimaryButton loading={finishing} onClick={async () => { if (!(await finish())) return; router.replace("/"); router.refresh(); }}>Start exploring <ArrowRight className="h-4 w-4" /></PrimaryButton>
+            </Footer>
+          </section> : null}
+
         </div>
       </div>
+      </div>
 
-      {yearOpen && formKid ? <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 px-2" onPointerDown={(e) => { if (e.target === e.currentTarget) setYearOpen(false); }}><section role="dialog" aria-modal="true" aria-label="Choose birth year" className="mb-2 w-full max-w-[414px] rounded-[28px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl"><div className="flex items-center justify-between"><button type="button" aria-label="More recent years" disabled={!yearPage} onClick={() => setYearPage((page) => Math.max(0, page - 1))} className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f2f2f2] disabled:opacity-25"><ChevronLeft className="h-5 w-5" /></button><h2 className="font-semibold">Birth year</h2><button type="button" aria-label="Close" onClick={() => setYearOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f2f2f2]"><X className="h-5 w-5" /></button></div><div className="mt-5 grid grid-cols-3 gap-2">{years.map((item) => <button key={item} type="button" onClick={() => { updateForm({ birthYear: String(item) }); setYearOpen(false); }} className={`h-12 rounded-xl text-sm font-semibold ${formKid.birthYear === String(item) ? "bg-black text-white" : "bg-[#f2f2f2]"}`}>{item}</button>)}</div>{years.at(-1)! > 1920 ? <button type="button" onClick={() => setYearPage((page) => page + 1)} className="mt-3 flex h-11 w-full items-center justify-center gap-1 text-sm font-semibold text-black/50">Earlier <ChevronRight className="h-4 w-4" /></button> : null}</section></div> : null}
     </main>
   );
 }

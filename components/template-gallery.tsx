@@ -24,22 +24,12 @@ export function TemplateGallery({ template, onClose }: { template: Template; onC
     };
   }, [carouselApi]);
 
+  // The page behind stays put while the gallery is open.
   useEffect(() => {
-    const html = document.documentElement;
     const body = document.body;
-    const previousHtmlBackground = html.style.backgroundColor;
-    const previousBodyBackground = body.style.backgroundColor;
-    const previousBodyOverscroll = body.style.overscrollBehavior;
-
-    html.style.backgroundColor = "#000000";
-    body.style.backgroundColor = "#000000";
+    const previous = body.style.overscrollBehavior;
     body.style.overscrollBehavior = "none";
-
-    return () => {
-      html.style.backgroundColor = previousHtmlBackground;
-      body.style.backgroundColor = previousBodyBackground;
-      body.style.overscrollBehavior = previousBodyOverscroll;
-    };
+    return () => { body.style.overscrollBehavior = previous; };
   }, []);
 
   useEffect(() => {
@@ -57,12 +47,12 @@ export function TemplateGallery({ template, onClose }: { template: Template; onC
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${template.name} gallery`} className="fixed inset-0 z-[2000] flex flex-col bg-black">
-      <div className="flex shrink-0 items-center justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))]">
-        <span aria-live="polite" className="flex h-9 min-w-12 items-center justify-center rounded-full bg-white/10 px-3 text-center text-xs font-semibold tabular-nums text-white backdrop-blur-md">
+    <div role="dialog" aria-modal="true" aria-label={`${template.name} gallery`} className="fixed inset-0 z-[2200] flex flex-col bg-black/55 backdrop-blur-2xl duration-200 animate-in fade-in motion-reduce:animate-none">
+      <div onClick={closeOnBackdrop} className="flex shrink-0 items-center justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))]">
+        <span aria-live="polite" className="flex h-12 min-w-14 items-center justify-center rounded-xl bg-black/40 px-3 text-center text-sm font-semibold tabular-nums text-white">
           {activeImage + 1}/{galleryImages.length}
         </span>
-        <button type="button" aria-label="Close gallery" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition active:scale-90"><X className="h-5 w-5" /></button>
+        <button type="button" aria-label="Close gallery" onClick={onClose} className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-black shadow-lg transition hover:bg-white/90 active:scale-90"><X className="h-5 w-5" strokeWidth={2.25} /></button>
       </div>
 
       <div onClick={closeOnBackdrop} className="relative mx-auto flex min-h-0 w-full max-w-3xl flex-1 items-center px-3 py-2">
@@ -71,22 +61,22 @@ export function TemplateGallery({ template, onClose }: { template: Template; onC
             {galleryImages.map((imageSrc, index) => (
               <CarouselItem key={`${imageSrc}-${index}`}>
                 <div className="relative h-[58dvh] w-full sm:h-[68dvh]">
-                  <Image src={imageSrc} alt={template.galleryAltText[index] || `${template.name} image ${index + 1}`} fill sizes="(min-width: 640px) 768px, 100vw" className="object-contain" priority={index === 0} />
+                  <Image src={imageSrc} alt={template.galleryAltText[index] || `${template.name} image ${index + 1}`} fill sizes="(min-width: 640px) 768px, 100vw" className="object-contain" preload={index === 0} />
                 </div>
               </CarouselItem>
             ))}
           </CarouselContent>
           {multiple ? (
             <>
-              <CarouselPrevious className="absolute left-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition active:scale-90 disabled:opacity-30 sm:flex" />
-              <CarouselNext className="absolute right-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition active:scale-90 disabled:opacity-30 sm:flex" />
+              <CarouselPrevious className="absolute left-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl bg-white text-black shadow-lg transition hover:bg-white/90 active:scale-90 disabled:opacity-30 [&_svg]:h-5 [&_svg]:w-5" />
+              <CarouselNext className="absolute right-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl bg-white text-black shadow-lg transition hover:bg-white/90 active:scale-90 disabled:opacity-30 [&_svg]:h-5 [&_svg]:w-5" />
             </>
           ) : null}
         </Carousel>
       </div>
 
       {multiple ? (
-        <div className="flex shrink-0 justify-center gap-2 overflow-x-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div onClick={closeOnBackdrop} className="flex shrink-0 gap-2 overflow-x-auto px-4 [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {galleryImages.map((imageSrc, index) => (
             <button
               key={`${imageSrc}-thumb-${index}`}
@@ -94,9 +84,9 @@ export function TemplateGallery({ template, onClose }: { template: Template; onC
               aria-label={`Go to image ${index + 1}`}
               aria-current={index === activeImage}
               onClick={() => carouselApi?.scrollTo(index)}
-              className={`relative h-13 w-13 shrink-0 overflow-hidden rounded-lg transition ${index === activeImage ? "opacity-100 ring-2 ring-white" : "opacity-45 active:opacity-75"}`}
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl transition hover:opacity-100 ${index === activeImage ? "opacity-100 ring-2 ring-white ring-offset-2 ring-offset-black/40" : "opacity-60 active:opacity-90"}`}
             >
-              <Image src={imageSrc} alt="" fill sizes="52px" className="object-cover" />
+              <Image src={imageSrc} alt="" fill sizes="64px" className="object-cover" />
             </button>
           ))}
         </div>

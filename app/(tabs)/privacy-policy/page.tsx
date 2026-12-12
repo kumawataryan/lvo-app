@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-2">
           <h1 className="mt-6 text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-black/50">Effective date: September 15, 2026</p>
+          <p className="mt-2 text-sm text-black/60">Effective date: September 15, 2026</p>
 
           <p className="mt-6 text-base leading-7 text-black/70">
             Lovely Vibes Only, operating the website lovely.diy (the "Service," "we," "us," or "our"), is owned and operated by Anchal Kharbanda, an individual proprietor based in Jaipur, Rajasthan, India. This Privacy Policy explains how we collect, use, disclose, retain, and protect personal information when you use the Service. It applies to everyone who uses lovely.diy, including information a parent or guardian provides about a child through a Kids Profile.

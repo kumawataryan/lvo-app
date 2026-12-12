@@ -18,7 +18,7 @@ export type AdminRedirect = {
   createdAt: string;
 };
 
-const inputClass = "h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2";
+const inputClass = "h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2";
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 export function RedirectsScreen({ initialRedirects, notSetUp, subscribed }: { initialRedirects: AdminRedirect[]; notSetUp: boolean; subscribed: boolean }) {
@@ -78,7 +78,7 @@ export function RedirectsScreen({ initialRedirects, notSetUp, subscribed }: { in
               <Plus className="h-4 w-4" />Add redirect
             </button>
           </div>
-          <p className="mt-1 text-sm text-black/50">When a template or category link changes, the old link is saved here and sends visitors to the new one automatically.</p>
+          <p className="mt-1 text-sm text-black/60">When a template or category link changes, the old link is saved here and sends visitors to the new one automatically.</p>
 
           {notSetUp ? (
             <p className="mt-6 flex gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -89,30 +89,30 @@ export function RedirectsScreen({ initialRedirects, notSetUp, subscribed }: { in
             <>
               {initialRedirects.length > 5 ? (
                 <label className="mt-5 flex h-12 items-center gap-2 rounded-xl bg-[#f2f2f2] px-4 ring-black/10 focus-within:ring-2">
-                  <Search aria-hidden="true" className="h-4 w-4 text-black/35" />
+                  <Search aria-hidden="true" className="h-4 w-4 text-black/55" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search links or names" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
                 </label>
               ) : null}
 
               <ul className="mt-5 space-y-2">
                 {visible.length === 0 ? (
-                  <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/50">{needle ? "No redirects match your search." : "No redirects yet. They appear here when you change a link."}</li>
+                  <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/60">{needle ? "No redirects match your search." : "No redirects yet. They appear here when you change a link."}</li>
                 ) : null}
                 {visible.map((item) => (
                   <li key={item.id} className="flex items-center gap-2 rounded-xl bg-[#f2f2f2] p-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{item.name}</p>
-                      <p className="mt-1 flex min-w-0 items-center gap-1.5 font-mono text-xs text-black/50">
+                      <p className="mt-1 flex min-w-0 items-center gap-1.5 font-mono text-xs text-black/60">
                         <span className="truncate line-through decoration-black/25">{item.oldPath}</span>
                         <ArrowRight aria-hidden="true" className="h-3 w-3 shrink-0" />
                         <span className="truncate text-black/75">{item.newPath}</span>
                       </p>
-                      <p className="mt-1 text-[11px] text-black/40">
+                      <p className="mt-1 text-[11px] text-black/55">
                         {item.kind === "template" ? "Template" : "Category"} · {dateFormat.format(new Date(item.createdAt))}
                         {item.live ? "" : <span className="text-amber-700"> · Target isn&apos;t live, so visitors go to the homepage</span>}
                       </p>
                     </div>
-                    <button type="button" aria-label={`Remove redirect from ${item.oldPath}`} onClick={() => { setError(""); setRemoving(item); }} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-black/45 transition hover:bg-red-50 hover:text-red-600 active:scale-95">
+                    <button type="button" aria-label={`Remove redirect from ${item.oldPath}`} onClick={() => { setError(""); setRemoving(item); }} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-black/55 transition hover:bg-red-50 hover:text-red-600 active:scale-95">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </li>
@@ -127,7 +127,7 @@ export function RedirectsScreen({ initialRedirects, notSetUp, subscribed }: { in
         <DrawerContent>
           <div aria-hidden="true" className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-black/15 md:hidden" />
           <DrawerTitle className="text-xl font-semibold tracking-tight">Remove this redirect?</DrawerTitle>
-          <DrawerDescription className="mt-2 text-sm leading-6 text-black/50">
+          <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">
             <span className="font-mono text-black/70">{removing?.oldPath}</span> will stop going to {removing?.name}. Anyone using the old link will {removing?.kind === "template" ? "land on the homepage" : "see “not found”"}.
           </DrawerDescription>
           {error ? <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
@@ -142,11 +142,11 @@ export function RedirectsScreen({ initialRedirects, notSetUp, subscribed }: { in
         <DrawerContent>
           <div aria-hidden="true" className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-black/15 md:hidden" />
           <DrawerTitle className="text-xl font-semibold tracking-tight">Add a redirect</DrawerTitle>
-          <DrawerDescription className="mt-2 text-sm leading-6 text-black/50">For links that changed before redirects were saved automatically. You can paste full links.</DrawerDescription>
+          <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">For links that changed before redirects were saved automatically. You can paste full links.</DrawerDescription>
           <form onSubmit={add} className="mt-5 space-y-4">
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f2f2f2] p-1">
               {(["template", "category"] as const).map((kind) => (
-                <button key={kind} type="button" aria-pressed={form.kind === kind} onClick={() => setForm({ ...form, kind })} className={`h-10 rounded-lg text-sm font-semibold transition ${form.kind === kind ? "bg-white text-black shadow-sm" : "text-black/50"}`}>
+                <button key={kind} type="button" aria-pressed={form.kind === kind} onClick={() => setForm({ ...form, kind })} className={`h-10 rounded-lg text-sm font-semibold transition ${form.kind === kind ? "bg-white text-black shadow-sm" : "text-black/60"}`}>
                   {kind === "template" ? "Template" : "Category"}
                 </button>
               ))}
@@ -154,17 +154,17 @@ export function RedirectsScreen({ initialRedirects, notSetUp, subscribed }: { in
             <label className="block">
               <span className="mb-2 block text-sm font-medium">Old link</span>
               <div className="flex h-12 items-center rounded-xl bg-[#f2f2f2] pl-4 text-sm ring-black/10 focus-within:ring-2">
-                <span className="shrink-0 text-black/35">{prefix}</span>
+                <span className="shrink-0 text-black/55">{prefix}</span>
                 <input required value={form.oldSlug} onChange={(event) => setForm({ ...form, oldSlug: event.target.value })} placeholder="old-link" className="h-full min-w-0 flex-1 bg-transparent pr-4 outline-none" />
               </div>
             </label>
             <label className="block">
               <span className="mb-2 block text-sm font-medium">Goes to</span>
               <div className="flex h-12 items-center rounded-xl bg-[#f2f2f2] pl-4 text-sm ring-black/10 focus-within:ring-2">
-                <span className="shrink-0 text-black/35">{prefix}</span>
+                <span className="shrink-0 text-black/55">{prefix}</span>
                 <input required value={form.targetSlug} onChange={(event) => setForm({ ...form, targetSlug: event.target.value })} placeholder="current-link" className="h-full min-w-0 flex-1 bg-transparent pr-4 outline-none" />
               </div>
-              <p className="mt-1.5 text-xs text-black/40">The current link of the {form.kind}.</p>
+              <p className="mt-1.5 text-xs text-black/55">The current link of the {form.kind}.</p>
             </label>
             {error ? <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
             <button type="submit" disabled={busy || !form.oldSlug.trim() || !form.targetSlug.trim()} className={`${inputClass} flex items-center justify-center gap-2 bg-brand font-semibold text-white disabled:opacity-50`}>

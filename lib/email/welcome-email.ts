@@ -7,7 +7,7 @@ import { escapeHtml, sendBrevoEmail } from "@/lib/email/brevo";
 const NEW_ACCOUNT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://lovely.diy").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovely.diy").replace(/\/$/, "");
 }
 
 export async function sendWelcomeEmailIfNew(user: { id: string; email?: string | null; created_at?: string }) {

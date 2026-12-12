@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
 import { ManageSubscriptionScreen } from "./manage-screen";
@@ -7,12 +8,13 @@ import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supa
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Your subscription" };
 
 export default async function ManageSubscriptionPage() {
   if (!isSupabaseConfigured()) redirect("/subscription");
 
   const supabase = await createSupabaseAuthServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser(supabase);
   if (!user) redirect("/login");
   const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);
   if (!onboarding?.completed) redirect("/onboarding");

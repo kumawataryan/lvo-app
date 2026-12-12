@@ -1,0 +1,141 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+// Printing a craft's file, in the way each kind of device can actually do it. A web page can only open a print
+// dialog for a page of its own, so what works differs a lot:
+//   - "dialog": the browser's print dialog, opened on the file inside a hidden frame. Chrome and Edge on computers
+//     do this for every file. Every computer browser, and Android's own browsers, do it for pictures.
+//   - "sheet":  the system's share sheet, given the file. On iPhone and iPad it has Print in it; on Android it
+//     lists the printer and file apps that are installed. It only opens right after a tap.
+//   - "open":   the file opened in a new tab, where the browser's own viewer prints it (Safari and Firefox on
+//     computers cannot print a PDF that sits inside a frame). It also needs a tap, or the tab is blocked.
+//   - "none":   this browser can do none of these (most in-app browsers): the file has to be downloaded.
+export type PrintWay = "dialog" | "sheet" | "open" | "none";
+
+export function printWay(file: File): PrintWay {
+  const agent = navigator.userAgent;
+  const picture = file.type.startsWith("image/");
+  const canShare = typeof navigator.canShare === "function" && typeof navigator.share === "function" && navigator.canShare({ files: [file] });
+  // Browsers inside other apps (Instagram, Facebook, …) and Android's bare web view: their print does nothing.
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|Pinterest|; wv\)/i.test(agent);
+  // An iPad says it is a Mac; a Mac has no touch screen.
+  const ios = /iPad|iPhone|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+  if (ios) return canShare ? "sheet" : "none";
+  if (/Android/i.test(agent)) {
+    if (picture && !inApp) return "dialog";
+    return canShare ? "sheet" : "none";
+  }
+  if (inApp) return "none";
+  if (picture) return "dialog";
+  // PDFs on computers: only the Chrome family prints one from inside a frame.
+  const chromeFamily = /Chrome|Chromium|Edg\//.test(agent) && !/Firefox/.test(agent);
+  return chromeFamily ? "dialog" : "open";
+}
+
+/** Whether this way of printing has to start from a tap (the system refuses it otherwise). */
+export const printNeedsTap = (way: PrintWay) => way === "sheet" || way === "open";
+
+/** Opens the browser's print dialog on the file, inside a hidden frame. Resolves once the dialog was asked for. */
+function printInFrame(file: File, name: string) {
+  const picture = file.type.startsWith("image/");
+  const objectUrl = URL.createObjectURL(file);
+  const frame = document.createElement("iframe");
+  frame.title = `Print ${name}`;
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0;border:0";
+  document.body.appendChild(frame);
+  const cleanUp = () => { frame.remove(); URL.revokeObjectURL(objectUrl); };
+
+  return new Promise<boolean>((resolve) => {
+    const fail = () => { cleanUp(); resolve(false); };
+    const print = () => {
+      try {
+        const view = frame.contentWindow;
+        if (!view) return fail();
+        view.focus();
+        view.print();
+        // The frame stays until the dialog has had time to read the file, then goes.
+        window.setTimeout(cleanUp, 60_000);
+        resolve(true);
+      } catch {
+        fail();
+      }
+    };
+
+    if (picture) {
+      // A page of our own around the picture, so it fills the printed page (a bare picture in a frame is sized
+      // against the 1px frame and prints tiny).
+      const page = frame.contentDocument;
+      if (!page) return fail();
+      page.open();
+      page.write("<!DOCTYPE html><html><head><style>@page{margin:0}html,body{margin:0;padding:0;width:100%;height:100%}</style></head><body></body></html>");
+      page.close();
+      const image = page.createElement("img");
+      image.alt = "";
+      image.style.cssText = "display:block;width:100%;height:100%;object-fit:contain";
+      image.onload = print;
+      image.onerror = fail;
+      image.src = objectUrl;
+      page.body.appendChild(image);
+    } else {
+      // A moment after the frame says it loaded, so the PDF viewer inside has drawn the pages it is asked to print.
+      frame.onload = () => window.setTimeout(print, 400);
+      frame.onerror = fail;
+      frame.src = objectUrl;
+    }
+  });
+}
+
+/** Hands the file to the system's share sheet. False when the visitor closed it or the system refused. */
+async function printFromSheet(file: File, name: string) {
+  try { await navigator.share({ files: [file], title: name }); return true; } catch { return false; }
+}
+
+/** Opens the file in a new tab, where the browser's own viewer prints it. False when the tab was blocked. */
+function printInNewTab(file: File) {
+  const objectUrl = URL.createObjectURL(file);
+  const tab = window.open(objectUrl, "_blank");
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5 * 60_000);
+  return Boolean(tab);
+}
+
+/** Prints the file in the given way. "sheet" and "open" must be called straight from a tap. */
+export async function printFile(file: File, name: string, way: PrintWay): Promise<boolean> {
+  if (way === "dialog") return printInFrame(file, name);
+  if (way === "sheet") return printFromSheet(file, name);
+  if (way === "open") return printInNewTab(file);
+  return false;
+}
+
+/** What to tell someone whose browser cannot print a file at all. */
+export const CANNOT_PRINT_HERE = "This browser can’t print files. Download the file and print it from there, or open this page in Chrome or Safari.";
+
+// --- The "ready to print" prompt ---------------------------------------------------------------------------
+// A file takes a while to load, and by then the tap that asked for it is too old for the system to accept.
+// The loaded file waits here, and a small prompt (components/print-prompt.tsx) asks for one more tap.
+
+export type PrintAsk = { file: File; name: string; way: PrintWay; done: (printed: boolean) => void };
+let ask: PrintAsk | null = null;
+const listeners = new Set<() => void>();
+const changed = () => listeners.forEach((listener) => listener());
+
+/** Shows the prompt for a loaded file. Resolves true once it was printed, false when the prompt was closed. */
+export function askToPrint(file: File, name: string, way: PrintWay) {
+  ask?.done(false);
+  return new Promise<boolean>((resolve) => {
+    ask = { file, name, way, done: resolve };
+    changed();
+  });
+}
+
+/** Ends the prompt with its answer. */
+export function answerPrintAsk(printed: boolean) {
+  const current = ask;
+  ask = null;
+  changed();
+  current?.done(printed);
+}
+
+export function usePrintAsk() {
+  return useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => ask, () => null);
+}

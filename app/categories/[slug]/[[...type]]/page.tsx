@@ -1,16 +1,30 @@
+import { pageMeta } from "@/lib/seo";
+import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 
 import { CategoryDetailScreen } from "@/components/craft-app";
 import { canUserAddTemplates } from "@/lib/auth/permissions";
 import { getSessionUser } from "@/lib/auth/session";
+import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { getActivePurchase } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getCachedCategoryPage, getCachedCategoryTrail, getFirstPage } from "@/lib/templates/cached";
+import { categoryCopy } from "@/lib/templates/category-copy";
 import { categoryPath, categorySegment } from "@/lib/templates/category-path";
 import { resolveSlugRedirect } from "@/lib/templates/repository";
 import { ALL_TEMPLATE_CATEGORIES } from "@/lib/templates/types";
 
 export const dynamic = "force-dynamic";
+
+// The category (or the subcategory in the address) names the page. Its data is already cached, so this adds no query.
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; type?: string[] }> }): Promise<Metadata> {
+  const { slug, type: [segment] = [] } = await params;
+  const page = isSupabaseConfigured() ? await getCachedCategoryPage(slug).catch(() => null) : null;
+  if (!page) return {};
+  const type = segment ? page.types.find((item) => categorySegment(slug, item.slug) === segment) : undefined;
+  const { heading, subtext } = categoryCopy(type ?? page.category);
+  return pageMeta({ title: heading, description: subtext || undefined, path: categoryPath(slug, type?.slug) });
+}
 
 // The current address of a subcategory, or null if the slug isn't a visible one.
 async function subcategoryPath(slug: string) {
@@ -50,7 +64,10 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const userPromise = getSessionUser(supabase);
   const purchasePromise = userPromise
     .then((user) => (user ? getActivePurchase(supabase, user.id).catch(() => null) : null));
-  const [data, purchase] = await Promise.all([pagePromise, purchasePromise]);
+  // The signed-in person's children get their own filter chips. Failing to load them only leaves the chips out.
+  const kidsPromise = userPromise
+    .then((user) => (user ? getFamilyOnboarding(supabase, user.id).then((family) => family.kids.map(({ id, name, birthYear, avatar, gender }) => ({ id, name, birthYear, avatar, gender }))).catch(() => []) : []));
+  const [data, purchase, kids] = await Promise.all([pagePromise, purchasePromise, kidsPromise]);
 
   const category = data?.category;
   if (!category) {
@@ -99,5 +116,6 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     initialCategory={shown.slug}
     initialPage={await getFirstPage(shown.slug)}
     subscribed={Boolean(purchase)}
+    kids={kids}
   />;
 }

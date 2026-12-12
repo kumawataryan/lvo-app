@@ -29,7 +29,7 @@ export async function sendSearchAlerts({ dryRun = false } = {}) {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey) throw new Error("VAPID keys are not configured.");
-  const vapidDetails = { subject: process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ? process.env.NEXT_PUBLIC_SITE_URL : "https://lovely.diy", publicKey, privateKey };
+  const vapidDetails = { subject: process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ? process.env.NEXT_PUBLIC_SITE_URL : "https://www.lovely.diy", publicKey, privateKey };
 
   const supabase = createSupabaseServiceRoleClient();
   const result = { sent: 0, expired: 0, failed: 0, preview: [] as string[] };

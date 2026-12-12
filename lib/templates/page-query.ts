@@ -38,6 +38,9 @@ export function parseTemplateQuery(params: URLSearchParams): { query: TemplateQu
     if (key === "offset") {
       offset = Number(value);
       if (!/^\d{1,6}$/.test(value) || offset > MAX_OFFSET || offset % PAGE_SIZE) return null;
+    } else if (key === "v") {
+      // Only keeps later pages in step with the first one (see fetchTemplatePage); it does not change the result.
+      if (!/^\d{1,6}$/.test(value)) return null;
     } else if (key === "category") {
       if (!SLUG.test(value) || value.length > 80) return null;
       query.category = value;

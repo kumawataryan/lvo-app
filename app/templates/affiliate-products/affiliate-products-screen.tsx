@@ -30,14 +30,14 @@ type Draft = {
 };
 
 const EMPTY_DRAFT: Draft = { id: null, name: "", shortName: "", affiliateUrl: "", sortOrder: "10", isActive: true, imagePath: "", imageUrl: null };
-const inputClass = "h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2";
+const inputClass = "h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div className="block">
       <span className="mb-2 block text-sm font-medium">{label}</span>
       {children}
-      {hint ? <p className="mt-1.5 text-xs text-black/35">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs text-black/55">{hint}</p> : null}
     </div>
   );
 }
@@ -217,19 +217,19 @@ export function AffiliateProductsScreen({ initialProducts, subscribed }: { initi
             </form>
           ) : (
             <>
-              <p className="mt-1 text-sm text-black/50">These appear on template pages. Template authors choose from this list.</p>
+              <p className="mt-1 text-sm text-black/60">These appear on template pages. Template authors choose from this list.</p>
               {error ? <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
               <ul className="mt-6 space-y-2">
-                {initialProducts.length === 0 ? <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/50">No affiliate products yet.</li> : null}
+                {initialProducts.length === 0 ? <li className="rounded-xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/60">No affiliate products yet.</li> : null}
                 {initialProducts.map((product) => (
                   <li key={product.id}>
                     <button type="button" onClick={() => openEdit(product)} className="flex w-full items-center gap-3 rounded-xl bg-[#f2f2f2] p-3 text-left transition hover:bg-[#e9e9e9] active:scale-[0.99]">
                       {product.imageUrl ? <img src={product.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg bg-white object-contain" /> : <div className="h-12 w-12 shrink-0 rounded-lg bg-white" />}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{product.shortName}</p>
-                        <p className="truncate text-xs text-black/50">{product.name}</p>
+                        <p className="truncate text-xs text-black/60">{product.name}</p>
                       </div>
-                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${product.isActive ? "bg-white text-black/70" : "bg-white/60 text-black/40"}`}>{product.isActive ? "Active" : "Hidden"}</span>
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${product.isActive ? "bg-white text-black/70" : "bg-white/60 text-black/55"}`}>{product.isActive ? "Active" : "Hidden"}</span>
                     </button>
                   </li>
                 ))}

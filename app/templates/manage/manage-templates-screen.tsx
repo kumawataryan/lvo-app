@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, LoaderCircle, Pencil, Plus, Search } from "lucide-react";
+import { ChevronRight, LoaderCircle, Pencil, Plus, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { BackButton } from "@/components/back-button";
 
 export type OwnedTemplateSummary = {
   id: string;
@@ -94,24 +95,24 @@ export function ManageTemplatesScreen({ initialTemplates, initialHasMore, pageSi
     <main ref={mainRef} className="fixed inset-0 w-screen max-w-none overflow-y-auto bg-[#f4f3f0] text-black">
       <div className="min-h-dvh w-screen max-w-none bg-white px-3 pb-8 pt-5 md:px-4 lg:px-5">
         <header className="flex items-center justify-between">
-          <button type="button" aria-label="Back to profile" onClick={() => router.push("/profile")} className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-95"><ArrowLeft className="h-5 w-5" /></button>
-          <button type="button" onClick={() => router.push("/templates/new")} className="flex h-11 items-center gap-1.5 rounded-xl bg-black px-4 text-sm font-semibold text-white transition active:scale-95"><Plus className="h-4 w-4" />Add template</button>
+          <BackButton label="Back to profile" onClick={() => router.push("/profile")} />
+          <button type="button" onClick={() => router.push("/templates/new")} className="flex h-14 items-center gap-1.5 rounded-[18px] bg-black px-5 text-sm font-semibold text-white transition active:scale-95"><Plus className="h-4 w-4" />Add template</button>
         </header>
 
         <div className="mx-auto mt-6 w-full max-w-2xl">
           <div className="relative">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/35" strokeWidth={2.25} />
+            <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/55" strokeWidth={2.25} />
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search your templates"
               aria-label="Search your templates"
-              className="h-12 w-full rounded-xl bg-[#f2f2f2] pl-11 pr-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2"
+              className="h-12 w-full rounded-xl bg-[#f2f2f2] pl-11 pr-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2"
             />
           </div>
 
-          {isAdmin ? <p className="mt-3 text-xs text-black/40">Admin view: showing templates from all users.</p> : null}
+          {isAdmin ? <p className="mt-3 text-xs text-black/55">Admin view: showing templates from all users.</p> : null}
           <div role="group" aria-label="Filter by status" className="mt-3 inline-flex gap-1 rounded-xl bg-[#f2f2f2] p-1">
             {FILTER_OPTIONS.map((option) => (
               <button
@@ -119,7 +120,7 @@ export function ManageTemplatesScreen({ initialTemplates, initialHasMore, pageSi
                 type="button"
                 aria-pressed={filter === option.value}
                 onClick={() => setFilter(option.value)}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${filter === option.value ? "bg-white shadow-sm" : "text-black/50"}`}
+                className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${filter === option.value ? "bg-white shadow-sm" : "text-black/60"}`}
               >
                 {option.label}
               </button>
@@ -148,16 +149,16 @@ export function ManageTemplatesScreen({ initialTemplates, initialHasMore, pageSi
                       <span className="truncate text-sm font-semibold">{template.title}</span>
                       <span className={`shrink-0 rounded-md px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${STATUS_TONE[template.status]}`}>{STATUS_LABEL[template.status]}</span>
                     </span>
-                    <span className="mt-1 flex items-center gap-1 text-xs text-black/45"><Pencil className="h-3 w-3" />Edit</span>
+                    <span className="mt-1 flex items-center gap-1 text-xs text-black/55"><Pencil className="h-3 w-3" />Edit</span>
                   </span>
                   {openingId === template.id
-                    ? <LoaderCircle aria-label="Opening template" className="h-4 w-4 shrink-0 animate-spin text-black/50" />
+                    ? <LoaderCircle aria-label="Opening template" className="h-4 w-4 shrink-0 animate-spin text-black/60" />
                     : <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />}
                 </button>
               ))}
             </div>
           ) : !loading ? (
-            <div className="mt-5 rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center text-sm text-black/45">
+            <div className="mt-5 rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center text-sm text-black/55">
               {search ? "No templates match your search." : filter === "draft" ? "No drafts. Drafts are saved here and stay hidden from the site." : filter === "published" ? "No published templates yet." : isAdmin ? "No templates yet." : "You haven't added any templates yet."}
             </div>
           ) : null}

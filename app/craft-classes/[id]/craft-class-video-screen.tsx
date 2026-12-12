@@ -102,7 +102,7 @@ export function CraftClassVideoScreen({ craftClass }: { craftClass: CraftClassVi
                   src={`https://i.ytimg.com/vi/${embed.id}/hqdefault.jpg`}
                   alt=""
                   fill
-                  priority
+                  preload
                   sizes="(max-width: 430px) calc(100vw - 32px), 398px"
                   className="object-cover"
                 />
@@ -144,7 +144,7 @@ export function CraftClassVideoScreen({ craftClass }: { craftClass: CraftClassVi
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className={`line-clamp-2 text-[13px] font-medium leading-[18px] ${isActive ? "text-black" : "text-black/65"}`}>{playlistVideo.title}</span>
-                        {isActive ? <span className="mt-1 block text-[10px] font-medium text-black/40">Now playing</span> : null}
+                        {isActive ? <span className="mt-1 block text-[10px] font-medium text-black/55">Now playing</span> : null}
                       </span>
                     </button>
                   );

@@ -1,4 +1,6 @@
 import { hasActiveSubscription } from "@/lib/payments/repository";
+import { spendFreeDownload } from "@/lib/downloads/quota";
+import type { DownloadQuota } from "@/lib/downloads/quota-shared";
 import { recordFreeDownload } from "@/lib/trials/server";
 import { countTemplateDownload } from "@/lib/templates/downloads";
 import { getDropboxTemporaryLink } from "@/lib/dropbox/server";
@@ -26,9 +28,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
 
   if (template.is_free) await recordFreeDownload(user.id, template.id);
 
-  if (!template.is_free) {
-    const subscribed = await hasActiveSubscription(supabase, user.id).catch(() => false);
-    if (!subscribed) return Response.json({ error: "Subscribe to download printables." }, { status: 403 });
+  // Subscribers download everything without limit. Free accounts only get the templates marked free, a few a day.
+  const subscribed = await hasActiveSubscription(supabase, user.id).catch(() => false);
+  let quota: DownloadQuota | null = null;
+  if (!subscribed) {
+    if (!template.is_free) return Response.json({ error: "Subscribe to download printables." }, { status: 403 });
+    // If the day's count cannot be checked, the free template is still given.
+    const use = await spendFreeDownload(user.id, template.id);
+    if (use && !use.allowed) return Response.json({ error: `You’ve used today’s ${use.quota.limit} free downloads.`, limitReached: true, quota: use.quota }, { status: 429 });
+    quota = use?.quota ?? null;
   }
 
   await countTemplateDownload(template.id);
@@ -39,7 +47,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (template.printable_path.startsWith("/lvo-files/")) {
     try {
       const { link } = await getDropboxTemporaryLink(template.printable_path);
-      return Response.json({ url: link, filename });
+      return Response.json({ url: link, filename, quota });
     } catch (dropboxError) {
       console.error("Failed to create Dropbox printable link", dropboxError);
       return Response.json({ error: "Unable to generate download link." }, { status: 500 });
@@ -49,12 +57,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const serviceClient = createSupabaseServiceRoleClient();
   const { data: signed, error: signError } = await serviceClient.storage
     .from("template-printables")
-    .createSignedUrl(template.printable_path, SIGNED_URL_TTL_SECONDS);
+    .createSignedUrl(template.printable_path, SIGNED_URL_TTL_SECONDS, { download: filename });
 
   if (signError || !signed) {
     console.error("Failed to sign printable URL", signError);
     return Response.json({ error: "Unable to generate download link." }, { status: 500 });
   }
 
-  return Response.json({ url: signed.signedUrl, filename });
+  return Response.json({ url: signed.signedUrl, filename, quota });
 }

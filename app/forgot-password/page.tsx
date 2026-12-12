@@ -1,26 +1,32 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { AuthButton, AuthShell, AuthTitle, Notice, authField } from "@/components/auth-shell";
+import { loadSupabase } from "@/lib/supabase/lazy";
 
 export default function ForgotPasswordPage() {
+  const emailRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  // Focus the field on computers only; on phones the keyboard would cover the page.
+  useEffect(() => {
+    if (!sent && window.matchMedia("(hover: hover)").matches) emailRef.current?.focus();
+  }, [sent]);
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail) return;
+    if (!normalizedEmail || loading) return;
 
     setLoading(true);
     setMessage(null);
-    const supabase = createSupabaseBrowserClient();
+    const supabase = await loadSupabase();
     const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
       redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
     });
@@ -33,39 +39,27 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-white text-black">
-      <div className="flex min-h-dvh w-full flex-col px-5 pb-8 pt-5">
-        <Link href="/login" aria-label="Back to sign in" className="ml-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-95">
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-
-        <div className="mx-auto my-auto w-full max-w-xl py-10">
-          {sent ? (
-            <div className="text-center">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 className="h-8 w-8" /></span>
-              <h1 className="mt-6 text-3xl font-semibold tracking-tight">Check your email</h1>
-              <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-black/50">We sent a password reset link to <span className="font-semibold text-black">{email.trim()}</span>.</p>
-              <Link href="/login" className="mt-8 flex h-13 w-full items-center justify-center rounded-xl bg-black text-sm font-semibold text-white">Back to sign in</Link>
-              <button type="button" onClick={() => setSent(false)} className="mt-4 text-sm font-medium text-black/50">Use a different email</button>
-            </div>
-          ) : (
-            <>
-              <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} preload className="h-10 w-auto" />
-              <h1 className="mt-6 text-3xl font-semibold tracking-tight">Reset your password</h1>
-              <p className="mt-2 text-sm leading-6 text-black/50">Enter the email you use for Lovely Vibes Only. We’ll send you a secure reset link.</p>
-
-              <form onSubmit={submit} className="mt-8 space-y-3">
-                <label htmlFor="reset-email" className="sr-only">Email address</label>
-                <input id="reset-email" type="email" inputMode="email" autoComplete="email" required autoFocus value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="h-13 w-full rounded-xl bg-[#f2f2f2] px-4 text-base outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" />
-                <button type="submit" disabled={loading || !email.trim()} className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-black text-sm font-semibold text-white transition active:scale-[0.99] disabled:bg-black/20">
-                  {loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <>Send reset link <ArrowRight className="h-4 w-4" /></>}
-                </button>
-              </form>
-              {message ? <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{message}</p> : null}
-            </>
-          )}
+    <AuthShell back={{ label: "Back to sign in", href: "/login" }}>
+      {sent ? (
+        <div>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 min-[1033px]:h-16 min-[1033px]:w-16"><CheckCircle2 className="h-6 w-6 min-[1033px]:h-8 min-[1033px]:w-8" /></span>
+          <div className="mt-4 min-[1033px]:mt-6"><AuthTitle sub={<>We sent a link to <span className="font-semibold text-black">{email.trim()}</span>.</>}>Check your email</AuthTitle></div>
+          <div className="mt-4 min-[1033px]:mt-8">
+            <Link prefetch={false} href="/login" className="flex h-14 w-full items-center justify-center rounded-2xl bg-black text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,.55)] transition hover:bg-neutral-800 active:scale-[.98]">Back to sign in</Link>
+            <button type="button" onClick={() => setSent(false)} className="mt-1 h-10 w-full text-left text-sm font-semibold text-black/55 transition hover:text-black/70 min-[1033px]:mt-2 min-[1033px]:h-12">Use a different email</button>
+          </div>
         </div>
-      </div>
-    </main>
+      ) : (
+        <div>
+          <AuthTitle sub="We’ll email you a link to set a new one.">Reset your password</AuthTitle>
+          <form onSubmit={submit} className="mt-4 space-y-2.5 min-[1033px]:mt-8 min-[1033px]:space-y-3">
+            <label htmlFor="reset-email" className="sr-only">Email address</label>
+            <input ref={emailRef} id="reset-email" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className={authField} />
+            <AuthButton type="submit" loading={loading} disabled={!email.trim()} className={email.trim() ? "" : "max-[1032px]:hidden"}>Send reset link <ArrowRight className="h-4 w-4" /></AuthButton>
+          </form>
+          {message ? <Notice>{message}</Notice> : null}
+        </div>
+      )}
+    </AuthShell>
   );
 }

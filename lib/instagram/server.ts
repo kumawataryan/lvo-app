@@ -44,7 +44,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; error: string; status: nu
 const fail = (error: string, status = 400) => ({ ok: false as const, error, status });
 
 function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://lovely.diy").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovely.diy").replace(/\/$/, "");
 }
 
 function formatDate(value: string) {

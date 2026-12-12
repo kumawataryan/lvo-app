@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
 import { InstagramScreen, type InstagramState } from "./instagram-screen";
@@ -6,6 +7,7 @@ import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Subscribe with Instagram" };
 
 function toState(row: InstagramSubscription): InstagramState {
   const now = Date.now();
@@ -25,7 +27,7 @@ export default async function InstagramSubscriptionPage() {
   if (!isSupabaseConfigured()) redirect("/subscription");
 
   const supabase = await createSupabaseAuthServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser(supabase);
   if (!user) redirect(`/login?next=${encodeURIComponent("/subscription/instagram")}`);
   const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);
   if (!onboarding?.completed) redirect("/onboarding");

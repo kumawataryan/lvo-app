@@ -6,19 +6,22 @@ import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
 import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { BackButton } from "@/components/back-button";
+import { KidAvatar } from "@/components/kid-avatar";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download,  FastForward,  Folder, FolderPlus, Gem, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download,  FastForward,  Folder, FolderPlus, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { SearchAlerts } from "@/components/search-alerts";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
 import { rememberSearch } from "@/lib/search/recent";
 import { trackSearch } from "@/lib/search/client";
 import { RecentSearches } from "@/components/recent-searches";
-import { BoyIcon, CakeIcon, CategoriesIcon, CraftShapesIcon, CrownIcon, CategoryOutlineIcon, DifficultyIcon, DifficultyStepsIcon, FlameIcon, GiftIcon, GirlIcon, HomeIcon, MoonIcon, ProfileIcon, SearchIcon, SparkleIcon } from "@/components/app-icons";
+import { BoyIcon, CakeIcon, NewIcon, SavedIcon, CategoriesIcon, CraftShapesIcon, CrownIcon, CategoryOutlineIcon, DifficultyIcon, DifficultyStepsIcon, FlameIcon, GiftIcon, GirlIcon, HomeIcon, MoonIcon, ProfileIcon, SearchIcon } from "@/components/app-icons";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import { CANNOT_PRINT_HERE, askToPrint, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { searchTemplates } from "@/lib/templates/client";
 import { templateQueryString } from "@/lib/templates/page-query";
@@ -30,11 +33,17 @@ import { useEmbedPlayer } from "@/lib/video/use-embed-player";
 import { useEmbedThumbnail } from "@/lib/video/use-embed-thumbnail";
 import { hasSession, loadSupabase } from "@/lib/supabase/lazy";
 import { warmUpVimeo } from "@/lib/vimeo/player-api";
+import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
+import { usePhoneHint, useSignedInHint } from "@/components/phone-hint";
+import { isPageSettled, subscribeToPageSettled } from "@/lib/navigation/page-settled";
 import { useStoryPlayer } from "@/components/story-player";
 import { SHOW_SPECIAL_SECTIONS } from "@/lib/features";
 import { categoryPath } from "@/lib/templates/category-path";
 import { categoryCopy } from "@/lib/templates/category-copy";
 import { startNavigationProgress } from "@/lib/navigation/progress";
+import { getDownloadQuota, noteDownloadAnswer, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
+import { SetCard, SetStrip, useTemplateSet } from "@/components/template-sets";
+import type { TemplateSetSummary } from "@/lib/sets/types";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
 // Parts people open rather than see straight away load on first use, so they don't slow down every page's start.
@@ -109,12 +118,6 @@ export const demoStories: Story[] = [
 ];
 type TemplateCollection = { id: string; name: string; templateIds: string[]; childAvatar?: string };
 type TemplateCollectionRow = Omit<TemplateCollection, "templateIds"> & { template_collection_items: Array<{ template_id: string }> };
-export const CHILD_AVATAR_SRC: Record<string, string> = {
-  fox: "/avatars/avatar_01.png", bear: "/avatars/avatar_02.png", bunny: "/avatars/avatar_03.png",
-  lion: "/avatars/avatar_04.png", panda: "/avatars/avatar_05.png", frog: "/avatars/avatar_06.png",
-  koala: "/avatars/avatar_07.png", cat: "/avatars/avatar_08.png", dog: "/avatars/avatar_09.png",
-  owl: "/avatars/avatar_10.png", unicorn: "/avatars/avatar_11.png", dino: "/avatars/avatar_12.png",
-};
 export type TemplateInteractions = {
   liked: Set<string>;
   saved: Set<string>;
@@ -143,44 +146,82 @@ function triggerHaptic(pattern: number | number[] = 10) {
   }
 }
 
-async function downloadTemplate(template: Template): Promise<boolean> {
+/** Thrown when a free account has used all of today's downloads. */
+class DownloadLimitError extends Error {}
+
+/** Resolves true when the download started, false when it failed, and "limit" when today's free downloads are used up. */
+/**
+ * The "Download started" toast. For people without a plan it also says how many free downloads are left today
+ * and offers the plans: the moment right after getting a craft is when unlimited downloads mean the most.
+ * When that was the last free one, the plan screen itself follows (see noteDownloadAnswer), so the toast stays plain.
+ */
+function announceDownload(template: Template, subscribed: boolean) {
+  const image = template.thumbnailUrl ?? template.galleryImages[0];
+  const quota = subscribed ? null : getDownloadQuota();
+  if (!quota || quota.left <= 0) {
+    toast.add({ title: "Download started", data: { image } });
+    return;
+  }
+  toast.add({ title: "Download started", timeout: 7000, data: { image, note: `${quota.left} free ${quota.left === 1 ? "download" : "downloads"} left today`, action: { label: "Go unlimited", href: "/subscription" } } });
+}
+
+/** Shows a problem to the visitor, unless the caller shows it in its own way (a queue of files marks the craft as failed). */
+const tell = (message: string, quiet?: boolean) => { if (!quiet) window.alert(message); };
+
+/** Makes sure the service worker (which names downloaded files) is running this page. Waits a moment at most: without it the file still downloads. */
+async function fileNamerReady() {
+  if (!("serviceWorker" in navigator) || navigator.serviceWorker.controller) return;
+  try {
+    await Promise.race([
+      navigator.serviceWorker.register("/sw.js").then(() => new Promise<void>((resolve) => {
+        if (navigator.serviceWorker.controller) resolve();
+        else navigator.serviceWorker.addEventListener("controllerchange", () => resolve(), { once: true });
+      })),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 2000)),
+    ]);
+  } catch { /* The file is then saved under its stored name. */ }
+}
+
+/**
+ * Starts a craft's file download. The browser saves the file straight from its link, without it passing through
+ * the page's memory: the files can be very large, and holding one in memory fails on phones and on full disks.
+ */
+export async function downloadTemplate(template: Pick<Template, "slug" | "hasPrintable">, { quiet = false }: { quiet?: boolean } = {}): Promise<boolean | "limit"> {
   if (!template.hasPrintable) {
-    window.alert("The printable file for this template is not available yet.");
+    tell("The printable file for this template is not available yet.", quiet);
     return false;
   }
 
   try {
-    const linkResponse = await fetch(`/api/templates/${template.slug}/download`);
+    const [linkResponse] = await Promise.all([fetch(`/api/templates/${template.slug}/download`), fileNamerReady()]);
     const linkData = await linkResponse.json();
     if (linkResponse.status === 401) {
       window.location.href = "/login";
       return false;
     }
+    noteDownloadAnswer(linkData);
+    if (linkData.limitReached) return "limit";
     if (!linkResponse.ok || !linkData.url) {
-      window.alert(linkData.error || "The printable file could not be downloaded. Please try again.");
+      tell(linkData.error || "The printable file could not be downloaded. Please try again.", quiet);
       return false;
     }
 
-    const response = await fetch(linkData.url);
-    if (!response.ok) throw new Error(`Download failed with status ${response.status}`);
-
-    const file = await response.blob();
-    const objectUrl = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = objectUrl;
-    link.download = typeof linkData.filename === "string" ? linkData.filename : `${template.slug}-template.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    // The link answers as a file to save, so opening it in a hidden frame starts the download and leaves the page as it is.
+    const frame = document.createElement("iframe");
+    frame.style.display = "none";
+    // The file is asked for by its own name: the service worker passes it on under that name (see public/sw.js).
+    const filename = typeof linkData.filename === "string" ? linkData.filename : `${template.slug}-template.pdf`;
+    frame.src = `/api/downloads/file?u=${encodeURIComponent(linkData.url)}&n=${encodeURIComponent(filename)}`;
+    document.body.appendChild(frame);
+    window.setTimeout(() => frame.remove(), 120_000);
     return true;
   } catch {
-    window.alert("The printable file could not be downloaded. Please try again.");
+    tell("The printable file could not be downloaded. Please try again.", quiet);
     return false;
   }
 }
 
-async function loadPrintableTemplate(template: Template) {
+async function loadPrintableTemplate(template: Pick<Template, "slug" | "hasPrintable">) {
   if (!template.hasPrintable) {
     throw new Error("The printable file for this template is not available yet.");
   }
@@ -191,6 +232,8 @@ async function loadPrintableTemplate(template: Template) {
     window.location.href = "/login";
     return null;
   }
+  noteDownloadAnswer(linkData);
+  if (linkData.limitReached) throw new DownloadLimitError();
   if (!linkResponse.ok || !linkData.url) {
     throw new Error(linkData.error || "The printable file could not be opened. Please try again.");
   }
@@ -200,70 +243,46 @@ async function loadPrintableTemplate(template: Template) {
   return response.blob();
 }
 
-async function printTemplate(template: Template) {
+/** A loaded printable as a named file, as the system's share sheet wants it. */
+const printableFile = (blob: Blob, slug: string) => new File([blob], `${slug}.${blob.type === "application/pdf" ? "pdf" : blob.type.split("/")[1] || "pdf"}`, { type: blob.type || "application/pdf" });
+
+/** A craft's printable, loaded and named. "limit" when today's free downloads are used up; null when it could not be loaded. */
+export async function loadPrintableFile(template: Pick<Template, "slug" | "hasPrintable">): Promise<File | "limit" | null> {
   try {
-    const file = await loadPrintableTemplate(template);
-    if (!file) return;
-
-    const isImage = file.type.startsWith("image/");
-    const objectUrl = URL.createObjectURL(file);
-    const frame = document.createElement("iframe");
-    frame.title = `Print ${template.name}`;
-    frame.style.position = "fixed";
-    frame.style.width = "1px";
-    frame.style.height = "1px";
-    frame.style.right = "0";
-    frame.style.bottom = "0";
-    frame.style.opacity = "0";
-    document.body.appendChild(frame);
-
-    await new Promise<void>((resolve, reject) => {
-      const triggerPrint = () => {
-        try {
-          frame.contentWindow?.focus();
-          frame.contentWindow?.print();
-          resolve();
-        } catch (error) {
-          reject(error);
-        }
-      };
-
-      if (isImage) {
-        // A bare image loaded via `iframe.src` falls back to the browser's default
-        // image-viewer document, which fits/zooms the image against the iframe's own
-        // (intentionally 1px) on-screen viewport rather than the printed page size,
-        // producing a badly scaled printout. An explicit page-fit stylesheet fixes it.
-        const doc = frame.contentDocument;
-        if (!doc) {
-          reject(new Error("The printable file could not be rendered."));
-          return;
-        }
-        doc.open();
-        doc.write("<!DOCTYPE html><html><head><style>@page{margin:0}html,body{margin:0;padding:0;width:100%;height:100%}</style></head><body></body></html>");
-        doc.close();
-        const img = doc.createElement("img");
-        img.alt = "";
-        img.style.display = "block";
-        img.style.width = "100%";
-        img.style.height = "100%";
-        img.style.objectFit = "contain";
-        img.onload = triggerPrint;
-        img.onerror = () => reject(new Error("The printable file could not be rendered."));
-        img.src = objectUrl;
-        doc.body.appendChild(img);
-      } else {
-        frame.onload = triggerPrint;
-        frame.onerror = () => reject(new Error("The printable file could not be rendered."));
-        frame.src = objectUrl;
-      }
-    });
-
-    window.setTimeout(() => {
-      frame.remove();
-      URL.revokeObjectURL(objectUrl);
-    }, 60_000);
+    const blob = await loadPrintableTemplate(template);
+    return blob ? printableFile(blob, template.slug) : null;
   } catch (error) {
-    window.alert(error instanceof Error ? error.message : "The printable file could not be printed. Please try again.");
+    return error instanceof DownloadLimitError ? "limit" : null;
+  }
+}
+
+/**
+ * Prints one craft, in the way this device can (see lib/printing/client.ts): the browser's print dialog where it
+ * works, the system's own sheet on phones, a new tab where only the browser's file viewer can print.
+ * Resolves "limit" when today's free downloads are used up, so the caller can offer a plan.
+ */
+export async function printTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable">): Promise<boolean | "limit"> {
+  try {
+    const blob = await loadPrintableTemplate(template);
+    if (!blob) return false;
+    const file = printableFile(blob, template.slug);
+    const way = printWay(file);
+    if (way === "none") {
+      window.alert(CANNOT_PRINT_HERE);
+      return false;
+    }
+    if (!printNeedsTap(way)) {
+      if (await printFile(file, template.name, way)) return true;
+      throw new Error("The printable file could not be opened for printing. Download it and print it from the file.");
+    }
+    // The sheet and the new tab only open straight after a tap. If the file loaded quickly enough the tap that asked
+    // for it still counts; otherwise a small prompt asks for one more.
+    if (navigator.userActivation?.isActive && await printFile(file, template.name, way)) return true;
+    return await askToPrint(file, template.name, way);
+  } catch (error) {
+    if (error instanceof DownloadLimitError) return "limit";
+    window.alert(error instanceof Error && !/fetch/i.test(error.message) ? error.message : "The printable file could not be opened for printing. Download it and print it from the file.");
+    return false;
   }
 }
 
@@ -496,8 +515,11 @@ export function useTemplateInteractions(): TemplateInteractions {
   return { liked, saved, collections, toggleLike, saveToCollection, removeSaved, deleteCollection };
 }
 
+const EMPTY_SETS: TemplateSetSummary[] = [];
+
 type AppShellContextValue = {
   initialPage: TemplatePage | null;
+  sets: TemplateSetSummary[];
   categories: TemplateCategory[];
   subcategories: TemplateCategory[];
   interactions: TemplateInteractions;
@@ -534,7 +556,7 @@ export function tabRoute(tab: Tab): string {
   return TAB_ROUTES[tab] ?? "/";
 }
 
-function AppShell({ children, initialPage = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const player = useStoryPlayer();
@@ -574,7 +596,7 @@ function AppShell({ children, initialPage = null, initialCategories = DEFAULT_TE
   };
 
   const contextValue: AppShellContextValue = {
-    initialPage, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
+    initialPage, sets: initialSets, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
     parentName, subscription, profileKids, activeTab, goToTab, openTemplate,
   };
 
@@ -597,7 +619,7 @@ function AppShell({ children, initialPage = null, initialCategories = DEFAULT_TE
           />
         ) : null}
 
-        <BottomNav active={player.story && !player.minimized ? "stories" : activeTab} nowPlaying={player.story ? { story: player.story, progress: player.progress, playing: player.playing, onOpen: () => {
+        <BottomNav subscribed={subscribed} active={player.story && !player.minimized ? "stories" : activeTab} nowPlaying={player.story ? { story: player.story, progress: player.progress, playing: player.playing, onOpen: () => {
           const story = player.story!;
           if (player.minimized) {
             player.restore();
@@ -646,7 +668,7 @@ function useTemplateFeed(query: string, initialQuery: string, initialPage: Templ
 }
 
 export function TemplatesTabContent() {
-  const { initialPage, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate } = useAppShell();
+  const { initialPage, sets, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids } = useAppShell();
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_HOME_FILTERS);
   const filtersActive = Object.entries(filters).some(([key, value]) => value !== EMPTY_HOME_FILTERS[key as keyof HomeFilters]);
   const category = [...categories, ...subcategories].find((item) => item.id === filters.category)?.slug;
@@ -660,17 +682,20 @@ export function TemplatesTabContent() {
   })), [categories, subcategories]);
   const initialCount = initialPage?.data.length ?? 0;
   // Random position for the install tile, picked once in the browser so server and client markup match.
+  // It lands below the first screen: adding a tile moves every card after it, which must not happen in view.
   const [installIndex, setInstallIndex] = useState<number | null>(null);
   useEffect(() => {
-    if (!initialCount) return;
-    setInstallIndex(Math.floor(Math.random() * Math.min(initialCount, 24)));
+    if (initialCount <= INSTALL_TILE_FIRST_INDEX) return;
+    setInstallIndex(INSTALL_TILE_FIRST_INDEX + Math.floor(Math.random() * (Math.min(initialCount, 24) - INSTALL_TILE_FIRST_INDEX)));
   }, [initialCount]);
   // Promo tiles would crowd a filtered result list, so they only appear in the unfiltered feed.
-  const inserts = filtersActive ? [] : [{ at: installIndex, node: <InstallTile /> }, { at: 10, node: <RequestTemplateCard /> }, ...(subscribed ? [] : [{ at: 4, node: <PlanCard currency={currency} /> }])];
+  const signedIn = useSignedInHint();
+  // A few sets sit between the crafts, each as one card showing what is inside. Tapping one opens the set's own page.
+  const inserts = filtersActive ? [] : [{ at: installIndex, node: <InstallTile /> }, { at: 10, node: <RequestTemplateCard /> }, ...(subscribed ? [] : [{ at: 4, node: <PlanCard currency={currency} /> }, { at: 32, node: <PlanCard currency={currency} /> }]), ...sets.slice(0, 3).map((set, index) => ({ at: 2 + index * 7, node: <SetCard set={set} subscribed={subscribed} eager={index === 0} /> }))];
   return (
     <section className="m-0 flex min-h-0 flex-1 flex-col bg-white p-0">
       <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
-      <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} />
+      <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} kids={profileKids} tight={signedIn} />
       <TemplateFeed templates={templates} paging={paging} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
     </section>
   );
@@ -696,7 +721,13 @@ function categoryFilterLabel(groups: CategoryFilterGroup[], categoryId: string |
   return null;
 }
 
-function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel = "Category" }: { /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
+/** The age and gender filters that show crafts suited to one child. */
+function kidFilters(kid: ProfileKidSummary): Pick<HomeFilters, "ageMin" | "ageMax" | "gender"> {
+  const age = Math.min(Math.max(new Date().getFullYear() - kid.birthYear, 0), 16);
+  return { ageMin: age, ageMax: age, gender: kid.gender === "boy" || kid.gender === "girl" ? kid.gender : null };
+}
+
+function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel = "Category", kids = [], tight = false }: { /** Home, for signed-in visitors: the row sits closer to the bar above and the crafts below. */ tight?: boolean; /** The signed-in person's children: each gets a chip that shows crafts for their age. */ kids?: ProfileKidSummary[]; /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
   const update = (patch: Partial<HomeFilters>) => onChange({ ...filters, ...patch });
   const ageLabel = filters.ageMin === null || filters.ageMax === null
     ? "Age"
@@ -704,15 +735,26 @@ function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabe
   const toggle = <K extends keyof HomeFilters>(key: K, value: HomeFilters[K]) => update({ [key]: filters[key] === value ? EMPTY_HOME_FILTERS[key] : value } as Partial<HomeFilters>);
 
   return (
-    <div role="toolbar" aria-label="Filter templates" className="flex shrink-0 items-center gap-2 overflow-x-auto px-3 pb-3 pt-0 [scrollbar-width:none] md:px-4 lg:px-5 [&::-webkit-scrollbar]:hidden">
+    <div role="toolbar" aria-label="Filter templates" className={`flex shrink-0 items-center gap-2 overflow-x-auto px-3 pt-0 [scrollbar-width:none] md:px-4 lg:px-5 [&::-webkit-scrollbar]:hidden ${tight ? "-mt-1.5 pb-1.5" : "pb-3"}`}>
       {active ? (
-        <button type="button" aria-label="Clear all filters" onClick={() => onChange(EMPTY_HOME_FILTERS)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-2xl">
+        <button type="button" aria-label="Clear all filters" onClick={() => onChange(EMPTY_HOME_FILTERS)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-[18px]">
           <X className="h-5 w-5" strokeWidth={2.25} />
         </button>
       ) : null}
 
+      {kids.map((kid) => {
+        const wanted = kidFilters(kid);
+        const selected = filters.ageMin === wanted.ageMin && filters.ageMax === wanted.ageMax && filters.gender === wanted.gender;
+        return (
+          <button key={kid.id} type="button" aria-pressed={selected} aria-label={`Crafts for ${kid.name}`} onClick={() => { triggerHaptic(); update(selected ? { ageMin: null, ageMax: null, gender: null } : wanted); }} className={`${filterChipClass(selected)} pl-1.5 min-[1033px]:pl-2`}>
+            <KidAvatar avatar={kid.avatar} size={32} className="bg-white min-[1033px]:!h-10 min-[1033px]:!w-10" />
+            <span className="max-w-24 truncate">{kid.name}</span>
+          </button>
+        );
+      })}
+
       <FilterChip icon={<FlameIcon />} selected={filters.sort === "popular"} onClick={() => toggle("sort", "popular")}>Popular</FilterChip>
-      <FilterChip icon={<SparkleIcon />} selected={filters.sort === "new"} onClick={() => toggle("sort", "new")}>New</FilterChip>
+      <FilterChip icon={<NewIcon />} selected={filters.sort === "new"} onClick={() => toggle("sort", "new")}>New</FilterChip>
 
       {/* The menu stays open so a range can be picked with two taps. */}
       <FilterMenu icon={<CakeIcon />} label={ageLabel} selected={filters.ageMin !== null} title="Age range" className="w-80">
@@ -745,15 +787,15 @@ function FilterChip({ icon, selected, onClick, children }: { icon: ReactNode; se
 function EmptyFilterResults({ onClear }: { onClear: () => void }) {
   return (
     <div className="flex min-h-64 flex-col items-center justify-center gap-3 px-8 text-center">
-      <p className="text-sm text-black/50">No templates match these filters.</p>
+      <p className="text-sm text-black/60">No templates match these filters.</p>
       <button type="button" onClick={onClear} className="h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition active:scale-95">Clear filters</button>
     </div>
   );
 }
 
-function filterChipClass(selected: boolean) {
+export function filterChipClass(selected: boolean) {
   // Same size, shape and colors as the navbar buttons above.
-  return `flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-medium transition active:scale-95 min-[1033px]:h-14 min-[1033px]:rounded-2xl ${selected ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`;
+  return `flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 text-[15px] font-medium transition active:scale-95 min-[1033px]:h-14 min-[1033px]:rounded-[18px] min-[1033px]:px-5 min-[1033px]:text-sm ${selected ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`;
 }
 
 function FilterMenu({ icon, label, selected, title, className = "w-56", children }: { icon: ReactNode; label: string; selected: boolean; title: string; className?: string; children: ReactNode }) {
@@ -795,7 +837,7 @@ function CategoryFilterOptions({ groups, value, onSelect }: { groups: CategoryFi
   const [openGroupId, setOpenGroupId] = useState<string | null>(() => groups.find((group) => group.children.some((child) => child.id === value))?.id ?? null);
   const openGroup = groups.find((group) => group.id === openGroupId) ?? null;
   const rowClass = (selected: boolean) => `flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition ${selected ? "bg-black/[0.06] font-semibold text-black" : "text-black/75 hover:bg-black/[0.04]"}`;
-  const count = (amount: number) => <span className="ml-auto shrink-0 pl-2 text-xs tabular-nums text-black/35">{amount}</span>;
+  const count = (amount: number) => <span className="ml-auto shrink-0 pl-2 text-xs tabular-nums text-black/55">{amount}</span>;
   // Tapping the current choice again clears it.
   const pick = (id: string) => onSelect(value === id ? null : id);
 
@@ -844,7 +886,7 @@ function CategoryFilterOptions({ groups, value, onSelect }: { groups: CategoryFi
           >
             <span className="truncate">{group.name}</span>
             {count(group.count)}
-            {hasTypes ? <ChevronRight className="h-4 w-4 shrink-0 text-black/35" strokeWidth={2.2} /> : selected ? <Check className="h-4 w-4 shrink-0" strokeWidth={2.4} /> : null}
+            {hasTypes ? <ChevronRight className="h-4 w-4 shrink-0 text-black/55" strokeWidth={2.2} /> : selected ? <Check className="h-4 w-4 shrink-0" strokeWidth={2.4} /> : null}
           </button>
         );
       })}
@@ -852,30 +894,23 @@ function CategoryFilterOptions({ groups, value, onSelect }: { groups: CategoryFi
   );
 }
 
-export function BrowseTabContent() {
+export function BrowseTabContent({ covers = {} }: { /** The first three craft pictures of each category, by category id. */ covers?: Record<string, string[]> }) {
   const { categories, subscribed, activeTab, goToTab } = useAppShell();
   const router = useRouter();
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-white">
       <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
-      <div className="mx-auto min-h-0 w-full max-w-none flex-1 overflow-y-auto px-4 pb-28 pt-4 whitespace-nowrap min-[1033px]:max-w-3xl">
-        <p className="mb-2.5 text-xs font-medium text-black/40">Categories</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => {
-                router.push(categoryPath(category.slug));
-              }}
-              className="flex min-h-14 items-center gap-2 rounded-2xl bg-[#f2f2f2] px-4 text-left text-[15px] font-semibold text-black transition hover:bg-[#e9e9e9] active:scale-[0.98]"
-            >
-              <span className="min-w-0 flex-1 truncate">{category.name}</span>
-              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-black/30" strokeWidth={2} />
-            </button>
+      <div className="mx-auto min-h-0 w-full max-w-none flex-1 overflow-y-auto px-4 pb-28 pt-1 min-[1033px]:max-w-3xl">
+        <h1 className="sr-only">Categories</h1>
+        {/* Each category is a neat deck: its first craft as a square picture, with the plain edges of two more cards showing
+            above it, and the name and size written underneath where they are easy to read. */}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-5">
+          {categories.map((category, position) => (
+            <DeckCard key={category.id} href={categoryPath(category.slug)} picture={covers[category.id]?.[0]} name={category.name} caption={category.templateCount ? `${category.templateCount} ${category.templateCount === 1 ? "craft" : "crafts"}` : undefined} eager={position < 6} empty={<CategoryIcon icon={category.icon} name={category.name} className="h-8 w-8" />} />
           ))}
         </div>
         {SHOW_SPECIAL_SECTIONS ? <>
-        <p className="mb-2.5 mt-8 text-xs font-medium text-black/40">Special</p>
+        <p className="mb-2.5 mt-8 text-xs font-medium text-black/55">Special</p>
         <div className="grid grid-cols-1 gap-3">
           <button
             type="button"
@@ -972,7 +1007,7 @@ export function StoriesScreen({ onOpenStory }: { onOpenStory: (story: Story) => 
                 )}
                 <span className="absolute inset-x-3 bottom-3 min-w-0">
                   <span className="block truncate text-sm font-semibold">{story.title}</span>
-                  <span className="mt-1 flex items-center gap-1 text-[10px] text-white/55"><Clock3 className="h-3 w-3" />{Math.ceil(story.duration / 60)} min</span>
+                  <span className="mt-1 flex items-center gap-1 text-xs text-white/75"><Clock3 className="h-3 w-3" />{Math.ceil(story.duration / 60)} min</span>
                 </span>
                 {isNowPlaying ? (
                   <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/25">
@@ -1149,7 +1184,26 @@ function SceneMedia({ story, index, className }: { story: Story; index: number; 
   return <StoryArtwork story={story} className={className} large scene={index} />;
 }
 
+/** The mark subscribers carry beside their name and on their profile button. Yellow, so it shows on grey and on the brand purple alike. */
+function ProBadge({ small = false, className = "" }: { small?: boolean; className?: string }) {
+  return <span aria-hidden={small || undefined} className={`${className} shrink-0 rounded-md bg-[#ffd23f] font-bold uppercase leading-none tracking-wide text-black ${small ? "px-1 py-0.5 text-[10px] ring-2 ring-white" : "px-1.5 py-1 text-xs"}`}>Pro</span>;
+}
+
+// Search shown as an open field in the top bar. It is a link to the search page that looks like a text box:
+// typing happens in the search popup it opens, where the results are.
+function SearchField({ dark, onOpen, className = "" }: { dark: boolean; onOpen: () => void; className?: string }) {
+  return (
+    <Link prefetch={false} href={tabRoute("search")} role="search" aria-label="Search crafts" onNavigate={(event) => { event.preventDefault(); onOpen(); }} className={`${className} items-center gap-3 rounded-[18px] px-4 text-sm transition active:scale-[0.99] ${dark ? "bg-white/15 text-white hover:bg-white/20" : "bg-[#f2f2f2] text-black/60 hover:bg-[#e9e9e9]"}`}>
+      <SearchIcon className={`h-5 w-5 shrink-0 ${dark ? "" : "text-black"}`} />
+      <span className="min-w-0 flex-1 truncate">Search crafts, themes, ages…</span>
+    </Link>
+  );
+}
+
 export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false, leading }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean; /** Replaces the logo on the left, e.g. with a back button and page title. */ leading?: ReactNode }) {
+  // Pages with the bottom navigation (no back button, no nav in the bar): on phones and tablets the logo and Subscribe
+  // live down there, so the bar has nothing to show and shrinks to a little room above the page.
+  const bareOnPhones = !leading && !alwaysShowNav;
   const filterCategories = categoriesOverride ?? (categoryOptions ?? []).map((category) => category.name);
   const categoryIcons = new Map((categoryOptions ?? []).map((category) => [category.name, category.icon]));
   const router = useRouter();
@@ -1164,7 +1218,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
     pathname === "/" ? "templates"
       : pathname === "/search" ? "search"
         : pathname === "/browse" || pathname.startsWith("/categories/") ? "browse"
-          : pathname === "/profile" || pathname === "/liked" || pathname.startsWith("/collections/") ? "profile"
+          : pathname === "/profile" || pathname === "/saved" || pathname.startsWith("/collections/") ? "profile"
             : undefined
   );
   const desktopNavItems: { tab: Tab; label: string; icon: (props: { className?: string }) => ReactNode }[] = [
@@ -1174,6 +1228,8 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
   ];
   const [searchOpen, setSearchOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  // On every screen size the field opens the search popup over the page, so nobody is sent somewhere else to type.
+  const openSearch = () => setSearchOpen(true);
   // ⌘K / Ctrl+K, or "/" when not typing in a field, opens the search popup from anywhere on the page.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -1189,9 +1245,10 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
   }, []);
 
   return (
-    <header className={`shrink-0 px-3 pb-3 pt-3 md:px-4 lg:px-5 ${dark ? "bg-brand text-white" : "bg-white text-black"}`}>
+    <header className={`shrink-0 px-3 pb-3 pt-3 md:px-4 lg:px-5 ${bareOnPhones ? "max-[1032px]:pb-0" : ""} ${dark ? "bg-brand text-white" : "bg-white text-black"}`}>
       <div className="flex items-center gap-3">
-        {leading ? <div className="flex min-w-0 items-center gap-3">{leading}</div> : <div className="flex shrink-0 items-center gap-2">
+        {/* The logo is for wide screens: on phones and tablets it is the home button of the bottom navigation. */}
+        {leading ? <div className="flex min-w-0 items-center gap-3">{leading}</div> : <div className="hidden shrink-0 items-center gap-2 min-[1033px]:flex">
           <Link prefetch={false}
             href="/"
             aria-label="Go to home"
@@ -1202,9 +1259,11 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
             }}
             className="transition active:scale-95"
           >
-            <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} priority className="h-8 w-auto" />
+            <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" loading="eager" className="h-8 w-auto" />
           </Link>
         </div>}
+        {/* Wide screens: search is always open in the bar, as wide as the bar allows. */}
+        {currentTab === "search" ? null : <SearchField dark={dark} onOpen={openSearch} className="hidden h-14 min-w-0 flex-1 min-[1033px]:flex" />}
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <nav aria-label="Main" className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab !== "profile").map(({ tab, label, icon: Icon }) => (
@@ -1215,39 +1274,35 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
                   aria-current={currentTab === tab ? "page" : undefined}
                   // A real link (open in new tab, long-press, prefetch). Normal clicks go through the app's tab switch,
                   // except Search and Categories on desktop, which open popups instead of leaving the page.
-                  onNavigate={(event) => { event.preventDefault(); if (tab === "search" && usesPopups()) setSearchOpen(true); else if (tab === "browse" && usesPopups()) setCategoriesOpen(true); else changeTab(tab); }}
-                  className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-95 sm:h-14 sm:w-14 sm:rounded-2xl ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
+                  onNavigate={(event) => { event.preventDefault(); if (tab === "search") setSearchOpen(true); else if (tab === "browse" && usesPopups()) setCategoriesOpen(true); else changeTab(tab); }}
+                  className={`${tab === "search" && currentTab !== "search" ? "hidden" : "flex"} h-14 w-14 items-center justify-center rounded-[18px] transition active:scale-95 ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
                 >
                   <Icon className="h-5 w-5" />
                 </Link>
               ))}
           </nav>
-          {subscribed ? null : (
-            <Link prefetch={false} href="/subscription" aria-label="Subscribe" onClick={() => startNavigationProgress("/subscription")} className={`${alwaysShowNav ? "hidden sm:flex" : "flex"} h-14 items-center gap-1.5 rounded-2xl px-4 text-xs font-medium shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition active:scale-95 ${dark ? "bg-white text-black" : "bg-brand text-white"}`}>
-              <SubscribeIcon />
-              <span className="flex flex-col items-start leading-tight">
-                <span>Subscribe</span>
-                <span className={dark ? "text-[11px] text-black/55" : "text-[11px] text-white/65"}>{PLAN_DETAILS.monthly.price}/mo</span>
-              </span>
-            </Link>
-          )}
+          {/* Subscribe is in the bottom navigation on phones and tablets. Inner pages have no bottom navigation, so there it stays in the bar. */}
+          {subscribed ? null : <PlanButton dark={dark} className={bareOnPhones ? "hidden min-[1033px]:flex" : "flex"} />}
           <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab === "profile").map(({ tab, label, icon: Icon }) => (
                 <Link prefetch={false}
                   key={tab}
                   href={tabRoute(tab)}
-                  aria-label={label}
+                  aria-label={subscribed ? `${label}, Pro member` : label}
                   aria-current={currentTab === tab ? "page" : undefined}
                   // A real link (open in new tab, long-press, prefetch); normal clicks go through the app's tab switch.
                   onNavigate={(event) => { event.preventDefault(); changeTab(tab); }}
-                  className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-95 sm:h-14 sm:w-14 sm:rounded-2xl ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
+                  className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] transition active:scale-95 ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
                 >
                   <Icon className="h-5 w-5" />
+                  {/* Subscribers carry a small Pro tag on their profile button. */}
+                  {subscribed ? <ProBadge small className="absolute -right-1 -top-1" /> : null}
                 </Link>
               ))}
           </div>
         </div>
       </div>
+      {/* Phones and tablets: the same field on its own row, full width, on every page. */}
       {categoryOptions?.length ? (
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5 md:gap-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
           {categoryOptions.map((category) => (
@@ -1273,7 +1328,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
               key={category}
               type="button"
               onClick={() => onCategoryChange(category)}
-              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-[9px] text-[15px] font-medium backdrop-blur-xl transition active:scale-95 ${activeCategory === category ? (dark ? "bg-white/90 text-black" : "bg-black/85 text-white") : (dark ? "bg-white/20 text-white hover:bg-white/25" : "bg-black/[0.07] text-black/60 hover:bg-black/11")}`}
+              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[14px] px-4 py-[9px] text-[15px] font-medium backdrop-blur-xl transition active:scale-95 ${activeCategory === category ? (dark ? "bg-white/90 text-black" : "bg-black/85 text-white") : (dark ? "bg-white/20 text-white hover:bg-white/25" : "bg-black/[0.07] text-black/60 hover:bg-black/11")}`}
             >
               {category !== "All" ? <CategoryIcon name={category} icon={categoryIcons.get(category)} /> : null}
               {category}
@@ -1287,7 +1342,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
   );
 }
 
-export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false }: { category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
+export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false, kids = [] }: { /** The signed-in person's children, for the "crafts for this child" filter chips. */ kids?: ProfileKidSummary[]; category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
   const router = useRouter();
   // Read from the address (/categories/diy/paper), so the filter also follows links to another type of this same category.
   const pathname = usePathname();
@@ -1323,7 +1378,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
 
   const intro = (
     <div className="max-w-3xl">
-      <nav aria-label="Breadcrumb" className="mb-2 hidden text-xs min-[1033px]:block text-black/40">
+      <nav aria-label="Breadcrumb" className="mb-2 hidden text-xs min-[1033px]:block text-black/55">
         <ol className="flex items-center gap-1.5">
           <li><Link prefetch={false} href="/" onClick={() => startNavigationProgress("/")} className="transition hover:text-black">Home</Link></li>
           <li aria-hidden="true" className="text-black/20">/</li>
@@ -1338,7 +1393,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
         </ol>
       </nav>
       <h1 className="text-balance text-2xl font-semibold tracking-tight md:text-3xl">
-        {heading} <span className="whitespace-nowrap text-base font-normal tabular-nums tracking-normal text-black/40 md:text-lg">{total ?? ""}<span className="sr-only"> {total === 1 ? "item" : "items"}</span></span>
+        {heading} <span className="whitespace-nowrap text-base font-normal tabular-nums tracking-normal text-black/55 md:text-lg">{total ?? ""}<span className="sr-only"> {total === 1 ? "item" : "items"}</span></span>
       </h1>
       {subtext ? <p className="mt-2 text-pretty text-sm leading-6 text-black/55 md:text-base">{subtext}</p> : null}
     </div>
@@ -1358,9 +1413,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             onTabChange={(tab) => navigate(tabRoute(tab))}
             leading={(
               <>
-                <button type="button" aria-label="Back" onClick={() => navigate(usesPopups() ? "/" : "/browse")} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] transition active:scale-95 hover:bg-[#e9e9e9]">
-                  <ArrowLeft className="h-5 w-5" />
-                </button>
+                <BackButton onClick={() => navigate(usesPopups() ? "/" : "/browse")} />
               </>
             )}
           />
@@ -1372,9 +1425,10 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             header={intro}
             // No padding above: a sticky row stops below it, which would let cards show through under the top bar.
             topPadding="pt-0"
-            stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel="Type" active={filtersActive} /> : undefined}
+            stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel="Type" active={filtersActive} kids={kids} /> : undefined}
             templates={templates}
             paging={paging}
+            inserts={subscribed || filtersActive ? undefined : PLAN_INSERT}
             scrollResetKey={JSON.stringify(filters)}
             onOpenDetail={(template) => navigate(`/t/${template.slug}`)}
             subscribed={subscribed}
@@ -1382,13 +1436,13 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             empty={hasTemplates ? <EmptyFilterResults onClear={() => changeFilters(EMPTY_HOME_FILTERS)} /> : (
               <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
                 <p className="text-sm font-semibold">No templates here yet</p>
-                <p className="mt-1 text-sm text-black/45">Check back soon, or explore another category.</p>
+                <p className="mt-1 text-sm text-black/55">Check back soon, or explore another category.</p>
                 <button type="button" onClick={() => (usesPopups() ? setCategoriesOpen(true) : navigate("/browse"))} className="mt-5 h-11 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition active:scale-95">Browse categories</button>
               </div>
             )}
           />
         </div>
-        <BottomNav active="browse" onChange={(tab) => navigate(tabRoute(tab))} />
+        <BottomNav subscribed={subscribed} active="browse" onChange={(tab) => navigate(tabRoute(tab))} />
         <LazyCategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
       </div>
     </main>
@@ -1427,7 +1481,7 @@ function MobileSearchField({ query, onCancel }: { query: string; onCancel: () =>
   return (
     <>
     <div className="flex h-14 w-full min-w-0 items-center gap-1 rounded-2xl bg-[#f2f2f2] pl-4 pr-2 ring-black/10 focus-within:ring-2">
-      <Search aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-black/45" />
+      <Search aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-black/55" />
       <input
         autoFocus={!query}
         type="search"
@@ -1438,9 +1492,9 @@ function MobileSearchField({ query, onCancel }: { query: string; onCancel: () =>
         onKeyDown={(event) => { if (event.key === "Enter") { rememberSearch(text); change(text, 0); event.currentTarget.blur(); } }}
         placeholder="Search templates"
         aria-label="Search templates"
-        className="ml-1 h-full min-w-0 flex-1 bg-transparent text-base text-black outline-none placeholder:text-black/40 [&::-webkit-search-cancel-button]:hidden"
+        className="ml-1 h-full min-w-0 flex-1 bg-transparent text-base text-black outline-none placeholder:text-black/55 [&::-webkit-search-cancel-button]:hidden"
       />
-      <button type="button" aria-label={text ? "Clear search" : "Cancel search"} onClick={() => (text ? change("", 0) : onCancel())} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black/45 transition active:scale-90">
+      <button type="button" aria-label={text ? "Clear search" : "Cancel search"} onClick={() => (text ? change("", 0) : onCancel())} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black/55 transition active:scale-90">
         <X className="h-5 w-5" />
       </button>
     </div>
@@ -1509,7 +1563,7 @@ function SearchScreen({ initialPage, onOpenDetail, subscribed, activeTab, onTabC
       </div>
       <LazySearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       {SEARCH_ALERTS_ENABLED && query.trim().length >= 3 && serverSearch?.query === query.trim().toLowerCase() ? <div className="shrink-0 px-3 pb-3 md:px-4 lg:px-5"><SearchAlerts term={query.trim()} /></div> : null}
-      <TemplateFeed templates={query.trim() ? results?.templates ?? [] : recentTemplates} paging={query.trim() ? { loading: !results, hasMore: false, failed: false } : undefined} scrollResetKey={query} onOpenDetail={(template) => { rememberSearch(query); onOpenDetail(template); }} subscribed={subscribed} interactions={interactions} topPadding="pt-0" horizontalPadding="px-3 md:px-4 lg:px-5" />
+      <TemplateFeed templates={query.trim() ? results?.templates ?? [] : recentTemplates} paging={query.trim() ? { loading: !results, hasMore: false, failed: false } : undefined} scrollResetKey={query} onOpenDetail={(template) => { rememberSearch(query); onOpenDetail(template); }} inserts={subscribed ? undefined : PLAN_INSERT} subscribed={subscribed} interactions={interactions} topPadding="pt-0" horizontalPadding="px-3 md:px-4 lg:px-5" />
     </section>
   );
 }
@@ -1567,6 +1621,30 @@ function feedColumnCount() {
   return FEED_COLUMN_BREAKPOINTS.find(([query]) => window.matchMedia(query).matches)?.[1] ?? 2;
 }
 
+// The quiet line under a craft's download buttons that leads to the plans. Shown to everyone who isn't subscribed.
+function DetailPlanStrip({ isFree, className = "" }: { isFree: boolean; className?: string }) {
+  return (
+    <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className={`${className} flex items-center gap-2 rounded-xl bg-brand/10 px-3 py-2.5 text-xs font-medium text-black transition hover:bg-brand/15 active:scale-[0.99]`}>
+      <CrownIcon className="h-4 w-4 shrink-0 text-brand" />
+      <span className="min-w-0 flex-1">{isFree ? "Go unlimited: every craft, no daily limit" : "This craft is for subscribers. Unlock every craft"}</span>
+      <span className="shrink-0 font-semibold text-brand">See plans</span>
+    </Link>
+  );
+}
+
+// The subscription tile for feeds outside the home page, a little way down so crafts come first.
+const PLAN_INSERT = [{ at: 6, node: <PlanCard /> }];
+
+/** For screens that build their own grid (tags, liked, a collection): the same tile, slipped in after the first few crafts. */
+export function withPlanTile(items: Array<{ key: string; node: ReactNode }>, subscribed: boolean) {
+  if (subscribed || items.length < 4) return items;
+  const at = Math.min(PLAN_INSERT[0].at, items.length);
+  return [...items.slice(0, at), { key: "plan-tile", node: PLAN_INSERT[0].node }, ...items.slice(at)];
+}
+
+// Cards before this one can be on screen when the page opens (also on wide screens with many columns).
+const INSTALL_TILE_FIRST_INDEX = 12;
+
 function subscribeToFeedColumns(onChange: () => void) {
   const lists = FEED_COLUMN_BREAKPOINTS.map(([query]) => window.matchMedia(query));
   lists.forEach((list) => list.addEventListener("change", onChange));
@@ -1577,9 +1655,11 @@ function subscribeToFeedColumns(onChange: () => void) {
 // right and a card that changes height (an image finishing loading) never pushes others into another
 // column, unlike CSS columns, which rebalance on every height change. Used by every template card grid.
 export function MasonryColumns({ items, className = "" }: { items: Array<{ key: string; node: ReactNode }>; className?: string }) {
-  const columnCount = useSyncExternalStore(subscribeToFeedColumns, feedColumnCount, () => 0);
+  // A phone always has two columns, so the server deals them out too and the first paint is the final layout.
+  const phone = usePhoneHint();
+  const columnCount = useSyncExternalStore(subscribeToFeedColumns, feedColumnCount, () => (phone ? 2 : 0));
   if (!columnCount) {
-    // Server render and first paint, before the column count is known: the same items in CSS columns.
+    // Server render and first paint on tablets and computers, before the column count is known: the same items in CSS columns.
     return (
       <div className={`columns-2 gap-5 sm:columns-3 md:gap-6 lg:columns-4 min-[1033px]:columns-5 xl:columns-6 2xl:columns-8 ${className}`}>
         {items.map((item) => <div key={item.key} className="mb-5 break-inside-avoid empty:hidden md:mb-6">{item.node}</div>)}
@@ -1593,7 +1673,7 @@ export function MasonryColumns({ items, className = "" }: { items: Array<{ key: 
       {columns.map((column, columnIndex) => (
         <div key={columnIndex} className="flex min-w-0 flex-1 flex-col gap-5 md:gap-6">
           {/* empty:hidden drops tiles that render nothing (e.g. the install tile), so they leave no gap. */}
-          {column.map((item) => <div key={item.key} className="empty:hidden [contain-intrinsic-size:auto_320px] [content-visibility:auto]">{item.node}</div>)}
+          {column.map((item, row) => <div key={item.key} className={row < 3 ? "empty:hidden" : "empty:hidden [contain-intrinsic-size:auto_320px] [content-visibility:auto]"}>{item.node}</div>)}
         </div>
       ))}
     </div>
@@ -1651,7 +1731,8 @@ function TemplateFeed(props: {
       node: (
         <TemplateCard
           template={template}
-          eager={index < 2}
+          eager={index < 4}
+          lead={index < 2}
           onOpenDetail={() => props.onOpenDetail(template)}
           interactions={props.interactions}
           subscribed={props.subscribed}
@@ -1666,11 +1747,11 @@ function TemplateFeed(props: {
       {props.stickyHeader ? <div className="sticky top-0 z-30 -mx-3 mb-4 bg-white md:-mx-4 md:mb-5 lg:-mx-5">{props.stickyHeader}</div> : null}
       <MasonryColumns items={loading && !failed ? FEED_PLACEHOLDERS : items} />
       {failed ? (
-        <div className="flex min-h-32 flex-col items-center justify-center gap-3 px-8 text-center text-sm text-black/50">
+        <div className="flex min-h-32 flex-col items-center justify-center gap-3 px-8 text-center text-sm text-black/60">
           <p>Templates didn&apos;t load.</p>
           <button type="button" onClick={onRetry} className="h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition active:scale-95">Try again</button>
         </div>
-      ) : !loading && templates.length === 0 ? (props.empty ?? <div className="flex min-h-48 items-center justify-center px-8 text-center text-sm text-black/45">No templates match your search.</div>) : null}
+      ) : !loading && templates.length === 0 ? (props.empty ?? <div className="flex min-h-48 items-center justify-center px-8 text-center text-sm text-black/55">No templates match your search.</div>) : null}
       <div ref={endRef} aria-hidden="true" className={hasMore && !failed ? "flex h-16 items-center justify-center text-black/30" : ""}>{hasMore && !failed ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}</div>
     </div>
   );
@@ -1698,13 +1779,17 @@ export function TemplateCard({
   subscribed = false,
   statusIcon,
   eager = false,
+  lead = false,
 }: {
   template: Template;
   onOpenDetail?: () => void;
   interactions: TemplateInteractions;
   subscribed?: boolean;
   statusIcon?: "like" | "save";
+  /** Among the first cards of a list: on screen straight away, so its picture isn't lazy-loaded. */
   eager?: boolean;
+  /** One of the very first cards, usually the largest thing on screen: its picture is fetched before anything else. */
+  lead?: boolean;
 }) {
   const detailHref = `/t/${template.slug}`;
   const openDetail = onOpenDetail ? () => {
@@ -1714,8 +1799,13 @@ export function TemplateCard({
   } : undefined;
   // Set when the person shows intent to open this card (hover or touch), to start a full preload.
   const [wantsDetail, setWantsDetail] = useState(false);
+  // A mouse has to rest on the card for a moment before its page is preloaded: sweeping the pointer across the
+  // grid would otherwise render a page on the server for every card it crossed.
+  const hoverIntent = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverIntent.current), []);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelAnchorRef = useRef<HTMLButtonElement | null>(null);
+  const sheetMode = useSheetMode();
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1723,12 +1813,14 @@ export function TemplateCard({
   const [cardFeedback, setCardFeedback] = useState<{ action: "like" | "save"; active: boolean; nonce: number } | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [printing, setPrinting] = useState(false);
-  const [subscriptionPrompt, setSubscriptionPrompt] = useState(false);
   const [hovered, setHovered] = useState(false);
   const hasVideo = Boolean(template.videoSrc) || Boolean(template.videoEmbedUrl);
   const liked = interactions.liked.has(template.id);
   const saved = interactions.saved.has(template.id);
-  const canDownload = subscribed || template.isFree;
+  // Free accounts download only the crafts marked free, a few a day. Paid crafts, and free ones once the day's
+  // are used, lead to the plans instead.
+  const quota = useDownloadQuota(!subscribed);
+  const canDownload = subscribed || (template.isFree && quota?.left !== 0);
 
   useEffect(() => () => {
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
@@ -1750,17 +1842,17 @@ export function TemplateCard({
 
   const handleDownload = () => {
     if (!canDownload) {
-      setSubscriptionPrompt(true);
+      openDownloadLimit(template.isFree ? "limit" : "paid");
       return;
     }
     if (downloading) return;
     setDownloading(true);
-    void downloadTemplate(template).finally(() => setDownloading(false));
+    void downloadTemplate(template).then((started) => { if (started === true) announceDownload(template, subscribed); }).finally(() => setDownloading(false));
   };
 
   const handlePrint = () => {
     if (!canDownload) {
-      setSubscriptionPrompt(true);
+      openDownloadLimit(template.isFree ? "limit" : "paid");
       return;
     }
     if (printing) return;
@@ -1778,17 +1870,35 @@ export function TemplateCard({
     </>
   );
 
+  // One photo adds nothing to the card, so the gallery needs at least two.
+  const galleryButton = template.galleryImages.length > 1 ? (
+    <button type="button" aria-label={`View gallery of ${template.name}, ${template.galleryImages.length} photos`} title="View gallery" onClick={() => setGalleryOpen(true)} className="relative block h-11 w-11 touch-manipulation rounded-xl transition active:scale-95">
+      <PhotoStack photos={template.galleryImages} size={40} />
+    </button>
+  ) : null;
+
   return (
     <article
       className={`template-card relative m-0 w-full cursor-pointer touch-manipulation overflow-hidden rounded-[22px] bg-[#f2eee8] p-0 ${hasVideo ? "aspect-[9/16]" : "ring-1 ring-black/10"}`}
       onContextMenu={(event) => event.preventDefault()}
       onClick={openDetail}
       onPointerDown={() => setWantsDetail(true)}
-      onPointerEnter={(event) => { setWantsDetail(true); if (event.pointerType === "mouse") setHovered(true); }}
-      onPointerLeave={() => setHovered(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "mouse") { setWantsDetail(true); return; }
+        setHovered(true);
+        window.clearTimeout(hoverIntent.current);
+        hoverIntent.current = window.setTimeout(() => setWantsDetail(true), 150);
+      }}
+      onPointerLeave={() => { window.clearTimeout(hoverIntent.current); setHovered(false); }}
     >
-      <ReelMedia template={template} eager={eager} hovered={hovered} />
-      {template.badge ? <span className={`pointer-events-none absolute top-2 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-black/75 shadow-sm left-2`}>{template.badge}</span> : null}
+      <ReelMedia template={template} eager={eager} lead={lead} hovered={hovered} />
+      {/* Free crafts say so to people without a plan, so nobody finds out by tapping Download. */}
+      {template.badge || (template.isFree && !subscribed) ? (
+        <span className={`pointer-events-none absolute z-10 flex flex-wrap gap-1 pr-2 left-2 top-2 ${hasVideo ? "[@media(hover:hover)]:left-11 [@media(hover:hover)]:top-3" : ""}`}>
+          {template.isFree && !subscribed ? <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">Free</span> : null}
+          {template.badge ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75 shadow-sm">{template.badge}</span> : null}
+        </span>
+      ) : null}
       {onOpenDetail ? (
         <Link
           href={detailHref}
@@ -1821,43 +1931,34 @@ export function TemplateCard({
         </span>
       ) : null}
 
-      {/* One photo adds nothing to the card, so this needs at least two. */}
-      {template.galleryImages.length > 1 ? (
-        // Stops here so opening or using the gallery never opens the template underneath (portal events bubble too).
-        <div className={`template-card-gallery absolute bottom-2 z-20 ${hasVideo ? "left-11" : "left-2"}`} onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
-          <button
-            type="button"
-            aria-label={`View gallery of ${template.name}, ${template.galleryImages.length} ${template.galleryImages.length === 1 ? "photo" : "photos"}`}
-            title="View gallery"
-            onClick={() => setGalleryOpen(true)}
-            className="relative block h-11 w-11 touch-manipulation rounded-xl transition active:scale-95"
-          >
-            <PhotoStack photos={template.galleryImages} size={40} />
-          </button>
-          {galleryOpen ? createPortal(<TemplateGallery template={template} onClose={() => setGalleryOpen(false)} />, document.body) : null}
-        </div>
-      ) : null}
+      {/* Stops here so using the gallery never opens the template underneath (portal events bubble too). */}
+      {galleryOpen ? <span className="contents" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>{createPortal(<TemplateGallery template={template} onClose={() => setGalleryOpen(false)} />, document.body)}</span> : null}
 
       <div
         className="template-card-desktop-actions absolute top-2 right-2 z-20 max-h-[calc(100%-1rem)] flex-col items-center gap-2 [&>button]:min-h-6 [&>button]:bg-black/20 [&>button]:backdrop-blur-xl [&>button:hover]:bg-black/30"
         onClick={(event) => event.stopPropagation()}
       >
         {quickActions}
+        {galleryButton ? <div onPointerDown={(event) => event.stopPropagation()}>{galleryButton}</div> : null}
       </div>
 
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label={menuOpen ? `Close quick actions for ${template.name}` : `Quick actions for ${template.name}`}
-        aria-expanded={menuOpen}
-        onClick={(event) => {
-          event.stopPropagation();
-          setMenuOpen((open) => !open);
-        }}
-        className="template-card-actions-trigger absolute bottom-2 right-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition active:scale-90"
-      >
-        {menuOpen ? <X className="h-5 w-5" strokeWidth={2.2} /> : <MoreHorizontal className="h-5 w-5" strokeWidth={2.2} />}
-      </button>
+      {/* Phones have no actions on the card: a tap opens the craft, and the craft's page has every action. */}
+      {sheetMode ? null : (
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label={menuOpen ? `Close quick actions for ${template.name}` : `Quick actions for ${template.name}`}
+          aria-expanded={menuOpen}
+          onClick={(event) => {
+            event.stopPropagation();
+            setMenuOpen((open) => !open);
+          }}
+          // The small dot, with an invisible ring around it that makes it an easy 48px target.
+          className="template-card-actions-trigger absolute bottom-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition after:absolute after:-inset-2 after:content-[''] active:scale-90"
+        >
+          {menuOpen ? <X className="h-4 w-4" strokeWidth={2.2} /> : <MoreHorizontal className="h-4 w-4" strokeWidth={2.2} />}
+        </button>
+      )}
 
       <Popover open={menuOpen} onOpenChange={setMenuOpen}>
         <PopoverContent
@@ -1872,7 +1973,7 @@ export function TemplateCard({
         </PopoverContent>
       </Popover>
 
-      <Popover open={panel === "save"} onOpenChange={(open) => setPanel(open ? "save" : null)}>
+      <Popover open={!sheetMode && panel === "save"} onOpenChange={(open) => setPanel(open ? "save" : null)}>
         <PopoverContent anchor={panelAnchorRef} align="end" onClick={(event) => event.stopPropagation()}>
           <SaveToCollectionOptions
             template={template}
@@ -1885,7 +1986,7 @@ export function TemplateCard({
         </PopoverContent>
       </Popover>
 
-      <Popover open={panel === "share"} onOpenChange={(open) => setPanel(open ? "share" : null)}>
+      <Popover open={!sheetMode && panel === "share"} onOpenChange={(open) => setPanel(open ? "share" : null)}>
         <PopoverContent anchor={panelAnchorRef} align="end" onClick={(event) => event.stopPropagation()}>
           <PopoverTitle>Share template</PopoverTitle>
           <PopoverDescription className="sr-only">Choose where to share {template.name}.</PopoverDescription>
@@ -1893,7 +1994,9 @@ export function TemplateCard({
         </PopoverContent>
       </Popover>
 
-      {subscriptionPrompt ? <SubscriptionSheet template={template} onClose={() => setSubscriptionPrompt(false)} /> : null}
+      {sheetMode && panel === "share" ? <ShareSheet template={template} onClose={() => setPanel(null)} /> : null}
+      {sheetMode && panel === "save" ? <SaveSheet template={template} interactions={interactions} onClose={() => setPanel(null)} onChange={(active) => showFeedback("save", active)} /> : null}
+
     </article>
   );
 }
@@ -1973,17 +2076,18 @@ function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; o
         <DrawerTitle className="text-xl font-semibold tracking-tight">Enter your email to get this printable</DrawerTitle>
         <DrawerDescription className="mt-1 text-sm text-black/55">{template.name}. We&apos;ll also send you free printables from time to time. Unsubscribe anytime.</DrawerDescription>
         <form onSubmit={submit} className="mt-5 space-y-3">
-          <input type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/35 focus:ring-2" />
+          <input type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
           <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? "Preparing…" : "Get printable"}</button>
         </form>
         {error ? <p role="alert" className="mt-3 text-xs text-red-600">{error}</p> : null}
-        <button type="button" onClick={onSignIn} className="mt-4 w-full text-center text-xs text-black/50 underline">Already have an account? Sign in</button>
+        <button type="button" onClick={onSignIn} className="mt-4 w-full text-center text-xs text-black/60 underline">Already have an account? Sign in</button>
       </DrawerContent>
     </Drawer>
   );
 }
 
-function PlanCard({ currency }: { currency: "INR" | "USD" }) {
+/** The subscription tile that sits between crafts in a feed. Screens that don't know the visitor's currency leave it out, and the tile shows no price. */
+export function PlanCard({ currency }: { currency?: "INR" | "USD" }) {
   const router = useRouter();
   const prices = currency === "USD" ? PLAN_DETAILS : RAZORPAY_PLAN_DETAILS;
   const monthly = prices.monthly;
@@ -1991,8 +2095,12 @@ function PlanCard({ currency }: { currency: "INR" | "USD" }) {
   return (
     <div className="rounded-[22px] bg-[#f2eee8] p-5">
       <p className="text-base font-semibold leading-tight">Unlimited printables</p>
-      <p className="mt-2 text-2xl font-semibold tracking-tight">{monthly.price}<span className="text-sm font-normal text-black/55"> / month</span></p>
-      <p className="mt-1 text-xs text-black/55">or {yearly.price} a year{yearly.badge ? `, ${yearly.badge.toLowerCase()}` : ""}</p>
+      {currency ? (
+        <>
+          <p className="mt-2 text-2xl font-semibold tracking-tight">{monthly.price}<span className="text-sm font-normal text-black/55"> / month</span></p>
+          <p className="mt-1 text-xs text-black/55">or {yearly.price} a year{yearly.badge ? `, ${yearly.badge.toLowerCase()}` : ""}</p>
+        </>
+      ) : <p className="mt-2 text-sm leading-5 text-black/65">Every craft on Lovely, with no daily limit.</p>}
       <ul className="mt-3 space-y-1.5 text-xs text-black/70">
         <li>Unlimited downloads and printing</li>
         <li>New templates added every week</li>
@@ -2014,33 +2122,45 @@ function RequestTemplateCard() {
   );
 }
 
-function SubscriptionSheet({ template, onClose }: { template: Template; onClose: () => void }) {
-  const router = useRouter();
-  const benefits = [
-    "Unlimited downloads from every template",
-    "Print-ready files for home and classroom",
-    "New templates added every week for your kids",
-  ];
+// Share and Save open as a bottom sheet on phones, and as a small popover beside the button on larger screens.
+const SHEET_QUERY = "(max-width: 899px)";
+function subscribeToSheetMode(onChange: () => void) {
+  const list = window.matchMedia(SHEET_QUERY);
+  list.addEventListener("change", onChange);
+  return () => list.removeEventListener("change", onChange);
+}
+function useSheetMode() {
+  return useSyncExternalStore(subscribeToSheetMode, () => window.matchMedia(SHEET_QUERY).matches, () => false);
+}
+
+// The sheet is drawn outside the card, but its taps still travel up through the card in React. Stop them here,
+// so tapping the sheet or the dimmed area behind it never opens the craft underneath.
+function ActionSheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   return (
-    <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DrawerContent>
-        <div className="mx-auto w-full max-w-md px-5 pb-8 pt-2">
-          <DrawerTitle className="text-xl font-semibold tracking-tight">Unlock {template.name}</DrawerTitle>
-          <DrawerDescription className="mt-1 text-sm text-black/55">Subscribe to download and print this template, and everything else in the library.</DrawerDescription>
-          <ul className="mt-5 space-y-3 text-sm text-black/80">
-            {benefits.map((benefit) => (
-              <li key={benefit} className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" strokeWidth={2.5} aria-hidden="true" />
-                <span>{benefit}</span>
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => { onClose(); router.push(`/subscription?template=${template.slug}`); }} className="mt-6 h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98]">See plans</button>
-          <button type="button" onClick={onClose} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.98]">Not now</button>
-          <p className="mt-3 text-center text-xs text-black/40">Cancel anytime.</p>
-        </div>
-      </DrawerContent>
-    </Drawer>
+    <div className="contents" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
+      <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DrawerContent>{children}</DrawerContent>
+      </Drawer>
+    </div>
+  );
+}
+
+function ShareSheet({ template, onClose }: { template: Template; onClose: () => void }) {
+  return (
+    <ActionSheet onClose={onClose}>
+      <DrawerTitle className="text-xl font-semibold tracking-tight">Share this craft</DrawerTitle>
+      <DrawerDescription className="mb-4 mt-1 truncate text-sm text-black/60">{template.name}</DrawerDescription>
+      <ShareOptionsGrid template={template} onClose={onClose} variant="sheet" />
+    </ActionSheet>
+  );
+}
+
+function SaveSheet({ template, interactions, onClose, onChange }: { template: Template; interactions: TemplateInteractions; onClose: () => void; onChange?: (active: boolean) => void }) {
+  return (
+    <ActionSheet onClose={onClose}>
+      <DrawerDescription className="sr-only">Choose a collection for {template.name}.</DrawerDescription>
+      <SaveToCollectionOptions template={template} interactions={interactions} onClose={onClose} onChange={onChange} renderTitle={(title) => <DrawerTitle className="text-xl font-semibold tracking-tight">{title}</DrawerTitle>} />
+    </ActionSheet>
   );
 }
 
@@ -2093,16 +2213,17 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
       ) : (
         <div className={compact ? "mt-2 space-y-1.5" : "mt-4 space-y-2"}>
           <button type="button" onClick={() => setCreating(true)} className={`flex w-full items-center gap-3 rounded-xl bg-black text-left text-sm font-semibold text-white transition active:scale-[0.99] ${compact ? "px-3 py-2.5" : "px-4 py-3.5"}`}><FolderPlus className="h-5 w-5" /> New collection</button>
-          <div className={compact ? "max-h-64 space-y-1.5 overflow-y-auto" : "space-y-2"}>
+          <div className={compact ? "max-h-64 space-y-1.5 overflow-y-auto" : "max-h-[42dvh] space-y-2 overflow-y-auto overscroll-contain"}>
             {interactions.collections.map((collection) => (
               <button key={collection.id} type="button" disabled={saving} onClick={() => void saveToCollection({ collectionId: collection.id })} className={`flex w-full items-center gap-3 rounded-xl bg-[#f2f2f2] text-left text-sm font-medium text-black/75 transition active:scale-[0.99] disabled:opacity-50 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"}`}>
-                {collection.childAvatar && CHILD_AVATAR_SRC[collection.childAvatar]
-                  ? <Image src={CHILD_AVATAR_SRC[collection.childAvatar]} alt="" width={avatarSize} height={avatarSize} className={`shrink-0 rounded-full object-cover ${compact ? "h-7 w-7" : "h-9 w-9"}`} />
-                  : <span className={`flex shrink-0 items-center justify-center rounded-full bg-white ${compact ? "h-7 w-7" : "h-9 w-9"}`}><Folder className="h-4 w-4 text-black/40" /></span>}
-                <span className="min-w-0 truncate">{collection.name}</span>
+                {collection.childAvatar
+                  ? <KidAvatar avatar={collection.childAvatar} size={avatarSize} />
+                  : <span className={`flex shrink-0 items-center justify-center rounded-full bg-white ${compact ? "h-7 w-7" : "h-9 w-9"}`}><Folder className="h-4 w-4 text-black/55" /></span>}
+                <span className="min-w-0 flex-1 truncate">{collection.name}</span>
+                {collection.templateIds.includes(template.id) ? <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /><span className="sr-only">Saved here</span></span> : null}
               </button>
             ))}
-            {interactions.saved.has(template.id) ? <button type="button" disabled={saving} onClick={() => void removeSaved()} className="flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-medium text-black/45 transition active:scale-[0.99] disabled:opacity-50">Remove from saved</button> : null}
+            {interactions.saved.has(template.id) ? <button type="button" disabled={saving} onClick={() => void removeSaved()} className="flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-medium text-black/55 transition active:scale-[0.99] disabled:opacity-50">Remove from saved</button> : null}
           </div>
         </div>
       )}
@@ -2305,6 +2426,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const router = useRouter();
   const [heartBurst, setHeartBurst] = useState(false);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
+  const sheetMode = useSheetMode();
   const [savePopoverOpen, setSavePopoverOpen] = useState(false);
   const [galleryTemplate, setGalleryTemplate] = useState<Template | null>(null);
   // Replays a one-shot icon animation: the nonce changes on every trigger so the icon remounts.
@@ -2314,7 +2436,6 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const [downloading, setDownloading] = useState(false);
   const [downloadDone, setDownloadDone] = useState(false);
   const [printing, setPrinting] = useState(false);
-  const [paywallOpen, setPaywallOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
 
@@ -2322,7 +2443,10 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
   const liked = interactions.liked.has(template.id);
   const saved = interactions.saved.has(template.id);
-  const canDownload = subscribed || template.isFree;
+  // Free accounts download only the crafts marked free, a few a day. Paid crafts, and free ones once the day's
+  // are used, lead to the plans instead.
+  const quota = useDownloadQuota(!subscribed);
+  const canDownload = subscribed || (template.isFree && quota?.left !== 0);
 
   const requestDownload = () => {
     if (!signedIn) {
@@ -2331,15 +2455,15 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       return;
     }
     if (!canDownload) {
-      setPaywallOpen(true);
+      openDownloadLimit(template.isFree ? "limit" : "paid");
       return;
     }
     if (downloading) return;
     setDownloading(true);
     void downloadTemplate(template)
       .then((started) => {
-        if (!started) return;
-        toast.add({ title: "Download started", data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
+        if (started !== true) return;
+        announceDownload(template, subscribed);
         setDownloadDone(true);
         window.setTimeout(() => setDownloadDone(false), 2500);
       })
@@ -2352,7 +2476,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       return;
     }
     if (!canDownload) {
-      setPaywallOpen(true);
+      openDownloadLimit(template.isFree ? "limit" : "paid");
       return;
     }
     if (printing) return;
@@ -2367,6 +2491,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     window.setTimeout(() => setHeartBurst(false), 850);
   };
 
+  // Opened from a set's page, the craft shows that set as a strip to move through. Opened any other way, it shows no set.
+  const templateSet = useTemplateSet(template.slug, useSearchParams().get("set"));
+  const setStrip = templateSet ? <SetStrip set={templateSet} currentSlug={template.slug} subscribed={subscribed} /> : null;
   // Placeholders only while the related cards are on their way.
   const discoverySlots: Array<Template | null> = related ?? Array.from({ length: DISCOVERY_PLACEHOLDERS }, () => null);
 
@@ -2453,7 +2580,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
               <Heart key={iconAnimationKey("like")} className={`h-6 w-6 stroke-2 min-[900px]:stroke-[1.7] min-[900px]:h-9 min-[900px]:w-9 transition-transform duration-200 group-hover:scale-110 ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} strokeWidth={1.7} />
             </button>
 
-            <Popover open={sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
+            <Popover open={!sheetMode && sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
               <PopoverTrigger aria-label="Share" onClick={() => { animateIcon("share"); triggerHaptic(12); }} className="group flex h-14 w-14 shrink-0 min-w-0 touch-manipulation select-none min-[900px]:flex-row min-[900px]:gap-0 min-[900px]:h-20 min-[900px]:w-auto items-center justify-center rounded-2xl cursor-pointer transition active:scale-90 active:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black min-[900px]:active:scale-[0.98] min-[900px]:active:bg-transparent min-[900px]:focus-visible:outline-black text-white min-[900px]:text-black/75 bg-black/20 backdrop-blur-xl hover:bg-black/30 min-[900px]:bg-[#f2f2f2] min-[900px]:hover:bg-[#e9e9e9] min-[900px]:backdrop-blur-none">
                 <Share2 key={iconAnimationKey("share")} className={`h-6 w-6 stroke-2 min-[900px]:stroke-[1.7] min-[900px]:h-9 min-[900px]:w-9 transition-transform duration-200 group-hover:scale-110 ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} strokeWidth={1.7} />
               </PopoverTrigger>
@@ -2465,7 +2592,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             </Popover>
 
 
-            <Popover open={savePopoverOpen} onOpenChange={setSavePopoverOpen}>
+            <Popover open={!sheetMode && savePopoverOpen} onOpenChange={setSavePopoverOpen}>
               <PopoverTrigger aria-label="Save" onClick={() => triggerHaptic(12)} className={`group flex h-14 w-14 min-[900px]:ml-0 min-[900px]:px-0 shrink-0 min-w-0 touch-manipulation select-none min-[900px]:flex-row min-[900px]:gap-0 min-[900px]:h-20 min-[900px]:w-auto items-center justify-center rounded-2xl cursor-pointer transition active:scale-90 active:bg-brand/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black min-[900px]:active:scale-[0.98] min-[900px]:active:bg-transparent min-[900px]:focus-visible:outline-black bg-black/20 text-white backdrop-blur-xl hover:bg-black/30 min-[900px]:backdrop-blur-none ${saved ? "min-[900px]:text-black min-[900px]:bg-[#e9e9e9] min-[900px]:hover:bg-[#dedede]" : "min-[900px]:text-black/75 min-[900px]:bg-[#f2f2f2] min-[900px]:hover:bg-[#e9e9e9]"}`}>
                 <Bookmark key={iconAnimationKey("save")} className={`h-6 w-6 text-white min-[900px]:text-inherit stroke-2 min-[900px]:stroke-[1.7] min-[900px]:h-9 min-[900px]:w-9 transition-transform duration-200 group-hover:scale-110 ${iconAnimation?.action === "save" && saved ? "animate-icon-pop" : ""}`} fill={saved ? "currentColor" : "none"} strokeWidth={1.7} />
               </PopoverTrigger>
@@ -2497,7 +2624,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
           <div className="relative col-start-1 row-start-1 w-full overflow-hidden rounded-2xl bg-[#f2f2f2] min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:row-span-2 min-[900px]:h-full min-[900px]:rounded-none">
             {heroMedia}
-            <button type="button" aria-label="Back" onClick={onBack} className="absolute left-3 top-3 z-20 flex h-14 w-14 min-[900px]:left-4 min-[900px]:top-4 items-center justify-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition active:scale-95 hover:bg-black/30"><ArrowLeft className="h-7 w-7 min-[900px]:h-6 min-[900px]:w-6" /></button>
+            <BackButton onClick={onBack} tone="overlay" className="absolute left-3 top-3 z-20 min-[900px]:left-4 min-[900px]:top-4" />
           </div>
 
           <div className={`row-start-2 hidden min-w-0 flex-col gap-2 p-3 min-[900px]:flex min-[900px]:min-h-0 min-[900px]:bg-white min-[900px]:col-start-2 min-[900px]:row-start-2 min-[900px]:gap-4 min-[900px]:p-4 min-[900px]:pb-4 min-[900px]:pt-6`}>
@@ -2511,7 +2638,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                         {categoryTrail.parent.name}
                       </Link>
                     ) : null}
-                    <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug ?? "")} aria-label={`Browse ${template.category}`} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "text-white/85" : ""}`}>
+                    <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug ?? "")} aria-label={`Browse ${template.category}`} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "font-medium" : ""}`}>
                       {template.category}
                     </Link>
                   </nav>
@@ -2519,8 +2646,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                 <h1 className="text-balance text-lg min-[900px]:text-[27px] font-semibold leading-tight tracking-tight">{template.name}</h1>
                 {template.badge ? <span className="mt-2 inline-flex w-fit rounded-full bg-[#f2eee8] px-2.5 py-0.5 text-xs font-medium text-black/70 min-[900px]:text-sm">{template.badge}</span> : null}
                 <DetailDescription description={template.description} tags={[]} />
-                {(template.downloadCount ?? 0) > 0 ? <p className="mt-2 flex items-center gap-1.5 text-xs text-black/50 min-[900px]:text-sm"><Download className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
+                {(template.downloadCount ?? 0) > 0 ? <p className="mt-2 flex items-center gap-1.5 text-xs text-black/60 min-[900px]:text-sm"><Download className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
                 <div className="mt-4"><DetailDescription description="" tags={template.tags} /></div>
+                {setStrip ? <div className="mt-4">{setStrip}</div> : null}
                 {photos.length ? (
                   <button
                     type="button"
@@ -2538,7 +2666,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                   {specsTable}
                   {(template.affiliateProducts ?? []).length ? (
                   <div className="mt-3">
-                    <p className="mb-1 text-[11px] font-semibold text-black/50 min-[900px]:text-[13px]">Supplies</p>
+                    <p className="mb-1 text-[11px] font-semibold text-black/60 min-[900px]:text-[13px]">Supplies</p>
                     <div className="-mx-1 -mb-2 flex snap-x gap-2 overflow-x-auto px-1 pb-5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {template.affiliateProducts.map((product) => (
                         <a key={product.name} href={product.href} target="_blank" rel="sponsored noopener noreferrer" aria-label={product.name} className="group block w-[21%] shrink-0 snap-start transition-transform duration-300 ease-out hover:-rotate-2">
@@ -2556,7 +2684,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             </div>
 
             <div className="mt-auto hidden shrink-0 flex-col gap-2 border-black/10 min-[900px]:flex min-[900px]:border-t min-[900px]:pt-3">
-              <div className="mb-2 flex items-center gap-2 text-[10px] text-black/50 min-[900px]:text-[11px]">
+              <div className="mb-2 flex items-center gap-2 text-xs text-black/60">
                 <Link prefetch={false} href="/contact" className="group">
                   <span className="text-black/80 group-hover:text-black">Need a custom template?</span>
                 </Link>
@@ -2577,6 +2705,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                   </button>
                 ) : null}
               </div>
+              {subscribed ? null : <DetailPlanStrip isFree={template.isFree} className="mt-2" />}
             </div>
           </div>
         </div>
@@ -2585,8 +2714,10 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
           <div>
             <h1 className="text-balance text-lg font-semibold leading-snug tracking-tight">{template.name}</h1>
             <DetailDescription description={template.description} tags={[]} />
-            {(template.downloadCount ?? 0) > 0 ? <p className="mt-1.5 text-xs text-black/50">{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
+            {(template.downloadCount ?? 0) > 0 ? <p className="mt-1.5 text-xs text-black/60">{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
           </div>
+          {subscribed ? null : <DetailPlanStrip isFree={template.isFree} />}
+          {setStrip}
           {suppliesSection}
           {specsTable}
         </div>
@@ -2606,7 +2737,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
   return (
     <main className="fixed inset-0 flex w-screen max-w-none flex-col bg-white text-black">
-      {paywallOpen ? <SubscriptionSheet template={template} onClose={() => setPaywallOpen(false)} /> : null}
+      {sheetMode && sharePopoverOpen ? <ShareSheet template={template} onClose={() => setSharePopoverOpen(false)} /> : null}
+      {sheetMode && savePopoverOpen ? <SaveSheet template={template} interactions={interactions} onClose={() => setSavePopoverOpen(false)} onChange={(active) => { if (active) animateIcon("save"); }} /> : null}
       {signInOpen ? <SignInSheet onClose={() => setSignInOpen(false)} /> : null}
       {gateOpen ? <EmailGateSheet template={template} onClose={() => setGateOpen(false)} onSignIn={() => { setGateOpen(false); setSignInOpen(true); }} /> : null}
       {/* This page has no bottom bar, so tablets (768–1032px) get the full top navigation too. */}
@@ -2683,8 +2815,8 @@ function DetailDescription({ description, tags }: { description: string; tags: s
         </p>
       ) : null}
       {tags.length ? (
-        <div className={`flex flex-wrap gap-1.5 text-xs min-[900px]:gap-1 min-[900px]:text-[11px] ${tokens.length ? "mt-2 min-[900px]:mt-4" : ""}`}>
-          {(tagsExpanded ? tags : tags.slice(0, COLLAPSED_TAG_COUNT)).map((tag) => <Link prefetch={false} key={tag} href={tagHref(tag)} className="rounded-lg bg-[#f2f2f2] px-2.5 py-1 text-black/60 min-[900px]:rounded min-[900px]:px-2 min-[900px]:py-0.5 transition hover:bg-[#e9e9e9] hover:text-black">{tag}</Link>)}
+        <div className={`flex flex-wrap gap-1.5 text-xs min-[900px]:text-[11px] ${tokens.length ? "mt-2 min-[900px]:mt-4" : ""}`}>
+          {(tagsExpanded ? tags : tags.slice(0, COLLAPSED_TAG_COUNT)).map((tag) => <Link prefetch={false} key={tag} href={tagHref(tag)} className="rounded-lg bg-[#f2f2f2] px-2.5 py-1 text-black/60 min-[900px]:rounded-md min-[900px]:px-2 min-[900px]:py-1 transition hover:bg-[#e9e9e9] hover:text-black">{tag}</Link>)}
           {tags.length > COLLAPSED_TAG_COUNT ? (
             <button type="button" onClick={() => setTagsExpanded((current) => !current)} className="rounded-lg bg-[#f2f2f2] px-2.5 py-1 font-medium text-black/60 min-[900px]:rounded min-[900px]:px-2 min-[900px]:py-0.5 transition hover:bg-[#e9e9e9] hover:text-black">
               {tagsExpanded ? "Show less" : `+${tags.length - COLLAPSED_TAG_COUNT} more`}
@@ -2696,22 +2828,63 @@ function DetailDescription({ description, tags }: { description: string; tags: s
   );
 }
 
-export function BottomNav({ active, onChange, nowPlaying }: { active: Tab; onChange: (tab: Tab) => void; nowPlaying?: { story: Story; progress: number; playing: boolean; onOpen: () => void; onTogglePlaying: () => void } }) {
+// One white capsule of the bottom navigation: solid, with a soft shadow that lifts it off the page.
+const NAV_CAPSULE = "pointer-events-auto rounded-[22px] bg-white shadow-[0_6px_24px_rgba(0,0,0,0.14),0_0_0_1px_rgba(0,0,0,0.05)]";
+
+export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Whether the visitor has a plan. Pages that know pass it: those without one get a Subscribe item. */ subscribed?: boolean; active: Tab; onChange: (tab: Tab) => void; nowPlaying?: { story: Story; progress: number; playing: boolean; onOpen: () => void; onTogglePlaying: () => void } }) {
   const dark = active === "stories";
-  const items: { tab: Tab; label: string; icon: NavIconName }[] = [
-    { tab: "templates", label: "Home", icon: "templates" },
+  const pathname = usePathname();
+  const [searchOpen, setSearchOpen] = useState(false);
+  // The bar slides away while the page is scrolled down and comes back on the first scroll up, so the crafts get the whole screen.
+  // It always stays while search is in use: with the search popup open, and on the search page.
+  // Pages scroll inside their own boxes, so scrolling is listened for on the whole document.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const last = new WeakMap<EventTarget, number>();
+    const onScroll = (event: Event) => {
+      const target = event.target === document ? document.scrollingElement : event.target;
+      if (!(target instanceof Element)) return;
+      // Scrolling inside a popup (the search results, a sheet) is not the page moving: the bar stays as it is.
+      if (target.closest('[role="dialog"]')) return;
+      const top = target.scrollTop;
+      const delta = top - (last.get(target) ?? 0);
+      last.set(target, top);
+      // Sideways rows (filters, strips) and tiny moves are left out.
+      if (top < 60 || delta < -6) setHidden(false);
+      else if (delta > 6) setHidden(true);
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
+  const items: { tab: Tab; label: string; icon: NavIconName; /** A page outside the tabs: the item is a plain link to it. */ href?: string; }[] = [
+    // Home is the logo beside the capsule.
     { tab: "browse", label: "Categories", icon: "browse" },
     { tab: "search", label: "Search", icon: "search" },
+    // The way to the plans, for everyone without one. Left out where the page does not know (so a subscriber is never asked).
+    ...(subscribed === false ? [{ tab: "profile" as Tab, label: "Subscribe", icon: "subscribe" as NavIconName, href: "/subscription" }] : []),
+    // Subscribers have that place for what they kept: the page of their collections and liked crafts.
+    ...(subscribed ? [{ tab: "profile" as Tab, label: "Saved", icon: "saved" as NavIconName, href: "/saved" }] : []),
     // { tab: "products", label: "Products", icon: "products" },
     { tab: "profile", label: "Profile", icon: "profile" },
   ];
 
   return (
-    <nav className="mobile-nav" aria-label="Main navigation">
-      <div className="mx-auto flex w-auto items-center justify-center gap-2">
+    <>
+    <nav className="mobile-nav" aria-label="Main navigation" data-hidden={hidden && !searchOpen && active !== "search" ? "true" : undefined} data-raised={searchOpen ? "true" : undefined}>
+      {/* The logo is the home button, on its own; the other tabs sit in one capsule beside it. A dark ring marks it while home is showing. */}
+      <Link prefetch={false} href="/" aria-label="Home" aria-current={active === "templates" && !searchOpen ? "page" : undefined} onNavigate={(event) => { event.preventDefault(); triggerHaptic(10); setSearchOpen(false); onChange("templates"); }} className={`${NAV_CAPSULE} relative block h-[58px] w-[58px] shrink-0 overflow-hidden transition active:scale-95 ${active === "templates" && !searchOpen ? "ring-2 ring-black" : ""}`}>
+        <Image src="/icons/icon-192.png" alt="" fill sizes="58px" className="scale-[0.84] object-contain" />
+      </Link>
+      <div className={`${NAV_CAPSULE} grid min-w-0 max-w-xs flex-1 auto-cols-fr grid-flow-col p-1`}>
         {items.map((item) => {
+          // An item that is a plain link (Saved, Subscribe) is the current one while its own page is showing, and then
+          // the tab it borrows (Profile) is not.
+          // A collection is part of the Saved page.
+          const showing = (href?: string) => Boolean(href) && (href === pathname || (href === "/saved" && pathname.startsWith("/collections/")));
+          const onLinkedPage = items.some((other) => showing(other.href));
+          const current = searchOpen ? item.tab === "search" : item.href ? showing(item.href) : active === item.tab && !onLinkedPage;
           const isNowPlaying = item.tab === "stories" && nowPlaying && active === "stories";
-          const itemClassName = `pointer-events-auto flex h-14 w-14 flex-none cursor-pointer touch-manipulation select-none items-center justify-center overflow-hidden rounded-2xl bg-black/35 px-0 text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-all ${active === item.tab ? "scale-105" : "opacity-90 hover:opacity-100"}`;
+          const itemClassName = `pointer-events-auto flex h-[50px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none flex-col items-center justify-center gap-0.5 rounded-[18px] text-[10px] leading-[12px] tracking-[0.01em] transition-colors active:scale-95 ${current ? "bg-[#f0f0f0] font-semibold text-black" : "font-medium text-neutral-500 hover:text-black"}`;
 
           if (isNowPlaying) {
             return (
@@ -2747,28 +2920,38 @@ export function BottomNav({ active, onChange, nowPlaying }: { active: Tab; onCha
 
           return (
             <Link prefetch={false}
-              key={item.tab}
-              href={tabRoute(item.tab)}
+              key={item.label}
+              href={item.href ?? tabRoute(item.tab)}
               // A real link (long-press, open in new tab, prefetch); normal taps go through the app's tab switch.
               onNavigate={(event) => {
-                event.preventDefault();
                 triggerHaptic(10);
-                onChange(item.tab);
+                if (item.href) { setSearchOpen(false); startNavigationProgress(item.href); return; }
+                event.preventDefault();
+                // Search opens the same popup as the search field, over the page the person is on.
+                if (item.tab === "search") setSearchOpen(true);
+                // Going to another tab from the open search popup closes it.
+                else { setSearchOpen(false); onChange(item.tab); }
               }}
-              aria-label={item.label}
-              aria-current={active === item.tab ? "page" : undefined}
+              aria-current={current ? "page" : undefined}
               className={itemClassName}
             >
-              <NavIcon name={item.icon} active={active === item.tab} dark={dark} />
+              {/* Subscribers get the Pro mark on their profile tab, as on the profile button of the top bar. */}
+              <span className="relative">
+                <NavIcon name={item.icon} active={active === item.tab} dark={dark} />
+                {subscribed && item.icon === "profile" ? <ProBadge small className="absolute -right-4 -top-1.5" /> : null}
+              </span>
+              <span className="truncate">{item.label}{subscribed && item.icon === "profile" ? <span className="sr-only">, Pro member</span> : null}</span>
             </Link>
           );
         })}
       </div>
     </nav>
+    {searchOpen ? <LazySearchDialog open onOpenChange={setSearchOpen} /> : null}
+    </>
   );
 }
 
-type NavIconName = "templates" | "browse" | "search" | "stories" | "products" | "profile";
+type NavIconName = "templates" | "browse" | "search" | "stories" | "products" | "profile" | "subscribe" | "saved";
 
 function NavIcon({ name }: { name: NavIconName; active: boolean; dark: boolean }) {
   const Icon = name === "templates"
@@ -2781,9 +2964,14 @@ function NavIcon({ name }: { name: NavIconName; active: boolean; dark: boolean }
           ? MoonIcon
           : name === "products"
             ? CraftShapesIcon
-            : ProfileIcon;
+            : name === "subscribe"
+              ? CrownIcon
+              : name === "saved"
+                ? SavedIcon
+              : ProfileIcon;
 
-  return <Icon className="h-6 w-6 text-white" />;
+  // The colour comes from the nav item: black for the page being looked at, a little faded for the others.
+  return <Icon className="h-6 w-6" />;
 }
 
 function StoryThumbnailIcon({ story, progress, playing, dark, onTogglePlaying }: { story: Story; progress: number; playing: boolean; dark: boolean; onTogglePlaying: () => void }) {
@@ -2844,11 +3032,32 @@ function StoryThumbnailIcon({ story, progress, playing, dark, onTogglePlaying }:
   );
 }
 
-function ProfileScreen({ interactions, subscribed = false, canAddTemplates = false, isAdmin = false, onTabChange, parentName = "", subscription = null, profileKids = [] }: { interactions: TemplateInteractions; subscribed?: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
-  const router = useRouter();
-  const [user, setUser] = useState<User | null>();
-  // Collection covers: just the first three pictures of each, read straight from the database.
-  const previewIds = useMemo(() => [...new Set(interactions.collections.flatMap((collection) => collection.templateIds.slice(0, 3)))], [interactions.collections]);
+/**
+ * One group of crafts (a category, a collection) as a neat deck: a square picture of its first craft, with the plain
+ * edges of two more cards showing above it, and its name and size written underneath. The same card everywhere.
+ */
+export function DeckCard({ href, picture, name, caption, eager = false, empty }: { href: string; picture?: string; name: string; caption?: string; eager?: boolean; /** Shown in place of the picture when there is none. */ empty?: ReactNode }) {
+  return (
+    <Link prefetch={false} href={href} onClick={() => startNavigationProgress(href)} className="group block min-w-0 text-left transition active:scale-[0.98]">
+      <span className="relative block pt-3.5">
+        {/* The two cards behind: each a little narrower and higher, so only their top edges show. */}
+        <span aria-hidden="true" className="absolute inset-x-[14%] top-0 h-10 rounded-t-[14px] bg-[#ebe8e3] transition-transform duration-200 group-hover:-translate-y-0.5" />
+        <span aria-hidden="true" className="absolute inset-x-[7%] top-[7px] h-10 rounded-t-[16px] bg-[#dcd8d2]" />
+        <span className="relative block aspect-square overflow-hidden rounded-[20px] bg-[#f2eee8]">
+          {picture ? <Image src={picture} alt="" fill sizes="(max-width: 639px) 50vw, 240px" loading={eager ? "eager" : "lazy"} className="object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-black/30">{empty}</span>}
+        </span>
+      </span>
+      <span className="mt-2.5 block truncate px-0.5 text-[15px] font-semibold leading-tight">{name}</span>
+      {caption ? <span className="mt-0.5 block px-0.5 text-xs text-black/55">{caption}</span> : null}
+    </Link>
+  );
+}
+
+/** A person's collections, each as the same deck card as a category. */
+export function CollectionsGrid({ interactions }: { interactions: TemplateInteractions }) {
+  const collections = interactions.collections.filter((collection) => collection.templateIds.length > 0);
+  // Collection covers: the picture of the first craft of each, read straight from the database.
+  const previewIds = useMemo(() => [...new Set(interactions.collections.flatMap((collection) => collection.templateIds.slice(0, 1)))], [interactions.collections]);
   const [previewImages, setPreviewImages] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!previewIds.length) return;
@@ -2862,6 +3071,27 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     });
     return () => { active = false; };
   }, [previewIds]);
+
+  if (!collections.length) {
+    return (
+      <div className="flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center">
+        <p className="text-sm font-medium text-black/60">No saved crafts yet</p>
+        <p className="mt-1 text-xs text-black/55">They’ll appear here when you save one.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-4 xl:grid-cols-6">
+      {collections.map((collection, position) => (
+        <DeckCard key={collection.id} href={`/collections/${collection.id}`} picture={previewImages[collection.templateIds[0]]} name={collection.name} caption={`${collection.templateIds.length} ${collection.templateIds.length === 1 ? "craft" : "crafts"}`} eager={position < 6} empty={<Bookmark className="h-7 w-7" />} />
+      ))}
+    </div>
+  );
+}
+
+function ProfileScreen({ interactions, subscribed = false, canAddTemplates = false, isAdmin = false, onTabChange, parentName = "", subscription = null, profileKids = [] }: { interactions: TemplateInteractions; subscribed?: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>();
   const collectionCount = interactions.collections.filter((collection) => collection.templateIds.length > 0).length;
 
   useEffect(() => {
@@ -2903,7 +3133,7 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
       ? "Lifetime"
       : subscription ? subscriptionDate ? `Active · Renews ${subscriptionDate}` : "Active" : subscribed ? "Active" : "Inactive";
   const subscriptionStatusTone = !subscription
-    ? subscribed ? "bg-emerald-100 text-emerald-700" : "bg-black/[0.06] text-black/45"
+    ? subscribed ? "bg-emerald-100 text-emerald-700" : "bg-black/[0.06] text-black/55"
     : subscription.cancelAtPeriodEnd
       ? "bg-red-100 text-red-700"
       : subscription.billingType === "one_time"
@@ -2912,7 +3142,8 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
 
   const signOut = async () => {
     const supabase = await loadSupabase();
-    await supabase.auth.signOut();
+    // This device only: the account's other device stays signed in.
+    await supabase.auth.signOut({ scope: "local" });
     router.replace("/login");
     router.refresh();
   };
@@ -2921,7 +3152,7 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     <section className="flex h-full w-full flex-col bg-white text-black">
       {/* No top bar here. Desktop has no bottom bar either, so it gets a way back home. */}
       <div className="hidden shrink-0 px-5 pt-3 min-[1033px]:block">
-        <button type="button" aria-label="Back to home" onClick={() => (onTabChange ? onTabChange("templates") : router.push("/"))} className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f2f2f2] transition hover:bg-[#e9e9e9] active:scale-95"><ArrowLeft className="h-5 w-5" /></button>
+        <BackButton label="Back to home" onClick={() => (onTabChange ? onTabChange("templates") : router.push("/"))} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-[calc(8px+env(safe-area-inset-top))]">
       <div className="mx-auto mt-4 w-full max-w-none whitespace-nowrap min-[1033px]:max-w-3xl">
@@ -2930,41 +3161,57 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
           <div aria-hidden="true" className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-brand text-xl font-semibold text-white">{initials || "U"}</div>
           {subscribed ? (
             <button type="button" aria-label="Manage subscription" onClick={() => router.push("/subscription/manage")} className="absolute -right-1 -top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#f2f2f2] text-black transition active:scale-90">
-              <Gem className="h-4 w-4" strokeWidth={2} />
+              <CrownIcon className="h-4 w-4" />
             </button>
           ) : null}
         </div>
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{displayName}</h1>
-          <p className="mt-1 truncate text-sm text-black/48">{user.email}</p>
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-2xl font-semibold tracking-tight">{displayName}</h1>
+            {subscribed ? <ProBadge /> : null}
+          </div>
+          <p className="mt-1 truncate text-sm text-black/55">{user.email}</p>
         </div>
       </div>
 
-      <div className="mt-6 space-y-2">
+      {subscribed ? null : (
+        <div className="mt-6 space-y-2">
+          <FreeDownloadsLeft />
+        <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className="flex items-center gap-3 whitespace-normal rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><CrownIcon className="h-5 w-5" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-semibold leading-tight">Go unlimited</span>
+            <span className="mt-0.5 block text-xs text-white/90">Every craft, unlimited downloads and printing.</span>
+          </span>
+          <span className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-brand">See plans</span>
+        </Link>
+        </div>
+      )}
+      <div className={`${subscribed ? "mt-6" : "mt-2"} space-y-2`}>
         <button type="button" onClick={() => router.push(subscribed ? "/subscription/manage" : "/subscription")} className="flex w-full items-start gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Gem className="h-5 w-5" /></span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><CrownIcon className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1 pt-0.5">
             <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold">{subscriptionPlan ? `${subscriptionPlan.name} plan` : "Subscription"}</span><span className={`rounded-md px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${subscriptionStatusTone}`}>{subscriptionStatus}</span></span>
-            {subscription ? <span className="mt-1 block text-xs font-medium text-black/60">{subscriptionAmount} · {subscriptionPlan?.period}</span> : <span className="mt-1 block text-xs text-black/45">Choose a plan to unlock all templates</span>}
+            {subscription ? <span className="mt-1 block text-xs font-medium text-black/60">{subscriptionAmount} · {subscriptionPlan?.period}</span> : <span className="mt-1 block text-xs text-black/55">Choose a plan to unlock all templates</span>}
           </span>
           <ChevronRight className="mt-3.5 h-4 w-4 shrink-0 text-black/30" />
         </button>
-        <button type="button" onClick={() => router.push("/onboarding")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-          {profileKids.length ? <span className="flex shrink-0 -space-x-2">{profileKids.slice(0, 3).map((kid) => <Image key={kid.id} src={CHILD_AVATAR_SRC[kid.avatar] ?? "/avatars/avatar_01.png"} alt="" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-[#f2f2f2] object-cover" />)}{profileKids.length > 3 ? <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#f2f2f2] bg-black text-[10px] font-semibold text-white">+{profileKids.length - 3}</span> : null}</span> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><UserRound className="h-5 w-5" /></span>}
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage kids</span><span className="mt-1 block truncate text-xs text-black/45">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : "No kids added"}</span></span>
+        <button type="button" onClick={() => router.push("/kids")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+          {profileKids.length ? <span className="flex shrink-0 -space-x-2">{profileKids.slice(0, 3).map((kid) => <span key={kid.id} className="rounded-full border-2 border-[#f2f2f2] bg-white"><KidAvatar avatar={kid.avatar} size={36} /></span>)}{profileKids.length > 3 ? <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#f2f2f2] bg-black text-[10px] font-semibold text-white">+{profileKids.length - 3}</span> : null}</span> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><UserRound className="h-5 w-5" /></span>}
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage kids</span><span className="mt-1 block truncate text-xs text-black/55">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : "No kids added"}</span></span>
           <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
         </button>
         {canAddTemplates ? (
           <button type="button" onClick={() => router.push("/templates/manage")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><LayoutGrid className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage templates</span><span className="mt-1 block truncate text-xs text-black/45">Edit templates you&apos;ve added</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage templates</span><span className="mt-1 block truncate text-xs text-black/55">Edit templates you&apos;ve added</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}
         {canAddTemplates ? (
           <button type="button" onClick={() => router.push("/templates/categories")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Shapes className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage categories</span><span className="mt-1 block truncate text-xs text-black/45">Add, rename and order categories</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage categories</span><span className="mt-1 block truncate text-xs text-black/55">Add, rename and order categories</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}
@@ -2972,86 +3219,52 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         {isAdmin ? (
           <button type="button" onClick={() => router.push("/templates/search-insights")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Search className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">What people search</span><span className="mt-1 block truncate text-xs text-black/45">Popular and missing searches</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">What people search</span><span className="mt-1 block truncate text-xs text-black/55">Popular and missing searches</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}
         {isAdmin ? (
           <button type="button" onClick={() => router.push("/templates/instagram")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><InstagramGlyph className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Instagram subscribers</span><span className="mt-1 block truncate text-xs text-black/45">Approve requests and monthly renewals</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Instagram subscribers</span><span className="mt-1 block truncate text-xs text-black/55">Approve requests and monthly renewals</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+          </button>
+        ) : null}
+        {isAdmin ? (
+          <button type="button" onClick={() => router.push("/templates/sets")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><LayoutGrid className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Sets</span><span className="mt-1 block truncate text-xs text-black/55">Group crafts and offer the whole set to download</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}
         {isAdmin ? (
           <button type="button" onClick={() => router.push("/templates/redirects")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><ArrowLeftRight className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Redirects</span><span className="mt-1 block truncate text-xs text-black/45">Old links that point to new ones</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Redirects</span><span className="mt-1 block truncate text-xs text-black/55">Old links that point to new ones</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}
         {isAdmin ? (
           <button type="button" onClick={() => router.push("/templates/affiliate-products")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Share2 className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Affiliate products</span><span className="mt-1 block truncate text-xs text-black/45">Add and manage shop picks</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Affiliate products</span><span className="mt-1 block truncate text-xs text-black/55">Add and manage shop picks</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </button>
         ) : null}
       </div>
 
-      <div className="mt-5">
-        <div className="flex gap-10 border-b border-black/[0.08]">
-          <button type="button" aria-current="page" className="flex h-10 w-32 items-center justify-start gap-1.5 border-b-2 border-brand px-1 text-left text-sm font-medium text-brand">
-            <Bookmark className="h-4 w-4" fill="currentColor" strokeWidth={2} />
-            <span>Collections</span>
-            <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-brand px-1.5 text-[10px] tabular-nums text-white">{collectionCount}</span>
-          </button>
-          <button type="button" onClick={() => router.push("/liked")} className="flex h-10 w-32 items-center justify-start gap-1.5 border-b-2 border-transparent px-1 text-left text-sm font-medium text-black/40 transition active:text-black">
-            <Heart className="h-4 w-4" strokeWidth={2} />
-            <span>Liked</span>
-            <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-black/[0.06] px-1.5 text-[10px] tabular-nums text-black/40">{interactions.liked.size}</span>
-          </button>
-        </div>
+      {/* Collections and liked crafts have a page of their own. */}
+      <Link prefetch={false} href="/saved" onClick={() => startNavigationProgress("/saved")} className="mt-5 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Bookmark className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">Saved and liked</span>
+          <span className="mt-1 block truncate text-xs text-black/55">{collectionCount} {collectionCount === 1 ? "collection" : "collections"} · {interactions.liked.size} liked</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+      </Link>
 
-        {interactions.saved.size ? (
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {interactions.collections.filter((collection) => collection.templateIds.length > 0).map((collection) => {
-              const previews = collection.templateIds.slice(0, 3);
-              return (
-                <button key={collection.id} type="button" onClick={() => router.push(`/collections/${collection.id}`)} className="block min-w-0 rounded-2xl bg-[#f2f2f2] px-3 pb-3 pt-2 text-left transition active:scale-[0.98]">
-                  <span className="relative block h-28 w-full" aria-hidden="true">
-                    {previews.map((id, index) => (
-                      <span
-                        key={id}
-                        className="absolute top-1 aspect-[9/16] w-14 overflow-hidden rounded-lg border-2 border-[#f2f2f2] bg-white"
-                        style={{ left: (previews.length - 1 - index) * 16, zIndex: index + 1, transform: `rotate(${(index - (previews.length - 1) / 2) * 5}deg)` }}
-                      >
-                        {previewImages[id] ? <Image src={previewImages[id]} alt="" fill sizes="56px" className="object-cover" /> : null}
-                      </span>
-                    ))}
-                  </span>
-                  <span className="flex min-w-0 items-center gap-1">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{collection.name}</span>
-                      <span className="mt-0.5 block text-[11px] text-black/40">{collection.templateIds.length} {collection.templateIds.length === 1 ? "template" : "templates"}</span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-black/30" strokeWidth={2} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-        {interactions.saved.size === 0 ? (
-          <div className="mt-4 flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-9 text-center">
-            <Bookmark className="h-6 w-6 text-black/30" />
-            <p className="mt-3 text-sm font-medium text-black/55">No saved templates yet</p>
-            <p className="mt-1 text-xs text-black/35">They’ll appear here when you save one.</p>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="mt-10">
+      <div className="mt-10 space-y-2">
+        <Link prefetch={false} href="/devices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">Your devices</Link>
         <button type="button" onClick={signOut} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#f2f2f2] text-sm font-semibold text-red-600 transition active:scale-[0.98]"><LogOut className="h-4 w-4" /> Sign out</button>
       </div>
       </div>
@@ -3192,7 +3405,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
               fill
               sizes="(min-width: 1024px) 600px, 100vw"
               className="object-contain"
-              priority
+              preload
             />
           ) : null}
           <div
@@ -3231,7 +3444,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
           fill
           sizes="(min-width: 1024px) 600px, 100vw"
           className="object-contain"
-          priority
+          preload
           onLoad={(event) => {
             const image = event.currentTarget;
             if (image.naturalWidth && image.naturalHeight) setAspectRatio(image.naturalWidth / image.naturalHeight);
@@ -3347,7 +3560,7 @@ function subscribeToHoverCapability(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-function ReelMedia({ template, eager = false, hovered = false }: { template: Template; eager?: boolean; hovered?: boolean }) {
+function ReelMedia({ template, eager = false, lead = false, hovered = false }: { template: Template; eager?: boolean; lead?: boolean; hovered?: boolean }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const youtubeContainerRef = useRef<HTMLDivElement | null>(null);
@@ -3358,6 +3571,9 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
   // those load eagerly (they're often the Largest Contentful Paint); the rest stay lazy.
   const [onScreenAtStart, setOnScreenAtStart] = useState(false);
   const loadEagerly = eager || onScreenAtStart;
+  // Pictures further down wait until the page has loaded (or the visitor moves), leaving the line to the first screen.
+  const pageSettled = useSyncExternalStore(subscribeToPageSettled, isPageSettled, () => false);
+  const showImage = loadEagerly || pageSettled;
   const attachContainer = useCallback((element: HTMLDivElement | null) => {
     containerRef.current = element;
     if (!element || eager) return;
@@ -3389,7 +3605,10 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
 
   // With a mouse, a video loads for the card being hovered. On touch screens it loads for cards that have settled
   // on screen, two at most (see player-slots), and not at all if the visitor asked to save data.
-  const wanted = hasVideo && inView && (!canHover || hovered);
+  // On touch screens nothing loads until the visitor has touched or scrolled the page: videos starting by
+  // themselves while the page is still loading slowed the first paint and used megabytes of mobile data.
+  const interacted = useSyncExternalStore(subscribeToInteraction, hasInteracted, () => false);
+  const wanted = hasVideo && inView && (canHover ? hovered : interacted);
   const [slot] = useState<PlayerSlot>(() => ({ grant: () => setShouldLoad(true), revoke: () => setShouldLoad(false) }));
   useEffect(() => {
     if (!wanted) return;
@@ -3407,10 +3626,10 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
 
   const isVimeo = embed?.provider === "vimeo";
   useEffect(() => {
-    if (!isVimeo || !inView || !canHover) return;
+    if (!isVimeo || !inView || !canHover || !interacted) return;
     const timer = setTimeout(warmUpVimeo, 1200);
     return () => clearTimeout(timer);
-  }, [isVimeo, inView, canHover]);
+  }, [isVimeo, inView, canHover, interacted]);
 
   useEffect(() => {
     if (embed) {
@@ -3441,7 +3660,9 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
   if (!hasVideo) {
     return (
       <div ref={attachContainer} className="relative w-full bg-black">
-        {previewImage
+        {previewImage && !showImage
+          ? <div className="aspect-[3/4] w-full bg-[#f2f2f2]" />
+          : previewImage
           ? <Image
               src={previewImage}
               alt=""
@@ -3449,6 +3670,7 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
               height={1200}
               sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, (max-width: 1279px) 17vw, 12vw"
               loading={loadEagerly ? "eager" : "lazy"}
+              fetchPriority={lead ? "high" : "auto"}
               className="block h-auto w-full"
             />
           : <div className="aspect-[9/16] w-full bg-[#f2eee8]" />}
@@ -3458,7 +3680,7 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
 
   return (
     <div ref={attachContainer} className="absolute inset-0 overflow-hidden bg-[#f2eee8]">
-      {previewImage ? <Image src={previewImage} alt="" fill sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, (max-width: 1279px) 17vw, 12vw" loading={loadEagerly ? "eager" : "lazy"} className="object-cover" /> : null}
+      {previewImage && showImage ? <Image src={previewImage} alt="" fill sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, (max-width: 1279px) 17vw, 12vw" loading={loadEagerly ? "eager" : "lazy"} fetchPriority={lead ? "high" : "auto"} className="object-cover" /> : null}
       {embed ? (
         <>
           {embedThumbnail && !previewImage ? <img
@@ -3493,11 +3715,14 @@ function ReelMedia({ template, eager = false, hovered = false }: { template: Tem
           onCanPlay={(event) => { if (intersectingRef.current) event.currentTarget.play().catch(() => undefined); }}
         />
       ) : null}
-      {/* A plain play mark: it says "video", circles while one is on its way, and steps aside once it plays. */}
-      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2 left-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-opacity duration-200 ${showingVideo ? "opacity-0" : "opacity-100"}`}>
-        {showSpinner ? <span className="absolute inset-0 animate-spin rounded-full border-2 border-white/25 border-t-white" /> : null}
-        <Play className="ml-px h-2.5 w-2.5" fill="currentColor" strokeWidth={0} />
-      </span>
+      {/* A plain play mark for mouse users: it says "video" (a preview starts on hover), circles while one is on its way, and steps aside once it plays.
+          Touch screens have no mark: a tap opens the craft, and its video plays there. */}
+      {canHover ? (
+        <span aria-hidden="true" className={`pointer-events-none absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-opacity duration-200 ${showingVideo ? "opacity-0" : "opacity-100"}`}>
+          {showSpinner ? <span className="absolute inset-0 animate-spin rounded-full border-2 border-white/25 border-t-white" /> : null}
+          <Play className="ml-px h-2.5 w-2.5" fill="currentColor" strokeWidth={0} />
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -3579,6 +3804,51 @@ function Motif({ template }: { template: Template }) {
 
 function CategoryIcon({ name, icon, className = "h-5 w-5 shrink-0" }: { name?: string; icon?: string | null; className?: string }) {
   return <CategoryOutlineIcon name={name} icon={icon} className={className} />;
+}
+
+/** "2h 15m" until the next day's free downloads arrive. */
+function timeUntil(iso: string) {
+  const minutes = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60_000));
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
+
+/**
+ * Navbar meter for free accounts. It says it in words: the number in the tile, then "free downloads left today",
+ * with one small dot per download underneath (lit while still left). Tapping it explains the limit.
+ */
+/** The plan button of the top bar, for everyone without a plan. Today's free downloads are shown on the profile page, not here. */
+function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** Its display, so a page can leave it out on some screens. */ className?: string }) {
+  return (
+    <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className={`${className} h-14 shrink-0 items-center justify-center gap-1.5 rounded-[18px] px-5 text-xs font-medium shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition active:scale-95 ${dark ? "bg-white text-black" : "bg-brand text-white"}`}>
+      <SubscribeIcon />
+      <span className="flex flex-col items-start leading-tight">
+        <span>Subscribe</span>
+        <span className={`text-[11px] ${dark ? "text-black/60" : "text-white/90"}`}>{PLAN_DETAILS.monthly.price}/mo</span>
+      </span>
+    </Link>
+  );
+}
+
+/** On the profile, for signed-in people without a plan: how many of today's free downloads are left, and when more come. */
+function FreeDownloadsLeft() {
+  const signedIn = useSignedInHint();
+  const quota = useDownloadQuota(signedIn);
+  if (!signedIn || !quota) return null;
+  const { left, limit } = quota;
+  const empty = left === 0;
+  return (
+    <div className={`flex items-center gap-3 rounded-2xl p-4 ${empty ? "bg-[#fff1e0] text-[#7c3d06]" : "bg-[#f2f2f2] text-black"}`}>
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold ${empty ? "text-[#b45309]" : "text-brand"}`}>{left}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold leading-tight">{empty ? "No free downloads left today" : `Free download${left === 1 ? "" : "s"} left today`}</span>
+        <span className="mt-1 block text-xs opacity-70">{empty ? `${limit} more in ${timeUntil(quota.resetsAt)}` : `${limit} every day · resets in ${timeUntil(quota.resetsAt)}`}</span>
+      </span>
+      <span aria-hidden="true" className="flex shrink-0 gap-1">
+        {Array.from({ length: limit }, (_, index) => <span key={index} className={`h-2 w-2 rounded-full ${index < left ? "bg-brand" : empty ? "bg-[#b45309]/25" : "bg-black/12"}`} />)}
+      </span>
+    </div>
+  );
 }
 
 function SubscribeIcon() {

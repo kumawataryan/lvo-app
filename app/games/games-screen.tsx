@@ -23,7 +23,7 @@ export function GamesScreen({ games }: { games: Game[] }) {
         <div className="min-h-0 flex-1 overflow-y-auto pb-44 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="grid grid-cols-2 gap-2 px-2 pb-2 pt-5 sm:grid-cols-3 md:grid-cols-4 md:gap-3 md:px-3 lg:grid-cols-5 lg:gap-4 lg:px-4 xl:grid-cols-6 2xl:grid-cols-8">
             {games.map((game) => (
-              <Link key={game.id} href={`/games/${game.id}`} className="group min-w-0 text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+              <Link prefetch={false} key={game.id} href={`/games/${game.id}`} className="group min-w-0 text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] bg-[#202020] transition duration-200 group-hover:shadow-lg group-active:scale-[0.98] motion-reduce:transition-none">
                   {game.featuredImageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element

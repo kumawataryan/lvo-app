@@ -11,15 +11,18 @@ export type FamilyKid = {
   sortOrder: number;
 };
 
+export type UserRole = "parent" | "teacher";
+
 export type FamilyOnboarding = {
   parentName: string;
+  role: UserRole | null;
   completed: boolean;
   kids: FamilyKid[];
 };
 
 export async function getFamilyOnboarding(supabase: SupabaseClient, userId: string): Promise<FamilyOnboarding> {
   const [profileResult, kidsResult] = await Promise.all([
-    supabase.from("user_profiles").select("parent_name, onboarding_completed_at").eq("user_id", userId).maybeSingle(),
+    supabase.from("user_profiles").select("parent_name, role, onboarding_completed_at").eq("user_id", userId).maybeSingle(),
     supabase.from("kids").select("id, name, birth_year, avatar, gender, sort_order").eq("user_id", userId).order("sort_order"),
   ]);
 
@@ -28,6 +31,7 @@ export async function getFamilyOnboarding(supabase: SupabaseClient, userId: stri
 
   return {
     parentName: profileResult.data?.parent_name ?? "",
+    role: profileResult.data?.role === "parent" || profileResult.data?.role === "teacher" ? profileResult.data.role : null,
     completed: Boolean(profileResult.data?.onboarding_completed_at),
     kids: (kidsResult.data ?? []).map((kid) => ({
       id: kid.id,

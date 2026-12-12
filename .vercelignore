@@ -1,0 +1,4 @@
+# Working files that the site never serves. Left out of deployments.
+public/avatars/preview.html
+public/avatars/prompts.json
+/docs

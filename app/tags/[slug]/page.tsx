@@ -1,3 +1,5 @@
+import { pageMeta } from "@/lib/seo";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { TagDetailScreen } from "./tag-detail-screen";
@@ -8,6 +10,12 @@ import { getCachedTag, getCachedTagPage } from "@/lib/templates/cached";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 40;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const tag = await getCachedTag(slug).catch(() => null);
+  return tag ? pageMeta({ title: `${tag.name} crafts`, description: `Craft templates tagged ${tag.name}.`, path: `/tags/${tag.slug}` }) : {};
+}
 
 export default async function TagPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);

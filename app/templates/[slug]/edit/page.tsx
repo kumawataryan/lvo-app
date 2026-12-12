@@ -7,6 +7,7 @@ import { listActiveAffiliateProducts, publicMediaUrl } from "@/lib/templates/rep
 import { AddTemplateForm, type InitialTemplateData } from "@/app/templates/new/add-template-form";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Edit template" };
 
 type EditTemplateRow = {
   id: string;

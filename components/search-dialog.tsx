@@ -28,8 +28,9 @@ function currentSearchTerm() {
 /** A quick search popup: live results as you type, without leaving the page. */
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent widthClassName="max-w-[560px]">
+    // Phones: the popup hangs from the top, so the box and its results stay above the keyboard, and it is flicked up to close.
+    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection={typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? "up" : "down"}>
+      <DrawerContent widthClassName="max-w-[560px]" placement="top" className="max-md:max-h-[62dvh] max-md:pt-5">
         {/* The body mounts each time the popup opens, so it starts fresh (or with the prefilled term). */}
         {open ? <SearchDialogBody onClose={() => onOpenChange(false)} /> : null}
       </DrawerContent>
@@ -111,12 +112,11 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-black/15 md:hidden" />
       <DrawerTitle className="sr-only">Search templates</DrawerTitle>
       <DrawerDescription className="sr-only">Type to see matching templates. Use the arrow keys and Enter to open one.</DrawerDescription>
 
       <label className="flex h-14 items-center gap-3 rounded-2xl bg-[#f2f2f2] px-4 ring-black/10 focus-within:ring-2">
-        {loading ? <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-black/40" /> : <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-black/40" />}
+        {loading ? <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-black/55" /> : <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-black/55" />}
         <input
           ref={inputRef}
           autoFocus
@@ -132,10 +132,10 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
           aria-label="Search templates"
           aria-controls="search-dialog-results"
           aria-activedescendant={items[highlighted] ? `search-result-${items[highlighted].id}` : undefined}
-          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-black/35 [&::-webkit-search-cancel-button]:hidden"
+          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-black/55 [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
-          <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); inputRef.current?.focus(); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-black/40 transition hover:bg-black/[0.05] hover:text-black">
+          <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); inputRef.current?.focus(); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-black/55 transition hover:bg-black/[0.05] hover:text-black">
             <X className="h-4 w-4" />
           </button>
         ) : null}
@@ -143,11 +143,11 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
 
       <div className="mt-3 min-h-40">
         {!trimmed ? (
-          <RecentSearches onPick={setQuery} empty={<p className="px-2 py-10 text-center text-sm text-black/40">Start typing to find a template.</p>} />
+          <RecentSearches onPick={setQuery} empty={<p className="px-2 py-10 text-center text-sm text-black/55">Start typing to find a template.</p>} />
         ) : result.failed && result.query === trimmed ? (
-          <p className="px-2 py-10 text-center text-sm text-black/45">Search isn&apos;t working right now. Please try again.</p>
+          <p className="px-2 py-10 text-center text-sm text-black/55">Search isn&apos;t working right now. Please try again.</p>
         ) : !loading && items.length === 0 ? (
-          <p className="px-2 py-10 text-center text-sm text-black/45">No templates match &ldquo;{trimmed}&rdquo;.</p>
+          <p className="px-2 py-10 text-center text-sm text-black/55">No templates match &ldquo;{trimmed}&rdquo;.</p>
         ) : (
           <ul id="search-dialog-results" role="listbox" aria-label="Search results" className="max-h-[46dvh] overflow-y-auto">
             {items.map((template, index) => {
@@ -165,7 +165,7 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-black">{template.title}</span>
-                      <span className="mt-0.5 block truncate text-xs text-black/45">
+                      <span className="mt-0.5 block truncate text-xs text-black/55">
                         {template.category.name} · {template.durationMinutes} min{template.isFree ? " · Free" : ""}
                       </span>
                     </span>

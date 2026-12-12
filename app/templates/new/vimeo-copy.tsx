@@ -6,7 +6,7 @@ import { Check, Copy } from "lucide-react";
 import type { AiDraftSuggestion } from "@/lib/templates/ai-draft";
 import { slugify } from "@/lib/templates/slug";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://lovely.diy").replace(/\/$/, "");
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovely.diy").replace(/\/$/, "");
 
 async function copyText(text: string) {
   try {
@@ -39,7 +39,7 @@ function CopyRow({ label, value, copyKey, copied, onCopy, multiline = false }: {
   return (
     <div className="flex items-start gap-3 py-3">
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-black/45">{label}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-black/55">{label}</p>
         <p className={`mt-1 whitespace-pre-line text-[13px] leading-5 text-black/80 ${multiline ? "line-clamp-4" : "truncate"}`}>{value || "—"}</p>
       </div>
       <button
@@ -82,7 +82,7 @@ export function VimeoCopy({ suggestion, title, slug }: { suggestion: AiDraftSugg
     <section aria-label="Vimeo copy" className="rounded-2xl bg-white px-4 ring-1 ring-black/[0.08]">
       <div className="flex items-baseline justify-between gap-3 pt-4">
         <p className="text-sm font-semibold text-black">Vimeo copy</p>
-        <p className="text-xs text-black/45">Paste into your video</p>
+        <p className="text-xs text-black/55">Paste into your video</p>
       </div>
       <div className="mt-1 divide-y divide-black/[0.06]">
         <CopyRow label="Title" value={vimeoTitle} copyKey="title" copied={copied} onCopy={handleCopy} />
@@ -109,7 +109,7 @@ export function FilenameCopy({ names }: { names: string[] }) {
     <section aria-label="File names" className="rounded-2xl bg-white px-4 ring-1 ring-black/[0.08]">
       <div className="flex items-baseline justify-between gap-3 pt-4">
         <p className="text-sm font-semibold text-black">File names</p>
-        <p className="text-xs text-black/45">Copy one at a time</p>
+        <p className="text-xs text-black/55">Copy one at a time</p>
       </div>
       <ul className="mt-2 divide-y divide-black/[0.06]">
         {names.map((name) => {

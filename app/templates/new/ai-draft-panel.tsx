@@ -197,9 +197,9 @@ export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion 
                 autoFocus
                 aria-label="Extra context"
                 placeholder="e.g. Made from recycled cereal boxes, best for two children to share"
-                className="w-full resize-none rounded-xl bg-black/[0.035] px-3.5 py-3 pb-7 text-sm leading-5 text-black outline-none ring-1 ring-transparent transition placeholder:text-black/35 focus:bg-white focus:ring-black/15"
+                className="w-full resize-none rounded-xl bg-black/[0.035] px-3.5 py-3 pb-7 text-sm leading-5 text-black outline-none ring-1 ring-transparent transition placeholder:text-black/55 focus:bg-white focus:ring-black/15"
               />
-              <span className="pointer-events-none absolute bottom-2.5 right-3.5 text-[11px] tabular-nums text-black/35">{notes.length}/{MAX_NOTES}</span>
+              <span className="pointer-events-none absolute bottom-2.5 right-3.5 text-[11px] tabular-nums text-black/55">{notes.length}/{MAX_NOTES}</span>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -229,7 +229,7 @@ export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion 
       {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p> : null}
       {phase === "writing" ? (
         <div className="mt-3 flex items-center justify-between">
-          <span className="flex items-center gap-2 text-xs text-black/50"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-black" />Writing into the form</span>
+          <span className="flex items-center gap-2 text-xs text-black/60"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-black" />Writing into the form</span>
           <button type="button" onClick={() => { skipRef.current = true; }} className="text-xs font-medium text-black/60 hover:text-black">Skip</button>
         </div>
       ) : null}
@@ -237,7 +237,7 @@ export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion 
       {suggestion && phase !== "thinking" ? (
         <div className="space-y-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-black/45">Title ideas</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-black/55">Title ideas</p>
             {suggestion.titleIdeas.length ? (
               <ul className="mt-2 space-y-1.5">
                 {suggestion.titleIdeas.slice(0, visibleTitles).map((idea, index) => {
@@ -257,7 +257,7 @@ export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion 
                   );
                 })}
               </ul>
-            ) : <p className="mt-2 text-xs text-black/50">No title ideas came back. Try again.</p>}
+            ) : <p className="mt-2 text-xs text-black/60">No title ideas came back. Try again.</p>}
           </div>
 
         </div>

@@ -8,6 +8,7 @@ import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { InstagramAdminScreen, type AdminInstagramItem } from "./instagram-admin-screen";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Instagram subscribers" };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

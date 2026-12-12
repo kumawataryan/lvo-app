@@ -55,13 +55,13 @@ function SortableImageRow({ image, featured, onRemove, upload }: { image: Templa
           <span className="truncate text-sm font-medium">{title}</span>
           {featured ? <span className="shrink-0 rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-white">Featured</span> : null}
         </span>
-        <span className="mt-0.5 block text-xs text-black/40">{subtitle}</span>
+        <span className="mt-0.5 block text-xs text-black/55">{subtitle}</span>
       </span>
       <button
         type="button"
         onClick={onRemove}
         aria-label="Remove image"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-black/40 transition hover:bg-black/5 active:scale-90"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-black/55 transition hover:bg-black/5 active:scale-90"
       >
         <X className="h-4 w-4" />
       </button>
@@ -141,7 +141,7 @@ export function ImageReorderField({
         </SortableContext>
       </DndContext>
       {images.length < maxImages ? (
-        <label className={`flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-black/20 text-black/40 transition hover:border-black/35 active:scale-[0.99] ${images.length ? "mt-2" : ""}`}>
+        <label className={`flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-black/20 text-black/55 transition hover:border-black/35 active:scale-[0.99] ${images.length ? "mt-2" : ""}`}>
           <Plus className="h-4 w-4" />
           <span className="text-sm font-medium">Add images</span>
           <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={addImages} className="sr-only" />
