@@ -160,7 +160,9 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
     const supabase = await loadSupabase();
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(getNextPath())}`, skipBrowserRedirect: true },
+      // "select_account" makes Google always show its "Choose an account" page. Without it, Google signs a returning
+      // person straight back into the account they used last, with no chance to pick another one.
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(getNextPath())}`, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
     });
     if (error || !data.url) {
       setGoogleLoading(false);
@@ -196,7 +198,7 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:translate-y-0">{googleLoading ? <LoaderCircle className="h-6 w-6 min-[1033px]:h-10 min-[1033px]:w-10 animate-spin" /> : <GoogleIcon />}</span>
                 {lastMethod === "google" && !googleLoading ? <LastUsed /> : null}
                 <span className="text-[17px] font-bold min-[1033px]:text-2xl">Google</span>
-                <span className="mt-1 hidden text-base text-black/60 min-[1033px]:block">{googleLoading ? "Opening…" : mode === "signin" ? "Sign in with one tap" : "Join with one tap"}</span>
+                <span className="mt-1 hidden text-base text-black/60 min-[1033px]:block">{googleLoading ? "Opening…" : mode === "signin" ? "Sign in with your Google account" : "Join with your Google account"}</span>
               </button>
               <button type="button" disabled={googleLoading} onClick={() => { setEmailStep(true); setMessage(null); }} className="group relative flex h-16 flex-col items-start justify-center rounded-[20px] bg-[#f2f2f2] pl-[54px] pr-4 text-left transition hover:bg-[#ebebeb] active:scale-[.97] disabled:opacity-50 min-[1033px]:h-60 min-[1033px]:justify-end min-[1033px]:rounded-[28px] min-[1033px]:p-7 min-[1033px]:hover:-translate-y-1 min-[1033px]:hover:shadow-xl">
                 <Mail className="absolute left-4 top-1/2 h-6 w-6 min-[1033px]:h-10 min-[1033px]:w-10 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:translate-y-0" />

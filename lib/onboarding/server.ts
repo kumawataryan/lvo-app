@@ -1,5 +1,7 @@
 import "server-only";
 
+import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding/steps";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type FamilyKid = {
@@ -42,6 +44,14 @@ export async function getFamilyOnboarding(supabase: SupabaseClient, userId: stri
       sortOrder: kid.sort_order,
     })),
   };
+}
+
+/** The onboarding step saved to the account. Null when there is none, or when it could not be read. */
+export async function getOnboardingStep(supabase: SupabaseClient, userId: string): Promise<OnboardingStep | null> {
+  const { data, error } = await supabase.from("user_profiles").select("onboarding_step").eq("user_id", userId).maybeSingle();
+  if (error) return null;
+  const step = (data as { onboarding_step?: string | null } | null)?.onboarding_step;
+  return ONBOARDING_STEPS.includes(step as OnboardingStep) ? (step as OnboardingStep) : null;
 }
 
 /** Just whether onboarding is done: one small query, for pages that only need to redirect. */

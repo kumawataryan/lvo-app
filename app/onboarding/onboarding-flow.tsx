@@ -14,11 +14,12 @@ import { fetchTemplatePage } from "@/lib/templates/client";
 import { templateQueryString, type TemplateQuery } from "@/lib/templates/page-query";
 import type { PublishedTemplate } from "@/lib/templates/types";
 import type { FamilyOnboarding, UserRole } from "@/lib/onboarding/server";
+import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding/steps";
 import { craftImage } from "@/components/craft-wall";
 import { VideoStage } from "@/components/video-stage";
 
 type Kid = KidDraft;
-type Screen = "role" | "details" | "value" | "premium" | "stay" | "welcome";
+type Screen = OnboardingStep;
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
 /** The steps that show the progress bar. */
@@ -103,16 +104,29 @@ function CountUp({ to }: { to: number }) {
 }
 
 
-/* ---------- saved progress: every step is kept on this device, so coming back continues where they stopped ---------- */
+/* ---------- saved progress ----------
+   Each step is saved to the account as it is reached (the role, each child, and the step itself), so coming back
+   continues where they stopped, on any device. What is still being typed (a child not saved yet) is kept on this
+   device only. */
 
 type Progress = { screen: Screen; role: UserRole | null; pendingKids: Kid[]; onboardingKid: Kid };
-const SCREENS: Screen[] = ["role", "details", "value", "premium", "stay", "welcome"];
+const SCREENS: readonly Screen[] = ONBOARDING_STEPS;
 /** Screens that come after the children were saved to the account. */
 const AFTER_SAVE: Screen[] = ["value", "premium", "stay", "welcome"];
 const noSubscribe = () => () => {};
 const isKid = (value: unknown): value is Kid => Boolean(value) && typeof value === "object" && typeof (value as Kid).name === "string" && typeof (value as Kid).birthYear === "string" && typeof (value as Kid).avatar === "string";
 
-/** The saved progress, or null when there is none or it no longer fits the account (for example after a reset). */
+/** Where to continue: whichever is further along, the step saved to the account or the one kept on this device. */
+function resumeScreen(local: Progress | null, savedStep: Screen | null, family: FamilyOnboarding): Screen {
+  // An account from before steps were saved: a role means the first step was done.
+  const account = savedStep ?? (family.role ? "details" : "role");
+  const device = local?.screen ?? "role";
+  const furthest = SCREENS.indexOf(device) > SCREENS.indexOf(account) ? device : account;
+  // The first step is never asked twice.
+  return furthest === "role" && (local?.role ?? family.role) ? "details" : furthest;
+}
+
+/** The progress kept on this device, or null when there is none or it no longer fits the account (for example after a reset). */
 function readProgress(raw: string, family: FamilyOnboarding): Progress | null {
   if (!raw) return null;
   try {
@@ -127,7 +141,7 @@ function readProgress(raw: string, family: FamilyOnboarding): Progress | null {
 /** What this device can be offered after the plans: installing the app and turning on notifications. */
 const stayOfferFor = (hasInstallPrompt: boolean) => ({ install: OFFER_INSTALL ? installWay(hasInstallPrompt) : null, push: pushSupported() && Notification.permission === "default" });
 
-type FlowProps = { initialFamily: FamilyOnboarding; showPlans?: boolean; inIndia?: boolean; /** Keeps saved progress apart for each account on a shared device. */ userId?: string };
+type FlowProps = { initialFamily: FamilyOnboarding; /** The step saved to the account. */ savedStep?: Screen | null; showPlans?: boolean; inIndia?: boolean; /** Keeps saved progress apart for each account on a shared device. */ userId?: string };
 
 /** Reads the saved progress first (only the browser has it), then shows the flow from the right step. */
 export function OnboardingFlow(props: FlowProps) {
@@ -138,16 +152,16 @@ export function OnboardingFlow(props: FlowProps) {
   return <Flow {...props} storageKey={storageKey} resume={readProgress(raw, props.initialFamily)} />;
 }
 
-function Flow({ initialFamily, showPlans = false, inIndia = true, storageKey, resume }: FlowProps & { storageKey: string; resume: Progress | null }) {
+function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = true, storageKey, resume }: FlowProps & { storageKey: string; resume: Progress | null }) {
   const router = useRouter();
   const initialKids: Kid[] = initialFamily.kids.map(toKidDraft);
   // Drafts are only worth restoring from before the save; after it, the account holds the real children.
   const drafts = resume && !AFTER_SAVE.includes(resume.screen) ? resume : null;
   const [stayOffer, setStayOffer] = useState<{ install: InstallWay; push: boolean }>(() => stayOfferFor(false));
   const [screen, setScreen] = useState<Screen>(() => {
-    if (!resume) return "role";
+    const reached = resumeScreen(resume, savedStep, initialFamily);
     // Subscribers have no plans to see, and a device with nothing to offer skips that step too.
-    const saved = !showPlans && (resume.screen === "value" || resume.screen === "premium") ? "stay" : resume.screen;
+    const saved = !showPlans && (reached === "value" || reached === "premium") ? "stay" : reached;
     return saved === "stay" && !stayOffer.install && !stayOffer.push ? "welcome" : saved;
   });
   const [dir, setDir] = useState<"forward" | "back">("forward");
@@ -161,6 +175,11 @@ function Flow({ initialFamily, showPlans = false, inIndia = true, storageKey, re
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify({ screen, role, pendingKids, onboardingKid } satisfies Progress)); } catch { /* storage unavailable: they simply start again */ }
   }, [storageKey, screen, role, pendingKids, onboardingKid]);
+  // Each step is also saved to the account when it is reached, with the role once it is chosen. It is sent in the
+  // background: if it fails, this device still remembers, and the next step sends again.
+  useEffect(() => {
+    void fetch("/api/onboarding/step", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ step: screen, role }), keepalive: true }).catch(() => undefined);
+  }, [screen, role]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [crafts, setCrafts] = useState<PublishedTemplate[]>([]);
@@ -241,9 +260,17 @@ function Flow({ initialFamily, showPlans = false, inIndia = true, storageKey, re
   function addAnother() {
     if (!ready) return;
     buzz();
-    setPendingKids((items) => [...items, onboardingKid]);
+    const soFar = [...pendingKids, onboardingKid];
+    setPendingKids(soFar);
     setOnboardingKid(freshKid(pendingKids.length + 1));
     go("details");
+    // Each child is saved to the account as soon as it is added, not only at the end. In the background: the form
+    // moves on at once, and the final save sends them all again anyway.
+    void saveKids(soFar, { parentName, role, complete: false }).then((result) => {
+      if ("error" in result || result.kids.length !== soFar.length) return;
+      // The saved children come back with their ids; the ones still waiting here take them over.
+      setPendingKids((items) => (items.length === soFar.length ? items.map((item, index) => ({ ...item, id: result.kids[index].id })) : items));
+    });
   }
 
   function back() {

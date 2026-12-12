@@ -30,11 +30,19 @@ export function openDownloadLimit(reason: PaywallReason = "limit") { limitOpen =
 export function closeDownloadLimit() { limitOpen = null; listeners.forEach((listener) => listener()); }
 export function useDownloadLimitOpen() { return useSyncExternalStore(subscribe, () => limitOpen, () => null); }
 
+// The crafts this person has downloaded before: getting one again does not use a free download, so its buttons
+// stay open even when today's free downloads are used up.
+let downloaded = new Set<string>();
+export function setDownloaded(ids: string[]) { downloaded = new Set(ids); listeners.forEach((listener) => listener()); }
+export function noteDownloaded(id: string) { if (downloaded.has(id)) return; downloaded = new Set(downloaded).add(id); listeners.forEach((listener) => listener()); }
+export function useHasDownloaded(id: string) { return useSyncExternalStore(subscribe, () => downloaded.has(id), () => false); }
+
 /**
  * Takes the answer of a download request. When it was refused for the day's limit the plan screen opens at once;
  * when it used the last free download, the plan screen follows a moment later, once the download has started.
  */
-export function noteDownloadAnswer(data: { quota?: unknown; limitReached?: unknown }) {
+export function noteDownloadAnswer(data: { quota?: unknown; limitReached?: unknown; templateId?: unknown }) {
+  if (typeof data.templateId === "string") noteDownloaded(data.templateId);
   const before = quota;
   setDownloadQuota(data.quota);
   if (data.limitReached) openDownloadLimit();

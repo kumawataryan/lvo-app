@@ -6,13 +6,22 @@ import { sendTrialEmail } from "@/lib/email/trial-emails";
 export const TRIAL_DOWNLOAD_THRESHOLD = 50;
 export const TRIAL_LENGTH_DAYS = 30;
 
-// Records a free download so we can tell who has been using the free library. Failures are logged, not thrown.
-export async function recordFreeDownload(userId: string, templateId: string) {
+// Every craft a person has downloaded, one row each (template_downloads). It is their download history (the
+// Downloads list), it lets them get a craft again without using a free download, and its size decides who is
+// offered a free trial. Failures are logged, not thrown.
+export async function recordDownload(userId: string, templateId: string) {
   const supabase = createSupabaseServiceRoleClient();
   const { error } = await supabase
     .from("template_downloads")
     .upsert({ user_id: userId, template_id: templateId }, { onConflict: "user_id,template_id", ignoreDuplicates: true });
-  if (error) console.error("Unable to record free download", error);
+  if (error) console.error("Unable to record download", error);
+}
+
+/** Whether this person has downloaded this craft before. False when it could not be read. */
+export async function hasDownloaded(userId: string, templateId: string) {
+  const { data, error } = await createSupabaseServiceRoleClient().from("template_downloads").select("template_id").eq("user_id", userId).eq("template_id", templateId).maybeSingle();
+  if (error) console.error("Unable to read the download history", error);
+  return Boolean(data);
 }
 
 // A user qualifies once they've downloaded enough free templates and have never paid, claimed a trial or had Instagram access.

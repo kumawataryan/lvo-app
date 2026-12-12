@@ -21,7 +21,7 @@ import { RecentSearches } from "@/components/recent-searches";
 import { BoyIcon, CakeIcon, NewIcon, SavedIcon, CategoriesIcon, CraftShapesIcon, CrownIcon, CategoryOutlineIcon, DifficultyIcon, DifficultyStepsIcon, FlameIcon, GiftIcon, GirlIcon, HomeIcon, MoonIcon, ProfileIcon, SearchIcon } from "@/components/app-icons";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
-import { CANNOT_PRINT_HERE, askToPrint, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
+import { CANNOT_PRINT_HERE, askToPrint, canShareFile, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { searchTemplates } from "@/lib/templates/client";
 import { templateQueryString } from "@/lib/templates/page-query";
@@ -41,7 +41,7 @@ import { SHOW_SPECIAL_SECTIONS } from "@/lib/features";
 import { categoryPath } from "@/lib/templates/category-path";
 import { categoryCopy } from "@/lib/templates/category-copy";
 import { startNavigationProgress } from "@/lib/navigation/progress";
-import { getDownloadQuota, noteDownloadAnswer, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
+import { setDownloaded, useHasDownloaded, getDownloadQuota, noteDownloadAnswer, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
 import { SetCard, SetStrip, useTemplateSet } from "@/components/template-sets";
 import type { TemplateSetSummary } from "@/lib/sets/types";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
@@ -155,7 +155,7 @@ class DownloadLimitError extends Error {}
  * and offers the plans: the moment right after getting a craft is when unlimited downloads mean the most.
  * When that was the last free one, the plan screen itself follows (see noteDownloadAnswer), so the toast stays plain.
  */
-function announceDownload(template: Template, subscribed: boolean) {
+export function announceDownload(template: Template, subscribed: boolean) {
   const image = template.thumbnailUrl ?? template.galleryImages[0];
   const quota = subscribed ? null : getDownloadQuota();
   if (!quota || quota.left <= 0) {
@@ -273,6 +273,8 @@ export async function printTemplate(template: Pick<Template, "slug" | "name" | "
     }
     if (!printNeedsTap(way)) {
       if (await printFile(file, template.name, way)) return true;
+      // A file that could not be drawn into the page (Android) can still be handed to another app.
+      if (way === "page" && canShareFile(file)) return await askToPrint(file, template.name, "sheet");
       throw new Error("The printable file could not be opened for printing. Download it and print it from the file.");
     }
     // The sheet and the new tab only open straight after a tap. If the file loaded quickly enough the tap that asked
@@ -377,11 +379,13 @@ export function useTemplateInteractions(): TemplateInteractions {
     }
 
     const supabase = await loadSupabase();
-    const [likesResult, collectionsResult, kidsResult] = await Promise.all([
+    const [likesResult, collectionsResult, kidsResult, downloadsResult] = await Promise.all([
       supabase.from("template_likes").select("template_id").eq("user_id", nextUser.id),
       supabase.from("template_collections").select("id, name, template_collection_items(template_id)").eq("user_id", nextUser.id).order("created_at"),
       supabase.from("kids").select("collection_id, avatar").eq("user_id", nextUser.id),
+      supabase.from("template_downloads").select("template_id").eq("user_id", nextUser.id),
     ]);
+    if (!downloadsResult.error) setDownloaded((downloadsResult.data ?? []).map((item: { template_id: string }) => item.template_id));
     if (!likesResult.error) setLiked(new Set((likesResult.data ?? []).map((item: { template_id: string }) => item.template_id)));
     if (!collectionsResult.error) {
       const rows = (collectionsResult.data ?? []) as TemplateCollectionRow[];
@@ -1820,7 +1824,9 @@ export function TemplateCard({
   // Free accounts download only the crafts marked free, a few a day. Paid crafts, and free ones once the day's
   // are used, lead to the plans instead.
   const quota = useDownloadQuota(!subscribed);
-  const canDownload = subscribed || (template.isFree && quota?.left !== 0);
+  const alreadyDownloaded = useHasDownloaded(template.id);
+  // A free craft they already have can always be got again.
+  const canDownload = subscribed || (template.isFree && (quota?.left !== 0 || alreadyDownloaded));
 
   useEffect(() => () => {
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
@@ -2013,7 +2019,8 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
     const supabase = await loadSupabase();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}` },
+      // Google always shows its "Choose an account" page (see the login form).
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}`, queryParams: { prompt: "select_account" } },
     });
     if (oauthError) {
       setError("Google sign-in isn't available right now. Try email instead.");
@@ -2446,7 +2453,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // Free accounts download only the crafts marked free, a few a day. Paid crafts, and free ones once the day's
   // are used, lead to the plans instead.
   const quota = useDownloadQuota(!subscribed);
-  const canDownload = subscribed || (template.isFree && quota?.left !== 0);
+  const alreadyDownloaded = useHasDownloaded(template.id);
+  // A free craft they already have can always be got again.
+  const canDownload = subscribed || (template.isFree && (quota?.left !== 0 || alreadyDownloaded));
 
   const requestDownload = () => {
     if (!signedIn) {
@@ -2862,8 +2871,8 @@ export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Wh
     { tab: "search", label: "Search", icon: "search" },
     // The way to the plans, for everyone without one. Left out where the page does not know (so a subscriber is never asked).
     ...(subscribed === false ? [{ tab: "profile" as Tab, label: "Subscribe", icon: "subscribe" as NavIconName, href: "/subscription" }] : []),
-    // Subscribers have that place for what they kept: the page of their collections and liked crafts.
-    ...(subscribed ? [{ tab: "profile" as Tab, label: "Saved", icon: "saved" as NavIconName, href: "/saved" }] : []),
+    // Subscribers have that place for their library: the page of their collections, liked crafts and downloads.
+    ...(subscribed ? [{ tab: "profile" as Tab, label: "Library", icon: "saved" as NavIconName, href: "/saved" }] : []),
     // { tab: "products", label: "Products", icon: "products" },
     { tab: "profile", label: "Profile", icon: "profile" },
   ];
@@ -3259,6 +3268,15 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">Saved and liked</span>
           <span className="mt-1 block truncate text-xs text-black/55">{collectionCount} {collectionCount === 1 ? "collection" : "collections"} · {interactions.liked.size} liked</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+      </Link>
+
+      <Link prefetch={false} href="/saved?tab=downloads" onClick={() => startNavigationProgress("/saved?tab=downloads")} className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Download className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">Downloads</span>
+          <span className="mt-1 block truncate text-xs text-black/55">Crafts you downloaded, to get or print again</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
       </Link>

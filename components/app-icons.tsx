@@ -3,7 +3,7 @@
 
 import type React from "react";
 import {
-  Amphora, BookA, Bookmark, LayoutGrid, BookOpen, Box, Cake, Calculator, ClipboardList, Flame, FlaskConical, Flower, Flower2, Gift,
+  Amphora, BookA, LayoutGrid, BookOpen, Box, Cake, Calculator, ClipboardList, Flame, FlaskConical, Flower, Flower2, Gift,
   GraduationCap, Hammer, Hand, Mars, MessageCircle, MoonStar, Palette, PartyPopper, PawPrint, PenLine,
   Pencil, Plus, Puzzle, Recycle, Rocket, Scissors, Search, Shapes, Snowflake, Sofa,
   Sparkles, Sun, UserRound, Users, Venus, WandSparkles, type LucideIcon,
@@ -34,7 +34,19 @@ export const CategoriesIcon = outline(LayoutGrid, "h-5 w-5 shrink-0");
 export const SearchIcon = outline(Search, "h-5 w-5 shrink-0");
 export const ProfileIcon = outline(UserRound, "h-5 w-5 shrink-0");
 export const AddIcon = outline(Plus, "h-5 w-5 shrink-0");
-export const SavedIcon = outline(Bookmark, "h-5 w-5 shrink-0");
+/**
+ * The mark for a person's own library (saved, liked and downloaded crafts together), drawn for this site: a card with
+ * a heart on it and the edge of another card behind, in the same line weight as the other icons.
+ */
+export function SavedIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M7.25 3.75h9.5" />
+      <rect x="3.75" y="7.25" width="16.5" height="13.5" rx="3.25" />
+      <path d="M12 17.6c-2.450-1.500-3.900-2.800-3.900-4.450a2.050 2.050 0 0 1 3.900-.900 2.050 2.050 0 0 1 3.900.900c0 1.650-1.450 2.950-3.900 4.450Z" />
+    </svg>
+  );
+}
 /** The mark for new crafts, drawn for this site: one soft four-point star with a small twinkle beside it, in the same line weight as the other icons. */
 export function NewIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
   return (
