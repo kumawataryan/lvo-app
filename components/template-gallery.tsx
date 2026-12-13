@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 
 import type { Template } from "@/components/craft-app";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 
-export function TemplateGallery({ template, onClose }: { template: Template; onClose: () => void }) {
+/** `start`: the picture shown first. `plain`: the pictures are small already and are shown as they are. `footer`: sits under them. */
+export function TemplateGallery({ template, onClose, start = 0, plain = false, footer = null }: { footer?: ReactNode; template: Template; onClose: () => void; start?: number; plain?: boolean }) {
   const galleryImages = template.galleryImages;
-  const [activeImage, setActiveImage] = useState(0);
+  const [activeImage, setActiveImage] = useState(start);
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const multiple = galleryImages.length > 1;
 
@@ -56,12 +57,12 @@ export function TemplateGallery({ template, onClose }: { template: Template; onC
       </div>
 
       <div onClick={closeOnBackdrop} className="relative mx-auto flex min-h-0 w-full max-w-3xl flex-1 items-center px-3 py-2">
-        <Carousel opts={{ align: "start", loop: multiple }} setApi={setCarouselApi} className="w-full">
+        <Carousel opts={{ align: "start", loop: multiple, startIndex: start }} setApi={setCarouselApi} className="w-full">
           <CarouselContent>
             {galleryImages.map((imageSrc, index) => (
               <CarouselItem key={`${imageSrc}-${index}`}>
                 <div className="relative h-[58dvh] w-full sm:h-[68dvh]">
-                  <Image src={imageSrc} alt={template.galleryAltText[index] || `${template.name} image ${index + 1}`} fill sizes="(min-width: 640px) 768px, 100vw" className="object-contain" preload={index === 0} />
+                  <Image src={imageSrc} alt={template.galleryAltText[index] || `${template.name} image ${index + 1}`} fill sizes="(min-width: 640px) 768px, 100vw" unoptimized={plain} className="object-contain" preload={index === start} />
                 </div>
               </CarouselItem>
             ))}
@@ -86,11 +87,12 @@ export function TemplateGallery({ template, onClose }: { template: Template; onC
               onClick={() => carouselApi?.scrollTo(index)}
               className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl transition hover:opacity-100 ${index === activeImage ? "opacity-100 ring-2 ring-white ring-offset-2 ring-offset-black/40" : "opacity-60 active:opacity-90"}`}
             >
-              <Image src={imageSrc} alt="" fill sizes="64px" className="object-cover" />
+              <Image src={imageSrc} alt="" fill sizes="64px" unoptimized={plain} className="object-cover" />
             </button>
           ))}
         </div>
       ) : null}
+      {footer ? <div className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">{footer}</div> : null}
     </div>
   );
 }

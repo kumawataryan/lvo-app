@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { notePage } from "@/lib/go-back";
 import { getPendingNavigation, stopNavigationProgress, subscribeNavigationProgress } from "@/lib/navigation/progress";
 
 const SAFETY_TIMEOUT_MS = 15_000;
@@ -16,6 +17,8 @@ export function RouteProgress() {
   useEffect(() => {
     stopNavigationProgress();
   }, [pathname, searchParams]);
+
+  useEffect(() => { notePage(pathname); }, [pathname]);
 
   // Never leave the bar stuck if a navigation is cancelled or fails silently.
   useEffect(() => {

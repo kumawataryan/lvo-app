@@ -98,16 +98,24 @@ function printInFrame(file: File, name: string) {
  * everything else is hidden for the printer, and the page's own print is opened. Resolves once the print screen
  * has closed; false when the file could not be drawn.
  */
+// One file at a time: the pictures of the last one stay in the page for a moment after its print screen closes,
+// and a second file printed meanwhile would come out with the first one's pages in it.
+let pageFree: Promise<void> = Promise.resolve();
+
 async function printOnPage(file: File) {
+  const earlier = pageFree;
+  let free = () => {};
+  pageFree = new Promise<void>((resolve) => { free = resolve; });
+  await earlier;
   const root = document.createElement("div");
   root.id = "lovely-print";
   const style = document.createElement("style");
   style.textContent = "@media screen{#lovely-print{display:none}}@media print{@page{margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#lovely-print){display:none!important}#lovely-print{display:block}#lovely-print img{display:block;width:100%;height:100vh;object-fit:contain;break-after:page}}";
   const urls: string[] = [];
-  const cleanUp = () => { root.remove(); style.remove(); urls.forEach((url) => URL.revokeObjectURL(url)); };
+  const cleanUp = () => { root.remove(); style.remove(); urls.forEach((url) => URL.revokeObjectURL(url)); free(); };
   try {
     const pictures = file.type.startsWith("image/") ? [file] : await (await import("./pdf-pages")).pdfToPictures(file);
-    if (!pictures.length) return false;
+    if (!pictures.length) { cleanUp(); return false; }
     const images = pictures.map((picture) => {
       const image = document.createElement("img");
       image.alt = "";
@@ -166,16 +174,20 @@ export const CANNOT_PRINT_HERE = "This browser can’t print files. Download the
 
 export type PrintAsk = { file: File; name: string; way: PrintWay; done: (printed: boolean) => void };
 let ask: PrintAsk | null = null;
+let asked: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach((listener) => listener());
 
 /** Shows the prompt for a loaded file. Resolves true once it was printed, false when the prompt was closed. */
 export function askToPrint(file: File, name: string, way: PrintWay) {
-  ask?.done(false);
-  return new Promise<boolean>((resolve) => {
+  // One prompt at a time: a file that becomes ready while another is being asked about waits its turn, so
+  // neither is dropped. Every prompt is answered (printed, cancelled or closed), so the line always moves.
+  const answer = asked.then(() => new Promise<boolean>((resolve) => {
     ask = { file, name, way, done: resolve };
     changed();
-  });
+  }));
+  asked = answer;
+  return answer;
 }
 
 /** Ends the prompt with its answer. */

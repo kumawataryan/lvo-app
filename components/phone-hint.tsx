@@ -10,9 +10,14 @@ const PhoneHintContext = createContext(false);
 // shows the signed-in look of shared parts (the top bar leaves out the logo) without a flash.
 const SignedInHintContext = createContext(false);
 
-export function PhoneHintProvider({ phone, signedIn = false, children }: { phone: boolean; signedIn?: boolean; children: ReactNode }) {
-  return <PhoneHintContext.Provider value={phone}><SignedInHintContext.Provider value={signedIn}>{children}</SignedInHintContext.Provider></PhoneHintContext.Provider>;
+// The signed-in person's account id (null when signed out), so their avatar is in the first HTML too.
+const UserIdContext = createContext<string | null>(null);
+
+export function PhoneHintProvider({ phone, signedIn = false, userId = null, children }: { phone: boolean; signedIn?: boolean; userId?: string | null; children: ReactNode }) {
+  return <PhoneHintContext.Provider value={phone}><SignedInHintContext.Provider value={signedIn}><UserIdContext.Provider value={userId}>{children}</UserIdContext.Provider></SignedInHintContext.Provider></PhoneHintContext.Provider>;
 }
+
+export const useUserId = () => useContext(UserIdContext);
 
 export const useSignedInHint = () => useContext(SignedInHintContext);
 

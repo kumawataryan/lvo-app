@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
+import { getCollectionShare, publicCollectionName } from "@/lib/collections-sharing";
 import { getCardsByIds } from "@/lib/templates/cached";
 import { CollectionScreen } from "./collection-screen";
 import { hasActiveSubscription } from "@/lib/payments/repository";
@@ -26,11 +27,16 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
   ]);
 
   if (!collection) notFound();
-  const templates = await getCardsByIds((collection.template_collection_items ?? []).map((item: { template_id: string }) => item.template_id));
+  const [templates, share] = await Promise.all([
+    getCardsByIds((collection.template_collection_items ?? []).map((item: { template_id: string }) => item.template_id)),
+    getCollectionShare(collection, Boolean(kid)),
+  ]);
 
   return (
     <CollectionScreen
       collection={{ id: collection.id, name: collection.name, childAvatar: kid?.avatar ?? null }}
+      publicName={publicCollectionName(collection.name, Boolean(kid))}
+      share={share}
       templates={templates}
       subscribed={subscribed}
     />

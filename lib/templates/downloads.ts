@@ -1,15 +1,31 @@
 import "server-only";
 
+import type { PaperSize } from "@/lib/paper-size";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TOP_N = 10;
 
-// Counts one successful download: a timestamped event for rankings, plus the running total. Failures are logged, never thrown.
-export async function countTemplateDownload(templateId: string) {
+// Counts one successful download or print: a timestamped event for rankings, plus the running total of both. Failures are logged, never thrown.
+export async function countTemplateDownload(templateId: string, kind: "download" | "print" = "download", paperSize: PaperSize = "a4") {
   const supabase = createSupabaseServiceRoleClient();
+  const recordEvent = async () => {
+    // What is the default is left out, so a database without that column (migrations 202612130008 for prints,
+    // 202612130009 for paper sizes) still takes the row. Where it refuses, the event is counted without the detail.
+    const rows = [
+      { template_id: templateId, ...(kind === "print" ? { kind } : {}), ...(paperSize === "letter" ? { paper_size: paperSize } : {}) },
+      ...(kind === "print" && paperSize === "letter" ? [{ template_id: templateId, kind }] : []),
+      ...(kind === "print" || paperSize === "letter" ? [{ template_id: templateId }] : []),
+    ];
+    let result = await supabase.from("template_download_events").insert(rows[0]);
+    for (const row of rows.slice(1)) {
+      if (!result.error) break;
+      result = await supabase.from("template_download_events").insert(row);
+    }
+    return result;
+  };
   const [{ error: eventError }, { error: totalError }] = await Promise.all([
-    supabase.from("template_download_events").insert({ template_id: templateId }),
+    recordEvent(),
     supabase.rpc("increment_template_download", { p_template_id: templateId }),
   ]);
   if (eventError) console.error("Unable to record download event", eventError);

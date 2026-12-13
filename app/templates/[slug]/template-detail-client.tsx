@@ -3,11 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TemplateDetail, mapPublishedTemplate, useTemplateInteractions, type Template } from "@/components/craft-app";
+import { goBack } from "@/lib/go-back";
 import { fetchRelatedTemplates } from "@/lib/templates/client";
 import type { TemplateCategoryTrail } from "@/lib/templates/repository";
+import type { SheetPreviews } from "@/lib/templates/previews-shared";
 import type { PublishedTemplate } from "@/lib/templates/types";
 
-export function TemplateDetailClient({ subscribed, signedIn = false, canAddTemplates = false, initialTemplate, categoryTrail = null }: { subscribed: boolean; signedIn?: boolean; canAddTemplates?: boolean; initialTemplate: PublishedTemplate; categoryTrail?: TemplateCategoryTrail | null }) {
+const RELATED_RETRIES = 8;
+
+export function TemplateDetailClient({ subscribed, signedIn = false, canAddTemplates = false, initialTemplate, categoryTrail = null, previews = null }: { previews?: SheetPreviews | null; subscribed: boolean; signedIn?: boolean; canAddTemplates?: boolean; initialTemplate: PublishedTemplate; categoryTrail?: TemplateCategoryTrail | null }) {
   const router = useRouter();
   const interactions = useTemplateInteractions();
   const template = useMemo(() => mapPublishedTemplate(initialTemplate), [initialTemplate]);
@@ -15,11 +19,20 @@ export function TemplateDetailClient({ subscribed, signedIn = false, canAddTempl
   const [related, setRelated] = useState<{ slug: string; items: Template[] } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetchRelatedTemplates(template.slug, controller.signal)
-      .then((items) => setRelated({ slug: template.slug, items: items.map(mapPublishedTemplate) }))
-      .catch(() => { if (!controller.signal.aborted) setRelated({ slug: template.slug, items: [] }); });
-    return () => controller.abort();
+    let timer: number | undefined;
+    // A failed load is tried again (after 1, 2, 4… up to 30 seconds), with the placeholders showing meanwhile.
+    const load = (attempt: number) => {
+      fetchRelatedTemplates(template.slug, controller.signal)
+        .then((items) => setRelated({ slug: template.slug, items: items.map(mapPublishedTemplate) }))
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          if (attempt < RELATED_RETRIES) timer = window.setTimeout(() => load(attempt + 1), Math.min(1000 * 2 ** attempt, 30_000));
+          else setRelated({ slug: template.slug, items: [] });
+        });
+    };
+    load(0);
+    return () => { controller.abort(); window.clearTimeout(timer); };
   }, [template.slug]);
 
-  return <TemplateDetail template={template} related={related?.slug === template.slug ? related.items : null} onBack={() => router.back()} subscribed={subscribed} signedIn={signedIn} canAddTemplates={canAddTemplates} interactions={interactions} categoryTrail={categoryTrail} />;
+  return <TemplateDetail previews={previews} template={template} related={related?.slug === template.slug ? related.items : null} onBack={() => goBack(router)} subscribed={subscribed} signedIn={signedIn} canAddTemplates={canAddTemplates} interactions={interactions} categoryTrail={categoryTrail} />;
 }

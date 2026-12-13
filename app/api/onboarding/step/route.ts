@@ -1,4 +1,4 @@
-import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding/steps";
+import { ONBOARDING_STEPS, toUserRole, type OnboardingStep } from "@/lib/onboarding/steps";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
 /**
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as { step?: unknown; role?: unknown } | null;
   const step = ONBOARDING_STEPS.includes(body?.step as OnboardingStep) ? (body!.step as OnboardingStep) : null;
   if (!step) return Response.json({ error: "Invalid request." }, { status: 400 });
-  const role = body?.role === "parent" || body?.role === "teacher" ? body.role : null;
+  const role = toUserRole(body?.role);
 
   // The role is saved on its own first: it must not be lost if the step cannot be written.
   if (role) {

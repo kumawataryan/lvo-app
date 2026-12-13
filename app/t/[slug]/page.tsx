@@ -9,6 +9,7 @@ import { isOnboardingCompleted } from "@/lib/onboarding/server";
 import { hasActiveSubscription } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { getCachedTemplateContent, getCachedTemplateSlugById } from "@/lib/templates/cached";
+import { getSheetPreviews } from "@/lib/templates/previews";
 import { resolveSlugRedirect } from "@/lib/templates/repository";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +59,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
   }
   if (user && !onboardingCompleted) redirect("/onboarding");
   const { template, categoryTrail } = content;
+  const previews = await getSheetPreviews(template.id);
 
-  return <TemplateDetailClient subscribed={subscribed} signedIn={Boolean(user)} canAddTemplates={canUserAddTemplates(user)} initialTemplate={template} categoryTrail={categoryTrail} />;
+  return <TemplateDetailClient previews={previews} subscribed={subscribed} signedIn={Boolean(user)} canAddTemplates={canUserAddTemplates(user)} initialTemplate={template} categoryTrail={categoryTrail} />;
 }

@@ -3,6 +3,9 @@ import { after } from "next/server";
 import { canManageTemplate, canUserAddTemplates } from "@/lib/auth/permissions";
 import { deleteDropboxFile } from "@/lib/dropbox/server";
 import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { clearPreviews } from "@/lib/templates/previews";
+import { getLetterPath, saveLetterPath } from "@/lib/templates/letter-printable";
+import { savePagePicker } from "@/lib/templates/page-picker";
 import { VIDEO_LINK_ERROR, parseVideoEmbedUrl } from "@/lib/templates/video-embed";
 import { slugify } from "@/lib/templates/slug";
 import { resolveTemplateSlug } from "@/lib/templates/slug-server";
@@ -27,6 +30,8 @@ type UpdateTemplateBody = {
   thumbnailPath?: unknown;
   printablePath?: unknown;
   isFree?: unknown;
+  pagePicker?: unknown;
+  letterPath?: unknown;
   gender?: unknown;
   galleryPaths?: unknown;
   supplies?: unknown;
@@ -52,7 +57,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const { data: existing, error: existingError } = await supabase
     .from("templates")
-    .select("id, created_by, slug, status, published_at")
+    .select("id, created_by, slug, status, published_at, printable_path")
     .eq("id", templateId)
     .maybeSingle();
   if (existingError) return Response.json({ error: existingError.message }, { status: 500 });
@@ -85,7 +90,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const videoUrl = typeof body.videoUrl === "string" ? body.videoUrl.trim() : "";
   const thumbnailPath = typeof body.thumbnailPath === "string" ? body.thumbnailPath : "";
   const printablePath = typeof body.printablePath === "string" ? body.printablePath : "";
+  const letterPath = typeof body.letterPath === "string" ? body.letterPath : "";
   const isFree = body.isFree === true;
+  const pagePicker = body.pagePicker === true;
   const gender = body.gender === "boy" || body.gender === "girl" ? body.gender : null;
   const galleryPaths = Array.isArray(body.galleryPaths) ? body.galleryPaths.filter((path): path is string => typeof path === "string").slice(0, 30) : [];
   const supplies = Array.isArray(body.supplies)
@@ -114,6 +121,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (videoUrl && !parseVideoEmbedUrl(videoUrl)) return Response.json({ error: VIDEO_LINK_ERROR }, { status: 400 });
   if (thumbnailPath && !isOwnedMediaPath(thumbnailPath)) return Response.json({ error: "Upload a featured image." }, { status: 400 });
   if (!printablePath.startsWith(dropboxOwnedPrefix)) return Response.json({ error: "Upload a printable PDF." }, { status: 400 });
+  // The US Letter file is the one already saved, or one this person just uploaded.
+  const existingLetterPath = await getLetterPath(templateId);
+  if (letterPath && letterPath !== existingLetterPath && !letterPath.startsWith(dropboxOwnedPrefix)) return Response.json({ error: "Upload the US Letter file again." }, { status: 400 });
   if (galleryPaths.some((path) => !isOwnedMediaPath(path))) return Response.json({ error: "Invalid gallery file." }, { status: 400 });
 
   // Independent checks run together to keep saving fast.
@@ -155,6 +165,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     await Promise.all([
+      savePagePicker(templateId, pagePicker),
+      letterPath === (existingLetterPath ?? "") ? Promise.resolve() : saveLetterPath(templateId, letterPath || null),
       (async () => {
       const { error: deleteCategoriesError } = await supabase.from("template_category_assignments").delete().eq("template_id", templateId);
       if (deleteCategoriesError) throw deleteCategoriesError;
@@ -254,6 +266,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   revalidateTag("templates", { expire: 0 });
+  // Another file has other pages. The form then draws the new ones.
+  if (printablePath !== existing.printable_path) await clearPreviews(templateId);
   // Keep the stored printable named after the slug (also renames older "printable.pdf" files) after responding.
   after(() => renamePrintableToSlug(templateId, printablePath, nextSlug));
   return Response.json({ id: templateId, slug: nextSlug }, { status: 200 });
@@ -278,6 +292,8 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   if (existingError) return Response.json({ error: existingError.message }, { status: 500 });
   if (!existing || !canManageTemplate(user, existing.created_by)) return Response.json({ error: "Template not found." }, { status: 404 });
 
+  const letterPath = await getLetterPath(templateId);
+  await clearPreviews(templateId);
   const { error: deleteError } = await supabase.from("templates").delete().eq("id", templateId);
   if (deleteError) return Response.json({ error: deleteError.message }, { status: 400 });
 
@@ -289,6 +305,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     else supabasePaths.push(path);
   };
   trackPath(existing.printable_path);
+  trackPath(letterPath);
   trackPath(existing.thumbnail_path);
   for (const image of existing.gallery_images ?? []) trackPath(image.storage_path);
 

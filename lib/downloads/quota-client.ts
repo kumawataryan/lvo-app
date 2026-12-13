@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import type { DownloadQuota } from "@/lib/downloads/quota-shared";
+import type { DownloadQuota, PlanDay } from "@/lib/downloads/quota-shared";
+import { afterMaking } from "@/lib/making/store";
+import { bumpCountById } from "@/lib/templates/counts-client";
 
 /** One shared copy of today's quota, so every download button and the navbar agree. Undefined until loaded; null when there is no limit. */
 let quota: DownloadQuota | null | undefined;
@@ -23,6 +25,11 @@ export function setDownloadQuota(value: unknown) {
 /** Today's quota as last heard from the server, for code that runs outside a component (e.g. right after a download). */
 export const getDownloadQuota = () => quota;
 
+/** What someone with a plan has left today, as the last download answer said. Null for everyone else. */
+let planDay: PlanDay | null = null;
+export const getPlanDay = () => planDay;
+const isPlanDay = (value: unknown): value is PlanDay => Boolean(value) && typeof (value as PlanDay).premiumLeft === "number" && typeof (value as PlanDay).freeLeft === "number";
+
 /** Why the plan screen is showing: today's free downloads are used up ("limit"), the craft is a paid one ("paid"), or a whole set was asked for ("set"). Null while closed. */
 export type PaywallReason = "limit" | "paid" | "set";
 let limitOpen: PaywallReason | null = null;
@@ -36,17 +43,40 @@ let downloaded = new Set<string>();
 export function setDownloaded(ids: string[]) { downloaded = new Set(ids); listeners.forEach((listener) => listener()); }
 export function noteDownloaded(id: string) { if (downloaded.has(id)) return; downloaded = new Set(downloaded).add(id); listeners.forEach((listener) => listener()); }
 export function useHasDownloaded(id: string) { return useSyncExternalStore(subscribe, () => downloaded.has(id), () => false); }
+/** Every craft downloaded before, as far as it is known yet. */
+const NONE: ReadonlySet<string> = new Set();
+export function useDownloadedIds(): ReadonlySet<string> { return useSyncExternalStore(subscribe, () => downloaded, () => NONE); }
+/** Whether this craft was downloaded before, for code that runs outside a component. */
+export const hasDownloaded = (id: string) => downloaded.has(id);
+
+// While files are being got ready to print one after another (lib/print-drag/store.ts), the plan screen that
+// follows the last free download waits: it would otherwise open over the print that is still on its way.
+let limitPromptHeld = false;
+let limitPromptOwed = false;
+export function holdLimitPrompt(on: boolean) {
+  limitPromptHeld = on;
+  if (on || !limitPromptOwed) return;
+  limitPromptOwed = false;
+  window.setTimeout(() => afterMaking(() => openDownloadLimit("limit")), 600);
+}
 
 /**
  * Takes the answer of a download request. When it was refused for the day's limit the plan screen opens at once;
  * when it used the last free download, the plan screen follows a moment later, once the download has started.
  */
-export function noteDownloadAnswer(data: { quota?: unknown; limitReached?: unknown; templateId?: unknown }) {
-  if (typeof data.templateId === "string") noteDownloaded(data.templateId);
+export function noteDownloadAnswer(data: { quota?: unknown; limitReached?: unknown; planDay?: unknown; templateId?: unknown }, what: "downloads" | "prints" = "downloads") {
+  if (typeof data.templateId === "string") {
+    noteDownloaded(data.templateId);
+    bumpCountById(data.templateId, what, 1);
+  }
   const before = quota;
+  planDay = isPlanDay(data.planDay) ? data.planDay : null;
   setDownloadQuota(data.quota);
   if (data.limitReached) openDownloadLimit();
-  else if (quota && quota.left === 0 && (!before || before.left > 0)) window.setTimeout(() => openDownloadLimit("limit"), 1600);
+  else if (quota && quota.left === 0 && (!before || before.left > 0)) {
+    if (limitPromptHeld) limitPromptOwed = true;
+    else window.setTimeout(() => afterMaking(() => openDownloadLimit("limit")), 1600);
+  }
 }
 
 export function refreshDownloadQuota() {

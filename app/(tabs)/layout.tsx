@@ -8,9 +8,11 @@ import { canUserAddTemplates, isTemplateAdmin } from "@/lib/auth/permissions";
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { getAccess } from "@/lib/payments/repository";
 import { isTrialOfferEligible } from "@/lib/trials/server";
+import { nextHoliday } from "@/lib/holidays";
 import { getCachedSets } from "@/lib/sets/server";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getCachedCategories, getFirstPage } from "@/lib/templates/cached";
+import { getCraftMonth, getHomeHighlights, getRecentDownloads, getSavedNotPrinted } from "@/lib/templates/highlights";
 import { DEFAULT_TEMPLATE_CATEGORIES } from "@/lib/templates/types";
 
 export default async function TabsLayout({ children }: { children: ReactNode }) {
@@ -25,8 +27,11 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
   const accessPromise = userPromise.then((user) => (user ? getAccess(supabase, user.id).catch(() => null) : null));
   const onboardingPromise = userPromise.then((user) => (user ? getFamilyOnboarding(supabase, user.id).catch(() => null) : undefined));
   const trialPromise = userPromise.then((user) => (user ? isTrialOfferEligible(user.id).catch(() => false) : false));
+  const recentDownloadsPromise = userPromise.then((user) => (user ? getRecentDownloads(supabase, user.id).catch(() => []) : []));
+  const savedNotPrintedPromise = userPromise.then((user) => (user ? getSavedNotPrinted(supabase, user.id).catch(() => []) : []));
+  const craftMonthPromise = userPromise.then((user) => (user ? getCraftMonth(supabase, user.id).catch(() => null) : null));
   const headersPromise = headers();
-  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore] = await Promise.all([
+  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, recentDownloads, savedNotPrinted, craftMonth] = await Promise.all([
     getFirstPage().catch(() => null),
     getCachedCategories(),
     // The home feed shows a few sets between the crafts. Sent with the page, so they don't pop in afterwards and push the cards down.
@@ -36,12 +41,20 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
     onboardingPromise,
     trialPromise,
     headersPromise,
+    getHomeHighlights().catch(() => null),
+    recentDownloadsPromise,
+    savedNotPrintedPromise,
+    craftMonthPromise,
   ]);
   const purchase = access?.purchase ?? null;
   const subscribed = access?.subscribed ?? false;
   // Rupees for India (and when the country is unknown); dollars elsewhere. Vercel sets this header on each request.
   const country = headerStore.get("x-vercel-ip-country");
   const currency: "INR" | "USD" = country && country !== "IN" ? "USD" : "INR";
+
+  // Today in India, where most visitors are. The countdown corrects itself to the visitor's own day in the browser.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  const holiday = nextHoliday(sets, today, currency === "INR");
 
   let parentName = "";
   let profileKids: Array<{ id: string; name: string; birthYear: number; avatar: string; gender: string | null }> = [];
@@ -55,7 +68,13 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
     <AppShell
       initialPage={initialPage}
       initialCategories={initialCategories}
-      initialSets={sets.slice(0, 3)}
+      // The holiday's set has a tile of its own.
+      initialSets={sets.filter((set) => set.id !== holiday?.set.id).slice(0, 3)}
+      holiday={holiday}
+      highlights={highlights}
+      recentDownloads={recentDownloads}
+      savedNotPrinted={savedNotPrinted}
+      craftMonth={craftMonth}
       canAddTemplates={canUserAddTemplates(user)}
       isAdmin={isTemplateAdmin(user)}
       trialOffer={trialOffer}

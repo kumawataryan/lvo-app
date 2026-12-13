@@ -1,14 +1,21 @@
+import { cookies } from "next/headers";
+
+import { acceptInvite } from "@/lib/invites/server";
+import { INVITE_BONUS, INVITE_COOKIE, inviteDestination, readInviteVisit } from "@/lib/invites/shared";
+import { isOnboardingCompleted } from "@/lib/onboarding/server";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
 /**
  * Marks setup as finished. Called when the person leaves the last onboarding screen (or leaves the flow to pay),
  * not when their details are saved, so a reload or the back button part-way through keeps them in onboarding.
+ * Someone who came from a friend's link gets their extra downloads here, and `next` leads back to what was shared.
  */
 export async function POST() {
   const supabase = await createSupabaseAuthServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return Response.json({ error: "Please sign in again." }, { status: 401 });
 
+  const already = await isOnboardingCompleted(supabase, user.id).catch(() => true);
   const { error } = await supabase
     .from("user_profiles")
     .upsert({ user_id: user.id, onboarding_completed_at: new Date().toISOString() }, { onConflict: "user_id" });
@@ -16,5 +23,12 @@ export async function POST() {
     console.error("Unable to finish onboarding", error);
     return Response.json({ error: "We couldn’t finish setting up. Please try again." }, { status: 500 });
   }
-  return Response.json({ ok: true });
+
+  const cookieStore = await cookies();
+  const visit = readInviteVisit(cookieStore.get(INVITE_COOKIE)?.value);
+  if (!visit) return Response.json({ ok: true });
+  // A problem with the invite never keeps anyone from finishing.
+  const accepted = already ? false : await acceptInvite(user.id, visit).catch(() => false);
+  cookieStore.delete(INVITE_COOKIE);
+  return Response.json({ ok: true, next: inviteDestination(visit), bonus: accepted ? INVITE_BONUS : 0 });
 }

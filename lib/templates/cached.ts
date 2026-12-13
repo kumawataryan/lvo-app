@@ -27,7 +27,6 @@ const getCategoryRows = cache(() => loadCategoryRows());
 // As entries, because a Map doesn't survive the cache.
 const loadBadges = unstable_cache(async () => [...(await getTemplateBadgeMap())], ["badges-v1"], ranked);
 const getBadges = cache(async () => new Map(await loadBadges().catch(() => [])));
-
 const withBadges = (templates: PublishedTemplate[], badges: Map<string, string>) => templates.map((template) => ({ ...template, badge: badges.get(template.id) ?? null }));
 
 /** A category's own id plus its visible subcategories. Null when there is no such category. */
@@ -146,7 +145,7 @@ export const getCachedTemplateContent = cache(async (slug: string) => {
 
 const RELATED_LIMIT = 24;
 
-/** Author-picked similar templates first (in their order), then the closest matches from the same category. */
+/** Author-picked similar templates first (in their order), then the closest matches from the same category, then from the whole site. */
 export async function listRelatedTemplates(slug: string): Promise<PublishedTemplate[] | null> {
   const content = await getCachedTemplateContent(slug);
   if (!content) return null;
@@ -154,9 +153,16 @@ export async function listRelatedTemplates(slug: string): Promise<PublishedTempl
   const pickedIds = template.similarTemplateIds.filter((id) => id !== template.id);
   const [picked, candidates, badges] = await Promise.all([pickedIds.length ? listCardsByIds(pickedIds) : [], listRelatedCandidates(template.category.id), getBadges()]);
   const pickedById = new Map(picked.map((item) => [item.id, item]));
-  const rest = rankSimilarTemplates(template, candidates.filter((item) => item.id !== template.id && !pickedById.has(item.id)));
+  const chosen = pickedIds.flatMap((id) => pickedById.get(id) ?? []);
+  const addClosest = (items: PublishedTemplate[]) => {
+    const taken = new Set([template.id, ...chosen.map((item) => item.id)]);
+    chosen.push(...rankSimilarTemplates(template, items.filter((item) => !taken.has(item.id))));
+  };
+  addClosest(candidates);
+  // A small category can hold only this craft, which left the grid empty.
+  if (chosen.length < RELATED_LIMIT) addClosest(await listRelatedCandidates(null));
   // Tags and supplies were only needed for ranking.
-  const cards = [...pickedIds.flatMap((id) => pickedById.get(id) ?? []), ...rest].slice(0, RELATED_LIMIT).map((item) => ({ ...item, tags: [], supplies: [] }));
+  const cards = chosen.slice(0, RELATED_LIMIT).map((item) => ({ ...item, tags: [], supplies: [] }));
   return withBadges(cards, badges);
 }
 

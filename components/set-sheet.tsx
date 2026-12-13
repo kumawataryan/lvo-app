@@ -3,11 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Download, LoaderCircle, Lock, Printer, X } from "lucide-react";
+import { Check, Download, LoaderCircle, Lock, Printer, Share2, X } from "lucide-react";
 
 import { downloadTemplate, loadPrintableFile, mapPublishedTemplate, type Template } from "@/components/craft-app";
+import { ShareLinkGrid } from "@/components/share-options";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import { fetchInvite } from "@/lib/invites/client";
+import { hasSession } from "@/lib/supabase/lazy";
 import { closeDownloadLimit, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
 import { printFile, printNeedsTap, printWay, type PrintWay } from "@/lib/printing/client";
 import { fetchSet } from "@/lib/sets/client";
@@ -30,13 +33,34 @@ export function SetSheet({ slug, name, count, subscribed, onClose }: { slug: str
     fetchSet(slug, controller.signal).then(setSet).catch((error: unknown) => { if ((error as { name?: string }).name !== "AbortError") setSet(null); });
     return () => controller.abort();
   }, [slug]);
+  // The link to send, once Share was tapped. The sheet keeps its crafts underneath, so a running download goes on.
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const share = async () => {
+    if (preparing) return;
+    setPreparing(true);
+    // A signed-in person's link carries their invite code, so friends who join from it count. It works without one too.
+    const code = hasSession() ? await fetchInvite().then((invite) => invite.code).catch(() => null) : null;
+    setPreparing(false);
+    setShareUrl(`${window.location.origin}/sets/${slug}${code ? `?ref=${code}` : ""}`);
+  };
 
   return (
     <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DrawerContent widthClassName="max-w-[520px]">
-        <DrawerTitle className="text-xl font-semibold tracking-tight">{name}</DrawerTitle>
-        <DrawerDescription className="mt-1 text-sm text-black/60">Tick the crafts you want. They are downloaded or printed one by one.</DrawerDescription>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <DrawerTitle className="text-xl font-semibold tracking-tight">{name}</DrawerTitle>
+            <DrawerDescription className="mt-1 text-sm text-black/60">{shareUrl ? "Share this set" : "Tick the crafts you want. They are downloaded or printed one by one."}</DrawerDescription>
+          </div>
+          {shareUrl
+            ? <button type="button" onClick={() => setShareUrl(null)} className="h-11 shrink-0 rounded-xl bg-[#f2f2f2] px-4 text-sm font-semibold transition active:scale-95">Back</button>
+            : <button type="button" aria-label={`Share ${name}`} title="Share" disabled={preparing} onClick={() => void share()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-95">{preparing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}</button>}
+        </div>
+        {shareUrl ? <div className="mt-5"><ShareLinkGrid variant="sheet" onClose={() => setShareUrl(null)} link={{ url: shareUrl, name, title: `${name}: a set of ${count} printable crafts, on Lovely.`, image: set?.covers[0] }} /></div> : null}
+        <div className={shareUrl ? "hidden" : undefined}>
         {set === undefined ? <SheetSkeleton count={count} /> : set ? <SheetBody set={set} subscribed={subscribed} onClose={onClose} /> : <p className="py-10 text-center text-sm text-black/60">This set could not be opened. Please try again.</p>}
+        </div>
       </DrawerContent>
     </Drawer>
   );
@@ -190,7 +214,7 @@ function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subsc
       {!subscribed && quota ? (
         <p className="mt-3 text-xs text-black/60">
           {quota.left > 0 ? `${quota.left} free download${quota.left === 1 ? "" : "s"} left today. ` : "No free downloads left today. "}
-          <Link prefetch={false} href="/subscription" onClick={onClose} className="font-semibold text-brand underline-offset-2 hover:underline">Go unlimited</Link>
+          <Link prefetch={false} href="/subscription" onClick={onClose} className="font-semibold text-brand underline-offset-2 hover:underline">Get more with a plan</Link>
         </p>
       ) : null}
 

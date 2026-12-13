@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock3, Lock, X } from "lucide-react";
+import { Clock3, Gift, Lock, X } from "lucide-react";
 
+import { InvitePanel } from "@/components/invite-friend";
+import { useSignedInHint } from "@/components/phone-hint";
+import { PlanLimitSheet } from "@/components/plan-limit-sheet";
 import { PlanOffer } from "@/components/plan-offer";
-import { closeDownloadLimit, setDownloadQuota, useDownloadLimitOpen, useDownloadQuota, type PaywallReason } from "@/lib/downloads/quota-client";
+import { closeDownloadLimit, getPlanDay, setDownloadQuota, useDownloadLimitOpen, useDownloadQuota, type PaywallReason } from "@/lib/downloads/quota-client";
+import { INVITE_BONUS } from "@/lib/invites/shared";
 import { FREE_DAILY_DOWNLOADS } from "@/lib/downloads/quota-shared";
 
 type Offer = { inIndia: boolean; kids: Array<{ id: string; name: string; avatar: string }> };
@@ -26,6 +30,9 @@ function waitText(iso: string | undefined) {
  */
 export function DownloadLimitPaywall() {
   const reason = useDownloadLimitOpen();
+  // Someone who already has a plan is told when more arrive, not offered one.
+  const day = getPlanDay();
+  if (reason === "limit" && day) return <PlanLimitSheet day={day} onClose={closeDownloadLimit} />;
   return reason ? <LimitSheet reason={reason} /> : null;
 }
 
@@ -35,6 +42,10 @@ function LimitSheet({ reason }: { reason: PaywallReason }) {
   const [offer, setOffer] = useState<Offer | null>(null);
   const limit = quota?.limit ?? FREE_DAILY_DOWNLOADS;
   const paid = reason !== "limit";
+  // Extra downloads work on free crafts only, so inviting is offered when the limit is the problem, not on paid crafts.
+  const signedIn = useSignedInHint();
+  const canInvite = signedIn && !paid;
+  const [inviting, setInviting] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,11 +68,23 @@ function LimitSheet({ reason }: { reason: PaywallReason }) {
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#b45309] text-white">{paid ? <Lock className="h-4 w-4" strokeWidth={2.4} /> : <Clock3 className="h-4.5 w-4.5" strokeWidth={2.2} />}</span>
           <p className="min-w-0 flex-1 text-[13px] leading-5">
             <span id="download-limit-title" className="block text-sm font-semibold text-[#5c2d04]">{reason === "set" ? "Full sets are for subscribers" : paid ? "This craft is for subscribers" : `You’ve used today’s ${limit} free downloads`}</span>
-            {reason === "set" ? "Subscribe to download or print a whole set in one go, and every craft without a limit." : paid ? `Subscribe to download it, and every other craft, without a limit. Free crafts stay free, ${limit} a day.` : `Your next ${limit} arrive ${waitText(quota?.resetsAt)}. Subscribe to download every craft now, without a limit.`}
+            {reason === "set" ? "Subscribe to download or print a whole set in one go, and unlock every craft." : paid ? `Subscribe to unlock every craft. Free crafts stay free, ${limit} a day.` : `Your next ${limit} arrive ${waitText(quota?.resetsAt)}. Subscribe to unlock every craft now.`}
           </p>
           <button type="button" aria-label="Close" onClick={closeDownloadLimit} className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#7c3d06] transition hover:bg-black/5 active:scale-90"><X className="h-4.5 w-4.5" /></button>
         </div>
-        {offer ? (
+        {paid && !signedIn ? (
+          <p className="mt-3 shrink-0 text-center text-[13px] text-black/65">
+            Already have a plan?{" "}
+            <button type="button" onClick={() => { const here = `${window.location.pathname}${window.location.search}`; closeDownloadLimit(); router.push(`/login?next=${encodeURIComponent(here)}`); }} className="-my-3 inline-flex h-11 items-center px-1 font-semibold text-brand">Sign in</button>
+          </p>
+        ) : null}
+        {canInvite ? (
+          <button type="button" onClick={() => setInviting((value) => !value)} className="mt-2 flex min-h-12 shrink-0 items-center gap-3 rounded-2xl bg-[#f2f2f2] px-3.5 py-3 text-left text-sm font-semibold transition active:scale-[0.98]">
+            <Gift className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1">{inviting ? "Back to plans" : `Or invite a friend: you both get ${INVITE_BONUS} extra downloads`}</span>
+          </button>
+        ) : null}
+        {inviting ? <div className="shrink-0 pb-6 pt-5"><InvitePanel onClose={closeDownloadLimit} /></div> : offer ? (
           <PlanOffer
             kids={offer.kids}
             inIndia={offer.inIndia}

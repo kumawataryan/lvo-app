@@ -11,6 +11,11 @@ import { RouteProgress } from "@/components/route-progress";
 import { Suspense } from "react";
 import { DownloadLimitPaywall } from "@/components/download-limit-paywall";
 import { PrintPrompt } from "@/components/print-prompt";
+import { PrintDragLayer } from "@/components/print-drag-layer";
+import { MakingLayer } from "@/components/making-layer";
+import { TipsButton } from "@/components/tips-button";
+import { getSessionUser } from "@/lib/auth/session";
+import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -35,11 +40,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const phone = /Mobi/i.test(requestHeaders.get("user-agent") ?? "");
   // A sign-in cookie on the request: signed-in visitors get the top bar without the logo.
   const signedIn = /(?:^|;\s*)sb-[^=]*-auth-token/.test(requestHeaders.get("cookie") ?? "");
+  // Whose avatar to show. Signed-out visitors have nothing to look up.
+  const user = signedIn && isSupabaseConfigured() ? await getSessionUser(await createSupabaseAuthServerClient()) : null;
   return (
     <html lang="en" suppressHydrationWarning className={cn("h-full antialiased", "font-sans", geist.variable)}>
       <body suppressHydrationWarning className="h-full overflow-hidden">
         <Suspense fallback={null}><RouteProgress /></Suspense>
-        <PhoneHintProvider phone={phone} signedIn={signedIn}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /></Toaster></PhoneHintProvider>
+        <PhoneHintProvider phone={phone} signedIn={signedIn} userId={user?.id ?? null}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /><PrintDragLayer /><MakingLayer /><TipsButton /></Toaster></PhoneHintProvider>
       </body>
     </html>
   );

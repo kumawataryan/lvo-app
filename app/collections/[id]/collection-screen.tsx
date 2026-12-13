@@ -1,12 +1,13 @@
 "use client";
 
-import { Bookmark, Folder, LoaderCircle, Pencil, Trash2 } from "lucide-react";
+import { Bookmark, Folder, LoaderCircle, Pencil, Share2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { KidAvatar } from "@/components/kid-avatar";
 import { BottomNav, MasonryColumns, withPlanTile, TemplateTopBar, TemplateCard, mapPublishedTemplate, tabRoute, useTemplateInteractions } from "@/components/craft-app";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { ShareCollectionSheet, type CollectionLink } from "@/components/share-collection-sheet";
 import { loadSupabase } from "@/lib/supabase/lazy";
 import type { PublishedTemplate } from "@/lib/templates/types";
 import { BackButton } from "@/components/back-button";
@@ -15,11 +16,13 @@ type CollectionInfo = { id: string; name: string; childAvatar: string | null };
 
 const actionButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95 min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-2xl";
 
-export function CollectionScreen({ collection, templates: publishedTemplates, subscribed }: { collection: CollectionInfo; templates: PublishedTemplate[]; subscribed: boolean }) {
+export function CollectionScreen({ collection, publicName, share, templates: publishedTemplates, subscribed }: { collection: CollectionInfo; /** The name friends see: a child's collection never shows the child's name. */ publicName: string; share: CollectionLink | null; templates: PublishedTemplate[]; subscribed: boolean }) {
   const router = useRouter();
   const templates = publishedTemplates.map(mapPublishedTemplate);
   const interactions = useTemplateInteractions();
   const [collectionName, setCollectionName] = useState(collection.name);
+  const [link, setLink] = useState(share);
+  const [shareOpen, setShareOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState(collection.name);
   const [renaming, setRenaming] = useState(false);
@@ -48,6 +51,7 @@ export function CollectionScreen({ collection, templates: publishedTemplates, su
       return;
     }
     setCollectionName(result.collection.name);
+    setLink((current) => (current ? { ...current, name: result.collection.name } : null));
     setRenameOpen(false);
     router.refresh();
   };
@@ -84,13 +88,14 @@ export function CollectionScreen({ collection, templates: publishedTemplates, su
             <p className="mt-0.5 text-xs text-black/55 min-[1033px]:text-sm">{templates.length ? `${templates.length} saved ${templates.length === 1 ? "craft" : "crafts"}` : "Nothing saved yet"}</p>
           </div>
           <div className="flex shrink-0 gap-2">
+            {templates.length || link ? <button type="button" aria-haspopup="dialog" aria-label={`Share ${collectionName}`} title={link ? "Shared by link" : "Share"} onClick={() => setShareOpen(true)} className={`${actionButton} ${link ? "!bg-brand !text-white" : ""}`}><Share2 className="h-4 w-4" /></button> : null}
             {!collection.childAvatar ? <button type="button" aria-label={`Rename ${collectionName}`} title="Rename" onClick={() => { setRenameValue(collectionName); setRenameError(null); setRenameOpen(true); }} className={actionButton}><Pencil className="h-4 w-4" /></button> : null}
             {/* A child's collection can only be emptied, so with nothing in it there is nothing to do. */}
             {!collection.childAvatar || templates.length ? <button type="button" aria-label={collection.childAvatar ? `Remove all saved crafts from ${collectionName}` : `Delete ${collectionName}`} title={collection.childAvatar ? "Remove all" : "Delete"} onClick={() => { setDeleteError(null); setDeleteOpen(true); }} className={`${actionButton} hover:bg-red-50 hover:text-red-600`}><Trash2 className="h-4 w-4" /></button> : null}
           </div>
         </header>
 
-        {templates.length ? <MasonryColumns className="mt-5" items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="save" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed)} /> : (
+        {templates.length ? <MasonryColumns className="mt-5" items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="save" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed, templates)} /> : (
           <div className="mx-auto flex min-h-[50dvh] max-w-xs flex-col items-center justify-center text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#f2f2f2]"><Bookmark className="h-6 w-6 text-black/55" /></span>
             <h2 className="mt-5 text-lg font-semibold">Save crafts here</h2>
@@ -101,6 +106,8 @@ export function CollectionScreen({ collection, templates: publishedTemplates, su
       </div>
 
       <BottomNav subscribed={subscribed} active="profile" onChange={(tab) => router.push(tabRoute(tab))} />
+
+      {shareOpen ? <ShareCollectionSheet collectionId={collection.id} publicName={collection.childAvatar ? publicName : collectionName} link={link} onLinkChange={setLink} onClose={() => setShareOpen(false)} /> : null}
 
       {renameOpen ? <Drawer open onOpenChange={(open) => { if (!open && !renaming) setRenameOpen(false); }}>
         <DrawerContent>

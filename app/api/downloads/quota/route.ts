@@ -3,7 +3,7 @@ import { freshQuota, getDownloadQuota } from "@/lib/downloads/quota";
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
-// How many free downloads the visitor has left today. Subscribers have no limit: `quota` is null for them.
+// How many free downloads the visitor has left today. Subscribers have their own limits, checked at each download: `quota` is null for them.
 // With `?offer=1` it also carries what the plan screen needs: the visitor's region and their children.
 export async function GET(request: Request) {
   const supabase = await createSupabaseAuthServerClient();

@@ -1,3 +1,4 @@
+import { toUserRole } from "@/lib/onboarding/steps";
 import { isValidAvatar } from "@/lib/avatars/config";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
   }
 
   const parentName = typeof body.parentName === "string" ? body.parentName.trim() : "";
-  const role = body.role === "parent" || body.role === "teacher" ? body.role : null;
+  const role = toUserRole(body.role);
   const rawKids = Array.isArray(body.kids) ? (body.kids as KidInput[]) : [];
   if (parentName.length > 60 || rawKids.length > 5) return Response.json({ error: "Please check your details." }, { status: 400 });
 

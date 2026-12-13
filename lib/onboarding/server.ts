@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding/steps";
+import { ONBOARDING_STEPS, toUserRole, type OnboardingStep, type UserRole } from "@/lib/onboarding/steps";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -13,7 +13,7 @@ export type FamilyKid = {
   sortOrder: number;
 };
 
-export type UserRole = "parent" | "teacher";
+export type { UserRole };
 
 export type FamilyOnboarding = {
   parentName: string;
@@ -33,7 +33,7 @@ export async function getFamilyOnboarding(supabase: SupabaseClient, userId: stri
 
   return {
     parentName: profileResult.data?.parent_name ?? "",
-    role: profileResult.data?.role === "parent" || profileResult.data?.role === "teacher" ? profileResult.data.role : null,
+    role: toUserRole(profileResult.data?.role),
     completed: Boolean(profileResult.data?.onboarding_completed_at),
     kids: (kidsResult.data ?? []).map((kid) => ({
       id: kid.id,

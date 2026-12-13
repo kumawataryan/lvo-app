@@ -2,6 +2,8 @@ import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { canUserAddTemplates } from "@/lib/auth/permissions";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
+import { saveLetterPath } from "@/lib/templates/letter-printable";
+import { savePagePicker } from "@/lib/templates/page-picker";
 import { VIDEO_LINK_ERROR, parseVideoEmbedUrl } from "@/lib/templates/video-embed";
 import { slugify } from "@/lib/templates/slug";
 import { resolveTemplateSlug } from "@/lib/templates/slug-server";
@@ -30,6 +32,8 @@ type CreateTemplateBody = {
   thumbnailPath?: unknown;
   printablePath?: unknown;
   isFree?: unknown;
+  pagePicker?: unknown;
+  letterPath?: unknown;
   gender?: unknown;
   galleryPaths?: unknown;
   supplies?: unknown;
@@ -72,7 +76,9 @@ export async function POST(request: Request) {
   const videoUrl = typeof body.videoUrl === "string" ? body.videoUrl.trim() : "";
   const thumbnailPath = typeof body.thumbnailPath === "string" ? body.thumbnailPath : "";
   const printablePath = typeof body.printablePath === "string" ? body.printablePath : "";
+  const letterPath = typeof body.letterPath === "string" ? body.letterPath : "";
   const isFree = body.isFree === true;
+  const pagePicker = body.pagePicker === true;
   const gender = body.gender === "boy" || body.gender === "girl" ? body.gender : null;
   const status = body.status === "draft" ? "draft" : "published";
   const galleryPaths = Array.isArray(body.galleryPaths) ? body.galleryPaths.filter((path): path is string => typeof path === "string").slice(0, 30) : [];
@@ -105,6 +111,7 @@ export async function POST(request: Request) {
   if (videoUrl && !parseVideoEmbedUrl(videoUrl)) return Response.json({ error: VIDEO_LINK_ERROR }, { status: 400 });
   if (thumbnailPath && !thumbnailPath.startsWith(mediaOwnedPrefix)) return Response.json({ error: "Upload a featured image." }, { status: 400 });
   if (!printablePath.startsWith(dropboxOwnedPrefix)) return Response.json({ error: "Upload a printable PDF." }, { status: 400 });
+  if (letterPath && !letterPath.startsWith(dropboxOwnedPrefix)) return Response.json({ error: "Upload the US Letter file again." }, { status: 400 });
   if (galleryPaths.some((path) => !path.startsWith(mediaOwnedPrefix))) return Response.json({ error: "Invalid gallery file." }, { status: 400 });
 
   const templateId = typeof body.id === "string" && UUID_PATTERN.test(body.id) ? body.id.toLowerCase() : crypto.randomUUID();
@@ -182,6 +189,9 @@ export async function POST(request: Request) {
 
   try {
     await Promise.all([
+      savePagePicker(templateId, pagePicker),
+      // A craft without the file needs nothing saved.
+      letterPath ? saveLetterPath(templateId, letterPath) : Promise.resolve(),
       (async () => {
       const { error: categoryLinksError } = await supabase.from("template_category_assignments").insert(
         categoryIds.map((categoryId, index) => ({

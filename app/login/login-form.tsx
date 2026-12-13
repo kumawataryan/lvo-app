@@ -54,13 +54,13 @@ function friendlyError(message: string, mode: LoginMode) {
   return message;
 }
 
-export function LoginForm({ notice = null }: { /** Shown above the form when the page opens, e.g. why they were signed out. */ notice?: string | null }) {
+export function LoginForm({ notice = null, startWithSignUp = false }: { /** People invited by a friend have no account yet. */ startWithSignUp?: boolean; /** Shown above the form when the page opens, e.g. why they were signed out. */ notice?: string | null }) {
   const router = useRouter();
   const lastMethod = useSyncExternalStore(subscribeLastMethod, readLastMethod, () => null);
   // Everyone starts on the choice of Google or email; the email form opens only when they pick it.
   const [withEmail, setEmailStep] = useState(false);
   const [email, setEmail] = useState("");
-  const [mode, setMode] = useState<LoginMode>("signin");
+  const [mode, setMode] = useState<LoginMode>(startWithSignUp ? "signup" : "signin");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);

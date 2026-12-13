@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Download, LoaderCircle, Printer } from "lucide-react";
+import { Download, Printer } from "lucide-react";
+
+import { DownloadingIcon, PrintingIcon } from "@/components/making-icons";
 import { useRouter } from "next/navigation";
 
 import { BottomNav, CollectionsGrid, announceDownload, downloadTemplate, filterChipClass, printTemplate, type Template, MasonryColumns, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, withPlanTile } from "@/components/craft-app";
@@ -51,10 +53,10 @@ function DownloadedRow({ template, downloadedAt, subscribed }: { template: Templ
         </div>
         <div className="mt-2 flex gap-2">
           <button type="button" disabled={Boolean(busy)} aria-busy={busy === "download"} onClick={() => void run("download")} className={`${button} bg-black text-white`}>
-            {busy === "download" ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}Download
+            {busy === "download" ? <DownloadingIcon className="h-4 w-4" /> : <Download className="h-4 w-4" aria-hidden="true" />}Download
           </button>
           <button type="button" disabled={Boolean(busy)} aria-busy={busy === "print"} onClick={() => void run("print")} className={`${button} bg-white text-black`}>
-            {busy === "print" ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Printer className="h-4 w-4" aria-hidden="true" />}Print
+            {busy === "print" ? <PrintingIcon className="h-4 w-4" /> : <Printer className="h-4 w-4" aria-hidden="true" />}Print
           </button>
         </div>
       </div>
@@ -110,7 +112,7 @@ export function SavedScreen({ liked: publishedLiked, downloads, subscribed, init
               <p className="mt-1 text-xs text-black/55">Every craft you download is kept here, to get or print again.</p>
             </div>
           )) : likedCrafts.length ? (
-            <MasonryColumns items={withPlanTile(likedCrafts.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="like" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed)} />
+            <MasonryColumns items={withPlanTile(likedCrafts.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="like" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed, likedCrafts)} />
           ) : (
             <div className="flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center">
               <p className="text-sm font-medium text-black/60">No liked crafts yet</p>

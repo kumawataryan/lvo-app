@@ -304,17 +304,17 @@ export async function listCardsByIds(ids: string[]): Promise<PublishedTemplate[]
   return results.flat().sort((a, b) => a.sortOrder - b.sortOrder || b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id));
 }
 
-/** The newest templates in a category with what ranking needs. Capped, so it costs the same at any size. */
-export async function listRelatedCandidates(categoryId: string): Promise<PublishedTemplate[]> {
-  const { data, error } = await createSupabaseServerClient()
+/** The first templates of a category (or of the whole site) with what ranking needs. Capped, so it costs the same at any size. */
+export async function listRelatedCandidates(categoryId: string | null): Promise<PublishedTemplate[]> {
+  const query = createSupabaseServerClient()
     .from("templates")
-    .select(`${cardSelection}${categoryFilterJoin}, template_supplies(quantity, notes, sort_order, supply:supplies(id, name, icon)), tag_assignments:template_tag_assignments(tag:template_tags(id, name, slug))`)
+    .select(`${cardSelection}${categoryId ? categoryFilterJoin : ""}, template_supplies(quantity, notes, sort_order, supply:supplies(id, name, icon)), tag_assignments:template_tag_assignments(tag:template_tags(id, name, slug))`)
     .eq("status", "published")
     .lte("published_at", new Date().toISOString())
-    .eq("in_category.category_id", categoryId)
     .order("sort_order", { ascending: true })
     .order("published_at", { ascending: false })
     .limit(80);
+  const { data, error } = await (categoryId ? query.eq("in_category.category_id", categoryId) : query);
   if (error) throw new Error(`Unable to load related templates: ${error.message}`);
   return (data as unknown as Partial<TemplateRow>[]).map(mapCard);
 }

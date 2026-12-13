@@ -11,11 +11,13 @@ import { PlanOffer } from "@/components/plan-offer";
 import { ErrorNote, Footer, PrimaryButton, TextButton, Title } from "@/components/step-ui";
 import { enablePush, pushSupported } from "@/lib/search/client";
 import { fetchTemplatePage } from "@/lib/templates/client";
+import { craftMinutes } from "@/lib/templates/highlights-shared";
 import { templateQueryString, type TemplateQuery } from "@/lib/templates/page-query";
 import type { PublishedTemplate } from "@/lib/templates/types";
-import type { FamilyOnboarding, UserRole } from "@/lib/onboarding/server";
-import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding/steps";
+import type { FamilyOnboarding } from "@/lib/onboarding/server";
+import { ONBOARDING_STEPS, toUserRole, type OnboardingStep, type UserRole } from "@/lib/onboarding/steps";
 import { craftImage } from "@/components/craft-wall";
+import { toast } from "@/components/ui/toast";
 import { VideoStage } from "@/components/video-stage";
 
 type Kid = KidDraft;
@@ -27,6 +29,8 @@ const STEPS: Screen[] = ["role", "details"];
 const ROLES: { id: UserRole; label: string; hint: string }[] = [
   { id: "parent", label: "Parent", hint: "I have kids at home" },
   { id: "teacher", label: "Teacher", hint: "I teach a class" },
+  { id: "school", label: "School", hint: "I run or work at one" },
+  { id: "other", label: "Other", hint: "Something else" },
 ];
 const CONFETTI = ["#ff7bac", "#ffd23f", "#5be0a1", "#6c9bff", "#a78bfa", "#ff8a3d"];
 
@@ -41,10 +45,6 @@ function craftAges(kids: Kid[]): Pick<TemplateQuery, "ageMin" | "ageMax"> {
   const ages = kids.map(ageOf).filter((age): age is number => age !== null && Number.isFinite(age)).map((age) => Math.min(Math.max(age, 0), 16));
   return ages.length ? { ageMin: Math.min(...ages), ageMax: Math.max(...ages) } : {};
 }
-
-// The value screen turns the number of crafts into time away from screens. A craft keeps a child busy for about
-// half an hour, and the screen says so, so the figure is an estimate people can check, not a promise.
-const MINUTES_PER_CRAFT = 30;
 
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
@@ -134,7 +134,7 @@ function readProgress(raw: string, family: FamilyOnboarding): Progress | null {
     if (!saved.screen || !SCREENS.includes(saved.screen) || !isKid(saved.onboardingKid) || !Array.isArray(saved.pendingKids) || !saved.pendingKids.every(isKid)) return null;
     // The later screens only exist once the role was saved to the account. Without it, start again.
     if (AFTER_SAVE.includes(saved.screen) && !family.role) return null;
-    return { screen: saved.screen, role: saved.role === "parent" || saved.role === "teacher" ? saved.role : null, pendingKids: saved.pendingKids.slice(0, 4), onboardingKid: saved.onboardingKid };
+    return { screen: saved.screen, role: toUserRole(saved.role), pendingKids: saved.pendingKids.slice(0, 4), onboardingKid: saved.onboardingKid };
   } catch { return null; }
 }
 
@@ -192,11 +192,13 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ready = kidReady(onboardingKid);
   const kidNames = kids.map((kid) => kid.name.trim()).filter(Boolean);
+  // How long one craft lasts at their age. With several children the youngest decides, so the time is never too much.
+  const minutesPerCraft = craftMinutes(craftAges(kids).ageMin ?? null);
   // "for age 5", "for ages 3–6": the ages the craft count was worked out for.
   const kidAges = craftAges(kids);
   const ageLabel = kidAges.ageMin === undefined ? "for every age" : kidAges.ageMin === kidAges.ageMax ? `for age ${kidAges.ageMin}` : `for ages ${kidAges.ageMin}–${kidAges.ageMax}`;
   // Who the crafts are for, in words: the kids by name, a teacher's class, or simply "your kids".
-  const forWhom = kidNames.length ? joinNames(kidNames.slice(0, 2)) : role === "teacher" ? "your class" : "your kids";
+  const forWhom = kidNames.length ? joinNames(kidNames.slice(0, 2)) : role === "teacher" ? "your class" : role === "school" ? "your school" : "your kids";
 
   /** What to offer next, decided from what this device can really do. Nothing to offer means no extra screen. */
   const stayScreen = (): Screen => {
@@ -239,9 +241,14 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
 
   /** Marks setup as finished. Until this runs, reloading or coming back always returns to onboarding. */
   const [finishing, setFinishing] = useState(false);
+  // Where they go next: back to what a friend shared with them, or the home page.
+  const afterSetup = useRef("/");
   async function finish() {
     setFinishing(true); setError(null);
-    const done = await fetch("/api/onboarding/complete", { method: "POST" }).then((response) => response.ok).catch(() => false);
+    const result = await fetch("/api/onboarding/complete", { method: "POST" }).then((response) => (response.ok ? response.json() as Promise<{ next?: string | null; bonus?: number }> : null)).catch(() => null);
+    const done = Boolean(result);
+    if (result?.next) afterSetup.current = result.next;
+    if (result?.bonus) toast.add({ title: `${result.bonus} extra free downloads added`, timeout: 6000 });
     setFinishing(false);
     if (!done) setError("We couldn’t finish setting up. Check your connection and try again.");
     else try { localStorage.removeItem(storageKey); } catch { /* nothing saved */ }
@@ -310,13 +317,13 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
           </section> : null}
 
           {screen === "details" ? <section className="flex flex-1 flex-col pt-3 min-[1033px]:pt-8">
-            <Title eyebrow="Last step">Add your child</Title>
+            <Title eyebrow="Last step">{role === "parent" || !role ? "Add your child" : "Add a child"}</Title>
             <div className="mt-6"><KidFields kid={onboardingKid} onChange={updateForm} autoFocus onEnter={() => { if (ready && !saving) void finishOnboarding([...pendingKids, onboardingKid]); }} /></div>
             {error ? <ErrorNote>{error}</ErrorNote> : null}
             <Footer>
               <PrimaryButton back={back} disabled={!ready} loading={saving} onClick={() => void finishOnboarding([...pendingKids, onboardingKid])}>Continue <ArrowRight className="h-4 w-4" /></PrimaryButton>
               {ready && pendingKids.length < 4 ? <TextButton disabled={saving} onClick={addAnother}><span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" />Add another child</span></TextButton> : null}
-              {!ready && !kids.length && !pendingKids.length ? <TextButton disabled={saving} onClick={() => void finishOnboarding([])}>I’ll add my kids later</TextButton> : null}
+              {!ready && !kids.length && !pendingKids.length ? <TextButton disabled={saving} onClick={() => void finishOnboarding([])}>{role === "parent" || !role ? "I’ll add my kids later" : "Skip for now"}</TextButton> : null}
             </Footer>
           </section> : null}
 
@@ -338,12 +345,12 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
               </div>
               <div className="rounded-3xl bg-black p-4 text-white">
                 <MonitorOff className="h-5 w-5 text-white/50" />
-                <p className="mt-3 text-4xl font-semibold leading-none tracking-tight tabular-nums"><CountUp to={Math.round((craftTotal * MINUTES_PER_CRAFT) / 60)} /><span className="ml-1 text-xl">hrs</span></p>
+                <p className="mt-3 text-4xl font-semibold leading-none tracking-tight tabular-nums"><CountUp to={Math.round((craftTotal * minutesPerCraft) / 60)} /><span className="ml-1 text-xl">hrs</span></p>
                 <p className="mt-1.5 text-sm text-white/60">away from screens</p>
               </div>
             </div> : null}
 
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-black/55">{craftTotal ? `Each craft is about ${MINUTES_PER_CRAFT} minutes ` : "Every craft is time "}{kidNames[0] ? `${kidNames[0]} spends` : role === "teacher" ? "your class spends" : "your kids spend"} making something, not watching something.</p>
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-black/55">{craftTotal ? `Each craft is about ${minutesPerCraft} minutes ` : "Every craft is time "}{kidNames[0] ? `${kidNames[0]} spends` : role === "teacher" ? "your class spends" : role === "school" ? "your students spend" : "your kids spend"} making something, not watching something.</p>
             <Footer>
               <PrimaryButton onClick={() => go("premium")}>Swap screen time for craft time <ArrowRight className="h-4 w-4" /></PrimaryButton>
             </Footer>
@@ -398,7 +405,7 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
             </div> : null}
             <Footer>
               {error ? <ErrorNote>{error}</ErrorNote> : null}
-              <PrimaryButton loading={finishing} onClick={async () => { if (!(await finish())) return; router.replace("/"); router.refresh(); }}>Start exploring <ArrowRight className="h-4 w-4" /></PrimaryButton>
+              <PrimaryButton loading={finishing} onClick={async () => { if (!(await finish())) return; router.replace(afterSetup.current); router.refresh(); }}>Start exploring <ArrowRight className="h-4 w-4" /></PrimaryButton>
             </Footer>
           </section> : null}
 

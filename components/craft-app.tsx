@@ -1,29 +1,36 @@
 "use client";
 
+import { StackButton, unlockLabel } from "@/components/sheet-preview";
 import { InstagramGlyph } from "@/components/instagram-glyph";
 import { InstallTile } from "@/components/install-prompt";
 import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
-import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { BackButton } from "@/components/back-button";
 import { KidAvatar } from "@/components/kid-avatar";
+import Avatar from "boring-avatars";
+import { AVATAR_COLORS, UserAvatar } from "@/components/user-avatar";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download,  FastForward,  Folder, FolderPlus, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { SearchAlerts } from "@/components/search-alerts";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
 import { rememberSearch } from "@/lib/search/recent";
 import { trackSearch } from "@/lib/search/client";
 import { RecentSearches } from "@/components/recent-searches";
-import { BoyIcon, CakeIcon, NewIcon, SavedIcon, CategoriesIcon, CraftShapesIcon, CrownIcon, CategoryOutlineIcon, DifficultyIcon, DifficultyStepsIcon, FlameIcon, GiftIcon, GirlIcon, HomeIcon, MoonIcon, ProfileIcon, SearchIcon } from "@/components/app-icons";
+import { BoyFaceIcon, CakeIcon, CategoriesIcon, CategoryOutlineIcon, CraftShapesIcon, CrownIcon, DifficultyIcon, FlameIcon, FlameSolidIcon, GiftIcon, GirlFaceIcon, HomeIcon, MoonIcon, NewStickerIcon, ProfileIcon, SavedIcon, SearchIcon } from "@/components/app-icons";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import { choosePages } from "@/lib/printing/page-choice";
 import { CANNOT_PRINT_HERE, askToPrint, canShareFile, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { searchTemplates } from "@/lib/templates/client";
+import { bumpCount, bumpCountById, useTemplateCounts } from "@/lib/templates/counts-client";
+import type { SheetPreviews } from "@/lib/templates/previews-shared";
+import { shortCount } from "@/lib/templates/counts-shared";
+import { fetchTemplatePage, searchTemplates } from "@/lib/templates/client";
 import { templateQueryString } from "@/lib/templates/page-query";
 import { usePagedTemplates } from "@/lib/templates/use-paged-templates";
 import { releasePlayer, requestPlayer, type PlayerSlot } from "@/lib/video/player-slots";
@@ -32,8 +39,16 @@ import { embedFallbackRatio, parseVideoEmbedUrl } from "@/lib/templates/video-em
 import { useEmbedPlayer } from "@/lib/video/use-embed-player";
 import { useEmbedThumbnail } from "@/lib/video/use-embed-thumbnail";
 import { hasSession, loadSupabase } from "@/lib/supabase/lazy";
+import { adoptAccountPaperSize, getPaperSize } from "@/lib/paper-size-client";
+import { PaperSizeRow, PaperSizeSelect } from "@/components/paper-size-select";
 import { warmUpVimeo } from "@/lib/vimeo/player-api";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
+import { AddChildChip } from "@/components/add-child-chip";
+import { AddChildTile, ChildTile, CommunityTile, FavouritesTile, HolidayTile, MonthTile, NewThisWeekTile, PrintAgainTile, RequestTile, SavedTile, SurpriseTile } from "@/components/home-tiles";
+import { setCover } from "@/lib/sets/types";
+import type { HolidayCountdown } from "@/lib/holidays";
+import type { CraftMonth, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
+import { InviteCard, InviteFriendRow } from "@/components/invite-friend";
 import { usePhoneHint, useSignedInHint } from "@/components/phone-hint";
 import { isPageSettled, subscribeToPageSettled } from "@/lib/navigation/page-settled";
 import { useStoryPlayer } from "@/components/story-player";
@@ -41,8 +56,12 @@ import { SHOW_SPECIAL_SECTIONS } from "@/lib/features";
 import { categoryPath } from "@/lib/templates/category-path";
 import { categoryCopy } from "@/lib/templates/category-copy";
 import { startNavigationProgress } from "@/lib/navigation/progress";
-import { setDownloaded, useHasDownloaded, getDownloadQuota, noteDownloadAnswer, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
+import { setDownloaded, useHasDownloaded, getDownloadQuota, holdLimitPrompt, noteDownloadAnswer, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
 import { SetCard, SetStrip, useTemplateSet } from "@/components/template-sets";
+import { usePrintCard } from "@/lib/print-drag/sensor";
+import { requestPrint, usePrintBusy } from "@/lib/print-drag/store";
+import { DownloadingIcon, PrintingIcon } from "@/components/making-icons";
+import { afterMaking, isMaking, readWithProgress, startMaking } from "@/lib/making/store";
 import type { TemplateSetSummary } from "@/lib/sets/types";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
@@ -50,6 +69,7 @@ import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 const ShareOptionsGrid = dynamic(() => import("@/components/share-options").then((module) => module.ShareOptionsGrid), { ssr: false, loading: () => <div className="h-40" /> });
 const TemplateGallery = dynamic(() => import("@/components/template-gallery").then((module) => module.TemplateGallery), { ssr: false });
 const SearchDialog = dynamic(() => import("@/components/search-dialog").then((module) => module.SearchDialog), { ssr: false });
+const CategoriesMenu = dynamic(() => import("@/components/categories-menu").then((module) => module.CategoriesMenu), { ssr: false });
 const CategoriesDialog = dynamic(() => import("@/components/categories-dialog").then((module) => module.CategoriesDialog), { ssr: false });
 
 /** Stays out of the page until first opened; after that it stays, so closing can animate. */
@@ -124,7 +144,8 @@ export type TemplateInteractions = {
   collections: TemplateCollection[];
   toggleLike: (templateId: string) => Promise<void>;
   saveToCollection: (templateId: string, options: { collectionId?: string; newName?: string }) => Promise<boolean>;
-  removeSaved: (templateId: string) => Promise<boolean>;
+  /** Takes a craft out of one collection, or out of all of them. */
+  removeSaved: (templateId: string, collectionId?: string) => Promise<boolean>;
   deleteCollection: (collectionId: string) => Promise<boolean>;
 };
 
@@ -152,17 +173,18 @@ class DownloadLimitError extends Error {}
 /** Resolves true when the download started, false when it failed, and "limit" when today's free downloads are used up. */
 /**
  * The "Download started" toast. For people without a plan it also says how many free downloads are left today
- * and offers the plans: the moment right after getting a craft is when unlimited downloads mean the most.
+ * and offers the plans: the moment right after getting a craft is when more downloads mean the most.
  * When that was the last free one, the plan screen itself follows (see noteDownloadAnswer), so the toast stays plain.
  */
 export function announceDownload(template: Template, subscribed: boolean) {
   const image = template.thumbnailUrl ?? template.galleryImages[0];
   const quota = subscribed ? null : getDownloadQuota();
   if (!quota || quota.left <= 0) {
-    toast.add({ title: "Download started", data: { image } });
+    // The show over the page says so itself.
+    if (!isMaking()) toast.add({ title: "Download started", data: { image } });
     return;
   }
-  toast.add({ title: "Download started", timeout: 7000, data: { image, note: `${quota.left} free ${quota.left === 1 ? "download" : "downloads"} left today`, action: { label: "Go unlimited", href: "/subscription" } } });
+  afterMaking(() => toast.add({ title: "Download started", timeout: 7000, data: { image, note: `${quota.left} free ${quota.left === 1 ? "download" : "downloads"} left today`, action: { label: "See plans", href: "/subscription" } } }));
 }
 
 /** Shows a problem to the visitor, unless the caller shows it in its own way (a queue of files marks the craft as failed). */
@@ -186,14 +208,17 @@ async function fileNamerReady() {
  * Starts a craft's file download. The browser saves the file straight from its link, without it passing through
  * the page's memory: the files can be very large, and holding one in memory fails on phones and on full disks.
  */
-export async function downloadTemplate(template: Pick<Template, "slug" | "hasPrintable">, { quiet = false }: { quiet?: boolean } = {}): Promise<boolean | "limit"> {
+export async function downloadTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable" | "thumbnailUrl" | "galleryImages">, { quiet = false }: { quiet?: boolean } = {}): Promise<boolean | "limit"> {
   if (!template.hasPrintable) {
     tell("The printable file for this template is not available yet.", quiet);
     return false;
   }
 
+  // A file that is one of many (a whole set) is shown in its own list instead.
+  const show = quiet ? null : startMaking("download", template);
+  let started = false;
   try {
-    const [linkResponse] = await Promise.all([fetch(`/api/templates/${template.slug}/download`), fileNamerReady()]);
+    const [linkResponse] = await Promise.all([fetch(`/api/templates/${template.slug}/download?size=${getPaperSize()}`), fileNamerReady()]);
     const linkData = await linkResponse.json();
     if (linkResponse.status === 401) {
       window.location.href = "/login";
@@ -202,6 +227,7 @@ export async function downloadTemplate(template: Pick<Template, "slug" | "hasPri
     noteDownloadAnswer(linkData);
     if (linkData.limitReached) return "limit";
     if (!linkResponse.ok || !linkData.url) {
+      show?.stop();
       tell(linkData.error || "The printable file could not be downloaded. Please try again.", quiet);
       return false;
     }
@@ -214,25 +240,30 @@ export async function downloadTemplate(template: Pick<Template, "slug" | "hasPri
     frame.src = `/api/downloads/file?u=${encodeURIComponent(linkData.url)}&n=${encodeURIComponent(filename)}`;
     document.body.appendChild(frame);
     window.setTimeout(() => frame.remove(), 120_000);
+    started = true;
+    show?.done();
     return true;
   } catch {
+    show?.stop();
     tell("The printable file could not be downloaded. Please try again.", quiet);
     return false;
+  } finally {
+    if (!started) show?.stop();
   }
 }
 
-async function loadPrintableTemplate(template: Pick<Template, "slug" | "hasPrintable">) {
+async function loadPrintableTemplate(template: Pick<Template, "slug" | "hasPrintable">, { print = false, onProgress }: { print?: boolean; onProgress?: (value: number) => void } = {}) {
   if (!template.hasPrintable) {
     throw new Error("The printable file for this template is not available yet.");
   }
 
-  const linkResponse = await fetch(`/api/templates/${template.slug}/download`);
+  const linkResponse = await fetch(`/api/templates/${template.slug}/download?size=${getPaperSize()}${print ? "&for=print" : ""}`);
   const linkData = await linkResponse.json();
   if (linkResponse.status === 401) {
     window.location.href = "/login";
     return null;
   }
-  noteDownloadAnswer(linkData);
+  noteDownloadAnswer(linkData, print ? "prints" : "downloads");
   if (linkData.limitReached) throw new DownloadLimitError();
   if (!linkResponse.ok || !linkData.url) {
     throw new Error(linkData.error || "The printable file could not be opened. Please try again.");
@@ -240,17 +271,17 @@ async function loadPrintableTemplate(template: Pick<Template, "slug" | "hasPrint
 
   const response = await fetch(linkData.url);
   if (!response.ok) throw new Error(`Printable request failed with status ${response.status}`);
-  return response.blob();
+  return { blob: await readWithProgress(response, onProgress), pagePicker: linkData.pagePicker === true };
 }
 
 /** A loaded printable as a named file, as the system's share sheet wants it. */
 const printableFile = (blob: Blob, slug: string) => new File([blob], `${slug}.${blob.type === "application/pdf" ? "pdf" : blob.type.split("/")[1] || "pdf"}`, { type: blob.type || "application/pdf" });
 
-/** A craft's printable, loaded and named. "limit" when today's free downloads are used up; null when it could not be loaded. */
+/** A craft's printable, loaded and named, to be printed. "limit" when today's free downloads are used up; null when it could not be loaded. */
 export async function loadPrintableFile(template: Pick<Template, "slug" | "hasPrintable">): Promise<File | "limit" | null> {
   try {
-    const blob = await loadPrintableTemplate(template);
-    return blob ? printableFile(blob, template.slug) : null;
+    const loaded = await loadPrintableTemplate(template, { print: true });
+    return loaded ? printableFile(loaded.blob, template.slug) : null;
   } catch (error) {
     return error instanceof DownloadLimitError ? "limit" : null;
   }
@@ -261,30 +292,48 @@ export async function loadPrintableFile(template: Pick<Template, "slug" | "hasPr
  * works, the system's own sheet on phones, a new tab where only the browser's file viewer can print.
  * Resolves "limit" when today's free downloads are used up, so the caller can offer a plan.
  */
-export async function printTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable">): Promise<boolean | "limit"> {
+export async function printTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable" | "thumbnailUrl" | "galleryImages">): Promise<boolean | "limit"> {
+  // The plan screen that follows the last free download waits, or it would open over the page picker.
+  holdLimitPrompt(true);
+  const show = startMaking("print", template);
+  let printed = false;
   try {
-    const blob = await loadPrintableTemplate(template);
-    if (!blob) return false;
-    const file = printableFile(blob, template.slug);
+    const loaded = await loadPrintableTemplate(template, { print: true, onProgress: show.progress });
+    if (!loaded) return false;
+    let file = printableFile(loaded.blob, template.slug);
+    if (loaded.pagePicker && file.type === "application/pdf") {
+      await show.ready();
+      const pages = await choosePages(file, template.name);
+      if (!pages) return false;
+      file = pages;
+    }
     const way = printWay(file);
+    // Where printing has to follow the tap closely, it goes first and the show catches up.
+    const tapCounts = printNeedsTap(way) && navigator.userActivation?.isActive;
+    if (!loaded.pagePicker && way !== "none" && !tapCounts) await show.ready();
     if (way === "none") {
+      show.stop();
       window.alert(CANNOT_PRINT_HERE);
       return false;
     }
     if (!printNeedsTap(way)) {
-      if (await printFile(file, template.name, way)) return true;
+      if (await printFile(file, template.name, way)) return (printed = true);
       // A file that could not be drawn into the page (Android) can still be handed to another app.
-      if (way === "page" && canShareFile(file)) return await askToPrint(file, template.name, "sheet");
+      if (way === "page" && canShareFile(file)) return (printed = await askToPrint(file, template.name, "sheet"));
       throw new Error("The printable file could not be opened for printing. Download it and print it from the file.");
     }
     // The sheet and the new tab only open straight after a tap. If the file loaded quickly enough the tap that asked
     // for it still counts; otherwise a small prompt asks for one more.
-    if (navigator.userActivation?.isActive && await printFile(file, template.name, way)) return true;
-    return await askToPrint(file, template.name, way);
+    if (navigator.userActivation?.isActive && await printFile(file, template.name, way)) return (printed = true);
+    return (printed = await askToPrint(file, template.name, way));
   } catch (error) {
     if (error instanceof DownloadLimitError) return "limit";
+    show.stop();
     window.alert(error instanceof Error && !/fetch/i.test(error.message) ? error.message : "The printable file could not be opened for printing. Download it and print it from the file.");
     return false;
+  } finally {
+    if (printed) show.done(); else show.stop();
+    holdLimitPrompt(false);
   }
 }
 
@@ -307,6 +356,8 @@ export type Template = {
   videoSrc: string | null;
   videoEmbedUrl: string | null;
   thumbnailUrl: string | null;
+  /** Among this week's ten most downloaded crafts. */
+  topTen?: boolean;
   galleryImages: string[];
   galleryAltText: string[];
   supplyItems: Array<{ name: string; icon: string | null }>;
@@ -337,7 +388,9 @@ export function mapPublishedTemplate(template: PublishedTemplate): Template {
     categoryIds: template.categoryIds ?? [template.category.id],
     time: `${template.durationMinutes} min`,
     downloadCount: template.downloadCount ?? 0,
-    badge: template.badge ?? null,
+    // The week's ten most downloaded crafts get a flame on their card instead of words.
+    topTen: template.badge === "Top 10 this week",
+    badge: template.badge && template.badge !== "Top 10 this week" ? template.badge : null,
     difficulty,
     supplies: `${template.supplies.length} ${template.supplies.length === 1 ? "supply" : "supplies"}`,
     description: template.shortDescription,
@@ -379,12 +432,15 @@ export function useTemplateInteractions(): TemplateInteractions {
     }
 
     const supabase = await loadSupabase();
-    const [likesResult, collectionsResult, kidsResult, downloadsResult] = await Promise.all([
+    const [likesResult, collectionsResult, kidsResult, downloadsResult, profileResult] = await Promise.all([
       supabase.from("template_likes").select("template_id").eq("user_id", nextUser.id),
       supabase.from("template_collections").select("id, name, template_collection_items(template_id)").eq("user_id", nextUser.id).order("created_at"),
       supabase.from("kids").select("collection_id, avatar").eq("user_id", nextUser.id),
       supabase.from("template_downloads").select("template_id").eq("user_id", nextUser.id),
+      supabase.from("user_profiles").select("paper_size").eq("user_id", nextUser.id).maybeSingle(),
     ]);
+    // The paper size saved with the account. Unreadable (a database without the column yet): this browser's own stays.
+    if (!profileResult.error) adoptAccountPaperSize((profileResult.data as { paper_size?: string | null } | null)?.paper_size);
     if (!downloadsResult.error) setDownloaded((downloadsResult.data ?? []).map((item: { template_id: string }) => item.template_id));
     if (!likesResult.error) setLiked(new Set((likesResult.data ?? []).map((item: { template_id: string }) => item.template_id)));
     if (!collectionsResult.error) {
@@ -443,12 +499,14 @@ export function useTemplateInteractions(): TemplateInteractions {
       else next.add(templateId);
       return next;
     });
+    bumpCountById(templateId, "likes", wasLiked ? -1 : 1);
 
     const supabase = await loadSupabase();
     const { error } = wasLiked
       ? await supabase.from("template_likes").delete().eq("user_id", activeUser.id).eq("template_id", templateId)
       : await supabase.from("template_likes").insert({ user_id: activeUser.id, template_id: templateId });
     if (error) {
+      bumpCountById(templateId, "likes", wasLiked ? 1 : -1);
       setLiked((current) => {
         const next = new Set(current);
         if (wasLiked) next.add(templateId);
@@ -482,6 +540,7 @@ export function useTemplateInteractions(): TemplateInteractions {
       { onConflict: "collection_id,template_id", ignoreDuplicates: true },
     );
     if (error) return false;
+    if (!saved.has(templateId)) bumpCountById(templateId, "saves", 1);
     setSaved((current) => new Set(current).add(templateId));
     setCollections((current) => current.map((collection) => collection.id === collectionId && !collection.templateIds.includes(templateId)
       ? { ...collection, templateIds: [...collection.templateIds, templateId] }
@@ -489,18 +548,24 @@ export function useTemplateInteractions(): TemplateInteractions {
     return true;
   };
 
-  const removeSaved = async (templateId: string) => {
+  const removeSaved = async (templateId: string, collectionId?: string) => {
     const activeUser = await requireUser();
     if (!activeUser) return false;
     const supabase = await loadSupabase();
-    const { error } = await supabase.from("template_collection_items").delete().eq("template_id", templateId);
+    const removal = supabase.from("template_collection_items").delete().eq("template_id", templateId);
+    const { error } = await (collectionId ? removal.eq("collection_id", collectionId) : removal);
     if (error) return false;
-    setSaved((current) => {
-      const next = new Set(current);
-      next.delete(templateId);
-      return next;
-    });
-    setCollections((current) => current.map((collection) => ({ ...collection, templateIds: collection.templateIds.filter((id) => id !== templateId) })));
+    const next = collections.map((collection) => (!collectionId || collection.id === collectionId ? { ...collection, templateIds: collection.templateIds.filter((id) => id !== templateId) } : collection));
+    setCollections(next);
+    // Still saved while another collection holds it.
+    if (!next.some((collection) => collection.templateIds.includes(templateId))) {
+      if (saved.has(templateId)) bumpCountById(templateId, "saves", -1);
+      setSaved((current) => {
+        const left = new Set(current);
+        left.delete(templateId);
+        return left;
+      });
+    }
     return true;
   };
 
@@ -520,10 +585,21 @@ export function useTemplateInteractions(): TemplateInteractions {
 }
 
 const EMPTY_SETS: TemplateSetSummary[] = [];
+const EMPTY_TEMPLATES: PublishedTemplate[] = [];
+const EMPTY_SAVED: SavedPeek[] = [];
 
 type AppShellContextValue = {
   initialPage: TemplatePage | null;
   sets: TemplateSetSummary[];
+  /** The holiday to count down to, when one with a set is near. */
+  holiday: HolidayCountdown | null;
+  highlights: HomeHighlights | null;
+  /** The crafts this person downloaded last, newest first. */
+  recentDownloads: PublishedTemplate[];
+  /** Crafts they saved but never downloaded. */
+  savedNotPrinted: SavedPeek[];
+  /** How many crafts they got this month, once there are a few. */
+  craftMonth: CraftMonth | null;
   categories: TemplateCategory[];
   subcategories: TemplateCategory[];
   interactions: TemplateInteractions;
@@ -560,7 +636,7 @@ export function tabRoute(tab: Tab): string {
   return TAB_ROUTES[tab] ?? "/";
 }
 
-function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, recentDownloads = EMPTY_TEMPLATES, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; recentDownloads?: PublishedTemplate[]; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const player = useStoryPlayer();
@@ -600,7 +676,7 @@ function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, init
   };
 
   const contextValue: AppShellContextValue = {
-    initialPage, sets: initialSets, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
+    initialPage, sets: initialSets, holiday, highlights, recentDownloads, savedNotPrinted, craftMonth, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
     parentName, subscription, profileKids, activeTab, goToTab, openTemplate,
   };
 
@@ -671,8 +747,12 @@ function useTemplateFeed(query: string, initialQuery: string, initialPage: Templ
   return { templates, total, paging: { loading: items === null, hasMore, failed, onRetry: retry, onEndReached: loadMore } };
 }
 
+/** Which craft a home tile comes before: the first after two crafts, the rest four crafts apart. */
+const homeTilePlace = (index: number) => (index ? 1 + index * 4 : 2);
+
 export function TemplatesTabContent() {
-  const { initialPage, sets, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids } = useAppShell();
+  const router = useRouter();
+  const { initialPage, sets, holiday, highlights, recentDownloads, savedNotPrinted, craftMonth, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids } = useAppShell();
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_HOME_FILTERS);
   const filtersActive = Object.entries(filters).some(([key, value]) => value !== EMPTY_HOME_FILTERS[key as keyof HomeFilters]);
   const category = [...categories, ...subcategories].find((item) => item.id === filters.category)?.slug;
@@ -684,23 +764,40 @@ export function TemplatesTabContent() {
     count: item.templateCount ?? 0,
     children: subcategories.filter((child) => child.parentId === item.id && child.templateCount).map((child) => ({ id: child.id, name: child.name, count: child.templateCount ?? 0 })),
   })), [categories, subcategories]);
-  const initialCount = initialPage?.data.length ?? 0;
-  // Random position for the install tile, picked once in the browser so server and client markup match.
-  // It lands below the first screen: adding a tile moves every card after it, which must not happen in view.
-  const [installIndex, setInstallIndex] = useState<number | null>(null);
-  useEffect(() => {
-    if (initialCount <= INSTALL_TILE_FIRST_INDEX) return;
-    setInstallIndex(INSTALL_TILE_FIRST_INDEX + Math.floor(Math.random() * (Math.min(initialCount, 24) - INSTALL_TILE_FIRST_INDEX)));
-  }, [initialCount]);
   // Promo tiles would crowd a filtered result list, so they only appear in the unfiltered feed.
   const signedIn = useSignedInHint();
-  // A few sets sit between the crafts, each as one card showing what is inside. Tapping one opens the set's own page.
-  const inserts = filtersActive ? [] : [{ at: installIndex, node: <InstallTile /> }, { at: 10, node: <RequestTemplateCard /> }, ...(subscribed ? [] : [{ at: 4, node: <PlanCard currency={currency} /> }, { at: 32, node: <PlanCard currency={currency} /> }]), ...sets.slice(0, 3).map((set, index) => ({ at: 2 + index * 7, node: <SetCard set={set} subscribed={subscribed} eager={index === 0} /> }))];
+  const again = useMemo(() => recentDownloads.map(mapPublishedTemplate).filter((template) => template.canPrint && (subscribed || template.isFree)).slice(0, 3), [recentDownloads, subscribed]);
+  const feedCrafts = useMemo(() => (initialPage?.data ?? []).map(mapPublishedTemplate), [initialPage]);
+  // A few crafts from further down the feed, so the pile does not repeat the pictures right beside it.
+  const surpriseCovers = (initialPage?.data ?? []).slice(-3).flatMap((template) => setCover(template) ?? []);
+  const setTiles = sets.map((set, index) => <SetCard key={set.id} set={set} subscribed={subscribed} eager={index === 0 && !holiday} />);
+  // The tiles between the crafts, most useful first. One with nothing to show is left out and the next takes its place.
+  const tiles: ReactNode[] = [
+    holiday ? <HolidayTile holiday={holiday} subscribed={subscribed} /> : setTiles.shift(),
+    subscribed ? null : <PlanCard currency={currency} templates={feedCrafts} />,
+    again.length ? <PrintAgainTile templates={again} subscribed={subscribed} /> : null,
+    profileKids.length ? <ChildTile kids={profileKids} onSeeAll={(kid) => setFilters({ ...EMPTY_HOME_FILTERS, ...kidFilters(kid) })} /> : <AddChildTile signedIn={signedIn} />,
+    savedNotPrinted.length ? <SavedTile crafts={savedNotPrinted} saved={interactions.collections.length ? interactions.saved : null} /> : null,
+    craftMonth ? <MonthTile month={craftMonth} kids={profileKids} /> : null,
+    initialPage && initialPage.total > 1 ? <SurpriseTile total={initialPage.total} covers={surpriseCovers} onOpen={(slug) => { startNavigationProgress(`/t/${slug}`); router.push(`/t/${slug}`); }} /> : null,
+    signedIn ? null : <CommunityTile />,
+    highlights?.fresh ? <NewThisWeekTile fresh={highlights.fresh} onSeeAll={() => setFilters({ ...EMPTY_HOME_FILTERS, sort: "new" })} /> : null,
+    setTiles.shift(),
+    highlights?.favourites.length ? <FavouritesTile crafts={highlights.favourites} /> : null,
+    signedIn ? <InviteCard subscribed={subscribed} /> : null,
+    <RequestTile key="request" />,
+    // Only known to be possible once the page is live, so it stays well below the first screen: it pushes the cards after it down.
+    <InstallTile key="install" />,
+    subscribed ? null : <PlanCard currency={currency} templates={feedCrafts} />,
+    setTiles.shift(),
+  ].filter(Boolean);
+  const inserts = filtersActive ? [] : tiles.map((node, index) => ({ at: homeTilePlace(index), node }));
   return (
     <section className="m-0 flex min-h-0 flex-1 flex-col bg-white p-0">
       <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
-      <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} kids={profileKids} tight={signedIn} />
-      <TemplateFeed templates={templates} paging={paging} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
+      <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} kids={profileKids} addChild={!profileKids.length} tight={signedIn} />
+      {/* Below the last crafts: the height of the bottom menu (58px and its own margin) and a 56px gap above it. No menu on wide screens. */}
+      <TemplateFeed topPadding="pt-3 min-[1033px]:pt-10" bottomPadding="pb-[calc(114px+max(0.625rem,env(safe-area-inset-bottom)))] min-[1033px]:pb-24" templates={templates} paging={paging} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
     </section>
   );
 }
@@ -731,7 +828,7 @@ function kidFilters(kid: ProfileKidSummary): Pick<HomeFilters, "ageMin" | "ageMa
   return { ageMin: age, ageMax: age, gender: kid.gender === "boy" || kid.gender === "girl" ? kid.gender : null };
 }
 
-function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel = "Category", kids = [], tight = false }: { /** Home, for signed-in visitors: the row sits closer to the bar above and the crafts below. */ tight?: boolean; /** The signed-in person's children: each gets a chip that shows crafts for their age. */ kids?: ProfileKidSummary[]; /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
+function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel = "Category", kids = [], addChild = false, tight = false }: { /** Home: offers to add a child, for visitors who have none yet. */ addChild?: boolean; /** Home, for signed-in visitors: the row sits closer to the crafts below. */ tight?: boolean; /** The signed-in person's children: each gets a chip that shows crafts for their age. */ kids?: ProfileKidSummary[]; /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
   const update = (patch: Partial<HomeFilters>) => onChange({ ...filters, ...patch });
   const ageLabel = filters.ageMin === null || filters.ageMax === null
     ? "Age"
@@ -739,7 +836,7 @@ function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabe
   const toggle = <K extends keyof HomeFilters>(key: K, value: HomeFilters[K]) => update({ [key]: filters[key] === value ? EMPTY_HOME_FILTERS[key] : value } as Partial<HomeFilters>);
 
   return (
-    <div role="toolbar" aria-label="Filter templates" className={`flex shrink-0 items-center gap-2 overflow-x-auto px-3 pt-0 [scrollbar-width:none] md:px-4 lg:px-5 [&::-webkit-scrollbar]:hidden ${tight ? "-mt-1.5 pb-1.5" : "pb-3"}`}>
+    <div role="toolbar" aria-label="Filter templates" className={`flex shrink-0 items-center gap-2 overflow-x-auto px-3 pt-0 min-[1033px]:pt-0.5 [scrollbar-width:none] md:px-4 lg:px-5 [&::-webkit-scrollbar]:hidden ${tight ? "pb-1.5" : "pb-3"}`}>
       {active ? (
         <button type="button" aria-label="Clear all filters" onClick={() => onChange(EMPTY_HOME_FILTERS)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-[18px]">
           <X className="h-5 w-5" strokeWidth={2.25} />
@@ -758,30 +855,34 @@ function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabe
       })}
 
       <FilterChip icon={<FlameIcon />} selected={filters.sort === "popular"} onClick={() => toggle("sort", "popular")}>Popular</FilterChip>
-      <FilterChip icon={<NewIcon />} selected={filters.sort === "new"} onClick={() => toggle("sort", "new")}>New</FilterChip>
+      <FilterChip icon={<NewStickerIcon />} selected={filters.sort === "new"} onClick={() => toggle("sort", "new")}>New</FilterChip>
 
       {/* The menu stays open so a range can be picked with two taps. */}
       <FilterMenu icon={<CakeIcon />} label={ageLabel} selected={filters.ageMin !== null} title="Age range" className="w-80">
         <AgeRangeSelector minimumAge={filters.ageMin} maximumAge={filters.ageMax} onChange={(ageMin, ageMax) => update({ ageMin, ageMax })} allowClear startAge={2} />
       </FilterMenu>
       {categoryGroups.length > (categoryLabel === "Category" ? 1 : 0) || categoryGroups.some((group) => group.children.length) ? (
-        <FilterMenu icon={<CraftShapesIcon />} label={categoryFilterLabel(categoryGroups, filters.category) ?? categoryLabel} selected={filters.category !== null} title={categoryLabel} className="w-64">
+        <FilterMenu icon={<CategoriesIcon />} label={categoryFilterLabel(categoryGroups, filters.category) ?? categoryLabel} selected={filters.category !== null} title={categoryLabel} className="w-64">
           <CategoryFilterOptions groups={categoryGroups} value={filters.category} onSelect={(category) => update({ category })} />
         </FilterMenu>
       ) : null}
       <FilterChip icon={<GiftIcon />} selected={filters.freeOnly} onClick={() => update({ freeOnly: !filters.freeOnly })}>Free</FilterChip>
-      <FilterChip icon={<BoyIcon />} selected={filters.gender === "boy"} onClick={() => toggle("gender", "boy")}>Boys</FilterChip>
-      <FilterChip icon={<GirlIcon />} selected={filters.gender === "girl"} onClick={() => toggle("gender", "girl")}>Girls</FilterChip>
-      <FilterMenu icon={filters.difficulty ? <DifficultyIcon level={filters.difficulty} /> : <DifficultyStepsIcon />} label={filters.difficulty ?? "Difficulty"} selected={filters.difficulty !== null} title="Difficulty">
-        <FilterOptions options={(["Easy", "Medium", "Advanced"] as const).map((level) => ({ value: level, label: level, icon: <DifficultyIcon level={level} className="h-5 w-5 shrink-0" /> }))} value={filters.difficulty} onSelect={(difficulty) => update({ difficulty })} />
+      <FilterChip icon={<BoyFaceIcon />} selected={filters.gender === "boy"} onClick={() => toggle("gender", "boy")}>Boys</FilterChip>
+      <FilterChip icon={<GirlFaceIcon />} selected={filters.gender === "girl"} onClick={() => toggle("gender", "girl")}>Girls</FilterChip>
+      <FilterMenu icon={<DifficultyIcon level={filters.difficulty} />} label={filters.difficulty ?? "Difficulty"} selected={filters.difficulty !== null} title="Difficulty">
+        <FilterOptions options={(["Easy", "Medium", "Advanced"] as const).map((level) => ({ value: level, label: level, icon: <DifficultyIcon level={level} /> }))} value={filters.difficulty} onSelect={(difficulty) => update({ difficulty })} />
       </FilterMenu>
+      {addChild ? <AddChildChip signedIn={tight} /> : null}
     </div>
   );
 }
 
+// A dark gray, quieter than the black words beside them. White on a selected chip.
+const CHIP_ICON_GRAY = "[&>svg:first-child]:text-neutral-600";
+
 function FilterChip({ icon, selected, onClick, children }: { icon: ReactNode; selected: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={selected} onClick={() => { triggerHaptic(); onClick(); }} className={filterChipClass(selected)}>
+    <button type="button" aria-pressed={selected} onClick={() => { triggerHaptic(); onClick(); }} className={`${filterChipClass(selected)} ${selected ? "" : CHIP_ICON_GRAY}`}>
       {icon}
       {children}
     </button>
@@ -806,7 +907,7 @@ function FilterMenu({ icon, label, selected, title, className = "w-56", children
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className={filterChipClass(selected)}>
+      <PopoverTrigger className={`${filterChipClass(selected)} ${selected ? "" : CHIP_ICON_GRAY}`}>
         {icon}
         {label}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} strokeWidth={2.4} />
@@ -910,7 +1011,7 @@ export function BrowseTabContent({ covers = {} }: { /** The first three craft pi
             above it, and the name and size written underneath where they are easy to read. */}
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-5">
           {categories.map((category, position) => (
-            <DeckCard key={category.id} href={categoryPath(category.slug)} picture={covers[category.id]?.[0]} name={category.name} caption={category.templateCount ? `${category.templateCount} ${category.templateCount === 1 ? "craft" : "crafts"}` : undefined} eager={position < 6} empty={<CategoryIcon icon={category.icon} name={category.name} className="h-8 w-8" />} />
+            <DeckCard key={category.id} href={categoryPath(category.slug)} picture={covers[category.id]?.[0]} name={category.name} caption={category.templateCount ? `${category.templateCount} ${category.templateCount === 1 ? "craft" : "crafts"}` : undefined} eager={position < 6} />
           ))}
         </div>
         {SHOW_SPECIAL_SECTIONS ? <>
@@ -1212,6 +1313,8 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
   const categoryIcons = new Map((categoryOptions ?? []).map((category) => [category.name, category.icon]));
   const router = useRouter();
   const pathname = usePathname();
+  const signedIn = useSignedInHint();
+  const joinHref = `/login?join=1&next=${encodeURIComponent(pathname)}`;
   // Every page gets the same navigation: pages that pass no handler (contact, policies, stories…) navigate
   // directly, and the current section is worked out from the address when the page doesn't say.
   const changeTab = onTabChange ?? ((tab: Tab) => {
@@ -1231,7 +1334,23 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
     { tab: "profile", label: "Profile", icon: ProfileIcon },
   ];
   const [searchOpen, setSearchOpen] = useState(false);
+  // Wide screens: resting the mouse on Categories opens them all in a menu under the bar, as wide as the screen. A press (touch,
+  // keyboard) opens it too. A short wait each way: passing over does not open it, and the mouse can cross the gap to it.
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const categoriesTimer = useRef<number | undefined>(undefined);
+  const hoverCategories = (next: boolean, wait = next ? 120 : 220) => {
+    window.clearTimeout(categoriesTimer.current);
+    if (next && !usesPopups()) return;
+    if (wait) categoriesTimer.current = window.setTimeout(() => setCategoriesOpen(next), wait);
+    else setCategoriesOpen(next);
+  };
+  useEffect(() => () => window.clearTimeout(categoriesTimer.current), []);
+  useEffect(() => {
+    if (!categoriesOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setCategoriesOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [categoriesOpen]);
   // On every screen size the field opens the search popup over the page, so nobody is sent somewhere else to type.
   const openSearch = () => setSearchOpen(true);
   // ⌘K / Ctrl+K, or "/" when not typing in a field, opens the search popup from anywhere on the page.
@@ -1249,10 +1368,10 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
   }, []);
 
   return (
-    <header className={`shrink-0 px-3 pb-3 pt-3 md:px-4 lg:px-5 ${bareOnPhones ? "max-[1032px]:pb-0" : ""} ${dark ? "bg-brand text-white" : "bg-white text-black"}`}>
-      <div className="flex items-center gap-3">
+    <header className={`relative shrink-0 px-3 pb-3 pt-3 md:px-4 lg:px-5 ${bareOnPhones ? "max-[1032px]:pb-0" : ""} ${dark ? "bg-brand text-white" : "bg-white text-black"}`}>
+      <div className="flex items-center gap-1 sm:gap-3">
         {/* The logo is for wide screens: on phones and tablets it is the home button of the bottom navigation. */}
-        {leading ? <div className="flex min-w-0 items-center gap-3">{leading}</div> : <div className="hidden shrink-0 items-center gap-2 min-[1033px]:flex">
+        {leading ? <div className="flex min-w-0 items-center gap-3">{leading}</div> : <div className="hidden shrink-0 items-center gap-2 min-[1033px]:mr-4 min-[1033px]:flex">
           <Link prefetch={false}
             href="/"
             aria-label="Go to home"
@@ -1271,24 +1390,36 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <nav aria-label="Main" className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab !== "profile").map(({ tab, label, icon: Icon }) => (
-                <Link prefetch={false}
+                <div
                   key={tab}
+                  className="contents"
+                  onPointerEnter={tab === "browse" ? (event) => { if (event.pointerType === "mouse") hoverCategories(true); } : undefined}
+                  onPointerLeave={tab === "browse" ? (event) => { if (event.pointerType === "mouse") hoverCategories(false); } : undefined}
+                  onBlur={tab === "browse" ? (event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) hoverCategories(false, 0); } : undefined}
+                >
+                <Link prefetch={false}
                   href={tabRoute(tab)}
                   aria-label={label}
+                  aria-expanded={tab === "browse" ? categoriesOpen : undefined}
                   aria-current={currentTab === tab ? "page" : undefined}
                   // A real link (open in new tab, long-press, prefetch). Normal clicks go through the app's tab switch,
-                  // except Search and Categories on desktop, which open popups instead of leaving the page.
-                  onNavigate={(event) => { event.preventDefault(); if (tab === "search") setSearchOpen(true); else if (tab === "browse" && usesPopups()) setCategoriesOpen(true); else changeTab(tab); }}
-                  className={`${tab === "search" && currentTab !== "search" ? "hidden" : "flex"} h-14 w-14 items-center justify-center rounded-[18px] transition active:scale-95 ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
+                  // except Search and Categories on desktop, which open over the page instead of leaving it.
+                  onNavigate={(event) => { event.preventDefault(); if (tab === "search") setSearchOpen(true); else if (tab === "browse" && usesPopups()) hoverCategories(true, 0); else changeTab(tab); }}
+                  className={`${tab === "search" && currentTab !== "search" ? "hidden" : "flex"} h-14 w-14 items-center justify-center rounded-[18px] transition active:scale-95 ${currentTab === tab ? "bg-brand text-white" : tab === "browse" && categoriesOpen ? "bg-black text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5 shrink-0" />
                 </Link>
+                {tab === "browse" && categoriesOpen ? <CategoriesMenu onClose={() => hoverCategories(false, 0)} /> : null}
+                </div>
               ))}
           </nav>
           {/* Subscribe is in the bottom navigation on phones and tablets. Inner pages have no bottom navigation, so there it stays in the bar. */}
           {subscribed ? null : <PlanButton dark={dark} className={bareOnPhones ? "hidden min-[1033px]:flex" : "flex"} />}
           <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
-              {desktopNavItems.filter(({ tab }) => tab === "profile").map(({ tab, label, icon: Icon }) => (
+              {/* Nobody is signed in: a way to join, which comes back to this page. The same screen signs in people who have an account. */}
+              {!signedIn ? (
+                <Link prefetch={false} href={joinHref} onClick={() => startNavigationProgress(joinHref)} className={`flex h-14 items-center justify-center whitespace-nowrap rounded-[18px] px-3.5 text-sm font-semibold transition active:scale-95 sm:px-5 sm:text-[15px] ${dark ? "bg-white text-black" : "bg-black text-white hover:bg-black/80"}`}>Join free</Link>
+              ) : desktopNavItems.filter(({ tab }) => tab === "profile").map(({ tab, label }) => (
                 <Link prefetch={false}
                   key={tab}
                   href={tabRoute(tab)}
@@ -1296,9 +1427,10 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
                   aria-current={currentTab === tab ? "page" : undefined}
                   // A real link (open in new tab, long-press, prefetch); normal clicks go through the app's tab switch.
                   onNavigate={(event) => { event.preventDefault(); changeTab(tab); }}
-                  className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] transition active:scale-95 ${currentTab === tab ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}
+                  // The avatar stands on its own with no tile behind it; a ring marks it on the profile pages.
+                  className={`relative flex items-center justify-center transition active:scale-95 h-12 w-12 rounded-full ${currentTab === tab ? "ring-2 ring-brand ring-offset-2" : "hover:opacity-90"}`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <UserAvatar className="h-12 w-12" />
                   {/* Subscribers carry a small Pro tag on their profile button. */}
                   {subscribed ? <ProBadge small className="absolute -right-1 -top-1" /> : null}
                 </Link>
@@ -1340,7 +1472,6 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
           ))}
         </div>
       ) : null}
-      <LazyCategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
       <LazySearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   );
@@ -1348,6 +1479,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
 
 export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false, kids = [] }: { /** The signed-in person's children, for the "crafts for this child" filter chips. */ kids?: ProfileKidSummary[]; category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
   const router = useRouter();
+  const signedIn = useSignedInHint();
   // Read from the address (/categories/diy/paper), so the filter also follows links to another type of this same category.
   const pathname = usePathname();
   const activeSubcategory = typeOptions.find((subcategory) => categoryPath(category.slug, subcategory.slug) === pathname)?.slug;
@@ -1432,7 +1564,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel="Type" active={filtersActive} kids={kids} /> : undefined}
             templates={templates}
             paging={paging}
-            inserts={subscribed || filtersActive ? undefined : PLAN_INSERT}
+            inserts={filtersActive ? undefined : [...(subscribed ? [] : planInsert(templates)), ...(signedIn && templates.length >= 4 ? [{ at: Math.min(INVITE_TILE_INDEX, templates.length - 1), node: <InviteCard subscribed={subscribed} /> }] : [])]}
             scrollResetKey={JSON.stringify(filters)}
             onOpenDetail={(template) => navigate(`/t/${template.slug}`)}
             subscribed={subscribed}
@@ -1567,7 +1699,7 @@ function SearchScreen({ initialPage, onOpenDetail, subscribed, activeTab, onTabC
       </div>
       <LazySearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       {SEARCH_ALERTS_ENABLED && query.trim().length >= 3 && serverSearch?.query === query.trim().toLowerCase() ? <div className="shrink-0 px-3 pb-3 md:px-4 lg:px-5"><SearchAlerts term={query.trim()} /></div> : null}
-      <TemplateFeed templates={query.trim() ? results?.templates ?? [] : recentTemplates} paging={query.trim() ? { loading: !results, hasMore: false, failed: false } : undefined} scrollResetKey={query} onOpenDetail={(template) => { rememberSearch(query); onOpenDetail(template); }} inserts={subscribed ? undefined : PLAN_INSERT} subscribed={subscribed} interactions={interactions} topPadding="pt-0" horizontalPadding="px-3 md:px-4 lg:px-5" />
+      <TemplateFeed templates={query.trim() ? results?.templates ?? [] : recentTemplates} paging={query.trim() ? { loading: !results, hasMore: false, failed: false } : undefined} scrollResetKey={query} onOpenDetail={(template) => { rememberSearch(query); onOpenDetail(template); }} inserts={subscribed ? undefined : planInsert(query.trim() ? results?.templates ?? [] : recentTemplates)} subscribed={subscribed} interactions={interactions} topPadding="pt-0" horizontalPadding="px-3 md:px-4 lg:px-5" />
     </section>
   );
 }
@@ -1597,7 +1729,7 @@ function TrialOfferCard() {
       <p className="text-base font-semibold leading-tight">Your first month is free</p>
       <p className="mt-2 text-sm leading-5 text-black/65">You&apos;ve downloaded 50 free templates. Try everything for 30 days, no card needed.</p>
       <ul className="mt-3 space-y-1.5 text-xs text-black/70">
-        <li>Unlimited downloads</li>
+        <li>Every premium craft</li>
         <li>Print-ready files</li>
         <li>New templates each month</li>
       </ul>
@@ -1625,29 +1757,19 @@ function feedColumnCount() {
   return FEED_COLUMN_BREAKPOINTS.find(([query]) => window.matchMedia(query).matches)?.[1] ?? 2;
 }
 
-// The quiet line under a craft's download buttons that leads to the plans. Shown to everyone who isn't subscribed.
-function DetailPlanStrip({ isFree, className = "" }: { isFree: boolean; className?: string }) {
-  return (
-    <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className={`${className} flex items-center gap-2 rounded-xl bg-brand/10 px-3 py-2.5 text-xs font-medium text-black transition hover:bg-brand/15 active:scale-[0.99]`}>
-      <CrownIcon className="h-4 w-4 shrink-0 text-brand" />
-      <span className="min-w-0 flex-1">{isFree ? "Go unlimited: every craft, no daily limit" : "This craft is for subscribers. Unlock every craft"}</span>
-      <span className="shrink-0 font-semibold text-brand">See plans</span>
-    </Link>
-  );
-}
-
 // The subscription tile for feeds outside the home page, a little way down so crafts come first.
-const PLAN_INSERT = [{ at: 6, node: <PlanCard /> }];
+const PLAN_TILE_INDEX = 6;
+const planInsert = (templates: Template[]) => [{ at: PLAN_TILE_INDEX, node: <PlanCard templates={templates} /> }];
+
+// Where the invite tile sits in a category, below the plan tile. A short category shows it just before its last craft.
+const INVITE_TILE_INDEX = 12;
 
 /** For screens that build their own grid (tags, liked, a collection): the same tile, slipped in after the first few crafts. */
-export function withPlanTile(items: Array<{ key: string; node: ReactNode }>, subscribed: boolean) {
+export function withPlanTile(items: Array<{ key: string; node: ReactNode }>, subscribed: boolean, templates: Template[]) {
   if (subscribed || items.length < 4) return items;
-  const at = Math.min(PLAN_INSERT[0].at, items.length);
-  return [...items.slice(0, at), { key: "plan-tile", node: PLAN_INSERT[0].node }, ...items.slice(at)];
+  const at = Math.min(PLAN_TILE_INDEX, items.length);
+  return [...items.slice(0, at), { key: "plan-tile", node: <PlanCard templates={templates} /> }, ...items.slice(at)];
 }
-
-// Cards before this one can be on screen when the page opens (also on wide screens with many columns).
-const INSTALL_TILE_FIRST_INDEX = 12;
 
 function subscribeToFeedColumns(onChange: () => void) {
   const lists = FEED_COLUMN_BREAKPOINTS.map(([query]) => window.matchMedia(query));
@@ -1701,6 +1823,7 @@ function TemplateFeed(props: {
   subscribed: boolean;
   interactions: TemplateInteractions;
   topPadding?: string;
+  bottomPadding?: string;
   horizontalPadding?: string;
   // Changing this scrolls the feed back to the top, e.g. when filters change.
   scrollResetKey?: string;
@@ -1708,7 +1831,7 @@ function TemplateFeed(props: {
   /** For lists loaded a page at a time. */
   paging?: FeedPaging;
 }) {
-  const { templates, leading = null, dark = false, topPadding = "pt-3", horizontalPadding = "px-3 md:px-4 lg:px-5", scrollResetKey } = props;
+  const { templates, leading = null, dark = false, topPadding = "pt-3", bottomPadding = "pb-24", horizontalPadding = "px-3 md:px-4 lg:px-5", scrollResetKey } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
@@ -1746,7 +1869,7 @@ function TemplateFeed(props: {
   });
 
   return (
-    <div ref={scrollRef} className={`relative m-0 h-full overscroll-y-contain ${horizontalPadding} pb-24 ${topPadding} overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dark ? "bg-black" : "bg-white"}`}>
+    <div ref={scrollRef} className={`relative m-0 h-full overscroll-y-contain ${horizontalPadding} ${bottomPadding} ${topPadding} overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dark ? "bg-black" : "bg-white"}`}>
       {props.header ? <div className="mb-5 pt-2">{props.header}</div> : null}
       {props.stickyHeader ? <div className="sticky top-0 z-30 -mx-3 mb-4 bg-white md:-mx-4 md:mb-5 lg:-mx-5">{props.stickyHeader}</div> : null}
       <MasonryColumns items={loading && !failed ? FEED_PLACEHOLDERS : items} />
@@ -1761,8 +1884,9 @@ function TemplateFeed(props: {
   );
 }
 
-/** Up to three photos stacked like cards, with how many more there are. Fills a relative parent 4px larger than `size`. */
-function PhotoStack({ photos, size }: { photos: string[]; size: number }) {
+/** Up to three photos stacked like cards, with how many more there are. Fills a relative parent 4px larger than `size`.
+ * `total` is for when there are more than the photos given. */
+function PhotoStack({ photos, size, total = photos.length }: { photos: string[]; size: number; total?: number }) {
   const shown = photos.slice(0, 3);
   return (
     <>
@@ -1771,7 +1895,7 @@ function PhotoStack({ photos, size }: { photos: string[]; size: number }) {
           <Image src={src} alt="" fill sizes={`${size}px`} className="object-cover" />
         </span>
       ))}
-      {photos.length > 1 ? <span className="absolute bottom-0 right-0 flex items-center justify-center rounded-xl bg-black/35 text-sm font-semibold text-white" style={{ width: size, height: size }}>+{photos.length - 1}</span> : null}
+      {total > 1 ? <span className="absolute bottom-0 right-0 flex items-center justify-center rounded-xl bg-black/35 text-sm font-semibold text-white" style={{ width: size, height: size }}>+{total - 1}</span> : null}
     </>
   );
 }
@@ -1816,7 +1940,10 @@ export function TemplateCard({
   const [panel, setPanel] = useState<"save" | "share" | null>(null);
   const [cardFeedback, setCardFeedback] = useState<{ action: "like" | "save"; active: boolean; nonce: number } | null>(null);
   const [downloading, setDownloading] = useState(false);
-  const [printing, setPrinting] = useState(false);
+  // Printing goes through one queue for every card (lib/print-drag/store.ts), whether the card was dragged to the
+  // print dock or its Print button was pressed.
+  const printing = usePrintBusy(template.id);
+  const printCard = usePrintCard<HTMLElement>(template, subscribed);
   const [hovered, setHovered] = useState(false);
   const hasVideo = Boolean(template.videoSrc) || Boolean(template.videoEmbedUrl);
   const liked = interactions.liked.has(template.id);
@@ -1831,8 +1958,6 @@ export function TemplateCard({
   useEffect(() => () => {
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
   }, []);
-
-  const runPrint = () => { void printTemplate(template).finally(() => setPrinting(false)); };
 
   const showFeedback = (action: "like" | "save", active: boolean) => {
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
@@ -1856,20 +1981,13 @@ export function TemplateCard({
     void downloadTemplate(template).then((started) => { if (started === true) announceDownload(template, subscribed); }).finally(() => setDownloading(false));
   };
 
-  const handlePrint = () => {
-    if (!canDownload) {
-      openDownloadLimit(template.isFree ? "limit" : "paid");
-      return;
-    }
-    if (printing) return;
-    setPrinting(true);
-    runPrint();
-  };
+  // The queue itself says when a plan or a sign-in is needed.
+  const handlePrint = () => requestPrint({ template, subscribed });
 
   const quickActions = (
     <>
-          <button type="button" aria-label="Download" onClick={() => { handleDownload(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{downloading ? <LoaderCircle className="h-5.5 w-5.5 animate-spin" /> : <Download className="h-5.5 w-5.5" />}</button>
-          {template.canPrint ? <button type="button" aria-label="Print" onClick={() => { handlePrint(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{printing ? <LoaderCircle className="h-5.5 w-5.5 animate-spin" /> : <Printer className="h-5.5 w-5.5" />}</button> : null}
+          <button type="button" aria-label="Download" onClick={() => { handleDownload(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{downloading ? <DownloadingIcon className="h-5.5 w-5.5" /> : <Download className="h-5.5 w-5.5" />}</button>
+          {template.canPrint ? <button type="button" aria-label="Print" title="Print, or drag the card to the bottom of the screen" onClick={() => { handlePrint(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{printing ? <PrintingIcon className="h-5.5 w-5.5" /> : <Printer className="h-5.5 w-5.5" />}</button> : null}
           <button type="button" aria-label={liked ? "Unlike" : "Like"} onClick={() => { handleLike(); setMenuOpen(false); }} className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-90 hover:bg-white/15 ${liked ? "text-red-500" : "text-white"}`}><Heart className="h-5.5 w-5.5" fill={liked ? "currentColor" : "none"} /></button>
           <button type="button" aria-label="Share" onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("share"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Share2 className="h-5.5 w-5.5" /></button>
           <button type="button" aria-label="Save" onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("save"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Bookmark className="h-5.5 w-5.5" fill={saved ? "currentColor" : "none"} /></button>
@@ -1885,6 +2003,9 @@ export function TemplateCard({
 
   return (
     <article
+      ref={printCard}
+      // Held (touch) or dragged (mouse), the card can be carried to the print dock: see lib/print-drag/sensor.ts.
+      data-print-card=""
       className={`template-card relative m-0 w-full cursor-pointer touch-manipulation overflow-hidden rounded-[22px] bg-[#f2eee8] p-0 ${hasVideo ? "aspect-[9/16]" : "ring-1 ring-black/10"}`}
       onContextMenu={(event) => event.preventDefault()}
       onClick={openDetail}
@@ -1898,10 +2019,11 @@ export function TemplateCard({
       onPointerLeave={() => { window.clearTimeout(hoverIntent.current); setHovered(false); }}
     >
       <ReelMedia template={template} eager={eager} lead={lead} hovered={hovered} />
-      {/* Free crafts say so to people without a plan, so nobody finds out by tapping Download. */}
+      {/* Along the top: the flame, then the play icon (in ReelMedia, only where there is a mouse), then words. */}
+      {template.topTen ? <span role="img" aria-label="Top 10 this week" className="pointer-events-none absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md"><FlameSolidIcon className="h-3.5 w-3.5" /></span> : null}
       {template.badge || (template.isFree && !subscribed) ? (
-        <span className={`pointer-events-none absolute z-10 flex flex-wrap gap-1 pr-2 left-2 top-2 ${hasVideo ? "[@media(hover:hover)]:left-11 [@media(hover:hover)]:top-3" : ""}`}>
-          {template.isFree && !subscribed ? <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">Free</span> : null}
+        <span className={`pointer-events-none absolute z-10 flex min-h-7 flex-wrap items-center gap-1 pr-2 top-2 ${template.topTen ? "left-10" : "left-2"} ${hasVideo ? (template.topTen ? "[@media(hover:hover)]:left-[72px]" : "[@media(hover:hover)]:left-10") : ""}`}>
+          {template.isFree && !subscribed ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75">Free</span> : null}
           {template.badge ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75 shadow-sm">{template.badge}</span> : null}
         </span>
       ) : null}
@@ -1912,6 +2034,8 @@ export function TemplateCard({
           // so it's usually ready by the time the click/tap completes. Not for every card in view: that
           // would render dozens of pages on the server.
           prefetch={wantsDetail}
+          // The page carries the card to the print dock; the browser's own link drag would take the gesture away.
+          draggable={false}
           aria-label={`View ${template.name}`}
           className="absolute inset-0 z-[1] rounded-[22px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           onClick={(event) => event.stopPropagation()}
@@ -1932,7 +2056,7 @@ export function TemplateCard({
       ) : null}
       {downloading ? (
         <span aria-live="polite" aria-label="Downloading template" className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px]">
-          <LoaderCircle className="h-8 w-8 animate-spin text-white" strokeWidth={2.2} />
+          <DownloadingIcon className="h-10 w-10 text-white" />
           <span className="text-[11px] font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">Downloading…</span>
         </span>
       ) : null}
@@ -1941,12 +2065,26 @@ export function TemplateCard({
       {galleryOpen ? <span className="contents" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>{createPortal(<TemplateGallery template={template} onClose={() => setGalleryOpen(false)} />, document.body)}</span> : null}
 
       <div
-        className="template-card-desktop-actions absolute top-2 right-2 z-20 max-h-[calc(100%-1rem)] flex-col items-center gap-2 [&>button]:min-h-6 [&>button]:bg-black/20 [&>button]:backdrop-blur-xl [&>button:hover]:bg-black/30"
+        className="template-card-desktop-actions absolute top-2 right-2 z-20 max-h-[calc(100%-1rem)] flex-col items-center gap-2 [&>button]:min-h-6 [&>button]:bg-black/20 [&>button]:backdrop-blur-sm [&>button:hover]:bg-black/30"
         onClick={(event) => event.stopPropagation()}
       >
         {quickActions}
         {galleryButton ? <div onPointerDown={(event) => event.stopPropagation()}>{galleryButton}</div> : null}
       </div>
+
+      {/* For a mouse: resting on a card shows that it can be picked up (the pointer turns into a hand too, see globals.css). */}
+      {template.canPrint ? (
+        <span aria-hidden="true" className="template-card-drag-hint pointer-events-none absolute bottom-2 left-2 z-10 items-center gap-1 rounded-full bg-black/55 py-1 pl-1.5 pr-2.5 text-xs font-medium text-white backdrop-blur-md">
+          <GripVertical className="h-3.5 w-3.5" />Drag to print
+        </span>
+      ) : null}
+
+      {/* Printing from a phone's card is by holding it, which a keyboard, a switch or a screen reader cannot do: they get this button. */}
+      {sheetMode && template.canPrint ? (
+        <button type="button" aria-label={`Print ${template.name}`} onClick={(event) => { event.stopPropagation(); handlePrint(); }} className="sr-only z-20 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-2 focus-visible:right-2 focus-visible:flex focus-visible:h-11 focus-visible:w-11">
+          {printing ? <PrintingIcon className="h-5 w-5" /> : <Printer className="h-5 w-5" />}
+        </button>
+      ) : null}
 
       {/* Phones have no actions on the card: a tap opens the craft, and the craft's page has every action. */}
       {sheetMode ? null : (
@@ -1960,7 +2098,7 @@ export function TemplateCard({
             setMenuOpen((open) => !open);
           }}
           // The small dot, with an invisible ring around it that makes it an easy 48px target.
-          className="template-card-actions-trigger absolute bottom-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition after:absolute after:-inset-2 after:content-[''] active:scale-90"
+          className="template-card-actions-trigger absolute bottom-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition after:absolute after:-inset-2 after:content-[''] active:scale-90"
         >
           {menuOpen ? <X className="h-4 w-4" strokeWidth={2.2} /> : <MoreHorizontal className="h-4 w-4" strokeWidth={2.2} />}
         </button>
@@ -1972,7 +2110,7 @@ export function TemplateCard({
           side="top"
           align="end"
           sideOffset={8}
-          className="flex w-auto min-w-0 flex-col gap-1.5 rounded-2xl bg-black/35 p-1.5 shadow-none backdrop-blur-xl"
+          className="flex w-auto min-w-0 flex-col gap-1.5 rounded-2xl bg-black/35 p-1.5 shadow-none backdrop-blur-sm"
           onClick={(event) => event.stopPropagation()}
         >
           {quickActions}
@@ -2007,7 +2145,7 @@ export function TemplateCard({
   );
 }
 
-function SignInSheet({ onClose }: { onClose: () => void }) {
+export function SignInSheet({ onClose, title = "Sign in to download" }: { onClose: () => void; title?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -2031,7 +2169,7 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
   return (
     <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DrawerContent>
-        <DrawerTitle className="text-xl font-semibold tracking-tight">Sign in to download</DrawerTitle>
+        <DrawerTitle className="text-xl font-semibold tracking-tight">{title}</DrawerTitle>
         <DrawerDescription className="mt-1 text-sm text-black/55">It&apos;s free to join, and your downloads are saved to your account.</DrawerDescription>
         <button type="button" onClick={continueWithGoogle} disabled={busy} className="mt-5 h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? "Connecting…" : "Continue with Google"}</button>
         <button type="button" onClick={() => { onClose(); router.push(`/login?next=${encodeURIComponent(nextPath())}`); }} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.98]">Use email instead</button>
@@ -2058,6 +2196,7 @@ function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; o
       });
       const result = (await response.json().catch(() => ({}))) as { url?: string; filename?: string; error?: string };
       if (!response.ok || !result.url) throw new Error(result.error || "Something went wrong. Please try again.");
+      bumpCount(template.slug, "downloads", 1);
       // Browsers ignore the download name on links to another site (Dropbox), which saved files as
       // "printable.pdf". Fetching the file first lets it be saved as "<slug>-template.pdf".
       const fileResponse = await fetch(result.url);
@@ -2093,39 +2232,32 @@ function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; o
   );
 }
 
-/** The subscription tile that sits between crafts in a feed. Screens that don't know the visitor's currency leave it out, and the tile shows no price. */
-export function PlanCard({ currency }: { currency?: "INR" | "USD" }) {
-  const router = useRouter();
-  const prices = currency === "USD" ? PLAN_DETAILS : RAZORPAY_PLAN_DETAILS;
-  const monthly = prices.monthly;
-  const yearly = prices.yearly;
-  return (
-    <div className="rounded-[22px] bg-[#f2eee8] p-5">
-      <p className="text-base font-semibold leading-tight">Unlimited printables</p>
-      {currency ? (
-        <>
-          <p className="mt-2 text-2xl font-semibold tracking-tight">{monthly.price}<span className="text-sm font-normal text-black/55"> / month</span></p>
-          <p className="mt-1 text-xs text-black/55">or {yearly.price} a year{yearly.badge ? `, ${yearly.badge.toLowerCase()}` : ""}</p>
-        </>
-      ) : <p className="mt-2 text-sm leading-5 text-black/65">Every craft on Lovely, with no daily limit.</p>}
-      <ul className="mt-3 space-y-1.5 text-xs text-black/70">
-        <li>Unlimited downloads and printing</li>
-        <li>New templates added every week</li>
-        <li>Print-ready files for home and classroom</li>
-      </ul>
-      <button type="button" onClick={() => router.push("/subscription")} className="mt-4 h-11 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98]">See plans</button>
-    </div>
-  );
+/** Three pictures for the plan tile: premium crafts first, from further down the list so they are not the ones right beside it. */
+function planCovers(templates: Template[]) {
+  const pictures = [...templates].sort((one, other) => Number(one.isFree) - Number(other.isFree)).flatMap((template) => template.thumbnailUrl ?? template.galleryImages[0] ?? []);
+  return pictures.length > 12 ? pictures.slice(8, 11) : pictures.slice(-3);
 }
 
-function RequestTemplateCard() {
-  const router = useRouter();
+/** The subscription tile that sits between crafts in a feed: a pile of premium crafts under a crown. Screens that don't know the visitor's currency leave it out, and the tile shows no price. */
+export function PlanCard({ currency, templates }: { currency?: "INR" | "USD"; /** The crafts of the list it sits in. */ templates: Template[] }) {
+  const { monthly } = currency === "USD" ? PLAN_DETAILS : RAZORPAY_PLAN_DETAILS;
+  const covers = planCovers(templates);
   return (
-    <div className="rounded-[22px] bg-[#f2eee8] p-5">
-      <p className="text-base font-semibold leading-tight">Can&apos;t find what you need?</p>
-      <p className="mt-2 text-xs leading-5 text-black/65">Tell us what your kids are working on, and we&apos;ll make a custom template for them.</p>
-      <button type="button" onClick={() => router.push("/contact")} className="mt-4 h-11 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98]">Request a template</button>
-    </div>
+    <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className="group block rounded-[22px] bg-black p-4 text-white transition active:scale-[0.98]">
+      <span className="block text-xl font-bold leading-[1.15] tracking-tight">Unlock every craft</span>
+      <span aria-hidden="true" className="relative mx-auto mb-5 mt-5 block aspect-[4/5] w-[62%]">
+        {[covers[2], covers[1], covers[0]].map((cover, index) => (
+          <span key={index} className={`absolute inset-0 overflow-hidden rounded-xl bg-neutral-700 ring-2 ring-white transition-transform duration-300 ${index === 0 ? "-translate-x-[17%] -rotate-[10deg] group-hover:-translate-x-[24%] group-hover:-rotate-[14deg]" : index === 1 ? "translate-x-[17%] rotate-[10deg] group-hover:translate-x-[24%] group-hover:rotate-[14deg]" : ""}`}>
+            {cover ? <Image src={cover} alt="" fill sizes="(max-width: 639px) 33vw, 140px" className="object-cover" /> : null}
+          </span>
+        ))}
+        <span className="absolute -bottom-5 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-[#ffd95a] text-black ring-4 ring-black"><CrownIcon className="h-6 w-6" /></span>
+      </span>
+      {currency ? (
+        <span className="mt-9 block text-center text-2xl font-bold leading-none tracking-tight">{monthly.price}<span className="text-[13px] font-medium tracking-normal"> / month</span></span>
+      ) : null}
+      <span className={`${currency ? "mt-4" : "mt-9"} flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-semibold text-black`}>See plans</span>
+    </Link>
   );
 }
 
@@ -2183,8 +2315,9 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
     const collectionName = options.collectionId
       ? interactions.collections.find((collection) => collection.id === options.collectionId)?.name
       : interactions.collections.find((collection) => collection.name.toLowerCase() === newName.toLowerCase())?.name ?? newName;
-    const saved = await interactions.saveToCollection(template.id, options);
+    const saved = await interactions.saveToCollection(template.id, options).catch(() => false);
     setSaving(false);
+    if (!saved && hasSession()) toast.add({ title: "Couldn’t save it. Try again" });
     if (saved) {
       toast.add({ title: collectionName ? `Saved to ${collectionName}` : "Saved to collection", data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
       onChange?.(true);
@@ -2192,16 +2325,18 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
     }
   };
 
-  const removeSaved = async () => {
+  // From one collection (tapping its tick), or from all of them.
+  const removeSaved = async (collectionId?: string) => {
     setSaving(true);
-    const collectionNames = interactions.collections.filter((collection) => collection.templateIds.includes(template.id)).map((collection) => collection.name).join(", ");
-    const removed = await interactions.removeSaved(template.id);
+    const holding = interactions.collections.filter((collection) => collection.templateIds.includes(template.id));
+    const names = holding.filter((collection) => !collectionId || collection.id === collectionId).map((collection) => collection.name).join(", ");
+    const removed = await interactions.removeSaved(template.id, collectionId).catch(() => false);
     setSaving(false);
-    if (removed) {
-      toast.add({ title: collectionNames ? `Removed from ${collectionNames}` : "Removed from collection", data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
-      onChange?.(false);
-      onClose();
-    }
+    if (!removed) { toast.add({ title: "Couldn’t remove it. Try again" }); return; }
+    toast.add({ title: names ? `Removed from ${names}` : "Removed from saved", data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
+    if (collectionId && holding.length > 1) return;
+    onChange?.(false);
+    onClose();
   };
 
   const title = creating ? "New collection" : "Save to collection";
@@ -2221,17 +2356,21 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
         <div className={compact ? "mt-2 space-y-1.5" : "mt-4 space-y-2"}>
           <button type="button" onClick={() => setCreating(true)} className={`flex w-full items-center gap-3 rounded-xl bg-black text-left text-sm font-semibold text-white transition active:scale-[0.99] ${compact ? "px-3 py-2.5" : "px-4 py-3.5"}`}><FolderPlus className="h-5 w-5" /> New collection</button>
           <div className={compact ? "max-h-64 space-y-1.5 overflow-y-auto" : "max-h-[42dvh] space-y-2 overflow-y-auto overscroll-contain"}>
-            {interactions.collections.map((collection) => (
-              <button key={collection.id} type="button" disabled={saving} onClick={() => void saveToCollection({ collectionId: collection.id })} className={`flex w-full items-center gap-3 rounded-xl bg-[#f2f2f2] text-left text-sm font-medium text-black/75 transition active:scale-[0.99] disabled:opacity-50 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"}`}>
-                {collection.childAvatar
-                  ? <KidAvatar avatar={collection.childAvatar} size={avatarSize} />
-                  : <span className={`flex shrink-0 items-center justify-center rounded-full bg-white ${compact ? "h-7 w-7" : "h-9 w-9"}`}><Folder className="h-4 w-4 text-black/55" /></span>}
-                <span className="min-w-0 flex-1 truncate">{collection.name}</span>
-                {collection.templateIds.includes(template.id) ? <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /><span className="sr-only">Saved here</span></span> : null}
-              </button>
-            ))}
-            {interactions.saved.has(template.id) ? <button type="button" disabled={saving} onClick={() => void removeSaved()} className="flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-medium text-black/55 transition active:scale-[0.99] disabled:opacity-50">Remove from saved</button> : null}
+            {interactions.collections.map((collection) => {
+              const here = collection.templateIds.includes(template.id);
+              return (
+                <button key={collection.id} type="button" aria-pressed={here} disabled={saving} onClick={() => void (here ? removeSaved(collection.id) : saveToCollection({ collectionId: collection.id }))} className={`flex w-full items-center gap-3 rounded-xl text-left text-sm font-medium transition active:scale-[0.99] disabled:opacity-50 ${here ? "bg-brand/10 text-black" : "bg-[#f2f2f2] text-black/75"} ${compact ? "px-2.5 py-2" : "px-3 py-2.5"}`}>
+                  {collection.childAvatar
+                    ? <KidAvatar avatar={collection.childAvatar} size={avatarSize} />
+                    : <span className={`flex shrink-0 items-center justify-center rounded-full bg-white ${compact ? "h-7 w-7" : "h-9 w-9"}`}><Folder className="h-4 w-4 text-black/55" /></span>}
+                  <span className="min-w-0 flex-1 truncate">{collection.name}</span>
+                  {here ? <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /><span className="sr-only">Saved here, tap to remove</span></span> : null}
+                </button>
+              );
+            })}
           </div>
+          {/* Outside the list that scrolls, so it is never hidden below it. */}
+          {interactions.saved.has(template.id) ? <button type="button" disabled={saving} onClick={() => void removeSaved()} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-semibold text-red-700 transition active:scale-[0.99] hover:bg-red-100 disabled:opacity-50"><X className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />Unsave</button> : null}
         </div>
       )}
     </div>
@@ -2245,6 +2384,7 @@ function DiscoveryPlaceholderCard({ variant }: { variant: number }) {
   return <div className={`w-full ${DISCOVERY_PLACEHOLDER_RATIOS[variant % DISCOVERY_PLACEHOLDER_RATIOS.length]} animate-pulse rounded-[22px] bg-[#f2f2f2]`} aria-hidden="true" />;
 }
 
+// The same columns, gaps and side margins as the homepage (FEED_COLUMN_BREAKPOINTS and MasonryColumns).
 const MASONRY_BREAKPOINTS: Array<{ min: number; columns: number }> = [
   { min: 0, columns: 2 },
   { min: 640, columns: 3 },
@@ -2253,7 +2393,8 @@ const MASONRY_BREAKPOINTS: Array<{ min: number; columns: number }> = [
   { min: 1280, columns: 6 },
   { min: 1536, columns: 8 },
 ];
-const MASONRY_GAP = 20;
+/** The grid is this wide from a 768px window on. */
+const MASONRY_ROOMY = 728;
 
 function useMasonryColumns() {
   const [columns, setColumns] = useState(MASONRY_BREAKPOINTS[0].columns);
@@ -2333,7 +2474,8 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
     return () => observer.disconnect();
   }, []);
 
-  const columnWidth = columns > 0 && containerWidth > 0 ? (containerWidth - MASONRY_GAP * (columns - 1)) / columns : 0;
+  const gap = containerWidth >= MASONRY_ROOMY ? 24 : 20;
+  const columnWidth = columns > 0 && containerWidth > 0 ? (containerWidth - gap * (columns - 1)) / columns : 0;
 
   const recompute = useCallback(() => {
     if (!columnWidth) return;
@@ -2353,14 +2495,14 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
         if (maxInRange < bestMax) { bestMax = maxInRange; bestStart = start; }
       }
 
-      next.set(tile.key, { x: bestStart * (columnWidth + MASONRY_GAP), y: bestMax, width: span * columnWidth + (span - 1) * MASONRY_GAP });
-      const newHeight = bestMax + measuredHeight + MASONRY_GAP;
+      next.set(tile.key, { x: bestStart * (columnWidth + gap), y: bestMax, width: span * columnWidth + (span - 1) * gap });
+      const newHeight = bestMax + measuredHeight + gap;
       for (let i = bestStart; i < bestStart + span; i++) columnHeights[i] = newHeight;
     }
 
     setPositions(next);
-    setHeight(Math.max(0, ...columnHeights) - MASONRY_GAP);
-  }, [tiles, columns, columnWidth]);
+    setHeight(Math.max(0, ...columnHeights) - gap);
+  }, [tiles, columns, columnWidth, gap]);
 
   useEffect(() => { recompute(); }, [recompute]);
 
@@ -2404,7 +2546,7 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
   return (
     <div
       ref={containerRef}
-      className={packed ? "relative w-full" : "grid w-full grid-cols-2 items-start gap-5 sm:grid-cols-3 lg:grid-cols-4 min-[1033px]:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8"}
+      className={packed ? "relative w-full" : "grid w-full grid-cols-2 items-start gap-5 sm:grid-cols-3 md:gap-6 lg:grid-cols-4 min-[1033px]:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8"}
       style={packed ? { height: height || undefined } : undefined}
     >
       {tiles.map((tile) => {
@@ -2415,7 +2557,7 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
             ref={(el) => { if (el) itemElsRef.current.set(tile.key, el); else itemElsRef.current.delete(tile.key); }}
             className={packed ? "absolute left-0 top-0" : fallbackSpanClasses(tile)}
             style={packed ? {
-              width: pos?.width ?? tileSpan(tile, columns) * columnWidth + (tileSpan(tile, columns) - 1) * MASONRY_GAP,
+              width: pos?.width ?? tileSpan(tile, columns) * columnWidth + (tileSpan(tile, columns) - 1) * gap,
               transform: `translate(${pos?.x ?? 0}px, ${pos?.y ?? 0}px)`,
               opacity: pos ? 1 : 0,
               transition: "transform 200ms ease, opacity 200ms ease",
@@ -2429,16 +2571,18 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
   );
 }
 
-export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, interactions, categoryTrail = null }: { template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; interactions: TemplateInteractions; categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null }) {
+export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, interactions, categoryTrail = null, previews = null }: { categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; interactions: TemplateInteractions }) {
   const router = useRouter();
   const [heartBurst, setHeartBurst] = useState(false);
+  const [detailsOpenFor, setDetailsOpenFor] = useState<string | null>(null);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
   const sheetMode = useSheetMode();
   const [savePopoverOpen, setSavePopoverOpen] = useState(false);
   const [galleryTemplate, setGalleryTemplate] = useState<Template | null>(null);
+  const [openPage, setOpenPage] = useState<number | null>(null);
   // Replays a one-shot icon animation: the nonce changes on every trigger so the icon remounts.
   const [iconAnimation, setIconAnimation] = useState<{ action: "like" | "share" | "save"; nonce: number } | null>(null);
-  const animateIcon = (action: "like" | "share" | "save") => setIconAnimation({ action, nonce: Date.now() });
+  const animateIcon = (action: "like" | "share" | "save") => setIconAnimation((current) => ({ action, nonce: (current?.nonce ?? 0) + 1 }));
   const iconAnimationKey = (action: "like" | "share" | "save") => (iconAnimation?.action === action ? iconAnimation.nonce : 0);
   const [downloading, setDownloading] = useState(false);
   const [downloadDone, setDownloadDone] = useState(false);
@@ -2450,6 +2594,17 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
   const liked = interactions.liked.has(template.id);
   const saved = interactions.saved.has(template.id);
+  // Real numbers only, and none while a number is still zero. Someone who likes a craft is always in its count.
+  const counts = useTemplateCounts(template.slug);
+  const likes = Math.max(counts?.likes ?? 0, liked ? 1 : 0);
+  const shares = counts?.shares ?? 0;
+  const saves = Math.max(counts?.saves ?? 0, saved ? 1 : 0);
+  const likeLabel = likes ? `Like, ${likes} ${likes === 1 ? "like" : "likes"}` : "Like";
+  const shareLabel = shares ? `Share, shared by ${shares} ${shares === 1 ? "person" : "people"}` : "Share";
+  const saveLabel = `${saved ? "Saved. Change where" : "Save"}${saves ? `, saved by ${saves} ${saves === 1 ? "person" : "people"}` : ""}`;
+  // The page's own number is downloads and prints together, so it only stands in when the fresh ones cannot be read.
+  const made = counts ? counts.downloads ?? (template.downloadCount || null) : null;
+  const prints = counts?.prints ?? 0;
   // Free accounts download only the crafts marked free, a few a day. Paid crafts, and free ones once the day's
   // are used, lead to the plans instead.
   const quota = useDownloadQuota(!subscribed);
@@ -2457,10 +2612,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // A free craft they already have can always be got again.
   const canDownload = subscribed || (template.isFree && (quota?.left !== 0 || alreadyDownloaded));
 
+  // A craft that needs a plan says so first, also to someone signed out: an account alone would not open it. The plan
+  // screen has a way in for people who already pay.
   const requestDownload = () => {
-    if (!signedIn) {
-      if (template.isFree) setGateOpen(true);
-      else setSignInOpen(true);
+    if (!signedIn && template.isFree) {
+      setGateOpen(true);
       return;
     }
     if (!canDownload) {
@@ -2480,7 +2636,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   };
 
   const requestPrint = () => {
-    if (!signedIn) {
+    if (!signedIn && template.isFree) {
       setSignInOpen(true);
       return;
     }
@@ -2507,13 +2663,14 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const discoverySlots: Array<Template | null> = related ?? Array.from({ length: DISCOVERY_PLACEHOLDERS }, () => null);
 
   const photos = template.galleryImages;
+  const photo = template.thumbnailUrl ?? photos[0];
   const heroMedia = (
     <section
       onDoubleClick={(event) => {
         if ((event.target as HTMLElement).closest("button, input")) return;
         handleDoubleTap();
       }}
-      className="relative w-full touch-manipulation select-none overflow-hidden rounded-2xl min-[900px]:h-full min-[900px]:rounded-none"
+      className="relative w-full touch-manipulation select-none overflow-hidden"
     >
       <DetailVideoPlayer
         key={template.id}
@@ -2528,209 +2685,255 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     </section>
   );
 
-  const suppliesSection = template.supplyItems.length ? (
-    <section className="min-w-0">
-      <h2 className="mb-1 text-sm font-semibold tracking-tight min-[900px]:mb-1 min-[900px]:text-[13px] min-[900px]:tracking-normal min-[900px]:text-black/50">Supplies Needed</h2>
-      <p className="break-words text-[13px] leading-5 text-black/75 min-[900px]:text-[13px] min-[900px]:leading-5 min-[900px]:text-black/80">
-        {template.supplyItems.map((supply) => supply.name).join(", ")}
-      </p>
+  // Shown whole, also when it has a "|" in it: "Shape Sorting Printable | Kids Learning Activity" is one heading.
+  const title = template.name;
+  const ageGroup = template.minimumAge != null && template.maximumAge != null
+    ? `${template.minimumAge}–${template.maximumAge}`
+    : template.minimumAge != null
+      ? `${template.minimumAge}+`
+      : "All";
+  // How many sheets: counted in the file itself when its pages are known, else as its author wrote it.
+  const isSheetsRow = (label: string) => /^\s*(number|no\.?) of (sheets|pages)\s*$/i.test(label);
+  const writtenSheets = Number(template.specs.find((spec) => isSheetsRow(spec.label))?.value.match(/^\s*(\d+)\s*(?:sheets?|pages?)?\s*$/i)?.[1]);
+  const sheets = previews?.pageCount || writtenSheets || 0;
+  // The main facts in one table, the same rows in the same order on every craft. "DPI 300" and "Resolution 300 DPI" are the same thing, written in one way.
+  const isResolutionRow = (label: string) => /^\s*(dpi|resolution)\s*$/i.test(label);
+  const isSizeRow = (label: string) => /^\s*((paper|page|sheet) )?size\s*$/i.test(label);
+  const isAgeRow = (label: string) => /^\s*ages?( (group|range))?\s*$/i.test(label);
+  const isLevelRow = (label: string) => /^\s*(level|difficulty)\s*$/i.test(label);
+  const sizeRow = template.specs.find((spec) => isSizeRow(spec.label));
+  const resolution = template.specs.find((spec) => isResolutionRow(spec.label))?.value.trim();
+  const allRows: Array<{ label: string; value: string }> = [
+    ...(sheets ? [{ label: "Number of sheets", value: String(sheets) }] : []),
+    ...(sizeRow ? [{ label: "Size", value: sizeRow.value }] : []),
+    ...(resolution ? [{ label: "Resolution", value: /^\d+$/.test(resolution) ? `${resolution} DPI` : resolution }] : []),
+    { label: "Age group", value: ageGroup === "All" ? "All ages" : `${ageGroup} years` },
+    { label: "Level", value: template.difficulty },
+  ];
+  // Anything else its author wrote (a list of what is in the file, say), at the end of the table.
+  const otherRows = template.specs.filter(({ label }) => !(sheets && isSheetsRow(label)) && !isSizeRow(label) && !isResolutionRow(label) && !isAgeRow(label) && !isLevelRow(label));
+  const supplies = [...new Set(template.supplyItems.map((supply) => supply.name.trim()).filter(Boolean).map((name) => name[0].toUpperCase() + name.slice(1)))];
+  // What to have ready, apart from the facts about the file.
+  const youWillNeed = supplies.length ? (
+    <section>
+      <h2 className="mb-0.5 text-sm font-semibold">Supplies required</h2>
+      <p className="text-sm leading-5 text-black/70">{supplies.join(", ")}</p>
     </section>
   ) : null;
-
-  const ageGroup = template.minimumAge != null && template.maximumAge != null
-    ? `${template.minimumAge}–${template.maximumAge} years`
-    : template.minimumAge != null
-      ? `${template.minimumAge}+ years`
-      : "All ages";
-  const specRows: Array<{ label: string; value: string }> = [
-    ...template.specs,
-    { label: "Age Group", value: ageGroup },
-  ];
   const specsTable = (
-    <section className="min-w-0">
-      <h2 className="mb-2 text-sm font-semibold tracking-tight min-[900px]:mb-1.5 min-[900px]:text-[13px] min-[900px]:tracking-normal min-[900px]:text-black/50">What&apos;s Included</h2>
-      <div className="overflow-hidden rounded-2xl border border-black/10 text-[13px] leading-5 min-[900px]:rounded-lg min-[900px]:text-[12px] min-[900px]:leading-4">
-        {specRows.map((row, index) => (
-          <div key={row.label} className={`flex items-center justify-between gap-4 px-3.5 py-2 min-[900px]:gap-3 min-[900px]:px-2.5 min-[900px]:py-1 ${index ? "border-t border-black/[0.06]" : ""}`}>
-            <span className="shrink-0 text-black/60 min-[900px]:text-black/50">{row.label}</span>
-            <span className="min-w-0 break-words text-right font-medium text-black/85 min-[900px]:font-normal min-[900px]:text-black/80">{row.value}</span>
-          </div>
-        ))}
-      </div>
+    <section>
+      <h2 className="mb-1.5 text-sm font-semibold">Printable details</h2>
+      <dl className="overflow-hidden rounded-2xl border bg-white border-black/10 text-[13px] leading-[18px] min-[900px]:rounded-lg min-[900px]:text-[12px] min-[900px]:leading-4">
+        {[...allRows, ...otherRows].map(({ label, value }, index) => <SpecRow key={`${label}-${index}`} label={label} value={value} first={index === 0} />)}
+      </dl>
     </section>
+  );
+
+  // The photos, and the sheets to print, each as a small pile that opens full screen. Just above the sound button.
+  // One photo adds nothing to the page, so the gallery needs at least two, as on the cards.
+  const stacks = photos.length > 1 || previews?.images.length ? (
+    <>
+      {photos.length > 1 ? <StackButton label={`See ${photos.length} photos`} onOpen={() => setGalleryTemplate(template)} stack={<PhotoStack photos={photos} size={44} />} /> : null}
+      {previews?.images.length ? <StackButton label="See what you’ll get" onOpen={() => setOpenPage(0)} stack={<PhotoStack photos={previews.images} total={previews.pageCount} size={44} />} /> : null}
+    </>
+  ) : null;
+
+  // Phones: Download over Print at the top right of the video, the others in a column at the bottom right, above the sound button. Wide screens have the
+  // row over the title and the two tall tiles instead. Without a plan (or once
+  // today’s free ones are used) tapping them says what is needed.
+  const railButton = "flex h-14 w-14 cursor-pointer touch-manipulation select-none flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold leading-none tabular-nums transition active:scale-90";
+  // Print, Like, Share and Save: the icon, with its count under it, straight on the video; only Print has a tile behind it (.video-icon).
+  const railIcon = `${railButton} video-icon text-white`;
+  const videoActions = (
+    <>
+    <div role="group" aria-label="Get this craft" className="absolute right-3 top-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
+      <button type="button" aria-label="Download" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${railButton} bg-brand text-white hover:bg-brand/90`}>
+        {downloading ? <DownloadingIcon className="h-6 w-6" /> : downloadDone ? <Check className="h-6 w-6 animate-icon-pop" aria-hidden="true" /> : <Download className="h-6 w-6" aria-hidden="true" />}
+      </button>
+      {template.canPrint ? (
+        <button type="button" aria-label={prints ? `Print, printed ${prints} ${prints === 1 ? "time" : "times"}` : "Print"} onClick={requestPrint} disabled={printing} aria-busy={printing} data-tile="" className={railIcon}>
+          {printing ? <PrintingIcon className="h-6 w-6" /> : <Printer className="h-6 w-6" aria-hidden="true" />}
+          {prints ? shortCount(prints) : null}
+        </button>
+      ) : null}
+    </div>
+    {/* A soft shade along the top and down that side, so white icons show on a bright craft too. */}
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[8] h-36 bg-gradient-to-b from-black/35 to-transparent min-[900px]:hidden" />
+    <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-[8] h-[min(32rem,85%)] w-36 bg-[radial-gradient(ellipse_at_100%_50%,rgba(0,0,0,0.5),rgba(0,0,0,0.32)_40%,transparent_72%)] min-[900px]:hidden" />
+    <div role="group" aria-label="Craft actions" className="absolute bottom-20 right-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
+      <button type="button" aria-label={likeLabel} aria-pressed={liked} onClick={() => { animateIcon("like"); triggerHaptic(12); void interactions.toggleLike(template.id); }} className={railIcon}>
+        <Heart key={iconAnimationKey("like")} className={`h-6 w-6 shrink-0 ${liked ? "text-red-500" : ""} ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} aria-hidden="true" />
+        {likes ? shortCount(likes) : null}
+      </button>
+      <button type="button" aria-label={shareLabel} aria-haspopup="dialog" onClick={() => { animateIcon("share"); triggerHaptic(12); setSharePopoverOpen(true); }} className={railIcon}>
+        <Share2 key={iconAnimationKey("share")} className={`h-6 w-6 shrink-0 ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} aria-hidden="true" />
+        {shares ? shortCount(shares) : null}
+      </button>
+      <button type="button" aria-label={saveLabel} aria-haspopup="dialog" onClick={() => { triggerHaptic(12); setSavePopoverOpen(true); }} className={railIcon}>
+        <Bookmark key={iconAnimationKey("save")} className={`h-6 w-6 shrink-0 ${iconAnimation?.action === "save" && saved ? "animate-icon-pop" : ""}`} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+        {saves ? shortCount(saves) : null}
+      </button>
+      {stacks}
+    </div>
+    </>
+  );
+  const actionTile = "group flex min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center justify-center rounded-2xl text-[13px] font-semibold transition active:scale-95";
+  // Like, Share and Save: the same tiles in one row above the title on wide screens, with the count in the label ("5 Likes"). At zero the
+  // label is only the word.
+  const reactionTile = `${actionTile} h-20 gap-1.5 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`;
+  const reactionTiles = (
+    <div className="grid grid-cols-3 gap-2">
+      <button type="button" aria-label={likeLabel} aria-pressed={liked} onClick={() => { animateIcon("like"); triggerHaptic(12); void interactions.toggleLike(template.id); }} className={reactionTile}>
+        <Heart key={iconAnimationKey("like")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${liked ? "text-red-500" : ""} ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
+        <span className="whitespace-nowrap tabular-nums">{likes ? `${shortCount(likes)} ${likes === 1 ? "Like" : "Likes"}` : "Like"}</span>
+      </button>
+      <Popover open={!sheetMode && sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
+        <PopoverTrigger aria-label={shareLabel} onClick={() => { animateIcon("share"); triggerHaptic(12); }} className={reactionTile}>
+          <Share2 key={iconAnimationKey("share")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} strokeWidth={1.8} aria-hidden="true" />
+          <span className="whitespace-nowrap tabular-nums">{shares ? `${shortCount(shares)} ${shares === 1 ? "Share" : "Shares"}` : "Share"}</span>
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Share template</PopoverTitle>
+          <PopoverDescription className="sr-only">Choose where to share {template.name}.</PopoverDescription>
+          <ShareOptionsGrid template={template} onClose={() => setSharePopoverOpen(false)} />
+        </PopoverContent>
+      </Popover>
+      <Popover open={!sheetMode && savePopoverOpen} onOpenChange={setSavePopoverOpen}>
+        <PopoverTrigger aria-label={saveLabel} onClick={() => triggerHaptic(12)} className={reactionTile}>
+          <Bookmark key={iconAnimationKey("save")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "save" && saved ? "animate-icon-pop" : ""}`} fill={saved ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
+          <span className="whitespace-nowrap tabular-nums">{saves ? `${shortCount(saves)} ${saves === 1 ? "Save" : "Saves"}` : "Save"}</span>
+        </PopoverTrigger>
+        <PopoverContent>
+          <SaveToCollectionOptions
+            template={template}
+            interactions={interactions}
+            onClose={() => setSavePopoverOpen(false)}
+            onChange={(active) => { if (active) animateIcon("save"); }}
+            renderTitle={(title) => <PopoverTitle>{title}</PopoverTitle>}
+            compact
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+  // The paper size is one choice for the whole site, offered here because this is where the file is asked for.
+  const paperRow = template.hasPrintable ? <PaperSizeRow hasLetter={counts?.letter} /> : null;
+  const actionTiles = (
+    <div className="grid auto-cols-fr grid-flow-col gap-2">
+      <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${actionTile} h-24 gap-2 bg-brand text-white hover:bg-brand/85`}>
+        {downloading ? <DownloadingIcon className="h-8 w-8" /> : downloadDone ? <Check className="h-8 w-8 animate-icon-pop" strokeWidth={2.5} aria-hidden="true" /> : <Download className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />}
+        {downloading ? "Getting it ready…" : downloadDone ? "Done!" : "Download"}
+      </button>
+      {template.canPrint ? (
+        <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className={`${actionTile} h-24 gap-2 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`}>
+          {printing ? <PrintingIcon className="h-8 w-8" /> : <Printer className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />}
+          {printing ? "Getting it ready…" : prints ? <span className="whitespace-nowrap tabular-nums">{`${shortCount(prints)} ${prints === 1 ? "Print" : "Prints"}`}</span> : "Print"}
+        </button>
+      ) : null}
+    </div>
+  );
+  const shopSupplies = (template.affiliateProducts ?? []).length ? (
+      <section>
+        <h2 className="mb-1 text-sm font-semibold">Shop supplies</h2>
+        <div className="-mx-1 -mb-5 flex snap-x gap-2 overflow-x-auto px-1 pb-5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {template.affiliateProducts.map((product) => (
+            <a key={product.name} href={product.href} target="_blank" rel="sponsored noopener noreferrer" aria-label={product.name} className="group block w-[21%] shrink-0 snap-start transition-transform duration-300 ease-out hover:-rotate-2">
+              <span className="relative block rounded-xl bg-white p-1.5 pb-2.5 shadow-lg">
+                {product.imageUrl ? <Image src={product.imageUrl} alt="" width={160} height={160} className="aspect-square w-full rounded-lg object-contain" /> : null}
+                <span className="absolute bottom-0 left-1/2 max-w-[90%] -translate-x-1/2 translate-y-1/2 truncate rounded-md bg-white px-2 py-0.5 text-[10px] font-medium leading-3.5 text-black min-[900px]:text-[11px]">{product.shortName}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ) : null;
+  // On phones everything about the craft is folded under its title, closed at first, so the crafts below come into view.
+  // Wide screens show it all: there it has its own side.
+  const detailsOpen = detailsOpenFor === template.id;
+  const folded = !detailsOpen ? "max-[899px]:hidden" : "";
+  const needsPlan = !subscribed && !template.isFree;
+  // What opens over the page.
+  const overlays = (
+    <>
+      {sheetMode && sharePopoverOpen ? <ShareSheet template={template} onClose={() => setSharePopoverOpen(false)} /> : null}
+      {sheetMode && savePopoverOpen ? <SaveSheet template={template} interactions={interactions} onClose={() => setSavePopoverOpen(false)} onChange={(active) => { if (active) animateIcon("save"); }} /> : null}
+      {signInOpen ? <SignInSheet onClose={() => setSignInOpen(false)} /> : null}
+      {gateOpen ? <EmailGateSheet template={template} onClose={() => setGateOpen(false)} onSignIn={() => { setGateOpen(false); setSignInOpen(true); }} /> : null}
+      {previews && openPage !== null ? <TemplateGallery plain start={openPage} template={{ ...template, galleryImages: previews.images, galleryAltText: previews.images.map((_, index) => `Page ${index + 1} of ${template.name}`) }} onClose={() => setOpenPage(null)} footer={needsPlan ? <button type="button" onClick={() => { setOpenPage(null); requestDownload(); }} className="mx-auto flex h-14 w-full max-w-md items-center justify-center gap-2.5 rounded-2xl bg-brand px-4 text-base font-semibold text-white transition active:scale-[0.98] hover:bg-brand/90"><Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />{unlockLabel(previews.pageCount)}</button> : null} /> : null}
+      {galleryTemplate ? <TemplateGallery template={galleryTemplate} onClose={() => setGalleryTemplate(null)} /> : null}
+    </>
   );
 
   const tiles: MasonryTile[] = [
     {
       key: template.id,
-      // Full width on phones and iPad portrait; 3 columns on iPad landscape and MacBook Air-size screens
-      // (4–6 columns), so the template isn't too wide and more related templates sit beside it;
-      // 4 of 8 on large screens.
-      span: (columns) => (columns <= 3 ? columns : columns >= 8 ? 4 : 3),
+      // Full width on phones and iPad portrait, 3 columns on laptops, and half of the 8 on large screens, where the card
+      // is split evenly and the video stops short of the bottom of the screen.
+      span: (columns) => (columns >= 8 ? 4 : Math.min(columns, 3)),
       render: (
-        // Below the two-column layout, keep a portrait (9:16) video no taller than the screen: the card
-        // narrows and centres on tablets in portrait and phones in landscape, so the title and buttons stay
-        // in view. Portrait phones are already narrow enough to be unaffected.
-        <div className="mx-auto flex w-full flex-col gap-1.5 max-[899px]:max-w-[max(18rem,calc((100svh-7rem)*0.5625))] min-[900px]:gap-3">
-        <div className="grid w-full grid-cols-1 overflow-hidden rounded-2xl bg-white min-[900px]:h-[clamp(28rem,calc(100svh-7rem),60rem)] min-[900px]:border min-[900px]:border-black/10 min-[900px]:grid-cols-2 min-[900px]:grid-rows-[auto_minmax(0,1fr)]">
-          <div className={`relative z-30 col-start-1 row-start-1 m-3 flex flex-col items-end gap-2 p-0 self-start justify-self-end min-[900px]:z-auto min-[900px]:col-start-2 min-[900px]:row-start-1 min-[900px]:m-0 min-[900px]:grid min-[900px]:auto-cols-fr min-[900px]:grid-flow-col min-[900px]:gap-2 min-[900px]:self-stretch min-[900px]:justify-self-stretch min-[900px]:px-4 min-[900px]:pb-0 min-[900px]:pt-4`}>
-            <div className="flex flex-col gap-2 min-[900px]:hidden">
-              <button type="button" aria-label="Download" title="Download" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className="flex h-14 w-14 touch-manipulation items-center justify-center rounded-2xl bg-brand text-white transition active:scale-95 hover:bg-brand/90 disabled:opacity-70">
-                {downloading ? <LoaderCircle className="h-6 w-6 animate-spin" /> : downloadDone ? <Check className="h-6 w-6" /> : <Download className="h-6 w-6" />}
-              </button>
-              {template.canPrint ? (
-                <button type="button" aria-label="Print" title="Print" onClick={requestPrint} disabled={printing} aria-busy={printing} className="flex h-14 w-14 touch-manipulation items-center justify-center rounded-2xl bg-white text-black transition active:scale-95 hover:bg-[#f2f2f2] disabled:opacity-70">
-                  {printing ? <LoaderCircle className="h-6 w-6 animate-spin" /> : <Printer className="h-6 w-6" />}
-                </button>
+        // Like a pin opened on a board: the video on one side, everything about the craft on the other, and more crafts
+        // around it. On phones and portrait tablets it is one column, no wider than a portrait video that fits the screen.
+        <article className="mx-auto w-full max-[899px]:max-w-[max(18rem,calc((100svh-7rem)*0.5625))] min-[900px]:grid min-[900px]:grid-cols-[minmax(0,min(55%,calc((100svh-6.5rem)*0.5625)))_minmax(0,1fr)] min-[1536px]:grid-cols-[minmax(0,min(50%,calc((100svh-11rem)*0.5625)))_minmax(0,1fr)] min-[900px]:overflow-clip min-[900px]:rounded-3xl min-[900px]:bg-white min-[900px]:shadow-[0_0_0_1px_rgba(0,0,0,0.1)]">
+          {/* Edge to edge: the full width of a phone's screen, and the whole side of the card on wide screens. It takes the
+              video's own shape, so there are no bands around it, and stays in view while a longer card scrolls. */}
+          <div className="relative min-[900px]:overflow-clip">
+            {/* Where the other side is longer, a soft blur of the same picture carries on under the video. */}
+            {photo ? <Image src={photo} alt="" aria-hidden="true" fill sizes="64px" className="hidden scale-125 object-cover blur-2xl min-[900px]:block" /> : null}
+            <div className="relative overflow-hidden bg-[#f2f2f2] max-md:-mx-3 max-md:-mt-2 md:max-[899px]:rounded-3xl min-[900px]:sticky min-[900px]:top-0">
+              {heroMedia}
+              <BackButton onClick={onBack} tone="overlay" className="video-icon absolute left-3 top-3 z-20" />
+              {videoActions}
+              {stacks ? <div className="absolute bottom-20 right-4 z-10 hidden flex-col gap-2 min-[900px]:flex">{stacks}</div> : null}
+            </div>
+          </div>
+
+          {/* On wide screens this side is exactly as tall as the video: what doesn't fit scrolls in here, above the Download
+              and Print buttons. */}
+          <div className="min-w-0 min-[900px]:relative min-[900px]:min-h-120">
+          <div className="flex flex-col gap-5 pt-3 min-[900px]:absolute min-[900px]:inset-0 min-[900px]:gap-0 min-[900px]:p-0">
+            <div data-detail-scroll="" className="flex flex-col gap-5 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:overflow-y-auto min-[900px]:px-4 min-[900px]:pb-5 min-[900px]:pt-4 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="max-[899px]:hidden">{reactionTiles}</div>
+            {/* On phones a grey box: the title, and everything else folded under it. On wide screens there is no box and nothing is folded. */}
+            <div className="rounded-2xl bg-[#f2f2f2] min-[900px]:contents [&>*]:shrink-0">
+            <div>
+              {/* The category and the tags are for wide screens only. */}
+              {template.categorySlug ? (
+                <nav aria-label="Category" className="mb-2 hidden h-6 w-fit items-stretch divide-x divide-white/20 overflow-hidden rounded-lg bg-brand text-[11px] font-semibold text-white min-[900px]:flex">
+                  {categoryTrail?.parent ? <Link prefetch={false} href={categoryPath(categoryTrail.parent.slug)} aria-label={`Browse ${categoryTrail.parent.name}`} className="inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25">{categoryTrail.parent.name}</Link> : null}
+                  <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug)} aria-label={`Browse ${template.category}`} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "font-medium" : ""}`}>{template.category}</Link>
+                </nav>
               ) : null}
-            </div>
-            <div role="separator" className="my-1 mr-2 h-px w-10 bg-white/50 min-[900px]:hidden" />
-            <button type="button" aria-label="Like" aria-pressed={liked} onClick={() => { animateIcon("like"); triggerHaptic(12); void interactions.toggleLike(template.id); }} className={`group flex h-14 w-14 shrink-0 min-w-0 touch-manipulation select-none min-[900px]:flex-row min-[900px]:gap-0 min-[900px]:h-20 min-[900px]:w-auto items-center justify-center rounded-2xl cursor-pointer transition active:scale-90 active:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black min-[900px]:active:scale-[0.98] min-[900px]:active:bg-transparent min-[900px]:focus-visible:outline-black bg-black/20 backdrop-blur-xl hover:bg-black/30 min-[900px]:bg-[#f2f2f2] min-[900px]:hover:bg-[#e9e9e9] min-[900px]:backdrop-blur-none ${liked ? "text-red-500" : "text-white min-[900px]:text-black/75"}`}>
-              <Heart key={iconAnimationKey("like")} className={`h-6 w-6 stroke-2 min-[900px]:stroke-[1.7] min-[900px]:h-9 min-[900px]:w-9 transition-transform duration-200 group-hover:scale-110 ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} strokeWidth={1.7} />
-            </button>
-
-            <Popover open={!sheetMode && sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
-              <PopoverTrigger aria-label="Share" onClick={() => { animateIcon("share"); triggerHaptic(12); }} className="group flex h-14 w-14 shrink-0 min-w-0 touch-manipulation select-none min-[900px]:flex-row min-[900px]:gap-0 min-[900px]:h-20 min-[900px]:w-auto items-center justify-center rounded-2xl cursor-pointer transition active:scale-90 active:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black min-[900px]:active:scale-[0.98] min-[900px]:active:bg-transparent min-[900px]:focus-visible:outline-black text-white min-[900px]:text-black/75 bg-black/20 backdrop-blur-xl hover:bg-black/30 min-[900px]:bg-[#f2f2f2] min-[900px]:hover:bg-[#e9e9e9] min-[900px]:backdrop-blur-none">
-                <Share2 key={iconAnimationKey("share")} className={`h-6 w-6 stroke-2 min-[900px]:stroke-[1.7] min-[900px]:h-9 min-[900px]:w-9 transition-transform duration-200 group-hover:scale-110 ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} strokeWidth={1.7} />
-              </PopoverTrigger>
-              <PopoverContent>
-                <PopoverTitle>Share template</PopoverTitle>
-                <PopoverDescription className="sr-only">Choose where to share {template.name}.</PopoverDescription>
-                <ShareOptionsGrid template={template} onClose={() => setSharePopoverOpen(false)} />
-              </PopoverContent>
-            </Popover>
-
-
-            <Popover open={!sheetMode && savePopoverOpen} onOpenChange={setSavePopoverOpen}>
-              <PopoverTrigger aria-label="Save" onClick={() => triggerHaptic(12)} className={`group flex h-14 w-14 min-[900px]:ml-0 min-[900px]:px-0 shrink-0 min-w-0 touch-manipulation select-none min-[900px]:flex-row min-[900px]:gap-0 min-[900px]:h-20 min-[900px]:w-auto items-center justify-center rounded-2xl cursor-pointer transition active:scale-90 active:bg-brand/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black min-[900px]:active:scale-[0.98] min-[900px]:active:bg-transparent min-[900px]:focus-visible:outline-black bg-black/20 text-white backdrop-blur-xl hover:bg-black/30 min-[900px]:backdrop-blur-none ${saved ? "min-[900px]:text-black min-[900px]:bg-[#e9e9e9] min-[900px]:hover:bg-[#dedede]" : "min-[900px]:text-black/75 min-[900px]:bg-[#f2f2f2] min-[900px]:hover:bg-[#e9e9e9]"}`}>
-                <Bookmark key={iconAnimationKey("save")} className={`h-6 w-6 text-white min-[900px]:text-inherit stroke-2 min-[900px]:stroke-[1.7] min-[900px]:h-9 min-[900px]:w-9 transition-transform duration-200 group-hover:scale-110 ${iconAnimation?.action === "save" && saved ? "animate-icon-pop" : ""}`} fill={saved ? "currentColor" : "none"} strokeWidth={1.7} />
-              </PopoverTrigger>
-              <PopoverContent>
-                <SaveToCollectionOptions
-                  template={template}
-                  interactions={interactions}
-                  onClose={() => setSavePopoverOpen(false)}
-                  onChange={(active) => { if (active) animateIcon("save"); }}
-                  renderTitle={(title) => <PopoverTitle>{title}</PopoverTitle>}
-                  compact
-                />
-              </PopoverContent>
-            </Popover>
-
-            {photos.length ? (
-              <button
-                type="button"
-                aria-label={`View gallery, ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}
-                title="View gallery"
-                onClick={() => setGalleryTemplate(template)}
-                className="relative h-14 w-14 shrink-0 touch-manipulation overflow-hidden rounded-2xl border-2 border-white transition active:scale-95 min-[900px]:hidden"
-              >
-                <Image src={photos[0]} alt="" fill sizes="56px" className="object-cover" />
-                <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-black/40 text-sm font-semibold text-white">{photos.length}</span>
-              </button>
-            ) : null}
-          </div>
-
-          <div className="relative col-start-1 row-start-1 w-full overflow-hidden rounded-2xl bg-[#f2f2f2] min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:row-span-2 min-[900px]:h-full min-[900px]:rounded-none">
-            {heroMedia}
-            <BackButton onClick={onBack} tone="overlay" className="absolute left-3 top-3 z-20 min-[900px]:left-4 min-[900px]:top-4" />
-          </div>
-
-          <div className={`row-start-2 hidden min-w-0 flex-col gap-2 p-3 min-[900px]:flex min-[900px]:min-h-0 min-[900px]:bg-white min-[900px]:col-start-2 min-[900px]:row-start-2 min-[900px]:gap-4 min-[900px]:p-4 min-[900px]:pb-4 min-[900px]:pt-6`}>
-            {/* The card is as tall as the screen, so long details scroll here while Download/Print stay in view below. */}
-            <div className="flex flex-col gap-2 min-[900px]:-mr-2 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:gap-5 min-[900px]:overflow-y-auto min-[900px]:overscroll-contain min-[900px]:pr-2">
-              <div className="hidden min-[900px]:block">
-                {template.categorySlug ? (
-                  <nav aria-label="Category" className="hidden min-[900px]:inline-flex min-[900px]:mb-3 h-6 items-stretch divide-x divide-white/20 overflow-hidden rounded-lg bg-brand text-[11px] font-semibold text-white">
-                    {categoryTrail?.parent ? (
-                      <Link prefetch={false} href={categoryPath(categoryTrail.parent.slug)} aria-label={`Browse ${categoryTrail.parent.name}`} className="inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25">
-                        {categoryTrail.parent.name}
-                      </Link>
-                    ) : null}
-                    <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug ?? "")} aria-label={`Browse ${template.category}`} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "font-medium" : ""}`}>
-                      {template.category}
-                    </Link>
-                  </nav>
-                ) : null}
-                <h1 className="text-balance text-lg min-[900px]:text-[27px] font-semibold leading-tight tracking-tight">{template.name}</h1>
-                {template.badge ? <span className="mt-2 inline-flex w-fit rounded-full bg-[#f2eee8] px-2.5 py-0.5 text-xs font-medium text-black/70 min-[900px]:text-sm">{template.badge}</span> : null}
-                <DetailDescription description={template.description} tags={[]} />
-                {(template.downloadCount ?? 0) > 0 ? <p className="mt-2 flex items-center gap-1.5 text-xs text-black/60 min-[900px]:text-sm"><Download className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
-                <div className="mt-4"><DetailDescription description="" tags={template.tags} /></div>
-                {setStrip ? <div className="mt-4">{setStrip}</div> : null}
-                {photos.length ? (
-                  <button
-                    type="button"
-                    aria-label={`View gallery, ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}
-                    title="View gallery"
-                    onClick={() => setGalleryTemplate(template)}
-                    className="relative mt-6 hidden h-14 w-14 shrink-0 touch-manipulation rounded-2xl transition active:scale-95 min-[900px]:block"
-                  >
-                    <PhotoStack photos={photos} size={52} />
-                  </button>
-                ) : null}
-              </div>
-              <div className="mb-3 hidden min-[900px]:block">
-                <div>
-                  {specsTable}
-                  {(template.affiliateProducts ?? []).length ? (
-                  <div className="mt-3">
-                    <p className="mb-1 text-[11px] font-semibold text-black/60 min-[900px]:text-[13px]">Supplies</p>
-                    <div className="-mx-1 -mb-2 flex snap-x gap-2 overflow-x-auto px-1 pb-5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {template.affiliateProducts.map((product) => (
-                        <a key={product.name} href={product.href} target="_blank" rel="sponsored noopener noreferrer" aria-label={product.name} className="group block w-[21%] shrink-0 snap-start transition-transform duration-300 ease-out hover:-rotate-2">
-                          <span className="relative block rounded-xl bg-white p-1.5 pb-2.5 shadow-lg">
-                            {product.imageUrl ? <Image src={product.imageUrl} alt="" width={160} height={160} className="aspect-square w-full rounded-lg object-contain" /> : null}
-                            <span className="absolute bottom-0 left-1/2 max-w-[90%] -translate-x-1/2 translate-y-1/2 truncate rounded-md bg-white px-2 py-0.5 text-[10px] font-medium leading-3.5 text-black min-[900px]:text-[11px]">{product.shortName}</span>
-                          </span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  ) : null}
+              {/* One heading for all screens. The text is always in the page, also while it is folded: search engines read it there. */}
+              <div className="relative max-[899px]:flex max-[899px]:min-h-12 max-[899px]:items-center max-[899px]:gap-3 max-[899px]:px-4 max-[899px]:py-2.5">
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-base font-semibold leading-snug tracking-tight min-[900px]:text-balance min-[900px]:text-[22px] min-[900px]:leading-tight min-[1536px]:text-[27px]">
+                    <span className={`block ${detailsOpen ? "" : "max-[899px]:truncate"}`}>{title}</span>
+                  </h1>
+                  {(counts ? made : template.downloadCount) ? <DownloadedBy count={counts ? made : null} faces={counts ? made ?? 0 : template.downloadCount} /> : null}
                 </div>
+                <ChevronDown className={`h-5 w-5 shrink-0 transition-transform motion-reduce:transition-none min-[900px]:hidden ${detailsOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                <button type="button" aria-label={`Details of ${title}`} aria-expanded={detailsOpen} aria-controls="craft-details" onClick={() => setDetailsOpenFor(detailsOpen ? null : template.id)} className="absolute inset-0 touch-manipulation rounded-2xl min-[900px]:hidden" />
+              </div>
+              <div id="craft-details" className={`${folded} max-[899px]:px-4 max-[899px]:pb-4`}>
+                {template.badge ? <span className="mt-2 inline-flex w-fit rounded-full bg-[#f2eee8] px-2.5 py-0.5 text-xs font-medium text-black/70">{template.badge}</span> : null}
+                {template.description?.trim() ? <DetailDescription key={template.id} description={template.description} /> : null}
+                {template.tags.length ? <div className="mt-2.5 hidden min-[900px]:block"><TagRow key={template.id} tags={template.tags} /></div> : null}
+                <div className="mt-4">{specsTable}</div>
+                {youWillNeed ? <div className="mt-4">{youWillNeed}</div> : null}
               </div>
             </div>
 
-            <div className="mt-auto hidden shrink-0 flex-col gap-2 border-black/10 min-[900px]:flex min-[900px]:border-t min-[900px]:pt-3">
-              <div className="mb-2 flex items-center gap-2 text-xs text-black/60">
-                <Link prefetch={false} href="/contact" className="group">
-                  <span className="text-black/80 group-hover:text-black">Need a custom template?</span>
-                </Link>
-                <span aria-hidden="true" className="h-3 w-px bg-black/15" />
-                <Link prefetch={false} href="/contact" className="group">
-                  <span className="text-black/80 group-hover:text-black">Need help?</span>
-                </Link>
-              </div>
-              <div className="grid auto-cols-fr grid-flow-col gap-2">
-                <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className="group flex h-14 min-w-0 flex-row min-[900px]:h-24 min-[900px]:flex-col items-center justify-center gap-2 rounded-2xl bg-brand text-[13px] font-semibold text-white transition active:scale-95 hover:bg-brand/85 disabled:opacity-70">
-                  {downloading ? <LoaderCircle className="h-5 w-5 min-[900px]:h-8 min-[900px]:w-8 animate-spin" strokeWidth={1.8} /> : downloadDone ? <Check className="h-5 w-5 min-[900px]:h-8 min-[900px]:w-8 animate-icon-pop" strokeWidth={2.5} /> : canDownload ? <Download className="h-5 w-5 min-[900px]:h-8 min-[900px]:w-8 animate-icon-bob" strokeWidth={1.8} /> : <Lock className="h-5 w-5 min-[900px]:h-8 min-[900px]:w-8" strokeWidth={1.8} />}
-                  {downloading ? "Getting it ready…" : downloadDone ? "Done!" : "Download"}
-                </button>
-                {template.canPrint ? (
-                  <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className="group flex h-14 min-w-0 flex-row min-[900px]:h-24 min-[900px]:flex-col items-center justify-center gap-2 rounded-2xl bg-[#f2f2f2] text-[13px] font-semibold text-black transition active:scale-95 hover:bg-[#e9e9e9] disabled:opacity-70">
-                    {printing ? <LoaderCircle className="h-5 w-5 min-[900px]:h-8 min-[900px]:w-8 animate-spin" strokeWidth={1.8} /> : canDownload ? <Printer className="h-5 w-5 min-[900px]:h-8 min-[900px]:w-8 transition group-hover:scale-110" strokeWidth={1.8} /> : <Lock className="h-5 w-5 min-[900px]:h-8 min-[900px]:w-8" strokeWidth={1.8} />}
-                    {printing ? "Getting it ready…" : "Print"}
-                  </button>
-                ) : null}
-              </div>
-              {subscribed ? null : <DetailPlanStrip isFree={template.isFree} className="mt-2" />}
+            {shopSupplies || setStrip ? <div className={`flex flex-col gap-5 ${folded} max-[899px]:px-4 max-[899px]:pb-4`}>{shopSupplies}{setStrip}</div> : null}
             </div>
+            {paperRow ? <div className="min-[900px]:hidden">{paperRow}</div> : null}
+            </div>
+
+            {/* Always in view under the part that scrolls, which fades out where it goes on. */}
+            <div className="relative hidden shrink-0 flex-col gap-2.5 bg-white px-4 pb-4 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-white before:to-transparent min-[900px]:flex">{actionTiles}{paperRow}</div>
+
           </div>
-        </div>
-        {/* Phones and portrait tablets: everything to read sits below the video or image, never on top of it. */}
-        <div className="flex w-full flex-col gap-5 px-1 pb-6 pt-2 min-[900px]:hidden">
-          <div>
-            <h1 className="text-balance text-lg font-semibold leading-snug tracking-tight">{template.name}</h1>
-            <DetailDescription description={template.description} tags={[]} />
-            {(template.downloadCount ?? 0) > 0 ? <p className="mt-1.5 text-xs text-black/60">{(template.downloadCount ?? 0).toLocaleString()} downloads</p> : null}
           </div>
-          {subscribed ? null : <DetailPlanStrip isFree={template.isFree} />}
-          {setStrip}
-          {suppliesSection}
-          {specsTable}
-        </div>
-        </div>
+        </article>
       ),
     },
     ...discoverySlots.map((item, index): MasonryTile => ({
@@ -2746,93 +2949,154 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
   return (
     <main className="fixed inset-0 flex w-screen max-w-none flex-col bg-white text-black">
-      {sheetMode && sharePopoverOpen ? <ShareSheet template={template} onClose={() => setSharePopoverOpen(false)} /> : null}
-      {sheetMode && savePopoverOpen ? <SaveSheet template={template} interactions={interactions} onClose={() => setSavePopoverOpen(false)} onChange={(active) => { if (active) animateIcon("save"); }} /> : null}
-      {signInOpen ? <SignInSheet onClose={() => setSignInOpen(false)} /> : null}
-      {gateOpen ? <EmailGateSheet template={template} onClose={() => setGateOpen(false)} onSignIn={() => { setGateOpen(false); setSignInOpen(true); }} /> : null}
-      {/* This page has no bottom bar, so tablets (768–1032px) get the full top navigation too. */}
+      {overlays}
+      {/* Phones have the bottom bar here. Tablets (768–1032px) have this full top navigation instead. */}
       <div className="hidden shrink-0 md:block">
         <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => { startNavigationProgress(tabRoute(tab)); router.push(tabRoute(tab)); }} alwaysShowNav />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="w-full px-3 pb-10 pt-2 md:px-5 md:pb-16 lg:px-6">
+        <div className="w-full px-3 pb-28 pt-2 md:px-5 md:pb-16">
           <MasonryGrid tiles={tiles} />
         </div>
       </div>
-
-      {galleryTemplate ? <TemplateGallery template={galleryTemplate} onClose={() => setGalleryTemplate(null)} /> : null}
+      <div className="md:hidden"><BottomNav subscribed={subscribed} active="templates" onChange={(tab) => { startNavigationProgress(tabRoute(tab)); router.push(tabRoute(tab)); }} /></div>
     </main>
   );
 }
 
-const COLLAPSED_DESCRIPTION_LINES = 3;
-const COLLAPSED_TAG_COUNT = 4;
-
-type DescriptionSearch = { count: number; lo: number; hi: number; done: boolean };
+// A description of up to this many lines is shown whole. A longer one is cut to fewer, with "Read more" in the same line.
+const WHOLE_DESCRIPTION_LINES = 4;
+const CUT_DESCRIPTION_LINES = 2;
 
 const tagHref = (tag: string) => `/tags/${tag.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 
-function DetailDescription({ description, tags }: { description: string; tags: string[] }) {
+const DOWNLOAD_FACES = ["Maple", "Juniper", "Willow"];
+
+/** "17 downloads" with a few drawn faces, never more faces than downloads. The line keeps its place until the number is known. */
+function DownloadedBy({ count, faces }: { count: number | null; faces: number }) {
+  return (
+    <span className={`mt-1 flex items-center gap-1.5 text-xs min-[900px]:mt-2 min-[900px]:text-[13px] font-medium tracking-normal text-black/60 ${count ? "" : "invisible"}`}>
+      <span aria-hidden="true" className="flex -space-x-1.5">
+        {DOWNLOAD_FACES.slice(0, faces).map((name) => <Avatar key={name} variant="beam" name={name} colors={AVATAR_COLORS} className="h-5 w-5 shrink-0 rounded-full ring-2 ring-[#f2f2f2] min-[900px]:ring-white" />)}
+      </span>
+      <span className="tabular-nums">{count ? `${shortCount(count)} ${count === 1 ? "download" : "downloads"}` : "Downloads"}</span>
+    </span>
+  );
+}
+
+/** What a craft is about. "Read more" is only there when a good part of the text is hidden, never for a short text. */
+function DetailDescription({ description }: { description: string }) {
   const textRef = useRef<HTMLParagraphElement | null>(null);
-  const toggleRef = useRef<HTMLButtonElement | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [tagsExpanded, setTagsExpanded] = useState(false);
-  const [width, setWidth] = useState(0);
-  const tokens = useMemo(() => description.split(/\s+/).filter(Boolean), [description]);
-  const [search, setSearch] = useState<DescriptionSearch>({ count: tokens.length, lo: 0, hi: tokens.length, done: false });
+  // How many words fit before "… Read more". Null: all of them are shown. Undefined: not measured yet.
+  const [fits, setFits] = useState<number | null | undefined>(undefined);
+  const text = description.trim().replace(/\s*\n\s*/g, "\n");
+  const words = useMemo(() => text.split(/\s+/), [text]);
 
   useEffect(() => {
     const el = textRef.current;
     if (!el) return;
-    const observer = new ResizeObserver((entries) => {
-      const next = Math.round(entries[0]?.contentRect.width ?? 0);
-      setWidth((current) => (current === next ? current : next));
+    let width = 0;
+    const observer = new ResizeObserver(() => {
+      if (!el.clientWidth || el.clientWidth === width) return;
+      width = el.clientWidth;
+      // Measured in an unseen copy, so the text on the page does not flicker.
+      const copy = el.cloneNode(false) as HTMLParagraphElement;
+      copy.style.cssText = `position:absolute;visibility:hidden;display:block;overflow:visible;width:${width}px`;
+      el.after(copy);
+      const lineHeight = Number.parseFloat(window.getComputedStyle(el).lineHeight);
+      const lines = () => Math.round(copy.clientHeight / lineHeight);
+      copy.textContent = text;
+      let count: number | null = null;
+      if (lines() > WHOLE_DESCRIPTION_LINES) {
+        const more = document.createElement("b");
+        more.style.fontWeight = "600";
+        more.textContent = "Read more";
+        let low = 1;
+        let high = words.length;
+        while (low < high) {
+          const middle = Math.ceil((low + high) / 2);
+          copy.replaceChildren(`${words.slice(0, middle).join(" ")}… `, more);
+          if (lines() > CUT_DESCRIPTION_LINES) high = middle - 1;
+          else low = middle;
+        }
+        count = low;
+      }
+      copy.remove();
+      setFits(count);
     });
     observer.observe(el);
     return () => observer.disconnect();
+  }, [text, words]);
+
+  const cut = typeof fits === "number";
+  return (
+    <p ref={textRef} className={`mt-1.5 whitespace-pre-line break-words text-sm leading-5 text-black/70 ${fits === undefined && text.length > 200 ? "line-clamp-2" : ""}`}>
+      {cut && !expanded ? `${words.slice(0, fits).join(" ").replace(/[.,;:!?…]+$/, "")}… ` : `${text} `}
+      {cut ? <button type="button" aria-expanded={expanded} onClick={() => setExpanded((current) => !current)} className="-my-2 py-2 font-semibold text-black underline-offset-2 hover:underline">{expanded ? "Show less" : "Read more"}</button> : null}
+    </p>
+  );
+}
+
+/** The tags that fit in one row, and "+3" for the others: a tap shows them all. */
+function TagRow({ tags }: { tags: string[] }) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const [fits, setFits] = useState(tags.length);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const gap = 6;
+    const moreWidth = 36;
+    const observer = new ResizeObserver(() => {
+      // Tags that are not shown keep their width, so they can be measured all the time.
+      const widths = [...list.querySelectorAll<HTMLElement>("[data-tag]")].map((tag) => tag.offsetWidth + gap);
+      const room = list.clientWidth + gap;
+      if (widths.reduce((sum, width) => sum + width, 0) <= room) return setFits(widths.length);
+      let used = moreWidth + gap;
+      let count = 0;
+      while (count < widths.length && used + widths[count] <= room) used += widths[count++];
+      setFits(Math.max(1, count));
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
   }, []);
 
-  // Restart the fit search whenever the content or the available width change.
-  useLayoutEffect(() => {
-    setSearch({ count: tokens.length, lo: 0, hi: tokens.length, done: false });
-  }, [tokens, width]);
-
-  // Collapsed: binary-search the most words/tags that still leave "… See more" inside the line limit.
-  useLayoutEffect(() => {
-    if (expanded || search.done) return;
-    const container = textRef.current;
-    const toggle = toggleRef.current;
-    if (!container || !toggle) return;
-    const lineHeight = Number.parseFloat(window.getComputedStyle(container).lineHeight);
-    const overflows = toggle.getBoundingClientRect().top - container.getBoundingClientRect().top >= lineHeight * COLLAPSED_DESCRIPTION_LINES;
-    const lo = overflows ? search.lo : search.count;
-    const hi = overflows ? search.count - 1 : search.hi;
-    if (lo >= hi || hi < 0) setSearch({ count: Math.max(0, lo), lo, hi: lo, done: true });
-    else setSearch({ count: Math.ceil((lo + hi) / 2), lo, hi, done: false });
-  }, [expanded, search]);
-
-  if (!tokens.length && !tags.length) return null;
-  const truncated = search.count < tokens.length;
-  const showToggle = tokens.length > 0 && (expanded || !search.done || truncated);
+  const chip = "h-6 items-center rounded-md bg-[#f2f2f2] px-2 text-[11px] transition hover:bg-[#e9e9e9]";
   return (
-    <div className="mt-1.5">
-      {tokens.length ? (
-        <p ref={textRef} className="text-[13px] leading-5 text-black/70 min-[900px]:text-base min-[900px]:leading-6 min-[900px]:text-black/65">
-          {expanded ? <span className="whitespace-pre-line">{description}</span> : tokens.slice(0, search.count).join(" ")}
-          {!expanded && truncated ? "… " : " "}
-          {showToggle ? <button ref={toggleRef} type="button" onClick={() => setExpanded((current) => !current)} className="text-[13px] font-semibold text-black min-[900px]:text-base">{expanded ? "Show less" : "Read more"}</button> : null}
-        </p>
-      ) : null}
-      {tags.length ? (
-        <div className={`flex flex-wrap gap-1.5 text-xs min-[900px]:text-[11px] ${tokens.length ? "mt-2 min-[900px]:mt-4" : ""}`}>
-          {(tagsExpanded ? tags : tags.slice(0, COLLAPSED_TAG_COUNT)).map((tag) => <Link prefetch={false} key={tag} href={tagHref(tag)} className="rounded-lg bg-[#f2f2f2] px-2.5 py-1 text-black/60 min-[900px]:rounded-md min-[900px]:px-2 min-[900px]:py-1 transition hover:bg-[#e9e9e9] hover:text-black">{tag}</Link>)}
-          {tags.length > COLLAPSED_TAG_COUNT ? (
-            <button type="button" onClick={() => setTagsExpanded((current) => !current)} className="rounded-lg bg-[#f2f2f2] px-2.5 py-1 font-medium text-black/60 min-[900px]:rounded min-[900px]:px-2 min-[900px]:py-0.5 transition hover:bg-[#e9e9e9] hover:text-black">
-              {tagsExpanded ? "Show less" : `+${tags.length - COLLAPSED_TAG_COUNT} more`}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+    <div ref={listRef} className={`relative flex gap-1.5 ${open ? "flex-wrap" : "h-6 overflow-hidden"}`}>
+      {tags.map((tag, index) => <Link prefetch={false} key={tag} data-tag="" href={tagHref(tag)} className={`${chip} inline-flex max-w-[calc(100%-2.75rem)] shrink-0 text-black/65 hover:text-black ${!open && index >= fits ? "invisible absolute" : ""}`}><span className="truncate">{tag}</span></Link>)}
+      {fits < tags.length ? <button type="button" aria-expanded={open} aria-label={open ? "Show fewer tags" : `Show ${tags.length - fits} more ${tags.length - fits === 1 ? "tag" : "tags"}`} onClick={() => setOpen((current) => !current)} className={`${chip} flex shrink-0 font-semibold tabular-nums`}>{open ? "Show less" : `+${tags.length - fits}`}</button> : null}
+    </div>
+  );
+}
+
+/** One row of the table. A label or value too long for its line ends in "…", and a tap on the row shows all of it. */
+function SpecRow({ label, value, first }: { label: string; value: string; first: boolean }) {
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const observer = new ResizeObserver(() => {
+      // Only a closed row can tell: an open one shows everything.
+      if (row.dataset.open === undefined) setLong([...row.querySelectorAll("[data-cut], [data-cut] button")].some((cell) => cell.scrollWidth > cell.clientWidth));
+    });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
+
+  const cell = open ? "break-words" : "truncate";
+  return (
+    <div ref={rowRef} data-open={open ? "" : undefined} onClick={long ? () => setOpen((current) => !current) : undefined} className={`flex justify-between gap-4 px-3 py-1.5 min-[900px]:gap-3 min-[900px]:px-2.5 min-[900px]:py-1 ${first ? "" : "border-t border-black/[0.06]"} ${long ? "cursor-pointer transition-colors hover:bg-black/[0.03]" : ""}`}>
+      <dt data-cut="" className={`max-w-[45%] shrink-0 text-black/60 ${cell}`}>{label}</dt>
+      <dd data-cut="" className={`min-w-0 text-right font-medium ${cell}`}>
+        {/* The row takes the tap; the button is for keyboards and screen readers. */}
+        {long ? <button type="button" aria-expanded={open} title={open ? undefined : value} className={`max-w-full text-right ${cell}`}>{value}</button> : value}
+      </dd>
     </div>
   );
 }
@@ -2843,6 +3107,7 @@ const NAV_CAPSULE = "pointer-events-auto rounded-[22px] bg-white shadow-[0_6px_2
 export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Whether the visitor has a plan. Pages that know pass it: those without one get a Subscribe item. */ subscribed?: boolean; active: Tab; onChange: (tab: Tab) => void; nowPlaying?: { story: Story; progress: number; playing: boolean; onOpen: () => void; onTogglePlaying: () => void } }) {
   const dark = active === "stories";
   const pathname = usePathname();
+  const signedIn = useSignedInHint();
   const [searchOpen, setSearchOpen] = useState(false);
   // The bar slides away while the page is scrolled down and comes back on the first scroll up, so the crafts get the whole screen.
   // It always stays while search is in use: with the search popup open, and on the search page.
@@ -2874,7 +3139,8 @@ export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Wh
     // Subscribers have that place for their library: the page of their collections, liked crafts and downloads.
     ...(subscribed ? [{ tab: "profile" as Tab, label: "Library", icon: "saved" as NavIconName, href: "/saved" }] : []),
     // { tab: "products", label: "Products", icon: "products" },
-    { tab: "profile", label: "Profile", icon: "profile" },
+    // Signed out, there is no profile yet: the same place leads to joining, and back to this page after.
+    signedIn ? { tab: "profile", label: "Profile", icon: "profile" } : { tab: "profile", label: "Join free", icon: "profile", href: `/login?join=1&next=${encodeURIComponent(pathname)}` },
   ];
 
   return (
@@ -2979,6 +3245,7 @@ function NavIcon({ name }: { name: NavIconName; active: boolean; dark: boolean }
                 ? SavedIcon
               : ProfileIcon;
 
+  if (name === "profile") return <UserAvatar className="h-6 w-6" />;
   // The colour comes from the nav item: black for the page being looked at, a little faded for the others.
   return <Icon className="h-6 w-6" />;
 }
@@ -3128,7 +3395,6 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     : typeof user.user_metadata.name === "string"
       ? user.user_metadata.name
       : user.email?.split("@")[0] || "Your account");
-  const initials = displayName.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
   const subscriptionPlan = subscription ? PLAN_DETAILS[subscription.planId] : null;
   const subscriptionDate = subscription?.currentPeriodEnd
     ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.currentPeriodEnd))
@@ -3167,7 +3433,7 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
       <div className="mx-auto mt-4 w-full max-w-none whitespace-nowrap min-[1033px]:max-w-3xl">
       <div className="flex items-center gap-4">
         <div className="relative shrink-0">
-          <div aria-hidden="true" className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-brand text-xl font-semibold text-white">{initials || "U"}</div>
+          <UserAvatar className="h-[72px] w-[72px]" />
           {subscribed ? (
             <button type="button" aria-label="Manage subscription" onClick={() => router.push("/subscription/manage")} className="absolute -right-1 -top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#f2f2f2] text-black transition active:scale-90">
               <CrownIcon className="h-4 w-4" />
@@ -3189,8 +3455,8 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className="flex items-center gap-3 whitespace-normal rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><CrownIcon className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
-            <span className="block text-base font-semibold leading-tight">Go unlimited</span>
-            <span className="mt-0.5 block text-xs text-white/90">Every craft, unlimited downloads and printing.</span>
+            <span className="block text-base font-semibold leading-tight">Unlock every craft</span>
+            <span className="mt-0.5 block text-xs text-white/90">Download and print every premium craft.</span>
           </span>
           <span className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-brand">See plans</span>
         </Link>
@@ -3205,6 +3471,7 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
           </span>
           <ChevronRight className="mt-3.5 h-4 w-4 shrink-0 text-black/30" />
         </button>
+        <InviteFriendRow subscribed={subscribed} />
         <button type="button" onClick={() => router.push("/kids")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
           {profileKids.length ? <span className="flex shrink-0 -space-x-2">{profileKids.slice(0, 3).map((kid) => <span key={kid.id} className="rounded-full border-2 border-[#f2f2f2] bg-white"><KidAvatar avatar={kid.avatar} size={36} /></span>)}{profileKids.length > 3 ? <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#f2f2f2] bg-black text-[10px] font-semibold text-white">+{profileKids.length - 3}</span> : null}</span> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><UserRound className="h-5 w-5" /></span>}
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage kids</span><span className="mt-1 block truncate text-xs text-black/55">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : "No kids added"}</span></span>
@@ -3280,6 +3547,15 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
       </Link>
+
+      <div className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Printer className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">Paper size</span>
+          <span className="mt-1 block text-xs text-black/55">Crafts download and print in this size</span>
+        </span>
+        <PaperSizeSelect className="bg-white" />
+      </div>
 
       <div className="mt-10 space-y-2">
         <Link prefetch={false} href="/devices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">Your devices</Link>
@@ -3410,7 +3686,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
 
   return (
     <div
-      className={`relative w-full bg-[#f2f2f2] min-[900px]:h-full min-[900px]:![aspect-ratio:auto] ${showsVisual && !frameRatio ? "aspect-[9/16]" : ""}`}
+      className={`relative w-full bg-[#f2f2f2] ${showsVisual && !frameRatio ? "aspect-[9/16]" : ""}`}
       style={frameRatio ? { aspectRatio: String(frameRatio) } : undefined}
     >
       {embed ? (
@@ -3422,7 +3698,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
               alt=""
               fill
               sizes="(min-width: 1024px) 600px, 100vw"
-              className="object-contain"
+              className="object-cover"
               preload
             />
           ) : null}
@@ -3435,7 +3711,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
       ) : videoSrc ? (
         <video
           ref={videoRef}
-          className="absolute inset-0 h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover"
           src={videoSrc}
           autoPlay={active}
           muted={muted}
@@ -3461,7 +3737,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
           alt=""
           fill
           sizes="(min-width: 1024px) 600px, 100vw"
-          className="object-contain"
+          className="object-cover"
           preload
           onLoad={(event) => {
             const image = event.currentTarget;
@@ -3526,7 +3802,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
             type="button"
             aria-label={muted ? "Unmute video" : "Mute video"}
             onClick={() => setMuted((current) => !current)}
-            className="absolute bottom-4 right-3 z-10 flex h-14 w-14 touch-manipulation items-center justify-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition active:scale-95 hover:bg-black/30 min-[900px]:right-4"
+            className="video-icon absolute bottom-4 right-3 z-10 flex h-14 w-14 touch-manipulation items-center justify-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition active:scale-95 hover:bg-black/30 min-[900px]:right-4"
           >
             {muted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
           </button>
@@ -3736,7 +4012,7 @@ function ReelMedia({ template, eager = false, lead = false, hovered = false }: {
       {/* A plain play mark for mouse users: it says "video" (a preview starts on hover), circles while one is on its way, and steps aside once it plays.
           Touch screens have no mark: a tap opens the craft, and its video plays there. */}
       {canHover ? (
-        <span aria-hidden="true" className={`pointer-events-none absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-opacity duration-200 ${showingVideo ? "opacity-0" : "opacity-100"}`}>
+        <span aria-hidden="true" className={`pointer-events-none absolute top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-opacity duration-200 ${template.topTen ? "left-10" : "left-2"} ${showingVideo ? "opacity-0" : "opacity-100"}`}>
           {showSpinner ? <span className="absolute inset-0 animate-spin rounded-full border-2 border-white/25 border-t-white" /> : null}
           <Play className="ml-px h-2.5 w-2.5" fill="currentColor" strokeWidth={0} />
         </span>
@@ -3835,16 +4111,61 @@ function timeUntil(iso: string) {
  * Navbar meter for free accounts. It says it in words: the number in the tile, then "free downloads left today",
  * with one small dot per download underneath (lit while still left). Tapping it explains the limit.
  */
-/** The plan button of the top bar, for everyone without a plan. Today's free downloads are shown on the profile page, not here. */
+const PLAN_POINTS = ["Every craft, not only the free ones", "Download or print in one tap", "New crafts added often"];
+
+/**
+ * The plan button of the top bar, for everyone without a plan. Today's free downloads are shown on the profile page, not here.
+ * On wide screens, resting the mouse on it opens a panel with real crafts and what the plan gives. The panel only adds to the
+ * button, which goes to the same page, so it is left out for keyboards and screen readers.
+ */
 function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** Its display, so a page can leave it out on some screens. */ className?: string }) {
+  const { price } = PLAN_DETAILS.monthly;
+  const [open, setOpen] = useState(false);
+  const [pictures, setPictures] = useState<string[] | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  // A short wait each way: passing over the button does not open it, and the mouse can cross the gap to the panel.
+  const hover = (next: boolean) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(next), next ? 120 : 180);
+    if (next && !pictures) {
+      fetchTemplatePage("", 0)
+        .then((page) => setPictures(page.data.filter((template) => !template.isFree).flatMap((template) => template.thumbnailUrl ?? template.galleryImages[0]?.url ?? []).slice(0, 3)))
+        .catch(() => {});
+    }
+  };
+  const go = () => { window.clearTimeout(timer.current); setOpen(false); startNavigationProgress("/subscription"); };
   return (
-    <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className={`${className} h-14 shrink-0 items-center justify-center gap-1.5 rounded-[18px] px-5 text-xs font-medium shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition active:scale-95 ${dark ? "bg-white text-black" : "bg-brand text-white"}`}>
-      <SubscribeIcon />
-      <span className="flex flex-col items-start leading-tight">
-        <span>Subscribe</span>
-        <span className={`text-[11px] ${dark ? "text-black/60" : "text-white/90"}`}>{PLAN_DETAILS.monthly.price}/mo</span>
-      </span>
-    </Link>
+    <div className={`${className} relative z-[60] shrink-0`} onPointerEnter={(event) => { if (event.pointerType === "mouse") hover(true); }} onPointerLeave={() => hover(false)}>
+      <Link prefetch={false} href="/subscription" aria-label={`Subscribe, ${price} a month`} onClick={go} className={`flex h-14 items-center justify-center gap-1.5 rounded-[18px] px-5 text-xs font-medium transition active:scale-95 min-[1033px]:gap-2.5 min-[1033px]:pl-2 min-[1033px]:pr-5 ${dark ? "bg-white text-black" : "bg-brand text-white hover:bg-[#8721d9]"}`}>
+        {/* On wide screens the crown sits on a tile of its own, filled in, and the words are larger. */}
+        <span className={`flex shrink-0 items-center justify-center min-[1033px]:h-10 min-[1033px]:w-10 min-[1033px]:rounded-xl ${dark ? "min-[1033px]:bg-black min-[1033px]:text-white" : "min-[1033px]:bg-white min-[1033px]:text-brand"}`}><CrownIcon className="h-5 w-5 min-[1033px]:h-[22px] min-[1033px]:w-[22px] min-[1033px]:fill-current" /></span>
+        <span className="flex flex-col items-start whitespace-nowrap leading-tight">
+          <span className="min-[1033px]:text-[15px] min-[1033px]:font-semibold">Subscribe</span>
+          <span className={`text-[11px] tabular-nums min-[1033px]:text-[13px] ${dark ? "text-black/60" : "text-white/90"}`}>{price}/mo</span>
+        </span>
+      </Link>
+      {open ? (
+        <div aria-hidden="true" className="absolute right-0 top-full hidden w-[340px] pt-2 min-[1033px]:block">
+          <div className="rounded-3xl bg-white p-4 text-black shadow-[0_16px_48px_-8px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.07)] duration-150 animate-in fade-in slide-in-from-top-1 motion-reduce:animate-none">
+            <div className="grid grid-cols-3 gap-2">
+              {[0, 1, 2].map((index) => <span key={index} className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#f2f2f2]">{pictures?.[index] ? <Image src={pictures[index]} alt="" fill sizes="100px" className="object-cover" /> : null}</span>)}
+            </div>
+            <p className="mt-4 text-lg font-semibold leading-tight tracking-tight">Unlock every craft</p>
+            <ul className="mt-2.5 space-y-2 text-sm text-black/75">
+              {PLAN_POINTS.map((point) => <li key={point} className="flex items-center gap-2.5"><Check className="h-4 w-4 shrink-0 text-brand" strokeWidth={2.6} />{point}</li>)}
+            </ul>
+            <Link prefetch={false} tabIndex={-1} href="/subscription" onClick={go} className="mt-4 flex h-12 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#8721d9]">See plans from {price}/mo</Link>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -3853,24 +4174,21 @@ function FreeDownloadsLeft() {
   const signedIn = useSignedInHint();
   const quota = useDownloadQuota(signedIn);
   if (!signedIn || !quota) return null;
-  const { left, limit } = quota;
+  const { left, limit, bonus } = quota;
+  const today = left - bonus;
   const empty = left === 0;
   return (
     <div className={`flex items-center gap-3 rounded-2xl p-4 ${empty ? "bg-[#fff1e0] text-[#7c3d06]" : "bg-[#f2f2f2] text-black"}`}>
       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold ${empty ? "text-[#b45309]" : "text-brand"}`}>{left}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold leading-tight">{empty ? "No free downloads left today" : `Free download${left === 1 ? "" : "s"} left today`}</span>
-        <span className="mt-1 block text-xs opacity-70">{empty ? `${limit} more in ${timeUntil(quota.resetsAt)}` : `${limit} every day · resets in ${timeUntil(quota.resetsAt)}`}</span>
+        <span className="block text-sm font-semibold leading-tight">{empty ? "No free downloads left today" : `Free download${left === 1 ? "" : "s"} left${bonus ? "" : " today"}`}</span>
+        <span className="mt-1 block text-xs opacity-70">{empty ? `${limit} more in ${timeUntil(quota.resetsAt)}` : bonus ? `${today} today + ${bonus} extra that don’t expire` : `${limit} every day · resets in ${timeUntil(quota.resetsAt)}`}</span>
       </span>
       <span aria-hidden="true" className="flex shrink-0 gap-1">
-        {Array.from({ length: limit }, (_, index) => <span key={index} className={`h-2 w-2 rounded-full ${index < left ? "bg-brand" : empty ? "bg-[#b45309]/25" : "bg-black/12"}`} />)}
+        {Array.from({ length: limit }, (_, index) => <span key={index} className={`h-2 w-2 rounded-full ${index < today ? "bg-brand" : empty ? "bg-[#b45309]/25" : "bg-black/12"}`} />)}
       </span>
     </div>
   );
-}
-
-function SubscribeIcon() {
-  return <CrownIcon className="h-5 w-5 shrink-0" />;
 }
 
 export default AppShell;

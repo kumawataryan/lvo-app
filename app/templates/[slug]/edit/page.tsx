@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { canManageTemplate, canUserAddTemplates } from "@/lib/auth/permissions";
 import { getActivePurchase } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { getLetterPath } from "@/lib/templates/letter-printable";
+import { getPagePicker } from "@/lib/templates/page-picker";
 import { listActiveAffiliateProducts, publicMediaUrl } from "@/lib/templates/repository";
 import { AddTemplateForm, type InitialTemplateData } from "@/app/templates/new/add-template-form";
 
@@ -46,7 +48,7 @@ export default async function EditTemplatePage({ params }: { params: Promise<{ s
 
   const supabase = createSupabaseServiceRoleClient();
 
-  const [{ data: templateRow, error: templateError }, { data: categories }, purchase, affiliateOptions] = await Promise.all([
+  const [{ data: templateRow, error: templateError }, { data: categories }, purchase, affiliateOptions, pagePicker, letterPath] = await Promise.all([
     supabase
       .from("templates")
       .select(`
@@ -65,6 +67,8 @@ export default async function EditTemplatePage({ params }: { params: Promise<{ s
     supabase.from("template_categories").select("id, name, parent_id").eq("is_active", true).order("sort_order"),
     getActivePurchase(authClient, user.id).catch(() => null),
     listActiveAffiliateProducts().catch(() => []),
+    getPagePicker(templateId),
+    getLetterPath(templateId),
   ]);
 
   // A failed query is a real error (e.g. a missing column), not a missing template: don't disguise it as a 404.
@@ -96,6 +100,7 @@ export default async function EditTemplatePage({ params }: { params: Promise<{ s
     difficulty: template.difficulty,
     videoUrl: template.video_embed_url ?? "",
     isFree: template.is_free,
+    pagePicker,
     gender: template.gender === "boy" || template.gender === "girl" ? template.gender : null,
     supplies: [...(template.template_supplies ?? [])]
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -111,6 +116,7 @@ export default async function EditTemplatePage({ params }: { params: Promise<{ s
       .map((link) => link.affiliate_product_id),
     tags: (template.tag_assignments ?? []).flatMap((assignment) => (assignment.tag ? [assignment.tag.name] : [])),
     printablePath: template.printable_path ?? "",
+    letterPath: letterPath ?? "",
     images: orderedImagePaths.flatMap((path) => {
       const url = publicMediaUrl(path);
       return url ? [{ path, url }] : [];

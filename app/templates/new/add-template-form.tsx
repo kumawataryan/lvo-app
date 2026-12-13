@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { makePreviews } from "@/lib/templates/make-previews";
 import { Check, ChevronDown, FileText, Link2, LoaderCircle, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -35,6 +36,7 @@ export type InitialTemplateData = {
   difficulty: string;
   videoUrl: string;
   isFree: boolean;
+  pagePicker: boolean;
   gender: "boy" | "girl" | null;
   supplies: string[];
   specs: Array<{ label: string; value: string }>;
@@ -42,6 +44,8 @@ export type InitialTemplateData = {
   similarOptions: SimilarTemplateOption[];
   tags: string[];
   printablePath: string;
+  /** The US Letter file, "" when the craft has none. */
+  letterPath: string;
   images: Array<{ path: string; url: string }>;
 };
 
@@ -195,7 +199,11 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
   const [newTemplateId] = useState(() => crypto.randomUUID());
   const submittingRef = useRef(false);
   const [existingPrintablePath] = useState(initialData?.printablePath ?? "");
+  // The same craft laid out for US Letter paper: optional. Without it everyone gets the file above.
+  const [letter, setLetter] = useState<File | null>(null);
+  const [existingLetterPath, setExistingLetterPath] = useState(initialData?.letterPath ?? "");
   const [isFree, setIsFree] = useState(initialData?.isFree ?? false);
+  const [pagePicker, setPagePicker] = useState(initialData?.pagePicker ?? false);
   const [gender, setGender] = useState<"boy" | "girl" | null>(initialData?.gender ?? null);
   const [images, setImages] = useState<TemplateImage[]>(
     () => initialData?.images.map((image) => ({ id: crypto.randomUUID(), kind: "existing" as const, path: image.path, url: image.url })) ?? [],
@@ -224,6 +232,31 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
     // Upload now, while the author fills in the rest, named after the template: paper-flower.pdf.
     if (file) uploads.start("printable", "printable", file, slugify(slug) || slugify(title) || "printable");
     else uploads.discard("printable");
+  };
+
+  const letterUploadName = () => `${slugify(slug) || slugify(title) || "printable"}-letter`;
+  const selectLetter = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    if (!file) return;
+    if (!PRINTABLE_EXTENSIONS.includes(fileExtension(file))) {
+      setError("The US Letter file must be a PDF, ZIP, JPG, PNG, or WebP file.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 150 * 1024 * 1024) {
+      setError("The US Letter file must be smaller than 150 MB.");
+      event.target.value = "";
+      return;
+    }
+    setError("");
+    setLetter(file);
+    uploads.start("letter", "printable", file, letterUploadName());
+  };
+  // Takes the US Letter file away: a picked one is dropped now, a saved one when the form is saved.
+  const removeLetter = () => {
+    uploads.discard("letter");
+    setLetter(null);
+    setExistingLetterPath("");
   };
 
   // New images upload as soon as they're added; removed ones are cancelled and cleaned up.
@@ -330,8 +363,9 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
       // Files have been uploading in the background since they were picked; usually this is instant.
       const waiting = uploads.pendingCount;
       setStatus(waiting ? `Finishing ${waiting} upload${waiting === 1 ? "" : "s"}…` : asDraft ? "Saving draft…" : editing ? "Saving…" : "Publishing…");
-      const [printablePath, mediaPaths] = await Promise.all([
+      const [printablePath, letterPath, mediaPaths] = await Promise.all([
         printable ? uploads.ensure("printable", "printable", printable, slugify(slug) || slugify(title) || "printable") : Promise.resolve(existingPrintablePath),
+        letter ? uploads.ensure("letter", "printable", letter, letterUploadName()) : Promise.resolve(existingLetterPath),
         Promise.all(images.map((image) => (image.kind === "new" ? uploads.ensure(image.id, "image", image.file) : Promise.resolve(image.path)))),
       ]);
       const [thumbnailPath = "", ...galleryPaths] = mediaPaths;
@@ -354,7 +388,9 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
         videoUrl: videoUrl.trim(),
         thumbnailPath,
         printablePath,
+        letterPath,
         isFree,
+        pagePicker,
         gender,
         galleryPaths,
         supplies: supplies.split(",").map((item) => item.trim()).filter(Boolean),
@@ -376,13 +412,22 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
       if (response.status === 401) throw new Error("Your session expired. Sign in again in another tab, then press save again. Nothing you entered is lost.");
       if (!response.ok || !result.id) throw new Error(result.error || (editing ? "Could not save changes." : "Could not publish this template."));
 
-      uploads.markSaved([printablePath, ...mediaPaths]);
+      uploads.markSaved([printablePath, letterPath, ...mediaPaths]);
 
       if (editing && initialData) {
         const keptImagePaths = new Set(images.filter((image) => image.kind === "existing").map((image) => image.path));
         const removedPaths = initialData.images.map((image) => image.path).filter((path) => !keptImagePaths.has(path));
         if (printable && existingPrintablePath && existingPrintablePath !== printablePath) removedPaths.push(existingPrintablePath);
+        // The US Letter file that was saved before, when it was replaced or taken away.
+        if (initialData.letterPath && initialData.letterPath !== letterPath) removedPaths.push(initialData.letterPath);
         deleteInBackground(removedPaths);
+      }
+
+      // Small pictures of the new file's pages, for the craft's page. The craft is saved either way: "Your templates"
+      // offers to make the ones that are missing.
+      if (printable) {
+        setStatus("Making page previews…");
+        await makePreviews(result.id, printable, AbortSignal.timeout(60_000)).catch((previewError: unknown) => console.error("Unable to make page previews", previewError));
       }
 
       setStatus(asDraft ? "Draft saved" : editing ? "Saved" : "Published");
@@ -584,6 +629,15 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
             </Field>
           </div>
 
+          <Field label="Printing">
+            <button type="button" role="switch" aria-checked={pagePicker} onClick={() => setPagePicker((value) => !value)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-[#f2f2f2] px-4 py-2.5 text-left text-sm font-medium">
+              <span>Choose pages to print<span className="mt-0.5 block text-xs font-normal text-black/55">Print shows the pages of the PDF first, so people print only the ones they want.</span></span>
+              <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${pagePicker ? "bg-brand" : "bg-black/15"}`}>
+                <span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${pagePicker ? "left-6" : "left-1"}`} />
+              </span>
+            </button>
+          </Field>
+
           <Field label="Best for">
             <div className="flex h-12 w-full items-center gap-1 rounded-xl bg-[#f2f2f2] p-1" role="group" aria-label="Best for">
               {([[null, "Both"], ["boy", "Boys"], ["girl", "Girls"]] as const).map(([value, label]) => (
@@ -784,6 +838,20 @@ export function AddTemplateForm({ categories, subscribed = false, initialData, a
               accept={PRINTABLE_ACCEPT}
               onChange={selectPrintable}
             />
+          </Field>
+
+          <Field label="US Letter printable" optional>
+            <FilePicker
+              // A new picker once the file is taken away, so the same file can be picked again.
+              key={letter || existingLetterPath ? "chosen" : "empty"}
+              icon={<FileText className="h-5 w-5" />}
+              title={letter?.name ?? (existingLetterPath ? filenameFromPath(existingLetterPath) : "The same craft, sized for US Letter paper")}
+              detail={letter ? `${formatFileSize(letter.size)} · ${printableUploadLabel(uploads.statuses.letter)}` : existingLetterPath ? "Already uploaded" : "The file above is the A4 one. Without this, everyone gets A4."}
+              selected={Boolean(letter) || Boolean(existingLetterPath)}
+              accept={PRINTABLE_ACCEPT}
+              onChange={selectLetter}
+            />
+            {letter || existingLetterPath ? <button type="button" onClick={removeLetter} className="mt-2 text-xs font-semibold text-red-600 underline-offset-2 hover:underline">Remove the US Letter file</button> : null}
           </Field>
         </div>
 

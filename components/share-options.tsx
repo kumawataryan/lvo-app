@@ -5,16 +5,25 @@ import { EmailIcon, EmailShareButton, FacebookIcon, FacebookShareButton, Linkedi
 import { Check, Link2, Share } from "lucide-react";
 
 import type { Template } from "@/components/craft-app";
+import { countShare } from "@/lib/templates/counts-client";
 
-/**
- * Where a craft can be shared. `sheet` is the roomier layout for the phone bottom sheet: the two things people
- * do most (copy the link, open the phone's own share menu) come first as full-width buttons, then the apps.
- */
-export function ShareOptionsGrid({ template, onClose, variant = "popover" }: { template: Template; onClose: () => void; variant?: "popover" | "sheet" }) {
+/** Something to share: its address, a short name, the message that goes with it, and a picture for Pinterest. */
+export type ShareLink = { url: string; name: string; title: string; image?: string };
+
+/** Where a craft can be shared. */
+export function ShareOptionsGrid({ template, onClose, variant }: { template: Template; onClose: () => void; variant?: "popover" | "sheet" }) {
   // Always the craft's own page, also when sharing from a card in a feed.
   const url = typeof window === "undefined" ? `/t/${template.slug}` : `${window.location.origin}/t/${template.slug}`;
-  const title = `Make ${template.name} with Lovely Vibes Only.`;
-  const image = template.thumbnailUrl ?? template.galleryImages[0] ?? url;
+  return <ShareLinkGrid link={{ url, name: template.name, title: `Make ${template.name} with Lovely Vibes Only.`, image: template.thumbnailUrl ?? template.galleryImages[0] }} onClose={onClose} variant={variant} onShared={() => countShare(template.slug)} />;
+}
+
+/**
+ * The places a link can be sent to. `sheet` is the roomier layout for the phone bottom sheet: the two things people
+ * do most (copy the link, open the phone's own share menu) come first as full-width buttons, then the apps.
+ * `onShared` runs when the link was copied, sent from the phone's share menu, or an app was opened to send it.
+ */
+export function ShareLinkGrid({ link, onClose, variant = "popover", onShared }: { link: ShareLink; onClose: () => void; onShared?: () => void; variant?: "popover" | "sheet" }) {
+  const { url, name, title, image = url } = link;
   const sheet = variant === "sheet";
   const size = sheet ? 52 : 42;
   const [copied, setCopied] = useState(false);
@@ -24,15 +33,17 @@ export function ShareOptionsGrid({ template, onClose, variant = "popover" }: { t
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      onShared?.();
       setTimeout(onClose, 900);
     } catch {
       // Clipboard blocked (old browser or no permission): the phone's share menu can still copy it.
-      if (canShare) await navigator.share({ title: template.name, url }).catch(() => undefined);
+      if (canShare) await navigator.share({ title: name, url }).then(onShared, () => undefined);
     }
   };
 
   const shareNatively = async () => {
-    await navigator.share({ title: template.name, text: title, url }).catch(() => undefined);
+    // Closing the menu without choosing anything is not a share.
+    await navigator.share({ title: name, text: title, url }).then(onShared, () => undefined);
     onClose();
   };
 
@@ -52,7 +63,7 @@ export function ShareOptionsGrid({ template, onClose, variant = "popover" }: { t
           </button>
         ) : null}
       </div>
-      <div className={`grid grid-cols-4 gap-x-2 ${sheet ? "gap-y-5" : "gap-y-4"}`}>
+      <div onClickCapture={(event) => { if ((event.target as HTMLElement).closest("button")) onShared?.(); }} className={`grid grid-cols-4 gap-x-2 ${sheet ? "gap-y-5" : "gap-y-4"}`}>
         <ShareOption label="WhatsApp">
           <WhatsappShareButton url={url} title={title} aria-label="Share on WhatsApp"><WhatsappIcon size={size} round /></WhatsappShareButton>
         </ShareOption>
@@ -63,7 +74,7 @@ export function ShareOptionsGrid({ template, onClose, variant = "popover" }: { t
           <PinterestShareButton url={url} media={image} description={title} aria-label="Share on Pinterest"><PinterestIcon size={size} round /></PinterestShareButton>
         </ShareOption>
         <ShareOption label="Email">
-          <EmailShareButton url={url} subject={template.name} body={title} aria-label="Share by email"><EmailIcon size={size} round /></EmailShareButton>
+          <EmailShareButton url={url} subject={name} body={title} aria-label="Share by email"><EmailIcon size={size} round /></EmailShareButton>
         </ShareOption>
         <ShareOption label="X">
           <TwitterShareButton url={url} title={title} aria-label="Share on X"><TwitterIcon size={size} round /></TwitterShareButton>
@@ -72,7 +83,7 @@ export function ShareOptionsGrid({ template, onClose, variant = "popover" }: { t
           <ThreadsShareButton url={url} title={title} aria-label="Share on Threads"><ThreadsIcon size={size} round /></ThreadsShareButton>
         </ShareOption>
         <ShareOption label="LinkedIn">
-          <LinkedinShareButton url={url} title={template.name} summary={title} aria-label="Share on LinkedIn"><LinkedinIcon size={size} round /></LinkedinShareButton>
+          <LinkedinShareButton url={url} title={name} summary={title} aria-label="Share on LinkedIn"><LinkedinIcon size={size} round /></LinkedinShareButton>
         </ShareOption>
       </div>
     </div>

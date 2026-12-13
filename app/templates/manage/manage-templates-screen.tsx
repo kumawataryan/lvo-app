@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight, LoaderCircle, Pencil, Plus, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BackButton } from "@/components/back-button";
+import { PreviewMaker } from "@/components/preview-maker";
 
 export type OwnedTemplateSummary = {
   id: string;
@@ -112,6 +113,7 @@ export function ManageTemplatesScreen({ initialTemplates, initialHasMore, pageSi
             />
           </div>
 
+          <PreviewMaker />
           {isAdmin ? <p className="mt-3 text-xs text-black/55">Admin view: showing templates from all users.</p> : null}
           <div role="group" aria-label="Filter by status" className="mt-3 inline-flex gap-1 rounded-xl bg-[#f2f2f2] p-1">
             {FILTER_OPTIONS.map((option) => (

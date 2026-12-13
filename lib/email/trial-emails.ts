@@ -34,7 +34,7 @@ function buildTrialEmail(key: TrialEmailKey, ctx: { greeting: string; kidNames: 
       intro: `Welcome! You have full access until ${endDate}. Here's a good place to start:`,
       list: [
         `Printable activities picked for ${kidNames}`,
-        "Unlimited downloads, print-ready files",
+        "Every premium craft, ready to print",
         "New templates added every month",
       ],
       cta: "Browse templates",

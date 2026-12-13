@@ -43,7 +43,7 @@ export function SavedIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d="M7.25 3.75h9.5" />
       <rect x="3.75" y="7.25" width="16.5" height="13.5" rx="3.25" />
-      <path d="M12 17.6c-2.450-1.500-3.900-2.800-3.900-4.450a2.050 2.050 0 0 1 3.900-.900 2.050 2.050 0 0 1 3.900.900c0 1.650-1.450 2.950-3.900 4.450Z" />
+      <path d="M12 17.6c-2.45-1.5-3.9-2.8-3.9-4.45a2.05 2.05 0 0 1 3.9-.9 2.05 2.05 0 0 1 3.9.9c0 1.65-1.45 2.95-3.9 4.45Z" />
     </svg>
   );
 }
@@ -51,7 +51,7 @@ export function SavedIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
 export function NewIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M10.25 5.25c.45 4.3 2.45 6.300 6.750 6.750-4.300.45-6.300 2.450-6.750 6.750-.45-4.300-2.450-6.300-6.750-6.750 4.300-.45 6.300-2.450 6.750-6.750Z" />
+      <path d="M10.25 5.25c.45 4.3 2.45 6.3 6.75 6.75-4.3.45-6.3 2.45-6.75 6.75-.45-4.3-2.45-6.3-6.75-6.75 4.3-.45 6.3-2.45 6.75-6.75Z" />
       <path d="M18.75 3.5v4M16.75 5.5h4" />
     </svg>
   );
@@ -77,8 +77,8 @@ export const GirlIcon = outline(Venus);
 export const FlameIcon = outline(Flame);
 export const SparkleIcon = outline(Sparkles);
 
-/* Difficulty: custom toy-block icons in the same rounded outline style, so the level reads at a glance:
-   one block (Easy), two blocks (Medium), a three-block pyramid (Advanced), all standing on the ground. */
+/* Difficulty: custom toy-block icons, so the level reads at a glance:
+   one block (Easy), two blocks (Medium), a three-block pyramid (Advanced). */
 export type DifficultyLevel = "Easy" | "Medium" | "Advanced";
 
 function OutlineSvg({ className, children }: IconProps & { children: React.ReactNode }) {
@@ -93,23 +93,23 @@ function OutlineSvg({ className, children }: IconProps & { children: React.React
 function Block({ x, y }: { x: number; y: number }) {
   return (
     <>
-      <rect x={x} y={y} width={7} height={7} rx={1.6} />
-      <circle cx={x + 3.5} cy={y + 3.5} r={0.6} fill="currentColor" stroke="none" />
+      <rect x={x} y={y} width={7.5} height={7.5} rx={1.8} />
+      <circle cx={x + 3.75} cy={y + 3.75} r={0.9} fill="currentColor" stroke="none" />
     </>
   );
 }
 
 const DIFFICULTY_BLOCKS: Record<DifficultyLevel, Array<[number, number]>> = {
-  Easy: [[8.5, 12.5]],
-  Medium: [[3.5, 12.5], [13.5, 12.5]],
-  Advanced: [[3.5, 12.5], [13.5, 12.5], [8.5, 3.5]],
+  Easy: [[8.25, 13]],
+  Medium: [[3.25, 13], [13.25, 13]],
+  Advanced: [[3.25, 13], [13.25, 13], [8.25, 3]],
 };
 
-export function DifficultyIcon({ level, className = "h-5 w-5 shrink-0" }: IconProps & { level: DifficultyLevel }) {
+/** Without a level (the Difficulty filter before one is chosen) it shows the whole pyramid. */
+export function DifficultyIcon({ level, className = "h-5 w-5 shrink-0" }: IconProps & { level?: DifficultyLevel | null }) {
   return (
     <OutlineSvg className={className}>
-      {DIFFICULTY_BLOCKS[level].map(([x, y]) => <Block key={`${x}-${y}`} x={x} y={y} />)}
-      <path d="M2.5 21.5h19" />
+      {DIFFICULTY_BLOCKS[level ?? "Advanced"].map(([x, y]) => <Block key={`${x}-${y}`} x={x} y={y} />)}
     </OutlineSvg>
   );
 }
@@ -120,6 +120,46 @@ export function DifficultyStepsIcon({ className = "h-5 w-5 shrink-0" }: IconProp
     <OutlineSvg className={className}>
       <path d="M3.5 20h5v-5h5v-5h5V5h2" />
       <path d="M3.5 20h17" />
+    </OutlineSvg>
+  );
+}
+
+/** The flame on the cards of the week's most downloaded crafts, filled in so it shows on any picture. */
+export function FlameSolidIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return <Flame aria-hidden="true" className={className} fill="currentColor" strokeWidth={2} />;
+}
+
+/* Drawn for the filter row, in the same line weight as the other icons. */
+/** The "new" sticker from a shop shelf: a burst with an N in it. */
+export function NewStickerIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <OutlineSvg className={className}>
+      <path d="M12.00 2.00L14.15 3.98L17.00 3.34L17.87 6.13L20.66 7.00L20.02 9.85L22.00 12.00L20.02 14.15L20.66 17.00L17.87 17.87L17.00 20.66L14.15 20.02L12.00 22.00L9.85 20.02L7.00 20.66L6.13 17.87L3.34 17.00L3.98 14.15L2.00 12.00L3.98 9.85L3.34 7.00L6.13 6.13L7.00 3.34L9.85 3.98Z" />
+      <path d="M9.6 15V9l4.8 6V9" />
+    </OutlineSvg>
+  );
+}
+
+/** A boy's face: short hair swept to one side, and ears. */
+export function BoyFaceIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <OutlineSvg className={className}>
+      <path d="M5 11.5v2a7 7 0 0 0 14 0v-2" />
+      <path d="M5 11.5C4 6 7 3 12 3s8 3 7 8.5c-3.8 0-6.7-.9-8-3-1.2 2-3.3 3-6 3Z" />
+      <path d="M5 12.2a1.7 1.7 0 0 0 0 3.4M19 12.2a1.7 1.7 0 0 1 0 3.4" />
+      <path d="M9.5 14.3v.01M14.5 14.3v.01M10.3 17.2c1 .7 2.4.7 3.4 0" />
+    </OutlineSvg>
+  );
+}
+
+/** A girl's face: hair parted in the middle, with two bunches. */
+export function GirlFaceIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <OutlineSvg className={className}>
+      <path d="M5.5 11.5v2a6.5 6.5 0 0 0 13 0v-2" />
+      <path d="M5.5 11.5C5 6 7.5 3 12 3s7 3 6.5 8.5C15.5 11.3 13.3 10 12 7.5c-1.3 2.5-3.5 3.8-6.5 4Z" />
+      <path d="M5.3 11.5C3 13 2 16 2.5 19.5c2-.2 3.6-1 4.4-2.5M18.7 11.5c2.3 1.5 3.3 4.5 2.8 8-2-.2-3.6-1-4.4-2.5" />
+      <path d="M9.7 14.3v.01M14.3 14.3v.01M10.5 17.2c.9.6 2.1.6 3 0" />
     </OutlineSvg>
   );
 }
