@@ -57,7 +57,7 @@ import { SHOW_SPECIAL_SECTIONS } from "@/lib/features";
 import { categoryPath } from "@/lib/templates/category-path";
 import { categoryCopy } from "@/lib/templates/category-copy";
 import { startNavigationProgress } from "@/lib/navigation/progress";
-import { setDownloaded, useHasDownloaded, getDownloadQuota, holdLimitPrompt, noteDownloadAnswer, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
+import { setDownloaded, useHasDownloaded, getDownloadQuota, noteDownloadAnswer, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
 import { SetCard, SetStrip, useTemplateSet } from "@/components/template-sets";
 import { usePrintCard } from "@/lib/print-drag/sensor";
 import { requestPrint, usePrintBusy } from "@/lib/print-drag/store";
@@ -175,17 +175,16 @@ class DownloadLimitError extends Error {}
 /**
  * The "Download started" toast. For people without a plan it also says how many free downloads are left today
  * and offers the plans: the moment right after getting a craft is when more downloads mean the most.
- * When that was the last free one, the plan screen itself follows (see noteDownloadAnswer), so the toast stays plain.
  */
 export function announceDownload(template: Template, subscribed: boolean) {
   const image = template.thumbnailUrl ?? template.galleryImages[0];
   const quota = subscribed ? null : getDownloadQuota();
-  if (!quota || quota.left <= 0) {
+  if (!quota) {
     // The show over the page says so itself.
     if (!isMaking()) toast.add({ title: "Download started", data: { image } });
     return;
   }
-  afterMaking(() => toast.add({ title: "Download started", timeout: 7000, data: { image, note: `${quota.left} free ${quota.left === 1 ? "download" : "downloads"} left today`, action: { label: "See plans", href: "/subscription" } } }));
+  afterMaking(() => toast.add({ title: "Download started", timeout: 7000, data: { image, note: quota.left > 0 ? `${quota.left} free ${quota.left === 1 ? "download" : "downloads"} left today` : "That was today’s last free download", action: { label: "See plans", href: "/subscription" } } }));
 }
 
 /** Shows a problem to the visitor, unless the caller shows it in its own way (a queue of files marks the craft as failed). */
@@ -294,8 +293,6 @@ export async function loadPrintableFile(template: Pick<Template, "slug" | "hasPr
  * Resolves "limit" when today's free downloads are used up, so the caller can offer a plan.
  */
 export async function printTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable" | "thumbnailUrl" | "galleryImages">): Promise<boolean | "limit"> {
-  // The plan screen that follows the last free download waits, or it would open over the page picker.
-  holdLimitPrompt(true);
   const show = startMaking("print", template);
   let printed = false;
   try {
@@ -334,7 +331,6 @@ export async function printTemplate(template: Pick<Template, "slug" | "name" | "
     return false;
   } finally {
     if (printed) show.done(); else show.stop();
-    holdLimitPrompt(false);
   }
 }
 

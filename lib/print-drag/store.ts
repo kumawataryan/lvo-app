@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import type { Template } from "@/components/craft-app";
-import { getDownloadQuota, hasDownloaded, holdLimitPrompt, openDownloadLimit } from "@/lib/downloads/quota-client";
+import { getDownloadQuota, hasDownloaded, openDownloadLimit } from "@/lib/downloads/quota-client";
 import { runPrintJob } from "@/lib/printing/print-job";
 import { hasSession } from "@/lib/supabase/lazy";
 
@@ -160,8 +160,6 @@ export function requestPrint(payload: PrintPayload, { first = false }: { /** Ahe
 async function runQueue() {
   if (running) return;
   running = true;
-  // The plan screen that follows the last free download waits until the prints are through.
-  holdLimitPrompt(true);
   try {
     while (state.jobs.length) {
       const job = state.jobs[0];
@@ -188,7 +186,6 @@ async function runQueue() {
     }
   } finally {
     running = false;
-    holdLimitPrompt(false);
   }
 }
 

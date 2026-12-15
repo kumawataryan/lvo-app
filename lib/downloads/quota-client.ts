@@ -2,7 +2,6 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import type { DownloadQuota, PlanDay } from "@/lib/downloads/quota-shared";
-import { afterMaking } from "@/lib/making/store";
 import { bumpCountById } from "@/lib/templates/counts-client";
 
 /** One shared copy of today's quota, so every download button and the navbar agree. Undefined until loaded; null when there is no limit. */
@@ -49,34 +48,18 @@ export function useDownloadedIds(): ReadonlySet<string> { return useSyncExternal
 /** Whether this craft was downloaded before, for code that runs outside a component. */
 export const hasDownloaded = (id: string) => downloaded.has(id);
 
-// While files are being got ready to print one after another (lib/print-drag/store.ts), the plan screen that
-// follows the last free download waits: it would otherwise open over the print that is still on its way.
-let limitPromptHeld = false;
-let limitPromptOwed = false;
-export function holdLimitPrompt(on: boolean) {
-  limitPromptHeld = on;
-  if (on || !limitPromptOwed) return;
-  limitPromptOwed = false;
-  window.setTimeout(() => afterMaking(() => openDownloadLimit("limit")), 600);
-}
-
 /**
- * Takes the answer of a download request. When it was refused for the day's limit the plan screen opens at once;
- * when it used the last free download, the plan screen follows a moment later, once the download has started.
+ * Takes the answer of a download request. The plan screen opens only when a download was refused for the day's
+ * limit: one that went through (even the day's last free one) never brings it up.
  */
 export function noteDownloadAnswer(data: { quota?: unknown; limitReached?: unknown; planDay?: unknown; templateId?: unknown }, what: "downloads" | "prints" = "downloads") {
   if (typeof data.templateId === "string") {
     noteDownloaded(data.templateId);
     bumpCountById(data.templateId, what, 1);
   }
-  const before = quota;
   planDay = isPlanDay(data.planDay) ? data.planDay : null;
   setDownloadQuota(data.quota);
   if (data.limitReached) openDownloadLimit();
-  else if (quota && quota.left === 0 && (!before || before.left > 0)) {
-    if (limitPromptHeld) limitPromptOwed = true;
-    else window.setTimeout(() => afterMaking(() => openDownloadLimit("limit")), 1600);
-  }
 }
 
 export function refreshDownloadQuota() {
