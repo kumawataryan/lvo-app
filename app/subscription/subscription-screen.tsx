@@ -16,6 +16,7 @@ function readReturnNotice() {
   const params = new URLSearchParams(window.location.search);
   const result = params.get(params.has("stripe") ? "stripe" : "paypal");
   if (result === "cancelled") return "Checkout was cancelled.";
+  if (result === "pending") return "Thanks! PayPal is still activating your subscription. Refresh in a minute and you'll be all set.";
   if (result === "error") return "We couldn't confirm your payment. Contact support if you were charged.";
   return null;
 }
