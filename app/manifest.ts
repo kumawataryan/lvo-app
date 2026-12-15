@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Lovely Vibes Only Craft Library",
+    name: "Lovely",
     short_name: "Lovely",
     description: "Premium art and craft templates for calm, easy making.",
     start_url: "/",

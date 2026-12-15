@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "Lovely Vibes Only Craft Library";
+export const SITE_NAME = "Lovely";
 export const SITE_SHORT_NAME = "Lovely";
 export const SITE_DESCRIPTION = "Premium art and craft templates for calm, easy making.";
 // The public address of the site. Canonical links and share cards always point here, also from preview
