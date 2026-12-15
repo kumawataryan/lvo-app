@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { AuthButton, AuthShell, AuthTitle, Notice, authField } from "@/components/auth-shell";
+import { startGoogleSignIn } from "@/lib/auth/google";
 import { loadSupabase } from "@/lib/supabase/lazy";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
 
@@ -157,20 +158,11 @@ export function LoginForm({ notice = null, startWithSignUp = false }: { /** Peop
     if (googleLoading) return;
     setGoogleLoading(true);
     setMessage(null);
-    const supabase = await loadSupabase();
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      // "select_account" makes Google always show its "Choose an account" page. Without it, Google signs a returning
-      // person straight back into the account they used last, with no chance to pick another one.
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(getNextPath())}`, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
-    });
-    if (error || !data.url) {
-      setGoogleLoading(false);
-      setMessage(error ? friendlyError(error.message, mode) : "Couldn’t reach Google. Try again.");
-      return;
-    }
     rememberMethod("google");
-    window.location.assign(data.url);
+    // Google returns to lovely.diy (see lib/auth/google.ts); this only resolves when it couldn't be reached.
+    const error = await startGoogleSignIn(getNextPath());
+    setGoogleLoading(false);
+    setMessage(friendlyError(error, mode));
   };
 
   // Back from the email form to the choice of Google or email.

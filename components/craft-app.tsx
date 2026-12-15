@@ -38,6 +38,7 @@ import { DEFAULT_TEMPLATE_CATEGORIES, type AffiliateProductLink, type PublishedT
 import { embedFallbackRatio, parseVideoEmbedUrl } from "@/lib/templates/video-embed";
 import { useEmbedPlayer } from "@/lib/video/use-embed-player";
 import { useEmbedThumbnail } from "@/lib/video/use-embed-thumbnail";
+import { startGoogleSignIn } from "@/lib/auth/google";
 import { hasSession, loadSupabase } from "@/lib/supabase/lazy";
 import { adoptAccountPaperSize, getPaperSize } from "@/lib/paper-size-client";
 import { PaperSizeRow, PaperSizeSelect } from "@/components/paper-size-select";
@@ -2151,16 +2152,10 @@ export function SignInSheet({ onClose, title = "Sign in to download" }: { onClos
   const continueWithGoogle = async () => {
     setBusy(true);
     setError("");
-    const supabase = await loadSupabase();
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      // Google always shows its "Choose an account" page (see the login form).
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}`, queryParams: { prompt: "select_account" } },
-    });
-    if (oauthError) {
-      setError("Google sign-in isn't available right now. Try email instead.");
-      setBusy(false);
-    }
+    // Google returns to lovely.diy (see lib/auth/google.ts); this only resolves when it couldn't be reached.
+    await startGoogleSignIn(nextPath());
+    setError("Google sign-in isn't available right now. Try email instead.");
+    setBusy(false);
   };
 
   return (
