@@ -56,7 +56,7 @@ const monthly = await paypalPost(token, "/v1/billing/plans", {
     tenure_type: "REGULAR",
     sequence: 1,
     total_cycles: 0, // 0 = infinite, until cancelled
-    pricing_scheme: { fixed_price: { value: "1.50", currency_code: "USD" } },
+    pricing_scheme: { fixed_price: { value: "2.99", currency_code: "USD" } },
   }],
   payment_preferences: { auto_bill_outstanding: true },
 });
@@ -70,7 +70,7 @@ const yearly = await paypalPost(token, "/v1/billing/plans", {
     tenure_type: "REGULAR",
     sequence: 1,
     total_cycles: 0,
-    pricing_scheme: { fixed_price: { value: "15.00", currency_code: "USD" } },
+    pricing_scheme: { fixed_price: { value: "24.99", currency_code: "USD" } },
   }],
   payment_preferences: { auto_bill_outstanding: true },
 });

@@ -43,10 +43,10 @@ async function createPlan({ period, interval, amount, name }) {
   return data;
 }
 
-const monthly = await createPlan({ period: "monthly", interval: 1, amount: 12900, name: "Monthly subscription" });
+const monthly = await createPlan({ period: "monthly", interval: 1, amount: 26900, name: "Monthly subscription" });
 console.log(`RAZORPAY_PLAN_ID_MONTHLY=${monthly.id}`);
 
-const yearly = await createPlan({ period: "yearly", interval: 1, amount: 129900, name: "Yearly subscription" });
+const yearly = await createPlan({ period: "yearly", interval: 1, amount: 224900, name: "Yearly subscription" });
 console.log(`RAZORPAY_PLAN_ID_YEARLY=${yearly.id}`);
 
 console.log("\nAdd the two lines above to your .env file.");

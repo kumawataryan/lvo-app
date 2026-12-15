@@ -5,9 +5,9 @@ export type Gateway = "razorpay" | "paypal" | "stripe" | "etsy";
 type PlanDetails = {
   id: PlanId;
   name: string;
-  /** Price in whole dollars (e.g. 1.50, 15, 100). Used by PayPal and Stripe. */
+  /** Price in whole dollars (e.g. 2.99, 24.99, 100). Used by PayPal and Stripe. */
   usdAmount: number;
-  /** Formatted dollar price for display, e.g. "$1.50". */
+  /** Formatted dollar price for display, e.g. "$2.99". */
   price: string;
   period: string;
   badge?: string;
@@ -19,18 +19,18 @@ export const PLAN_DETAILS: Record<PlanId, PlanDetails> = {
   monthly: {
     id: "monthly",
     name: "Monthly",
-    usdAmount: 1.5,
-    price: "$1.50",
+    usdAmount: 2.99,
+    price: "$2.99",
     period: "per month",
     billingType: "subscription",
   },
   yearly: {
     id: "yearly",
     name: "Yearly",
-    usdAmount: 15,
-    price: "$15",
+    usdAmount: 24.99,
+    price: "$24.99",
     period: "per year",
-    badge: "Save 17%",
+    badge: "Save 30%",
     billingType: "subscription",
   },
   lifetime: {
@@ -46,7 +46,7 @@ export const PLAN_DETAILS: Record<PlanId, PlanDetails> = {
 type RazorpayPlanDetails = {
   /** Amount in paise (smallest INR unit). */
   amount: number;
-  /** Formatted rupee price for display, e.g. "₹129". */
+  /** Formatted rupee price for display, e.g. "₹269". */
   price: string;
   badge?: string;
 };
@@ -57,8 +57,8 @@ type RazorpayPlanDetails = {
  * charge in INR — USD orders fail with "Currency provided is not supported".
  */
 export const RAZORPAY_PLAN_DETAILS: Record<PlanId, RazorpayPlanDetails> = {
-  monthly: { amount: 12900, price: "₹129" },
-  yearly: { amount: 129900, price: "₹1,299", badge: "Save 16%" },
+  monthly: { amount: 26900, price: "₹269" },
+  yearly: { amount: 224900, price: "₹2,249", badge: "Save 30%" },
   lifetime: { amount: 829900, price: "₹8,299" },
 };
 

@@ -73,9 +73,9 @@ your actual hosting platform's environment settings (Vercel/Railway/etc.) before
 
 ## 6. Currency & pricing sanity check
 
-- Razorpay charges **INR** (₹129 / ₹1,299 / ₹8,299).
+- Razorpay charges **INR** (₹269 / ₹2,249 / ₹8,299).
 - PayPal and Etsy charge **USD** (Etsy is base + $1 to cover their fees: $2.50 / $16 / $101; PayPal is
-  base: $1.50 / $15 / $100).
+  base: $2.99 / $24.99 / $100).
 - These are genuinely different currencies for different gateways by design — re-confirm this is still the
   intended pricing/positioning before launch, and that the numbers still make sense relative to each other
   (e.g. FX rates may have drifted since these were set).
