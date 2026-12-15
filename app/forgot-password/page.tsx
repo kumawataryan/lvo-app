@@ -14,6 +14,11 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  // From /auth/confirm: the reset link was already used or has expired.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("error") === "link") queueMicrotask(() => setMessage("That reset link has expired or was already used. Enter your email to get a new one."));
+  }, []);
+
   // Focus the field on computers only; on phones the keyboard would cover the page.
   useEffect(() => {
     if (!sent && window.matchMedia("(hover: hover)").matches) emailRef.current?.focus();

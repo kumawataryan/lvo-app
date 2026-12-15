@@ -15,6 +15,10 @@ const OUT_DIR = join(import.meta.dirname, "..", "supabase", "templates");
 const IGNORE = "If you didn't ask for this, you can safely ignore this email.";
 
 // Supabase fills in the {{ .Placeholders }} when it sends each email.
+// Every link goes to our own /auth/confirm page (app/auth/confirm/route.ts), never to Supabase's address.
+// SiteURL is the Site URL in Supabase's URL settings: https://www.lovely.diy.
+const link = (type: string, next: string) => `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=${type}&next=${next}`;
+
 const templates: Record<string, { subject: string } & EmailContent> = {
   confirmation: {
     subject: "Confirm your email for Lovely",
@@ -22,9 +26,8 @@ const templates: Record<string, { subject: string } & EmailContent> = {
     heading: "One quick step ✨",
     greeting: "Hi there",
     paragraphs: ["Thanks for joining Lovely! Tap the button below to confirm your email, and you'll be ready to start printing."],
-    cta: { label: "Confirm my email", href: "{{ .ConfirmationURL }}" },
+    cta: { label: "Confirm my email", href: link("email", "/") },
     note: `This link works once. If you didn't sign up for Lovely, you can safely ignore this email.`,
-    showLinkFallback: true,
   },
   recovery: {
     subject: "Reset your Lovely password",
@@ -32,9 +35,8 @@ const templates: Record<string, { subject: string } & EmailContent> = {
     heading: "Reset your password",
     greeting: "Hi there",
     paragraphs: ["We got a request to reset the password for your Lovely account ({{ .Email }}). Tap below to choose a new one."],
-    cta: { label: "Choose a new password", href: "{{ .ConfirmationURL }}" },
+    cta: { label: "Choose a new password", href: link("recovery", "/auth/reset-password") },
     note: `This link works once and expires soon. ${IGNORE} Your password won't change.`,
-    showLinkFallback: true,
   },
   magic_link: {
     subject: "Your Lovely sign-in link",
@@ -42,9 +44,8 @@ const templates: Record<string, { subject: string } & EmailContent> = {
     heading: "Sign in to Lovely",
     greeting: "Hi there",
     paragraphs: ["Tap the button below to sign in to your Lovely account. No password needed."],
-    cta: { label: "Sign me in", href: "{{ .ConfirmationURL }}" },
+    cta: { label: "Sign me in", href: link("magiclink", "/") },
     note: `This link works once and expires soon. ${IGNORE}`,
-    showLinkFallback: true,
   },
   email_change: {
     subject: "Confirm your new email for Lovely",
@@ -52,9 +53,8 @@ const templates: Record<string, { subject: string } & EmailContent> = {
     heading: "Confirm your new email",
     greeting: "Hi there",
     paragraphs: ["You asked to change the email on your Lovely account from {{ .Email }} to {{ .NewEmail }}. Tap below to confirm."],
-    cta: { label: "Confirm new email", href: "{{ .ConfirmationURL }}" },
+    cta: { label: "Confirm new email", href: link("email_change", "/") },
     note: `If you didn't ask for this, ignore this email and your account stays as it is.`,
-    showLinkFallback: true,
   },
   invite: {
     subject: "You're invited to Lovely 🎉",
@@ -65,8 +65,7 @@ const templates: Record<string, { subject: string } & EmailContent> = {
       "You've been invited to join Lovely, home of printable crafts, games and activities made for little hands.",
       "Tap below to accept and set up your account.",
     ],
-    cta: { label: "Accept invite", href: "{{ .ConfirmationURL }}" },
-    showLinkFallback: true,
+    cta: { label: "Accept invite", href: link("invite", "/") },
   },
   reauthentication: {
     subject: "Your Lovely verification code",

@@ -14,6 +14,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+function Label({ children }: { children: ReactNode }) {
+  return <span className="font-medium text-black">{children}</span>;
+}
+
+const Mail = () => <a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a>;
+
 export default function PrivacyPolicyPage() {
   const { subscribed } = useAppShell();
 
@@ -23,125 +29,151 @@ export default function PrivacyPolicyPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-2">
           <h1 className="mt-6 text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-black/60">Effective date: September 15, 2026</p>
+          <p className="mt-2 text-sm text-black/60">Last updated: December 15, 2026</p>
 
           <p className="mt-6 text-base leading-7 text-black/70">
-            Lovely Vibes Only, operating the website lovely.diy (the "Service," "we," "us," or "our"), is owned and operated by Anchal Kharbanda, an individual proprietor based in Jaipur, Rajasthan, India. This Privacy Policy explains how we collect, use, disclose, retain, and protect personal information when you use the Service. It applies to everyone who uses lovely.diy, including information a parent or guardian provides about a child through a Kids Profile.
+            Lovely Vibes Only, operating the website lovely.diy (the “Service,” “we,” “us,” or “our”), is owned and operated by Anchal Kharbanda, an individual proprietor based in Jaipur, Rajasthan, India. This Privacy Policy explains how we collect, use, share, keep, and protect personal information when you use the Service. It applies to everyone who uses lovely.diy, including visitors who are not signed in, and to information a parent or guardian provides about a child through a Kids Profile.
           </p>
           <p className="mt-3 text-base leading-7 text-black/70">
-            This Policy is a notice describing our practices — using the Service does not, by itself, mean you have agreed to every processing activity described here. Where our processing of your information relies on your consent (for example, information you choose to provide about a Kids Profile, described in Section 4), we treat that consent as specific to that purpose and you may withdraw it at any time by contacting us. If you have any questions about this Policy, contact us at{" "}
-            <a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a>.
+            This Policy describes our practices. Using the Service does not, by itself, mean you have agreed to every activity described here. Where we rely on your consent (for example, for Kids Profiles or for promotional emails), that consent is specific to that purpose and you can withdraw it at any time. Questions? Email <Mail />.
           </p>
 
           <Section title="1. Information We Collect">
-            <p><span className="font-medium text-black">a. Account information.</span> When you create an account, we collect your email address and password. Passwords are hashed by our authentication provider, Supabase, using its standard password-hashing methods before being stored; we do not have access to your plain-text password. If you choose to sign up or sign in with Google, we receive the account information Google makes available to us through that sign-in process, which may include your name, email address, and profile picture.</p>
-            <p><span className="font-medium text-black">b. Parent profile information.</span> During onboarding, you may optionally enter a display name for yourself (up to 60 characters). This field is optional and can be skipped.</p>
-            <p><span className="font-medium text-black">c. Kids Profiles.</span> You may create up to 5 child profiles on your account to organize templates for your children. For each Kids Profile, we store only: a first name you provide (up to 40 characters), a birth year (not a full date of birth), a gender (boy or girl), and a cartoon avatar you select from a fixed set of illustrated characters (for example, a fox, bear, bunny, lion, panda, or owl). We do not collect a child's last name, exact birthdate, photograph, school, address, or any other identifying detail. This information is entered solely by you, the adult account holder — children never interact with our sign-up flow, log in, or submit information directly. You can view, edit, or delete any Kids Profile at any time from your account. See Section 4 ("Children's Privacy") for more detail, including the representation you make to us when you create a Kids Profile.</p>
-            <p><span className="font-medium text-black">d. Activity and content data.</span> We store the templates you or a Kids Profile "like" or save, the collections/folders you create (including collections automatically created for each Kids Profile), and records of which templates you have downloaded, tied to your subscription entitlement.</p>
-            <p><span className="font-medium text-black">Sharing and invites.</span> If you choose to share a collection, we create a link that lets anyone who has it see the templates in that collection and its name. We do not show your name, and we replace the name of a Kids Profile's collection with a general one. You can stop sharing at any time, which ends the link. If someone joins through your link, we store that your two accounts are connected, so we can give you both extra downloads. You see only how many people joined, not who they are.</p>
-            <p><span className="font-medium text-black">Public counts.</span> Each template shows how many people liked it, how many shared it, how many saved it, and how many times it was downloaded and how many times it was printed. These are totals only and never show who. To count each person once, we store a scrambled code made from your account or, if you are signed out, your IP address when you share a template.</p>
-            <p><span className="font-medium text-black">Searches.</span> We count the terms searched on the Service. These counts are not linked to your account, device, or IP address.{SEARCH_ALERTS_ENABLED ? <> Only if you turn on search alerts, we also store your browser's push subscription and the terms you search on that device (up to the 30 most recent), linked to your account if you are signed in, so we can notify you when we publish a matching template. You can turn alerts off in your Profile, which deletes that device's subscription and its saved terms.</> : null} Search counts{SEARCH_ALERTS_ENABLED ? " and saved terms" : ""} are deleted after about 180 days.</p>
-            <p><span className="font-medium text-black">e. Payment information.</span> When you subscribe or make a purchase, payment is processed directly by our payment processors — Razorpay, PayPal, or Stripe. We never see, collect, or store your full card number, CVV, expiry date, or bank account details. We receive and store only: the plan and billing type you purchased, the amount and currency charged, the status of your subscription, renewal/cancellation dates, and the order, subscription, customer, and payment identifiers issued to us by the processor so we can verify and manage your entitlement.</p>
-            <p><span className="font-medium text-black">f. Technical and log data.</span> Like most online services, our hosting and authentication infrastructure automatically records standard technical information such as your IP address, browser and device type, and access timestamps, for the purposes of operating, securing, and troubleshooting the Service.</p>
-            <p><span className="font-medium text-black">g. Cookies and session data.</span> We use strictly necessary cookies set by our authentication provider, Supabase, to keep you signed in and maintain your session while you use the Service. If you open a link someone shared with you, we also set a cookie that remembers that link for up to 30 days, so you both receive your extra downloads if you join. It is deleted once you have joined, and is not used for advertising.</p>
+            <p><Label>a. Account information.</Label> When you create an account, we collect your email address and, if you use one, a password. Passwords are hashed by our authentication provider, Supabase, before they are stored; we never see your plain-text password. If you sign in with Google, we receive the details Google shares through that sign-in, which may include your name, email address, and profile picture.</p>
+            <p><Label>b. Onboarding and profile.</Label> During onboarding we ask which best describes you (parent, teacher, school, or other) and, optionally, a display name (up to 60 characters). We also save how far you got through onboarding, so you can continue on another device.</p>
+            <p><Label>c. Kids Profiles.</Label> You may create up to 5 child profiles to organize templates for your children. For each one we store only: a first name you provide (up to 40 characters), a birth year (not a full date of birth), a gender (boy or girl), and an avatar you pick from a fixed set of illustrated characters. Avatars are drawings we provide; you cannot upload a photo. We do not collect a child’s last name, exact birthdate, photograph, school, address, or any other identifying detail. This information is entered only by you, the adult account holder. See Section 4 (“Children’s Privacy”).</p>
+            <p><Label>d. Likes, saves, collections, and downloads.</Label> We store the templates you like or save, the collections you create (including one created for each Kids Profile), and which templates you have downloaded. We use download records to apply daily download limits (for free accounts, and for subscribers, see our Terms &amp; Conditions), to decide whether you qualify for a free trial, and to manage your subscription.</p>
+            <p><Label>e. Free trials, invites, and extra downloads.</Label> If you start a free trial, we store its start and end dates. If you share an invite link and someone joins through it, we store that the two accounts are connected, what kind of link was used, and how many extra downloads each of you has left. You see only how many people joined, not who they are.</p>
+            <p><Label>f. Shared collections.</Label> If you choose to share a collection, we create a link that lets anyone who has it see the templates in that collection and its name. We do not show your name, and we replace the name of a Kids Profile’s collection with a general one. You can stop sharing at any time, which ends the link.</p>
+            <p><Label>g. Instagram subscription access.</Label> If you unlock the Service through a paid subscription to our Instagram account, we collect your Instagram username and a short code that you send us by direct message. We check by hand, on Instagram, that the account is subscribed and that the code arrived from it. We store the request status, the dates your access runs, and, if we decline a request, the reason. We do not receive your Instagram password or any data from Instagram through an API; Instagram bills you directly.</p>
+            <p><Label>h. Email address only (free printables).</Label> If you enter your email to download a free printable without an account, we store that email address, where on the site you entered it, and whether you have unsubscribed. We then email you a small pack of free printables and add your address to our mailing list with our email provider, Brevo (see Section 13).</p>
+            <p><Label>i. Contact form.</Label> If you use our contact form, we collect your name, email address, and message, and deliver them to our inbox through Brevo so we can reply.</p>
+            <p><Label>j. Public counts.</Label> Each template shows how many people liked, shared, saved, downloaded, and printed it. These are totals only and never show who. To count each person once, we store a scrambled code made from your account or, if you are signed out, from your IP address when you share a template.</p>
+            <p><Label>k. Searches.</Label> We count the terms searched on the Service. These counts are not linked to your account, device, or IP address. Your own recent searches are kept only in your browser.{SEARCH_ALERTS_ENABLED ? <> If you turn on search alerts, we also store your browser’s push subscription and the terms you search on that device (up to the 30 most recent), linked to your account if you are signed in, so we can notify you when we publish a matching template. You can turn alerts off in your Profile, which deletes that device’s subscription and its saved terms.</> : null} Search counts{SEARCH_ALERTS_ENABLED ? " and saved terms" : ""} are deleted after about 180 days.</p>
+            <p><Label>l. Payment information.</Label> Payments are handled directly by our payment processors: Razorpay (in India) and PayPal (elsewhere), and Stripe for subscriptions started through it. We never see or store your full card number, CVV, expiry date, UPI PIN, or bank login. We store only the plan you bought, the amount and currency, your subscription status and dates, and the order, subscription, customer, and payment IDs the processor gives us. Older purchases made through Etsy are kept as records only.</p>
+            <p><Label>m. Signed-in devices.</Label> An account can be in use on 2 devices at a time. To enforce this and to let you see and sign out your devices on the Devices page, our authentication provider records each sign-in session, including when it started, the browser and device type, and the IP address it came from.</p>
+            <p><Label>n. Approximate location.</Label> Our hosting provider, Vercel, tells us the country your connection comes from, based on your IP address. We use it only to show prices in the right currency and offer the right payment method. We do not save it to your account, and we do not collect precise location.</p>
+            <p><Label>o. Technical and log data.</Label> Our hosting and authentication providers automatically record standard technical information such as IP address, browser and device type, and access times, to run, secure, and troubleshoot the Service.</p>
           </Section>
 
-          <Section title="2. Information We Do Not Collect">
-            <p>As of the effective date of this Policy, we do not use Google Analytics, Meta/Facebook Pixel, or any similar third-party analytics or advertising-tracking tool in our own code, and we do not collect precise geolocation, biometric data, health information, government ID numbers, or photographs of you or your children. We do not knowingly collect any personal information directly from a child. Some pages embed third-party content, such as YouTube videos (see Section 12); that embedded content operates under the third party's own practices, independent of anything described in this section. If we add an analytics, advertising, or tracking tool in the future, we will update this Policy before doing so.</p>
+          <Section title="2. Cookies and Browser Storage">
+            <p>We do not use advertising or analytics cookies. We use:</p>
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li><Label>Sign-in cookies</Label> set by Supabase, to keep you signed in.</li>
+              <li><Label>A device-check cookie</Label> that remembers for about a minute that your device is within the 2-device limit, so we do not have to check on every page.</li>
+              <li><Label>An invite cookie</Label> that remembers a shared link you opened for up to 30 days, so you and the person who shared it get your extra downloads if you join. It is removed once you have joined.</li>
+              <li><Label>Browser storage</Label> (on your device only, never sent to us) for preferences such as your paper size, recent searches, the sign-in method you last used, tips you have already seen, and your progress through the Instagram access steps.</li>
+            </ul>
+            <p>Embedded videos and the shops we link to may set their own cookies; see Section 12.</p>
           </Section>
 
           <Section title="3. How We Use Your Information">
             <ul className="list-disc space-y-1.5 pl-5">
-              <li>To create and maintain your account and authenticate you when you sign in.</li>
-              <li>To let you organize saved and printable templates for yourself and each of your children through Kids Profiles.</li>
-              <li>To process payments, activate and manage your subscription, and grant or restrict access to templates accordingly.</li>
-              <li>To send essential transactional emails, such as sign-up confirmation and password-reset emails, sent through Supabase's built-in email system.</li>
+              <li>To create and maintain your account and sign you in.</li>
+              <li>To let you organize templates for yourself and each of your children through Kids Profiles and collections.</li>
+              <li>To process payments, run your subscription, free trial, or Instagram access, and apply download limits and extra downloads.</li>
+              <li>To enforce the 2-device limit and let you manage your signed-in devices.</li>
+              <li>To send emails about your account and subscription, and, where allowed, promotional emails (see Section 13).</li>
               <li>To understand what people search for{SEARCH_ALERTS_ENABLED ? " and, if you turn on search alerts, to notify you about new templates matching your searches" : ""}.</li>
-              <li>To respond to support requests you send to hi@lovely.diy.</li>
-              <li>To maintain the security of the Service, prevent fraud and abuse, and enforce our Terms &amp; Conditions.</li>
-              <li>To comply with applicable legal, tax, and accounting obligations.</li>
+              <li>To show public totals of likes, saves, shares, downloads, and prints.</li>
+              <li>To answer messages you send us.</li>
+              <li>To keep the Service secure, prevent fraud and abuse, and enforce our Terms &amp; Conditions.</li>
+              <li>To meet legal, tax, and accounting obligations.</li>
             </ul>
+            <p>We do not sell your information, show you ads, or build advertising profiles.</p>
           </Section>
 
           <Section title="4. Children's Privacy">
-            <p><span className="font-medium text-black">a. No direct use by children.</span> The Service is intended for adult account holders. Children do not create their own accounts, do not have login credentials, and cannot independently access or use the Service. We do not knowingly collect any personal information directly from a child.</p>
-            <p><span className="font-medium text-black">b. Kids Profiles are entered by a parent or guardian.</span> A parent or lawful guardian may create up to 5 Kids Profiles on their account, containing only a first name, a birth year, a gender (boy or girl), and a chosen cartoon avatar, so they can organize templates by child. This information is voluntarily entered by the adult account holder — never by the child — and no other information about a child is collected.</p>
-            <p><span className="font-medium text-black">c. Parental representation and authorization.</span> By creating a Kids Profile, you represent that you are the child's parent or lawful guardian, and you authorize us to process the limited information you provide about the child solely for the purpose of organizing templates and related account features for that child. You are responsible for ensuring you have the legal authority to provide this information about the child.</p>
-            <p><span className="font-medium text-black">d. India — Digital Personal Data Protection Act, 2023.</span> Where the DPDP Act applies, we process a child's personal data only on the basis of the verifiable consent of the child's parent or lawful guardian, as represented under paragraph (c), and we do not carry out tracking, behavioural monitoring of children, or targeted advertising directed at children. India's DPDP Rules, notified in November 2025, establish specific mechanisms for verifiable parental consent that come into force on a phased timeline; as those requirements take effect, we will update our account-creation and Kids Profile flows, and this Policy, to implement them.</p>
-            <p><span className="font-medium text-black">e. Other jurisdictions.</span> Where other children's privacy laws apply — for example, COPPA in the United States for children under 13, or GDPR/UK GDPR provisions on children's data — we apply the same principle: personal information about a child is provided only by, and processed only with the authorization of, the child's parent or guardian, and we do not knowingly collect information directly from a child.</p>
-            <p><span className="font-medium text-black">f. If a child contacts us directly.</span> If we become aware that we have received information directly from a child without the involvement of a parent or guardian as described above, we will delete that information promptly. Contact{" "}<a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a> if you believe this has occurred.</p>
-            <p><span className="font-medium text-black">g. Managing or deleting Kids Profile data.</span> You can review, edit, or remove any Kids Profile at any time from within the Service. Removing a Kids Profile deletes that child's name, birth year, gender, and avatar but preserves the associated saved-template collection so you don't lose saved crafts; you may also request that we permanently delete that collection by emailing{" "}<a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a>.</p>
+            <p><Label>a. No direct use by children.</Label> The Service is for adults. Children do not create accounts, do not have login credentials, and cannot use the Service on their own. We do not knowingly collect personal information directly from a child.</p>
+            <p><Label>b. Kids Profiles are entered by a parent or guardian.</Label> A parent or lawful guardian may create up to 5 Kids Profiles containing only a first name, birth year, gender (boy or girl), and an illustrated avatar, to organize templates by child. No other information about a child is collected.</p>
+            <p><Label>c. How a child’s details are used.</Label> We use a child’s details only to organize templates for that child and to personalize the Service and the emails we send to you, the parent (for example, mentioning your child’s first name). Because those emails are delivered by our email provider, Brevo, a child’s first name passes through Brevo as part of the email. We never contact a child, never show a child’s name to other users, and never use a child’s details for advertising, tracking, or behavioural monitoring.</p>
+            <p><Label>d. Parental representation and authorization.</Label> By creating a Kids Profile, you confirm that you are the child’s parent or lawful guardian and you authorize us to process the limited information you provide for the purposes in paragraph (c). You can withdraw this by removing the Kids Profile.</p>
+            <p><Label>e. India — Digital Personal Data Protection Act, 2023.</Label> Where the DPDP Act applies, we process a child’s personal data only with the consent of the child’s parent or lawful guardian, as described above, and we do not track, behaviourally monitor, or target advertising at children. The Digital Personal Data Protection Rules, 2025 set out further requirements for verifiable parental consent that come into force in phases; we will update our sign-up and Kids Profile flows, and this Policy, to meet them as they take effect.</p>
+            <p><Label>f. Other jurisdictions.</Label> Where other children’s privacy laws apply, such as COPPA in the United States or the GDPR/UK GDPR, we follow the same principle: information about a child is provided only by, and used only with the authorization of, the child’s parent or guardian.</p>
+            <p><Label>g. If a child contacts us directly.</Label> If we learn that we have received information directly from a child, we will delete it promptly. Contact <Mail /> if you believe this has happened.</p>
+            <p><Label>h. Managing or deleting Kids Profile data.</Label> You can review, edit, or remove any Kids Profile at any time. Removing one deletes that child’s name, birth year, gender, and avatar but keeps the related collection so you do not lose saved crafts. You can ask us to delete that collection too by emailing <Mail />.</p>
           </Section>
 
           <Section title="5. Our Legal Basis for Processing Your Information">
-            <p>Because we operate from India and serve users in different countries, the framework that applies to our processing of your information depends on where you are.</p>
-            <p><span className="font-medium text-black">If you are in India (Digital Personal Data Protection Act, 2023):</span> we process your personal data on the basis of your consent — for example, when you create an account or a Kids Profile — and, where applicable, other legitimate uses recognized under the DPDP Act, such as processing necessary to respond to a request you have made or to comply with a legal obligation. Where our processing relies on your consent, you may withdraw it at any time by contacting{" "}<a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a>, without affecting processing already carried out.</p>
-            <p><span className="font-medium text-black">If you are in the European Economic Area, United Kingdom, or a similar jurisdiction (GDPR/UK GDPR):</span> we rely on performance of a contract (to create your account, run your subscription, and deliver templates you've purchased), consent (for the information you choose to provide about a Kids Profile), legitimate interests (to secure the Service and prevent fraud or abuse), and legal obligation (to keep records required for tax and accounting purposes).</p>
+            <p>We operate from India and serve people in many countries, so the rules that apply depend on where you are.</p>
+            <p><Label>If you are in India (DPDP Act, 2023):</Label> we process your personal data with your consent (for example, when you create an account, a Kids Profile, or join our mailing list) and for other legitimate uses the Act allows, such as handling a request you made or meeting a legal obligation. You can withdraw consent at any time by emailing <Mail />; this does not affect processing already done.</p>
+            <p><Label>If you are in the European Economic Area, the United Kingdom, or a similar jurisdiction (GDPR/UK GDPR):</Label> we rely on performance of a contract (your account, subscription, trial, and downloads), consent (Kids Profiles and promotional emails), legitimate interests (security, fraud prevention, the device limit, public counts, and service emails such as reminders before your access ends), and legal obligation (tax and accounting records).</p>
           </Section>
 
-          <Section title="6. How We Share Your Information">
-            <p>We do not sell your personal information, and we do not share it with data brokers or advertisers. We share information only with the following categories of service providers, solely to operate the Service:</p>
+          <Section title="6. Who We Share Your Information With">
+            <p>We do not sell your personal information or share it with data brokers or advertisers. We share it only with these service providers, and only as needed to run the Service:</p>
             <ul className="list-disc space-y-1.5 pl-5">
-              <li><span className="font-medium text-black">Supabase</span> — authentication, database, and file-storage infrastructure that underlies our account, Kids Profile, and template-storage systems.</li>
-              <li><span className="font-medium text-black">Razorpay, PayPal, and Stripe</span> — payment processing for subscriptions and purchases.</li>
-              <li><span className="font-medium text-black">Dropbox</span> — storage and delivery of certain template files.</li>
-              {SEARCH_ALERTS_ENABLED ? <li><span className="font-medium text-black">Your browser's push service</span> (such as Google, Apple, Mozilla, or Microsoft) — delivery of search alerts, if you turn them on.</li> : null}
-              <li><span className="font-medium text-black">Google</span> — if you choose to sign in with Google.</li>
+              <li><Label>Supabase</Label> — sign-in, database, and file storage.</li>
+              <li><Label>Vercel</Label> — website hosting, and your approximate country for pricing.</li>
+              <li><Label>Brevo</Label> — sending emails and keeping our mailing list.</li>
+              <li><Label>Razorpay, PayPal, and Stripe</Label> — payment processing.</li>
+              <li><Label>Dropbox</Label> — storing and delivering template files.</li>
+              <li><Label>Google</Label> — if you choose to sign in with Google.</li>
+              <li><Label>Instagram (Meta)</Label> — only if you choose to unlock access through an Instagram subscription; you share your username and code with us through Instagram.</li>
+              <li><Label>Vimeo and YouTube</Label> — embedded craft videos (see Section 12).</li>
+              {SEARCH_ALERTS_ENABLED ? <li><Label>Your browser’s push service</Label> (such as Google, Apple, Mozilla, or Microsoft) — delivering search alerts, if you turn them on.</li> : null}
             </ul>
-            <p>Each of these providers processes information under its own privacy policy and only to the extent necessary to provide their service to us. We may also disclose information if required to do so by law, subpoena, or governmental request, or to protect the rights, property, or safety of lovely.diy, our users, or the public. If our business is ever sold, merged, or transferred, your information may be transferred as part of that transaction, subject to the commitments described in this Privacy Policy.</p>
+            <p>Each provider handles information under its own privacy policy and only to provide its service to us. We may also disclose information if required by law or a valid legal request, or to protect the rights, property, or safety of lovely.diy, our users, or others. If our business is sold, merged, or transferred, your information may be transferred as part of it, subject to this Policy.</p>
           </Section>
 
           <Section title="7. International Data Transfers">
-            <p>We and our service providers listed above operate infrastructure in multiple countries (including India, the United States, and the European Union). This means your information may be processed or stored in a country other than the one you live in. Wherever this occurs, we require our service providers to protect your information consistently with this Privacy Policy and applicable law.</p>
+            <p>We and our service providers operate in several countries, including India, the United States, and the European Union, so your information may be processed or stored outside the country you live in. Where this happens, we rely on our providers’ contractual and security commitments to protect it consistently with this Policy and applicable law.</p>
           </Section>
 
-          <Section title="8. Data Retention">
-            <p>Different categories of information are retained for different reasons and periods; cancelling a subscription, deleting your account, and inactivity are not the same thing:</p>
+          <Section title="8. How Long We Keep Information">
             <ul className="list-disc space-y-1.5 pl-5">
-              <li><span className="font-medium text-black">Active accounts.</span> We retain your account information, Kids Profiles, collections, and purchase records for as long as your account remains active.</li>
-              <li><span className="font-medium text-black">Subscription cancellation.</span> Cancelling a subscription does not delete your account. Your account, Kids Profiles, and collections remain intact; only your subscription entitlement changes, as described in our Terms &amp; Conditions.</li>
-              <li><span className="font-medium text-black">Account deletion request.</span> If you ask us to delete your account (see Section 9), we begin deletion once we've verified your request and aim to complete it within 30 days, subject to the categories below.</li>
-              <li><span className="font-medium text-black">Transaction and tax records.</span> Purchase and payment records we are legally required to retain for tax, accounting, or audit purposes are kept for the period required by applicable law, even after an account deletion request is completed.</li>
-              <li><span className="font-medium text-black">Backups.</span> Information may persist in encrypted backups for a limited period after it is deleted from our live systems, until those backups are cycled out in the ordinary course.</li>
-              <li><span className="font-medium text-black">Fraud and security records.</span> We may retain limited records for as long as reasonably necessary to investigate or prevent fraud, abuse, or security incidents.</li>
+              <li><Label>Active accounts.</Label> Account details, Kids Profiles, collections, and purchase records are kept while your account is active.</li>
+              <li><Label>Cancelling a subscription</Label> does not delete your account or its data; only your access changes.</li>
+              <li><Label>Daily download records</Label> are used for that day’s limit; we may keep them for a limited time to prevent abuse.</li>
+              <li><Label>Mailing list.</Label> If you unsubscribe, we keep your email address marked as unsubscribed so we do not email you again. Ask us if you want it removed entirely.</li>
+              <li><Label>Contact messages</Label> stay in our inbox for as long as needed to help you and keep a record of the conversation.</li>
+              <li><Label>Searches.</Label> Search counts{SEARCH_ALERTS_ENABLED ? " and saved alert terms" : ""} are deleted after about 180 days.</li>
+              <li><Label>Account deletion.</Label> If you ask us to delete your account (Section 9), we start once we have verified the request and aim to finish within 30 days.</li>
+              <li><Label>Transaction and tax records</Label> are kept for as long as the law requires, even after your account is deleted.</li>
+              <li><Label>Backups.</Label> Deleted information may remain in backups for a limited time until they are replaced.</li>
+              <li><Label>Fraud and security records</Label> may be kept as long as reasonably needed to investigate or prevent abuse.</li>
             </ul>
           </Section>
 
           <Section title="9. Account Deletion">
-            <p>We do not yet offer an automated "delete my account" control on the website. To request deletion of your account, Kids Profiles, collections, and associated personal data, email{" "}<a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a> from your registered email address. We will verify your request and handle it as described in Section 8.</p>
-            <p>If your account is deleted, you will lose access to your account, collections, Kids Profiles, and any subscription benefits tied to it. Deletion does not entitle you to a refund of amounts already paid, and does not affect records we are legally required to retain.</p>
+            <p>We do not yet offer a “delete my account” button. To delete your account, Kids Profiles, collections, and related personal data, email <Mail /> from your registered email address. We will verify the request and handle it as described in Section 8.</p>
+            <p>Once your account is deleted, you lose access to it, its collections, Kids Profiles, extra downloads, and any subscription, trial, or Instagram access tied to it. Deletion does not entitle you to a refund and does not affect records we must keep by law. If you have an active subscription, cancel it first so you are not charged again.</p>
           </Section>
 
           <Section title="10. Your Privacy Rights">
-            <p>Depending on where you live, you may have the following rights over your personal information. To exercise any of them, email{" "}<a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a>; we will respond within any deadline required by applicable law, or, where no specific statutory deadline applies, we aim to respond within 30 days.</p>
-            <p><span className="font-medium text-black">If you are in India (DPDP Act, 2023):</span> you have the right to access a summary of your personal data and the processing activities we carry out, to request correction, completion, updating, or erasure of your personal data, to withdraw consent where our processing is based on consent, to have your grievances addressed, and — in the event of your death or incapacity — to nominate another individual to exercise these rights on your behalf.</p>
-            <p><span className="font-medium text-black">If you are in the European Economic Area or United Kingdom (GDPR/UK GDPR):</span> you have the right to access, correct, or erase your personal data; restrict or object to our processing of it; receive a copy of it in a portable format; withdraw consent at any time (without affecting processing carried out before withdrawal); and lodge a complaint with your local data protection authority. Statutory response deadlines under GDPR/UK GDPR apply to these requests where relevant.</p>
-            <p><span className="font-medium text-black">If you are a California resident:</span> to the extent the CCPA/CPRA applies to our processing of your information, you may have the right to know what personal information we collect and how it is used, to request deletion or correction of it, and to non-discriminatory treatment for exercising these rights. We do not sell or share personal information for cross-context behavioral advertising, so there is no "opt-out of sale" to exercise.</p>
+            <p>Depending on where you live, you may have the rights below. To use any of them, email <Mail />. We respond within the time the law requires, and otherwise aim to respond within 30 days. We may need to confirm your identity first.</p>
+            <p><Label>If you are in India (DPDP Act, 2023):</Label> you can ask for a summary of your personal data and how we process it; ask us to correct, complete, update, or erase it; withdraw consent; have your grievance addressed; and nominate someone to exercise these rights if you die or become unable to. If we do not resolve your grievance, you may complain to the Data Protection Board of India.</p>
+            <p><Label>If you are in the European Economic Area or the United Kingdom (GDPR/UK GDPR):</Label> you can access, correct, or erase your personal data; restrict or object to our processing; receive a copy in a portable format; withdraw consent at any time; and complain to your local data protection authority.</p>
+            <p><Label>If you are a California resident:</Label> to the extent the CCPA/CPRA applies, you can ask what personal information we collect and how we use it, ask us to delete or correct it, and not be treated differently for doing so. We do not sell or share personal information for cross-context behavioural advertising.</p>
           </Section>
 
           <Section title="11. Data Security">
-            <p>We rely on our infrastructure providers' security measures to protect your information, including encrypted connections (HTTPS) between your device and our servers, password hashing performed by Supabase, and time-limited signed URLs to control access to downloadable template files. No method of transmission or storage is completely secure, and we cannot guarantee absolute security, but we take reasonable, industry-standard steps to protect your information.</p>
+            <p>We use encrypted connections (HTTPS), password hashing by Supabase, server-only access to sensitive records, and short-lived download links to protect your information. No system is completely secure, and we cannot guarantee absolute security, but we take reasonable steps to protect your information. If a breach affects your personal data, we will notify you and the relevant authorities where the law requires.</p>
           </Section>
 
-          <Section title="12. Third-Party Links and Embedded Content">
-            <p>Some pages, such as our craft-class tutorials, include embedded YouTube videos. Loading or interacting with an embedded video can cause your browser to connect directly to YouTube's and Google's own servers, which may set their own cookies or collect information about that interaction under Google's privacy policy — independent of this Policy and outside our control. If you would prefer not to interact with an embedded video, avoid playing it.</p>
+          <Section title="12. Embedded Videos and Links to Other Sites">
+            <p><Label>Videos.</Label> Template and craft-class pages embed videos from Vimeo and YouTube. Loading or playing a video connects your browser directly to those services, which may set cookies or collect information under their own privacy policies, outside our control.</p>
+            <p><Label>Shopping links.</Label> Some template pages suggest craft supplies with links to other shops. Some of these are affiliate links: if you buy something, we may earn a small commission at no extra cost to you. We do not share your information with these shops, but once you click through, the shop’s own privacy policy and cookies apply.</p>
           </Section>
 
-          <Section title="13. Marketing Communications">
-            <p>We do not currently send marketing newsletters or promotional emails. The only emails you will receive from us are transactional emails necessary to operate your account — such as sign-up confirmation and password-reset emails — sent automatically through our authentication provider, Supabase. If we introduce marketing communications in the future, we will update this Privacy Policy and provide you with a clear way to opt out.</p>
+          <Section title="13. Emails We Send">
+            <p><Label>Account emails.</Label> We send emails you need to use your account, such as email confirmation, sign-in links, and password resets. You cannot opt out of these while you have an account.</p>
+            <p><Label>Service emails.</Label> We send emails about your account and access, such as a welcome email, the start and end of a free trial, reminders before your subscription or Instagram access ends, and notices when a payment fails.</p>
+            <p><Label>Promotional emails.</Label> We may email you about new templates, for example after a free trial or subscription ends, or because you joined our mailing list to get a free printable. Emails from our mailing list include an unsubscribe link. To stop any other email that is not an account email, reply to it or email <Mail /> and we will stop sending it.</p>
+            <p>Emails are sent through Supabase and Brevo. They may mention your children’s first names to personalize them (Section 4c).</p>
           </Section>
 
           <Section title="14. Changes to This Privacy Policy">
-            <p>We may update this Privacy Policy from time to time to reflect changes in our practices or for legal reasons. We will post the updated policy on this page with a revised effective date, and where changes are material, we will make reasonable efforts to notify you, such as by email or a notice on the website.</p>
+            <p>We may update this Policy to reflect changes in our practices or the law. We will post the updated Policy here with a new “Last updated” date. If a change is significant, we will also tell you by email or with a notice on the website before it takes effect.</p>
           </Section>
 
-          <Section title="15. Contact Us">
-            <p>If you have questions, concerns, or requests regarding this Privacy Policy or your personal information, contact:</p>
+          <Section title="15. Contact and Grievances">
+            <p>For questions, requests, or complaints about this Policy or your personal information, including grievances under India’s DPDP Act, contact:</p>
             <p>
               Anchal Kharbanda<br />
               Lovely Vibes Only (lovely.diy)<br />
               Jaipur, Rajasthan, India<br />
-              Email: <a href="mailto:hi@lovely.diy" className="underline">hi@lovely.diy</a>
+              Email: <Mail />
             </p>
           </Section>
         </div>

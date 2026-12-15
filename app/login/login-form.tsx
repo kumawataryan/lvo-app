@@ -81,7 +81,10 @@ export function LoginForm({ notice = null, startWithSignUp = false }: { /** Peop
   useEffect(() => {
     const reset = (event: PageTransitionEvent) => { if (event.persisted) { setGoogleLoading(false); setLoading(false); } };
     window.addEventListener("pageshow", reset);
-    if (new URLSearchParams(window.location.search).get("error") === "oauth") queueMicrotask(() => setMessage("Google sign-in failed. Try again."));
+    const error = new URLSearchParams(window.location.search).get("error");
+    if (error === "oauth") queueMicrotask(() => setMessage("Google sign-in failed. Try again."));
+    // From /auth/confirm: an email link that was already used or has expired.
+    if (error === "link") queueMicrotask(() => setMessage("That link has expired or was already used. Please try again."));
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
