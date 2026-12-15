@@ -2448,7 +2448,11 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const itemElsRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const [containerWidth, setContainerWidth] = useState(0);
-  const [positions, setPositions] = useState<Map<string, { x: number; y: number; width: number }>>(new Map());
+  // `moving`: the tiles that had a place before this packing. Only they slide to their new place; a tile placed for
+  // the first time (the first packing, or a card that replaced a placeholder) would otherwise slide in from the
+  // grid's top-left corner, across the craft at the top of the page.
+  const [layout, setLayout] = useState<{ positions: Map<string, { x: number; y: number; width: number }>; moving: Set<string> }>({ positions: new Map(), moving: new Set() });
+  const { positions, moving } = layout;
   const [height, setHeight] = useState(0);
 
   useEffect(() => {
@@ -2488,7 +2492,7 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
       for (let i = bestStart; i < bestStart + span; i++) columnHeights[i] = newHeight;
     }
 
-    setPositions(next);
+    setLayout((previous) => ({ positions: next, moving: new Set([...next.keys()].filter((key) => previous.positions.has(key))) }));
     setHeight(Math.max(0, ...columnHeights) - gap);
   }, [tiles, columns, columnWidth, gap]);
 
@@ -2548,7 +2552,7 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
               width: pos?.width ?? tileSpan(tile, columns) * columnWidth + (tileSpan(tile, columns) - 1) * gap,
               transform: `translate(${pos?.x ?? 0}px, ${pos?.y ?? 0}px)`,
               opacity: pos ? 1 : 0,
-              transition: "transform 200ms ease, opacity 200ms ease",
+              transition: moving.has(tile.key) ? "transform 200ms ease, opacity 200ms ease" : "opacity 200ms ease",
             } : undefined}
           >
             {tile.render}
