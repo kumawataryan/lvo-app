@@ -11,6 +11,7 @@ import { RouteProgress } from "@/components/route-progress";
 import { Suspense } from "react";
 import { DownloadLimitPaywall } from "@/components/download-limit-paywall";
 import { PrintPrompt } from "@/components/print-prompt";
+import { PaperSizePrompt } from "@/components/paper-size-prompt";
 import { PrintDragLayer } from "@/components/print-drag-layer";
 import { MakingLayer } from "@/components/making-layer";
 import { TipsButton } from "@/components/tips-button";
@@ -46,7 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={cn("h-full antialiased", "font-sans", geist.variable)}>
       <body suppressHydrationWarning className="h-full overflow-hidden">
         <Suspense fallback={null}><RouteProgress /></Suspense>
-        <PhoneHintProvider phone={phone} signedIn={signedIn} userId={user?.id ?? null}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /><PrintDragLayer /><MakingLayer /><TipsButton /></Toaster></PhoneHintProvider>
+        <PhoneHintProvider phone={phone} signedIn={signedIn} userId={user?.id ?? null}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /><PaperSizePrompt /><PrintDragLayer /><MakingLayer /><TipsButton /></Toaster></PhoneHintProvider>
       </body>
     </html>
   );

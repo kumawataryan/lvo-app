@@ -52,9 +52,8 @@ type RazorpayPlanDetails = {
 };
 
 /**
- * Razorpay pricing (INR, amount in paise). Kept separate from PLAN_DETAILS because this
- * Razorpay account doesn't have International/Export Payments enabled, so it can only
- * charge in INR — USD orders fail with "Currency provided is not supported".
+ * Razorpay pricing in India (INR, amount in paise). Outside India, Razorpay charges the USD prices in
+ * PLAN_DETAILS instead (international cards are enabled on the account): see razorpayCharge.
  */
 export const RAZORPAY_PLAN_DETAILS: Record<PlanId, RazorpayPlanDetails> = {
   monthly: { amount: 26900, price: "₹269" },
@@ -96,4 +95,15 @@ export function isGateway(value: unknown): value is Gateway {
 
 export function faviconUrl(domain: string, size = 64) {
   return `https://www.google.com/s2/favicons?domain=${domain}&sz=${size}`;
+}
+
+/** True when the visitor is in India, from Vercel's country header. Unknown counts as India, as on the plan screens. */
+export function isIndiaRequest(request: Request) {
+  const country = request.headers.get("x-vercel-ip-country");
+  return !country || country === "IN";
+}
+
+/** What Razorpay charges for a plan: rupees in India, US dollars (in cents) everywhere else. */
+export function razorpayCharge(planId: PlanId, inIndia: boolean): { amount: number; currency: "INR" | "USD" } {
+  return inIndia ? { amount: RAZORPAY_PLAN_DETAILS[planId].amount, currency: "INR" } : { amount: amountInCents(planId), currency: "USD" };
 }

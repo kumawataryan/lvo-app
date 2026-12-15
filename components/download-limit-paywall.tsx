@@ -44,7 +44,9 @@ function LimitSheet({ reason }: { reason: PaywallReason }) {
   const paid = reason !== "limit";
   // Extra downloads work on free crafts only, so inviting is offered when the limit is the problem, not on paid crafts.
   const signedIn = useSignedInHint();
-  const canInvite = signedIn && !paid;
+  // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+  // const canInvite = signedIn && !paid;
+  const canInvite = false;
   const [inviting, setInviting] = useState(false);
 
   useEffect(() => {

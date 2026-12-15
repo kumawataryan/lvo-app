@@ -20,19 +20,30 @@ export function yearlySavingPercent(inIndia: boolean) {
 }
 
 /** Which icon goes with a point (see components/benefit-icons.tsx). */
-export type BenefitIcon = "tag" | "unlimited" | "fresh" | "no-search" | "print" | "video";
+export type BenefitIcon = "tag" | "unlimited" | "fresh" | "file" | "ruler" | "print" | "video";
 
-/** What a plan gives: on the plan screen and in the top bar's Subscribe panel. */
-export function planBenefits(monthlyPrice: string): Array<{ icon: BenefitIcon; text: string }> {
+export type Benefit = { icon: BenefitIcon; text: string };
+
+/** What a plan gives, in full: on the plan screen. The price is the visitor's (₹269 in India, $2.99 elsewhere). */
+export function planBenefits(monthlyPrice: string): Benefit[] {
   return [
-    { icon: "tag", text: "Etsy & TPT: $2.50 for just one activity*" },
-    { icon: "unlimited", text: `Here: unlimited crafts for 30 days at ${monthlyPrice}` },
-    { icon: "fresh", text: "50+ new crafts monthly, all included" },
-    { icon: "no-search", text: "Skip Pinterest's searching, resizing & quality issues" },
-    { icon: "print", text: "Easy to download, print & manage" },
-    { icon: "video", text: "Easy video tutorial for every craft, and each one is tested" },
+    { icon: "tag", text: "Etsy & TPT: $2.50 for just one activity." },
+    { icon: "unlimited", text: `Here: Unlimited crafts for 30 days at ${monthlyPrice}.` },
+    { icon: "fresh", text: "50+ new crafts every month, all included." },
+    { icon: "file", text: "Pinterest only shows images, and redirects you elsewhere. Here, you get real files." },
+    { icon: "ruler", text: "No size or quality issues. Every file is tested in Illustrator, and sizes are set manually by our designer." },
+    { icon: "print", text: "Easy to download, print, and manage." },
+    { icon: "video", text: "Easy video tutorial for every craft." },
   ];
 }
 
-/** Explains the asterisk on the first point. */
-export const BENEFITS_FOOTNOTE = "*Typical price of a single printable activity on Etsy and Teachers Pay Teachers.";
+/** The same points, short: in the top bar's Subscribe panel. */
+export const PANEL_BENEFITS: Benefit[] = [
+  { icon: "tag", text: "Etsy & TPT: $2.50 for just one activity" },
+  { icon: "fresh", text: "50+ new crafts every month" },
+  { icon: "file", text: "Real files, not just images" },
+  { icon: "ruler", text: "Tested in Illustrator, sized by our designer" },
+  { icon: "print", text: "Easy to download, print, and manage" },
+  { icon: "video", text: "Video tutorial for every craft" },
+];
+

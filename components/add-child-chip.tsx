@@ -22,7 +22,7 @@ export function EmptyAvatar({ className }: { className: string }) {
   );
 }
 
-/** In the filter row and its sheet, the same place as a plus in an outlined circle. */
+/** In the add-child sheet, an empty place beside the sample pictures: a plus in an outlined circle. */
 function AddCircle({ className }: { className: string }) {
   return (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full border-current ${className}`}>
@@ -41,9 +41,9 @@ export function AddChildChip({ signedIn }: { signedIn: boolean }) {
   const href = signedIn ? "/kids/new" : `/login?join=1&next=${encodeURIComponent("/kids/new")}`;
   return (
     <>
-      {/* As tall as the filter chips beside it but narrower, and with a dotted edge: it is something to do, not a filter. */}
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-dotted border-neutral-500 bg-[#f2f2f2] pl-3 pr-3.5 text-[15px] font-medium text-black transition hover:bg-[#e9e9e9] active:scale-95 min-[1033px]:h-14 min-[1033px]:rounded-[18px] min-[1033px]:pl-3.5 min-[1033px]:pr-4 min-[1033px]:text-sm">
-        <AddCircle className="h-[22px] w-[22px] border-[1.5px] text-neutral-600" />
+      {/* As tall as the filter chips beside it but narrower, and with a dashed edge: it is something to do, not a filter. */}
+      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border-[1.5px] border-dashed border-neutral-500 bg-[#f2f2f2] pl-3 pr-3.5 text-[15px] font-medium text-black transition hover:bg-[#e9e9e9] active:scale-95 min-[1033px]:h-14 min-[1033px]:rounded-[18px] min-[1033px]:pl-3.5 min-[1033px]:pr-4 min-[1033px]:text-sm">
+        <Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" strokeWidth={2.25} />
         Add child
       </button>
       {open ? (

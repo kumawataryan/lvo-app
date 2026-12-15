@@ -6,6 +6,8 @@ export type VimeoPlayerInstance = {
   play: () => Promise<void>;
   pause: () => Promise<void>;
   setMuted: (muted: boolean) => Promise<boolean>;
+  /** 0 to 1. */
+  setVolume: (volume: number) => Promise<number>;
   setPlaybackRate: (rate: number) => Promise<number>;
   setCurrentTime: (seconds: number) => Promise<number>;
   getDuration: () => Promise<number>;

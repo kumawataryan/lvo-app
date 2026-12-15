@@ -1,11 +1,12 @@
 import { createRazorpayClient, isRazorpayConfigured } from "@/lib/razorpay/client";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { createPendingPurchase } from "@/lib/payments/repository";
-import { RAZORPAY_PLAN_DETAILS, isPlanId } from "@/lib/payments/plans";
+import { isIndiaRequest, isPlanId, razorpayCharge } from "@/lib/payments/plans";
 
-const RAZORPAY_PLAN_ENV: Record<"monthly" | "yearly", string | undefined> = {
-  monthly: process.env.RAZORPAY_PLAN_ID_MONTHLY,
-  yearly: process.env.RAZORPAY_PLAN_ID_YEARLY,
+// Razorpay plans have a fixed currency, so India uses the rupee plans and everyone else the US dollar ones.
+const RAZORPAY_PLAN_ENV: Record<"INR" | "USD", Record<"monthly" | "yearly", string | undefined>> = {
+  INR: { monthly: process.env.RAZORPAY_PLAN_ID_MONTHLY, yearly: process.env.RAZORPAY_PLAN_ID_YEARLY },
+  USD: { monthly: process.env.RAZORPAY_PLAN_ID_MONTHLY_USD, yearly: process.env.RAZORPAY_PLAN_ID_YEARLY_USD },
 };
 
 // Total billing cycles Razorpay will run before the subscription needs re-authorization.
@@ -32,16 +33,16 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid plan." }, { status: 400 });
   }
 
-  const razorpayPlanId = RAZORPAY_PLAN_ENV[planId];
+  const { amount, currency } = razorpayCharge(planId, isIndiaRequest(request));
+  const razorpayPlanId = RAZORPAY_PLAN_ENV[currency][planId];
   if (!razorpayPlanId) {
-    return Response.json({ error: "This plan is not set up yet. Run the Razorpay plan setup script first." }, { status: 503 });
+    const error = currency === "USD" ? "Card payments for this plan aren't available yet. Please use PayPal." : "This plan is not set up yet. Run the Razorpay plan setup script first.";
+    return Response.json({ error }, { status: 503 });
   }
 
   const supabase = await createSupabaseAuthServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return Response.json({ error: "Please sign in to continue." }, { status: 401 });
-
-  const plan = RAZORPAY_PLAN_DETAILS[planId];
 
   try {
     const razorpay = createRazorpayClient();
@@ -57,8 +58,8 @@ export async function POST(request: Request) {
       planId,
       billingType: "subscription",
       gateway: "razorpay",
-      amount: plan.amount,
-      currency: "INR",
+      amount,
+      currency,
       razorpaySubscriptionId: subscription.id,
     });
 

@@ -7,6 +7,8 @@ export type YTPlayerInstance = {
   mute: () => void;
   unMute: () => void;
   isMuted: () => boolean;
+  /** 0 to 100. */
+  setVolume: (volume: number) => void;
   setPlaybackRate: (rate: number) => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   getCurrentTime: () => number;

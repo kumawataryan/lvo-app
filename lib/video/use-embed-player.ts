@@ -12,9 +12,11 @@ export function useEmbedPlayer(
   muted: boolean,
   compactChrome = false,
   loop = true,
+  /** 0 to 1. */
+  volume = 1,
 ): YoutubePlayerHandle {
   // Both hooks always run; the inactive one gets no video and stays idle.
-  const youtube = useYoutubePlayer(containerRef, embed?.provider === "youtube" ? embed.id : "", muted, compactChrome, loop);
-  const vimeo = useVimeoPlayer(containerRef, embed?.provider === "vimeo" ? embed : null, muted, loop, compactChrome);
+  const youtube = useYoutubePlayer(containerRef, embed?.provider === "youtube" ? embed.id : "", muted, compactChrome, loop, volume);
+  const vimeo = useVimeoPlayer(containerRef, embed?.provider === "vimeo" ? embed : null, muted, loop, compactChrome, volume);
   return embed?.provider === "vimeo" ? vimeo : youtube;
 }

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ChevronRight, FileCheck2, FolderHeart, Gift, History, Layers, Printer, Share2, SlidersHorizontal, Smartphone, Smile, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, FileCheck2, FolderHeart, /* Gift (hidden invite tip), */ History, Layers, Printer, Share2, SlidersHorizontal, Smartphone, Smile, type LucideIcon } from "lucide-react";
 
 import { useSignedInHint } from "@/components/phone-hint";
 import { TipScene, type SceneName } from "@/components/tip-scenes";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { FREE_DAILY_DOWNLOADS } from "@/lib/downloads/quota-shared";
-import { INVITE_BONUS } from "@/lib/invites/shared";
+// INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+// import { INVITE_BONUS } from "@/lib/invites/shared";
 import { startNavigationProgress } from "@/lib/navigation/progress";
 
 type Tip = {
@@ -83,11 +84,12 @@ function tipsFor({ mouse, ios, installed }: Device): Tip[] {
       steps: ["Open your Saved page and choose Downloads.", "Find the craft you had before.", "Download or print it again."],
       go: { label: "Open Downloads", href: "/saved?tab=downloads", account: true },
     },
-    {
-      id: "invite", icon: Gift, title: "Invite a friend", short: `${INVITE_BONUS} extra free downloads`,
-      steps: ["Open your profile and press Invite a friend.", "Send them your link.", `When they join, they get ${INVITE_BONUS} extra free downloads. On a free account, so do you.`],
-      go: { label: "Open my profile", href: "/profile", account: true },
-    },
+    // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+    // {
+    //   id: "invite", icon: Gift, title: "Invite a friend", short: `${INVITE_BONUS} extra free downloads`,
+    //   steps: ["Open your profile and press Invite a friend.", "Send them your link.", `When they join, they get ${INVITE_BONUS} extra free downloads. On a free account, so do you.`],
+    //   go: { label: "Open my profile", href: "/profile", account: true },
+    // },
     ...(mouse || installed ? [] : [{
       id: "install", icon: Smartphone, title: "Put Lovely on your phone", short: "Open it like an app",
       steps: ios

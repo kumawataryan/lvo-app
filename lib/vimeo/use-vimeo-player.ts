@@ -14,6 +14,8 @@ export function useVimeoPlayer(
   muted: boolean,
   loop = true,
   cover = false,
+  /** 0 to 1. */
+  volume = 1,
 ): YoutubePlayerHandle {
   const playerRef = useRef<VimeoPlayerInstance | null>(null);
   const currentTimeRef = useRef(0);
@@ -106,6 +108,11 @@ export function useVimeoPlayer(
     if (!ready) return;
     playerRef.current?.setMuted(muted).catch(() => undefined);
   }, [muted, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    playerRef.current?.setVolume(volume).catch(() => undefined);
+  }, [volume, ready]);
 
   const play = useCallback(() => { playerRef.current?.play().catch(() => undefined); }, []);
   const pause = useCallback(() => { playerRef.current?.pause().catch(() => undefined); }, []);

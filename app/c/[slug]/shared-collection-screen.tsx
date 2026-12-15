@@ -6,7 +6,8 @@ import { Gift } from "lucide-react";
 
 import { BackButton } from "@/components/back-button";
 import { BottomNav, MasonryColumns, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, withPlanTile } from "@/components/craft-app";
-import { INVITE_BONUS } from "@/lib/invites/shared";
+// INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+// import { INVITE_BONUS } from "@/lib/invites/shared";
 import type { PublishedTemplate } from "@/lib/templates/types";
 
 /** A friend's collection: the same cards as anywhere else, so saving, opening and downloading work as usual. */
@@ -33,7 +34,8 @@ export function SharedCollectionScreen({ slug, name, templates: publishedTemplat
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><Gift className="h-5 w-5" aria-hidden="true" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold leading-tight">Join free</span>
-              <span className="mt-0.5 block text-xs text-white/90">You and your friend each get {INVITE_BONUS} extra downloads.</span>
+              {/* INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back. */}
+              {/* <span className="mt-0.5 block text-xs text-white/90">You and your friend each get {INVITE_BONUS} extra downloads.</span> */}
             </span>
             <span className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-brand">Join</span>
           </Link>

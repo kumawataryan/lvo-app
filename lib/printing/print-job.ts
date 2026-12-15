@@ -2,7 +2,7 @@
 
 import { noteDownloadAnswer } from "@/lib/downloads/quota-client";
 import { readWithProgress, startMaking, type MakingCraft } from "@/lib/making/store";
-import { getPaperSize } from "@/lib/paper-size-client";
+import { confirmPaperSize, getPaperSize } from "@/lib/paper-size-client";
 import { choosePages } from "@/lib/printing/page-choice";
 import { askToPrint, canShareFile, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
 
@@ -38,6 +38,8 @@ async function loadFile(craft: PrintJobCraft, onProgress: (value: number) => voi
 }
 
 export async function runPrintJob(craft: PrintJobCraft): Promise<PrintOutcome> {
+  // Someone who never chose a paper size is asked first, once; the file is then fetched in it.
+  await confirmPaperSize();
   const show = startMaking("print", craft);
   const outcome = await printCraft(craft, show).catch(() => "print-failed" as const);
   if (outcome === "printed") show.done(); else show.stop();

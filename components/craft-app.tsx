@@ -4,8 +4,8 @@ import { StackButton, unlockLabel } from "@/components/sheet-preview";
 import { InstagramGlyph } from "@/components/instagram-glyph";
 import { InstallTile } from "@/components/install-prompt";
 import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
-import { BENEFITS_FOOTNOTE, planBenefits } from "@/lib/payments/offer";
-import { BenefitIconTile } from "@/components/benefit-icons";
+import { PANEL_BENEFITS } from "@/lib/payments/offer";
+import { BenefitGlyph } from "@/components/benefit-icons";
 import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -16,7 +16,7 @@ import { AVATAR_COLORS, UserAvatar } from "@/components/user-avatar";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume1, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { SearchAlerts } from "@/components/search-alerts";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
@@ -42,8 +42,8 @@ import { useEmbedPlayer } from "@/lib/video/use-embed-player";
 import { useEmbedThumbnail } from "@/lib/video/use-embed-thumbnail";
 import { startGoogleSignIn } from "@/lib/auth/google";
 import { hasSession, loadSupabase } from "@/lib/supabase/lazy";
-import { adoptAccountPaperSize, getPaperSize } from "@/lib/paper-size-client";
-import { PaperSizeRow, PaperSizeSelect } from "@/components/paper-size-select";
+import { adoptAccountPaperSize, confirmPaperSize, getPaperSize } from "@/lib/paper-size-client";
+import { PaperSizeSelect } from "@/components/paper-size-select";
 import { warmUpVimeo } from "@/lib/vimeo/player-api";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
 import { AddChildChip } from "@/components/add-child-chip";
@@ -51,7 +51,8 @@ import { AddChildTile, ChildTile, CommunityTile, FavouritesTile, HolidayTile, Mo
 import { setCover } from "@/lib/sets/types";
 import type { HolidayCountdown } from "@/lib/holidays";
 import type { CraftMonth, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
-import { InviteCard, InviteFriendRow } from "@/components/invite-friend";
+// INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+// import { InviteCard, InviteFriendRow } from "@/components/invite-friend";
 import { usePhoneHint, useSignedInHint } from "@/components/phone-hint";
 import { isPageSettled, subscribeToPageSettled } from "@/lib/navigation/page-settled";
 import { useStoryPlayer } from "@/components/story-player";
@@ -216,6 +217,8 @@ export async function downloadTemplate(template: Pick<Template, "slug" | "name" 
     return false;
   }
 
+  // Someone who never chose a paper size is asked first, once; the file below is then fetched in it.
+  await confirmPaperSize();
   // A file that is one of many (a whole set) is shown in its own list instead.
   const show = quiet ? null : startMaking("download", template);
   let started = false;
@@ -295,6 +298,7 @@ export async function loadPrintableFile(template: Pick<Template, "slug" | "hasPr
  * Resolves "limit" when today's free downloads are used up, so the caller can offer a plan.
  */
 export async function printTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable" | "thumbnailUrl" | "galleryImages">): Promise<boolean | "limit"> {
+  await confirmPaperSize();
   const show = startMaking("print", template);
   let printed = false;
   try {
@@ -779,7 +783,8 @@ export function TemplatesTabContent() {
     highlights?.fresh ? <NewThisWeekTile fresh={highlights.fresh} onSeeAll={() => setFilters({ ...EMPTY_HOME_FILTERS, sort: "new" })} /> : null,
     setTiles.shift(),
     highlights?.favourites.length ? <FavouritesTile crafts={highlights.favourites} /> : null,
-    signedIn ? <InviteCard subscribed={subscribed} /> : null,
+    // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+    // signedIn ? <InviteCard subscribed={subscribed} /> : null,
     <RequestTile key="request" />,
     // Only known to be possible once the page is live, so it stays well below the first screen: it pushes the cards after it down.
     <InstallTile key="install" />,
@@ -1416,8 +1421,8 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
               {!signedIn ? (
                 <Link prefetch={false} href={joinHref} onClick={() => startNavigationProgress(joinHref)} className={`flex h-14 items-center justify-center whitespace-nowrap rounded-[18px] px-3.5 text-sm font-semibold transition active:scale-95 sm:px-5 sm:text-[15px] ${dark ? "bg-white text-black" : "bg-black text-white hover:bg-black/80"}`}>Join free</Link>
               ) : desktopNavItems.filter(({ tab }) => tab === "profile").map(({ tab, label }) => (
+                <ProfilePeek key={tab}>
                 <Link prefetch={false}
-                  key={tab}
                   href={tabRoute(tab)}
                   aria-label={subscribed ? `${label}, Pro member` : label}
                   aria-current={currentTab === tab ? "page" : undefined}
@@ -1430,6 +1435,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
                   {/* Subscribers carry a small Pro tag on their profile button. */}
                   {subscribed ? <ProBadge small className="absolute -right-1 -top-1" /> : null}
                 </Link>
+                </ProfilePeek>
               ))}
           </div>
         </div>
@@ -1475,7 +1481,8 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
 
 export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false, kids = [] }: { /** The signed-in person's children, for the "crafts for this child" filter chips. */ kids?: ProfileKidSummary[]; category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
   const router = useRouter();
-  const signedIn = useSignedInHint();
+  // Only the hidden invite tile used this.
+  // const signedIn = useSignedInHint();
   // Read from the address (/categories/diy/paper), so the filter also follows links to another type of this same category.
   const pathname = usePathname();
   const activeSubcategory = typeOptions.find((subcategory) => categoryPath(category.slug, subcategory.slug) === pathname)?.slug;
@@ -1560,7 +1567,9 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel="Type" active={filtersActive} kids={kids} /> : undefined}
             templates={templates}
             paging={paging}
-            inserts={filtersActive ? undefined : [...(subscribed ? [] : planInsert(templates)), ...(signedIn && templates.length >= 4 ? [{ at: Math.min(INVITE_TILE_INDEX, templates.length - 1), node: <InviteCard subscribed={subscribed} /> }] : [])]}
+            // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+            // Was: ...(signedIn && templates.length >= 4 ? [{ at: Math.min(INVITE_TILE_INDEX, templates.length - 1), node: <InviteCard subscribed={subscribed} /> }] : [])
+            inserts={filtersActive ? undefined : [...(subscribed ? [] : planInsert(templates))]}
             scrollResetKey={JSON.stringify(filters)}
             onOpenDetail={(template) => navigate(`/t/${template.slug}`)}
             subscribed={subscribed}
@@ -1758,7 +1767,8 @@ const PLAN_TILE_INDEX = 6;
 const planInsert = (templates: Template[]) => [{ at: PLAN_TILE_INDEX, node: <PlanCard templates={templates} /> }];
 
 // Where the invite tile sits in a category, below the plan tile. A short category shows it just before its last craft.
-const INVITE_TILE_INDEX = 12;
+// INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+// const INVITE_TILE_INDEX = 12;
 
 /** For screens that build their own grid (tags, liked, a collection): the same tile, slipped in after the first few crafts. */
 export function withPlanTile(items: Array<{ key: string; node: ReactNode }>, subscribed: boolean, templates: Template[]) {
@@ -2808,8 +2818,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       </Popover>
     </div>
   );
-  // The paper size is one choice for the whole site, offered here because this is where the file is asked for. Computers only: phones and tablets leave it out.
-  const paperRow = template.hasPrintable ? <PaperSizeRow hasLetter={counts?.letter} /> : null;
+  // Download and Print give the file in the paper size chosen in Profile, the one place it is set.
   const actionTiles = (
     <div className="grid auto-cols-fr grid-flow-col gap-2">
       <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${actionTile} h-24 gap-2 bg-brand text-white hover:bg-brand/85`}>
@@ -2920,7 +2929,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             </div>
 
             {/* Always in view under the part that scrolls, which fades out where it goes on. */}
-            <div className="relative hidden shrink-0 flex-col gap-2.5 bg-white px-4 pb-4 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-white before:to-transparent min-[900px]:flex">{actionTiles}{paperRow ? <div className="hidden min-[1033px]:block">{paperRow}</div> : null}</div>
+            <div className="relative hidden shrink-0 flex-col gap-2.5 bg-white px-4 pb-4 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-white before:to-transparent min-[900px]:flex">{actionTiles}</div>
 
           </div>
           </div>
@@ -3463,7 +3472,8 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
           </span>
           <ChevronRight className="mt-3.5 h-4 w-4 shrink-0 text-black/30" />
         </button>
-        <InviteFriendRow subscribed={subscribed} />
+        {/* INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back. */}
+        {/* <InviteFriendRow subscribed={subscribed} /> */}
         <button type="button" onClick={() => router.push("/kids")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
           {profileKids.length ? <span className="flex shrink-0 -space-x-2">{profileKids.slice(0, 3).map((kid) => <span key={kid.id} className="rounded-full border-2 border-[#f2f2f2] bg-white"><KidAvatar avatar={kid.avatar} size={36} /></span>)}{profileKids.length > 3 ? <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#f2f2f2] bg-black text-[10px] font-semibold text-white">+{profileKids.length - 3}</span> : null}</span> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><UserRound className="h-5 w-5" /></span>}
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage kids</span><span className="mt-1 block truncate text-xs text-black/55">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : "No kids added"}</span></span>
@@ -3559,6 +3569,58 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
   );
 }
 
+/**
+ * The video's sound, in one pill: the speaker button, with a volume slider to its right that shows only while a
+ * mouse is over the pill. It stays pinned to the video's right edge and grows to the left. A click or tap mutes or
+ * unmutes; touch screens, with no hover, get just that. Dragging the slider to the left end mutes; muting keeps the
+ * level for next time.
+ */
+function VolumeControl({ muted, volume, onMutedChange, onVolumeChange }: { muted: boolean; volume: number; onMutedChange: (muted: boolean) => void; onVolumeChange: (volume: number) => void }) {
+  const level = muted ? 0 : volume;
+  const Icon = level === 0 ? VolumeX : level < 0.5 ? Volume1 : Volume2;
+
+  const toggle = () => {
+    // Unmuting at a level of 0 would stay silent, so it comes back at 50%.
+    if (muted && volume === 0) onVolumeChange(0.5);
+    onMutedChange(!muted);
+  };
+
+  const slide = (value: number) => {
+    if (value === 0) onMutedChange(true);
+    else {
+      onVolumeChange(value);
+      if (muted) onMutedChange(false);
+    }
+  };
+
+  return (
+    <div className="video-icon group absolute bottom-4 right-3 z-10 flex h-14 items-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition-colors hover:bg-black/30 min-[900px]:right-4">
+      <button
+        type="button"
+        aria-label={muted ? "Unmute video" : "Mute video"}
+        onClick={toggle}
+        className="flex h-14 w-14 shrink-0 touch-manipulation items-center justify-center transition active:scale-95"
+      >
+        <Icon className="h-6 w-6 max-[899px]:drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]" />
+      </button>
+      {/* Takes no room until a mouse is over the pill (screens without hover never show it), and hides again as soon as it leaves. Keyboard focus opens it too. */}
+      <div className="flex h-full w-0 items-center overflow-hidden transition-[width] duration-200 ease-out has-[:focus-visible]:w-28 motion-reduce:transition-none [@media(hover:hover)]:group-hover:w-28">
+        <input
+          type="range"
+          aria-label="Volume"
+          aria-valuetext={`${Math.round(level * 100)}%`}
+          min={0}
+          max={1}
+          step={0.01}
+          value={level}
+          onChange={(event) => slide(Number(event.currentTarget.value))}
+          className="mr-4 h-6 w-24 shrink-0 cursor-pointer accent-white"
+        />
+      </div>
+    </div>
+  );
+}
+
 function DetailVideoPlayer({ template, active }: { template: Template; active: boolean }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const youtubeContainerRef = useRef<HTMLDivElement | null>(null);
@@ -3569,7 +3631,9 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
   const [videoDuration, setVideoDuration] = useState(0);
   const [videoPlaying, setVideoPlaying] = useState(active);
   const [youtubeCurrentTime, setYoutubeCurrentTime] = useState(0);
-  const [muted, setMuted] = useState(false);
+  // Starts muted; unmuting plays at the level on the slider, 50% to begin with.
+  const [muted, setMuted] = useState(true);
+  const [volume, setVolume] = useState(0.5);
   const [speeding, setSpeeding] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<number | null>(null);
@@ -3580,7 +3644,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
   const previewImage = template.thumbnailUrl ?? template.galleryImages[0];
   const showsVisual = hasMedia || Boolean(previewImage);
 
-  const youtube = useEmbedPlayer(youtubeContainerRef, embed, muted);
+  const youtube = useEmbedPlayer(youtubeContainerRef, embed, muted, false, true, volume);
   const playing = embed ? youtube.playing : videoPlaying;
   const duration = embed ? youtube.duration : videoDuration;
   // Embeds report their real ratio once loaded; until then guess from the link type.
@@ -3610,6 +3674,10 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
 
     playVideo(video);
   }, [active, muted, embed, playVideo]);
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.volume = volume;
+  }, [volume, videoSrc]);
 
   const { ready: youtubeReady, play: youtubePlay, pause: youtubePause, getCurrentTime: youtubeGetCurrentTime } = youtube;
 
@@ -3790,14 +3858,7 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
       ) : null}
       {hasMedia ? (
         <>
-          <button
-            type="button"
-            aria-label={muted ? "Unmute video" : "Mute video"}
-            onClick={() => setMuted((current) => !current)}
-            className="video-icon absolute bottom-4 right-3 z-10 flex h-14 w-14 touch-manipulation items-center justify-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition active:scale-95 hover:bg-black/30 min-[900px]:right-4"
-          >
-            {muted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
-          </button>
+          <VolumeControl muted={muted} volume={volume} onMutedChange={setMuted} onVolumeChange={setVolume} />
           {scrubbing ? (
             <p aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-8 z-10 text-center text-lg font-semibold tabular-nums text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
               {formatTime(currentTime)}<span className="text-white/65"> / {formatTime(duration)}</span>
@@ -4105,6 +4166,80 @@ function timeUntil(iso: string) {
  */
 
 /**
+ * A look at your account when a mouse rests on the profile picture in the top bar (wide screens only, like the
+ * Subscribe panel): your name and plan, your children, and the usual places to go. The picture is still a link to
+ * the profile, so keyboards and screen readers skip the panel, which only repeats it.
+ */
+function ProfilePeek({ children }: { children: ReactNode }) {
+  const shell = useContext(AppShellContext);
+  const subscribed = shell?.subscribed ?? false;
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  // A short wait each way: passing over the picture does not open it, and the mouse can cross the gap to the panel.
+  const hover = (next: boolean) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(next), next ? 120 : 180);
+  };
+  const go = (href: string) => { window.clearTimeout(timer.current); setOpen(false); startNavigationProgress(href); };
+
+  // Outside the app shell (a few inner pages) there is nothing to show beyond the link itself.
+  if (!shell) return <>{children}</>;
+  const { parentName, profileKids: kids, subscription } = shell;
+  const plan = subscription ? PLAN_DETAILS[subscription.planId] : null;
+  const renews = subscription?.currentPeriodEnd ? new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.currentPeriodEnd)) : null;
+  const planLine = !subscribed ? "Free account"
+    : !plan ? "Pro member"
+    : subscription?.billingType === "one_time" ? `Pro · ${plan.name}`
+    : `Pro · ${plan.name}${renews ? ` · ${subscription?.cancelAtPeriodEnd ? "ends" : "renews"} ${renews}` : ""}`;
+  const links = [
+    { label: "Profile", href: "/profile" },
+    { label: "Saved", href: "/saved" },
+    { label: "Downloads", href: "/saved?tab=downloads" },
+  ];
+
+  return (
+    <div className="relative" onPointerEnter={(event) => { if (event.pointerType === "mouse") hover(true); }} onPointerLeave={() => hover(false)}>
+      {children}
+      {open ? (
+        <div aria-hidden="true" className="absolute right-0 top-full z-[60] hidden w-[320px] pt-2 min-[1033px]:block">
+          <div className="rounded-3xl bg-white p-4 text-black shadow-[0_16px_48px_-8px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.07)] duration-150 animate-in fade-in slide-in-from-top-1 motion-reduce:animate-none">
+            {/* Who: picture, name and plan. */}
+            <div className="flex items-center gap-3">
+              <UserAvatar className="h-12 w-12 shrink-0" />
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold leading-tight">{parentName.trim() || "Your account"}</p>
+                <p className={`mt-1 truncate text-[13px] leading-tight ${subscribed ? "font-medium text-brand" : "text-black/55"}`}>{planLine}</p>
+              </div>
+            </div>
+
+            {/* Their children, or a nudge to add one. */}
+            {kids.length ? (
+              <div className="mt-4 flex items-center gap-2.5">
+                <div className="flex shrink-0 -space-x-2.5">{kids.slice(0, 4).map((kid) => <KidAvatar key={kid.id} avatar={kid.avatar} size={32} className="ring-2 ring-white" />)}</div>
+                <p className="min-w-0 truncate text-[13px] text-black/70">{kids.map((kid) => kid.name.trim()).filter(Boolean).join(", ")}</p>
+              </div>
+            ) : (
+              <Link prefetch={false} tabIndex={-1} href="/kids/new" onClick={() => go("/kids/new")} className="mt-4 block rounded-xl bg-[#f2f2f2] px-3 py-2.5 text-[13px] font-medium transition hover:bg-[#e9e9e9]">Add your child to see crafts for their age</Link>
+            )}
+
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {links.map((link) => <Link key={link.href} prefetch={false} tabIndex={-1} href={link.href} onClick={() => go(link.href)} className="flex h-10 items-center justify-center rounded-xl bg-[#f2f2f2] text-[13px] font-semibold transition hover:bg-[#e9e9e9] active:scale-[0.98]">{link.label}</Link>)}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * The plan button of the top bar, for everyone without a plan. Today's free downloads are shown on the profile page, not here.
  * On wide screens, resting the mouse on it opens a panel with real crafts and what the plan gives. The panel only adds to the
  * button, which goes to the same page, so it is left out for keyboards and screen readers.
@@ -4151,9 +4286,8 @@ function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** 
             </div>
             <p className="mt-4 text-lg font-semibold leading-tight tracking-tight">Unlock every craft</p>
             <ul className="mt-3 space-y-2 text-sm text-black/75">
-              {planBenefits(price).map((point) => <li key={point.icon} className="flex items-center gap-2.5"><BenefitIconTile icon={point.icon} className="h-6 w-6 rounded-[7px]" glyphClassName="h-3.5 w-3.5" />{point.text}</li>)}
+              {PANEL_BENEFITS.map((point) => <li key={point.icon} className="flex items-center gap-2.5"><BenefitGlyph icon={point.icon} />{point.text}</li>)}
             </ul>
-            <p className="mt-2 text-[11px] leading-4 text-black/45">{BENEFITS_FOOTNOTE}</p>
             <Link prefetch={false} tabIndex={-1} href="/subscription" onClick={go} className="mt-4 flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#8721d9]">See plans from {price}/mo</Link>
           </div>
         </div>

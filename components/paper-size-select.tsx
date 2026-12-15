@@ -17,21 +17,3 @@ export function PaperSizeSelect({ className = "bg-[#f2f2f2]" }: { /** Its backgr
     </span>
   );
 }
-
-/**
- * The menu as a row on a craft's page, next to its Download and Print. Says so when the craft has no file in the
- * chosen size, so nobody is surprised by the A4 one.
- */
-export function PaperSizeRow({ hasLetter }: { /** Whether this craft has a US Letter file. Undefined while that is not known. */ hasLetter?: boolean }) {
-  const size = usePaperSize();
-  const onlyA4 = size === "letter" && hasLetter === false;
-  return (
-    <div className="flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-[#f2f2f2] px-4 py-1.5">
-      <span className="min-w-0 text-sm font-semibold">
-        Paper size
-        {onlyA4 ? <span className="mt-0.5 block text-xs font-normal text-black/55">This craft comes in A4. Choose “Fit to page” when you print.</span> : null}
-      </span>
-      <PaperSizeSelect className="bg-white" />
-    </div>
-  );
-}

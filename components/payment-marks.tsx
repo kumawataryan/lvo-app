@@ -28,3 +28,13 @@ export function IndianPaymentMarks({ className = "" }: { className?: string }) {
     </span>
   );
 }
+
+/** Visa and Mastercard: what Razorpay takes from outside India (international cards, in dollars). */
+export function CardPaymentMarks({ className = "" }: { className?: string }) {
+  return (
+    <span className={`flex items-center gap-1 ${className}`}>
+      <Mark label="Visa">{word("VISA", 6.8, "#1a1f71", 9.4)}</Mark>
+      <Mark label="Mastercard"><circle cx="14.6" cy="12" r="6" fill="#eb001b" /><circle cx="21.4" cy="12" r="6" fill="#f79e1b" /><path d="M18 7.05a6 6 0 0 1 0 9.9 6 6 0 0 1 0-9.9z" fill="#ff5f00" /></Mark>
+    </span>
+  );
+}

@@ -1,8 +1,11 @@
 import { cookies } from "next/headers";
 
-import { acceptInvite } from "@/lib/invites/server";
-import { INVITE_BONUS, INVITE_COOKIE, inviteDestination, readInviteVisit } from "@/lib/invites/shared";
-import { isOnboardingCompleted } from "@/lib/onboarding/server";
+// INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+// import { acceptInvite } from "@/lib/invites/server";
+// import { INVITE_BONUS, INVITE_COOKIE, inviteDestination, readInviteVisit } from "@/lib/invites/shared";
+import { INVITE_COOKIE, inviteDestination, readInviteVisit } from "@/lib/invites/shared";
+// Only the hidden invite reward uses this.
+// import { isOnboardingCompleted } from "@/lib/onboarding/server";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
 /**
@@ -15,7 +18,8 @@ export async function POST() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return Response.json({ error: "Please sign in again." }, { status: 401 });
 
-  const already = await isOnboardingCompleted(supabase, user.id).catch(() => true);
+  // Only the hidden invite reward needs this (see below).
+  // const already = await isOnboardingCompleted(supabase, user.id).catch(() => true);
   const { error } = await supabase
     .from("user_profiles")
     .upsert({ user_id: user.id, onboarding_completed_at: new Date().toISOString() }, { onConflict: "user_id" });
@@ -27,8 +31,11 @@ export async function POST() {
   const cookieStore = await cookies();
   const visit = readInviteVisit(cookieStore.get(INVITE_COOKIE)?.value);
   if (!visit) return Response.json({ ok: true });
-  // A problem with the invite never keeps anyone from finishing.
-  const accepted = already ? false : await acceptInvite(user.id, visit).catch(() => false);
+  // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+  // No reward is given while invites are hidden; the person still goes back to the page they were shared.
+  // // A problem with the invite never keeps anyone from finishing.
+  // const accepted = already ? false : await acceptInvite(user.id, visit).catch(() => false);
   cookieStore.delete(INVITE_COOKIE);
-  return Response.json({ ok: true, next: inviteDestination(visit), bonus: accepted ? INVITE_BONUS : 0 });
+  // return Response.json({ ok: true, next: inviteDestination(visit), bonus: accepted ? INVITE_BONUS : 0 });
+  return Response.json({ ok: true, next: inviteDestination(visit), bonus: 0 });
 }

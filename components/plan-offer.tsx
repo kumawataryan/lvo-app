@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 
-import { BenefitIconTile } from "@/components/benefit-icons";
+import { BenefitGlyph } from "@/components/benefit-icons";
 import { InstagramGlyph } from "@/components/instagram-glyph";
-import { IndianPaymentMarks } from "@/components/payment-marks";
+import { CardPaymentMarks, IndianPaymentMarks } from "@/components/payment-marks";
 import { PayPalGlyph } from "@/components/paypal-glyph";
 import { KidAvatar } from "@/components/kid-avatar";
 import { ErrorNote, PrimaryButton, Title } from "@/components/step-ui";
 import { PLAN_DETAILS, PLAN_ORDER, RAZORPAY_PLAN_DETAILS, type Gateway, type PlanId } from "@/lib/payments/plans";
-import { BENEFITS_FOOTNOTE, planBenefits, yearlyPerMonth, yearlySavingPercent } from "@/lib/payments/offer";
+import { planBenefits, yearlyPerMonth, yearlySavingPercent } from "@/lib/payments/offer";
 import { useCheckout } from "@/lib/payments/use-checkout";
 
 const joinNames = (names: string[]) => (names.length <= 1 ? names[0] ?? "" : `${names.slice(0, -1).join(", ")} & ${names.at(-1)}`);
@@ -29,9 +29,9 @@ const NOT_ON_SHORT = "[@media(max-width:1032px)_and_(max-height:779px)]:hidden";
 
 /**
  * The one plan screen of the app: onboarding shows it as a step, and /subscription shows it on its own page.
- * Made to be simple: choose a plan, tap one button. The button pays the usual way (UPI and cards by Razorpay in
- * India, in rupees; PayPal everywhere else, in dollars). Other ways to pay sit right under it: PayPal (in dollars)
- * from India, and Instagram everywhere.
+ * Made to be simple: choose a plan, tap one button. The button pays with Razorpay: UPI, cards and netbanking in
+ * India, in rupees; cards everywhere else, in dollars. Other ways to pay sit right under it: PayPal outside India
+ * (PayPal blocks payments between Indian accounts), and Instagram everywhere.
  */
 export function PlanOffer({ kids = [], inIndia, initialPlan = "yearly", notice = null, onPaid, onSignedOut, onSkip, beforeLeaving }: {
   /** The family's children: their avatars and names personalise the title. */
@@ -53,7 +53,7 @@ export function PlanOffer({ kids = [], inIndia, initialPlan = "yearly", notice =
   const kidNames = kids.map((kid) => kid.name.trim()).filter(Boolean);
   const [leaving, setLeaving] = useState(false);
   const busy = checkout.processing || leaving;
-  // Razorpay only charges in rupees, so India pays with it; everyone else pays with PayPal, in dollars.
+  // Rupees in India, US dollars everywhere else (Razorpay and PayPal charge the same dollar prices).
   const priceOf = (id: PlanId) => (inIndia ? RAZORPAY_PLAN_DETAILS[id].price : PLAN_DETAILS[id].price);
   // Razorpay opens over this page; PayPal and Instagram go somewhere else.
   const pay = async (way: Gateway | "instagram") => {
@@ -80,15 +80,15 @@ export function PlanOffer({ kids = [], inIndia, initialPlan = "yearly", notice =
       {kids.length ? <div className={`mb-3 flex -space-x-4 min-[1033px]:mb-0 ${NOT_ON_SHORT}`} aria-hidden>{kids.slice(0, 3).map((kid, index) => <span key={kid.id ?? index} className="rounded-full border-4 border-white bg-white"><KidAvatar avatar={kid.avatar} size={72} /></span>)}</div> : null}
       <div><Title>{kidNames.length ? `Unlock every craft for ${joinNames(kidNames.slice(0, 2))}` : "Unlock every craft"}</Title></div>
       {/* What a plan gives, each point with its icon. Smaller on phones. */}
-      <ul className="mt-3 space-y-1.5 [@media(max-width:1032px)_and_(max-height:799px)]:mt-2 [@media(max-width:1032px)_and_(max-height:799px)]:space-y-1 min-[1033px]:mt-4 min-[1033px]:space-y-1.5 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:space-y-1">
+      <ul className="mt-3 space-y-2 [@media(max-width:1032px)_and_(max-height:799px)]:mt-2 [@media(max-width:1032px)_and_(max-height:799px)]:space-y-1.5 min-[1033px]:mt-5 min-[1033px]:space-y-2.5 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:space-y-1.5">
         {planBenefits(priceOf("monthly")).map((benefit) => (
-          <li key={benefit.icon} className="flex items-center gap-2.5 text-[13px] font-semibold leading-[18px] text-black min-[1033px]:gap-3 min-[1033px]:text-base min-[1033px]:leading-6">
-            <BenefitIconTile icon={benefit.icon} className="h-6 w-6 rounded-[7px] min-[1033px]:h-[26px] min-[1033px]:w-[26px] min-[1033px]:rounded-[8px]" glyphClassName="h-3.5 w-3.5 min-[1033px]:h-[15px] min-[1033px]:w-[15px]" />
+          <li key={benefit.icon} className="flex items-start gap-3 text-sm font-medium leading-5 text-black min-[1033px]:gap-3.5 min-[1033px]:text-base min-[1033px]:leading-6">
+            {/* Lined up with the first line of text, since the longer points wrap. */}
+            <BenefitGlyph icon={benefit.icon} className="-mt-1 h-7 w-7 rounded-[9px] min-[1033px]:h-8 min-[1033px]:w-8 min-[1033px]:rounded-[10px]" glyphClassName="h-4 w-4 min-[1033px]:h-[18px] min-[1033px]:w-[18px]" />
             {benefit.text}
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[11px] leading-4 text-black/45 [@media(max-width:1032px)_and_(max-height:859px)]:hidden [@media(min-width:1033px)_and_(max-height:759px)]:hidden">{BENEFITS_FOOTNOTE}</p>
 
       {/* The plans: the only choice on the screen. */}
       <div className={`grid grid-cols-3 mt-4 min-[1033px]:mt-6 [@media(max-width:1032px)_and_(max-height:799px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3 gap-2 min-[1033px]:gap-2.5`} role="radiogroup" aria-label="Plan">
@@ -114,24 +114,22 @@ export function PlanOffer({ kids = [], inIndia, initialPlan = "yearly", notice =
 
       {/* The usual way to pay first; the other ways sit right under it. */}
       <div className="mt-4 min-[1033px]:mt-6 [@media(max-width:1032px)_and_(max-height:799px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3">
-        <PrimaryButton loading={busy} onClick={() => void pay(inIndia ? "razorpay" : "paypal")}>
+        {/* The main button is always Razorpay: rupees in India, US dollars by card everywhere else. */}
+        <PrimaryButton loading={busy} onClick={() => void pay("razorpay")}>
           Get {PLAN_DETAILS[plan].name} for {priceOf(plan)}
         </PrimaryButton>
-        {/* What the main button takes: in India, Razorpay's UPI and cards, shown by their marks. */}
-        {inIndia ? (
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[13px] text-black/55">
-            <IndianPaymentMarks />
-            <span>& netbanking</span>
-          </div>
-        ) : <p className="mt-2 text-center text-[13px] text-black/55">Secure payment with PayPal · or pay with</p>}
-        <div className={`mt-2 grid gap-2 ${inIndia ? "grid-cols-2" : "grid-cols-1"}`}>
-          {/* PayPal charges in dollars, so from India it shows the dollar price. */}
-          {inIndia ? (
+        {/* What the main button takes, shown by its marks. */}
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[13px] text-black/55">
+          {inIndia ? <><IndianPaymentMarks /><span>& netbanking</span></> : <><CardPaymentMarks /><span>& other cards · or pay with</span></>}
+        </div>
+        {/* No PayPal in India: PayPal blocks payments between Indian accounts, so it always fails there. */}
+        <div className={`mt-2 grid gap-2 ${inIndia ? "grid-cols-1" : "grid-cols-2"}`}>
+          {inIndia ? null : (
             <button type="button" disabled={busy} onClick={() => void pay("paypal")} className={OTHER_WAY}>
               <PayPalGlyph className="h-5 w-5 shrink-0" />
-              <span className="min-w-0 truncate">PayPal · {PLAN_DETAILS[plan].price}</span>
+              <span className="min-w-0 truncate">PayPal</span>
             </button>
-          ) : null}
+          )}
           <button type="button" disabled={busy} onClick={() => void pay("instagram")} className={OTHER_WAY}>
             <InstagramGlyph className="h-5 w-5 shrink-0" />
             <span className="min-w-0 truncate">Instagram</span>

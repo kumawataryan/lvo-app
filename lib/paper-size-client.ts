@@ -87,3 +87,30 @@ function subscribe(listener: () => void) {
 export function usePaperSize(): PaperSize {
   return useSyncExternalStore(subscribe, getPaperSize, () => "a4");
 }
+
+// Asking once. Before the first Download or Print, someone who has never chosen a size is asked (by
+// components/paper-size-prompt.tsx); after that the choice is remembered, and Profile is where it changes.
+type Ask = (answer: (size: PaperSize) => void) => void;
+let ask: Ask | null = null;
+let asking: Promise<PaperSize> | null = null;
+
+/** Lets the prompt take the question. Returns a function that lets go of it. */
+export function handlePaperSizeQuestion(handler: Ask) {
+  ask = handler;
+  return () => { if (ask === handler) ask = null; };
+}
+
+/** What the guess would be, for the prompt to suggest. */
+export const suggestedPaperSize = (): PaperSize => guessed();
+
+/**
+ * The size for a Download or Print about to start: the person's choice, or, if they never made one, their answer
+ * to the question (several at once share one question). Without a prompt on the page, the guess.
+ */
+export function confirmPaperSize(): Promise<PaperSize> {
+  const known = readChosen();
+  if (known) return Promise.resolve(known);
+  if (!ask) return Promise.resolve(guessed());
+  asking ??= new Promise<PaperSize>((resolve) => ask!((size) => { asking = null; resolve(size); }));
+  return asking;
+}

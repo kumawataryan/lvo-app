@@ -22,6 +22,8 @@ export function useYoutubePlayer(
   muted: boolean,
   compactChrome = false,
   loop = true,
+  /** 0 to 1. */
+  volume = 1,
 ): YoutubePlayerHandle {
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const [ready, setReady] = useState(false);
@@ -107,6 +109,11 @@ export function useYoutubePlayer(
     if (muted) playerRef.current?.mute();
     else playerRef.current?.unMute();
   }, [muted, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    playerRef.current?.setVolume(Math.round(volume * 100));
+  }, [volume, ready]);
 
   const play = useCallback(() => playerRef.current?.playVideo(), []);
   const pause = useCallback(() => playerRef.current?.pauseVideo(), []);
