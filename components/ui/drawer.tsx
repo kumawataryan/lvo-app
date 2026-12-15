@@ -13,11 +13,11 @@ const POPUP_TOP = "mt-[max(0.5rem,env(safe-area-inset-top))] w-[calc(100%-1rem)]
 
 const DrawerContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof DrawerPrimitive.Popup> & { widthClassName?: string; /** Phones only: "top" hangs the sheet from the top edge, for content with a text box, so the keyboard never covers it. */ placement?: "bottom" | "top" }
->(({ className = "", widthClassName = "max-w-[430px]", placement = "bottom", children, ...props }, ref) => (
+  React.ComponentProps<typeof DrawerPrimitive.Popup> & { widthClassName?: string; /** Phones only: "top" hangs the sheet from the top edge, for content with a text box, so the keyboard never covers it. */ placement?: "bottom" | "top"; /** For a sheet opened from the download limit popup, which is above normal sheets. */ overPopup?: boolean }
+>(({ className = "", widthClassName = "max-w-[430px]", placement = "bottom", overPopup = false, children, ...props }, ref) => (
   <DrawerPrimitive.Portal>
-    <DrawerPrimitive.Backdrop className="fixed inset-0 z-[2100] min-h-dvh bg-black/30 backdrop-blur-md transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
-    <DrawerPrimitive.Viewport className={`fixed inset-0 z-[2101] flex justify-center md:items-center md:p-6 ${placement === "top" ? "items-start" : "items-end"}`}>
+    <DrawerPrimitive.Backdrop className={`fixed inset-0 ${overPopup ? "z-[2310]" : "z-[2100]"} min-h-dvh bg-black/30 backdrop-blur-md transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0`} />
+    <DrawerPrimitive.Viewport className={`fixed inset-0 ${overPopup ? "z-[2311]" : "z-[2101]"} flex justify-center md:items-center md:p-6 ${placement === "top" ? "items-start" : "items-end"}`}>
       <DrawerPrimitive.Popup
         ref={ref}
         className={`${placement === "top" ? POPUP_TOP : POPUP_BOTTOM} ${widthClassName} ${className}`}

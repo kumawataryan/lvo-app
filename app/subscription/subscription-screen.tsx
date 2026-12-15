@@ -32,7 +32,7 @@ export function SubscriptionScreen({ initialPlan, inIndia = true, kids = [] }: {
   const leave = () => { if (window.history.length > 1) router.back(); else router.push("/"); };
 
   return (
-    <AuthShell back={{ label: "Back", onClick: leave }}>
+    <AuthShell back={{ label: "Back", onClick: leave, phoneOnly: true }}>
       <PlanOffer
         kids={kids}
         inIndia={inIndia}

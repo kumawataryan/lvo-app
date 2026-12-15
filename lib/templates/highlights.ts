@@ -5,7 +5,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { setCover } from "@/lib/sets/types";
 import { createSupabaseServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
-import { getCachedTemplateContent } from "@/lib/templates/cached";
 import type { CraftMonth, CraftPeek, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
 import { listCardsByIds, publicMediaUrl } from "@/lib/templates/repository";
 import type { PublishedTemplate } from "@/lib/templates/types";
@@ -53,17 +52,6 @@ export const getHomeHighlights = unstable_cache(async (): Promise<HomeHighlights
   const [fresh, favourites] = await Promise.all([newThisWeek(), weekFavourites()]);
   return { fresh, favourites };
 }, ["home-highlights-v1"], { revalidate: 21600, tags: ["templates"] });
-
-/** The crafts this person downloaded last, newest first, for printing them again. */
-export async function getRecentDownloads(supabase: SupabaseClient, userId: string): Promise<PublishedTemplate[]> {
-  // A few more than are shown, because some may need a plan they no longer have, or have no file to print.
-  const { data, error } = await supabase.from("template_downloads").select("template:templates!inner(slug, status)").eq("user_id", userId).eq("template.status", "published").order("created_at", { ascending: false }).limit(6);
-  if (error) throw new Error(`Unable to load the last downloads: ${error.message}`);
-  const slugs = (data as unknown as Array<{ template: { slug: string } }>).map((row) => row.template.slug);
-  const found = await Promise.all(slugs.map((slug) => getCachedTemplateContent(slug).catch(() => null)));
-  // Tags and supplies are for the craft's own page.
-  return found.flatMap((content) => (content ? [{ ...content.template, tags: [], supplies: [] }] : []));
-}
 
 /** Crafts this person saved and never downloaded (printing counts as downloading), the latest saved first. */
 export async function getSavedNotPrinted(supabase: SupabaseClient, userId: string): Promise<SavedPeek[]> {

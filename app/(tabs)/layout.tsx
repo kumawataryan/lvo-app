@@ -12,7 +12,7 @@ import { nextHoliday } from "@/lib/holidays";
 import { getCachedSets } from "@/lib/sets/server";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getCachedCategories, getFirstPage } from "@/lib/templates/cached";
-import { getCraftMonth, getHomeHighlights, getRecentDownloads, getSavedNotPrinted } from "@/lib/templates/highlights";
+import { getCraftMonth, getHomeHighlights, getSavedNotPrinted } from "@/lib/templates/highlights";
 import { DEFAULT_TEMPLATE_CATEGORIES } from "@/lib/templates/types";
 
 export default async function TabsLayout({ children }: { children: ReactNode }) {
@@ -27,11 +27,10 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
   const accessPromise = userPromise.then((user) => (user ? getAccess(supabase, user.id).catch(() => null) : null));
   const onboardingPromise = userPromise.then((user) => (user ? getFamilyOnboarding(supabase, user.id).catch(() => null) : undefined));
   const trialPromise = userPromise.then((user) => (user ? isTrialOfferEligible(user.id).catch(() => false) : false));
-  const recentDownloadsPromise = userPromise.then((user) => (user ? getRecentDownloads(supabase, user.id).catch(() => []) : []));
   const savedNotPrintedPromise = userPromise.then((user) => (user ? getSavedNotPrinted(supabase, user.id).catch(() => []) : []));
   const craftMonthPromise = userPromise.then((user) => (user ? getCraftMonth(supabase, user.id).catch(() => null) : null));
   const headersPromise = headers();
-  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, recentDownloads, savedNotPrinted, craftMonth] = await Promise.all([
+  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, savedNotPrinted, craftMonth] = await Promise.all([
     getFirstPage().catch(() => null),
     getCachedCategories(),
     // The home feed shows a few sets between the crafts. Sent with the page, so they don't pop in afterwards and push the cards down.
@@ -42,7 +41,6 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
     trialPromise,
     headersPromise,
     getHomeHighlights().catch(() => null),
-    recentDownloadsPromise,
     savedNotPrintedPromise,
     craftMonthPromise,
   ]);
@@ -72,7 +70,6 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
       initialSets={sets.filter((set) => set.id !== holiday?.set.id).slice(0, 3)}
       holiday={holiday}
       highlights={highlights}
-      recentDownloads={recentDownloads}
       savedNotPrinted={savedNotPrinted}
       craftMonth={craftMonth}
       canAddTemplates={canUserAddTemplates(user)}

@@ -1,7 +1,14 @@
 // Server-only helper for OpenRouter's OpenAI-compatible chat endpoint.
 // Never import this from a client component: it reads the API keys from the server environment.
 
-export const DEFAULT_OPENROUTER_MODEL = "dots-studio/dots-3-note-preview:free";
+// Tried in order by OpenRouter (max 3). Free models get retired or rate-limited without notice, so never rely on one.
+// Each must accept images and allow reasoning to be turned off.
+export const DEFAULT_OPENROUTER_MODELS = [
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+];
+const MAX_MODELS = 3;
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 
 // Every key name we accept. Numbered keys are used when set; the unnumbered ones still work on their own.
@@ -29,9 +36,12 @@ export function openRouterKeys(): string[] {
 }
 
 export function openRouterConfig() {
+  // OPENROUTER_MODEL, when set, goes first; the defaults stay behind it as fallbacks.
+  const preferred = process.env.OPENROUTER_MODEL?.trim();
+  const models = [...new Set([...(preferred ? [preferred] : []), ...DEFAULT_OPENROUTER_MODELS])].slice(0, MAX_MODELS);
   return {
     keys: openRouterKeys(),
-    model: process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
+    models,
   };
 }
 
@@ -45,7 +55,7 @@ function keyOrder(keys: string[]) {
 async function callOnce(
   apiKey: string,
   messages: Array<{ role: "system" | "user" | "assistant"; content: string | Array<Record<string, unknown>> }>,
-  { model, temperature, maxTokens }: { model: string; temperature: number; maxTokens: number },
+  { models, temperature, maxTokens }: { models: string[]; temperature: number; maxTokens: number },
 ) {
   return fetch(ENDPOINT, {
     method: "POST",
@@ -55,7 +65,14 @@ async function callOnce(
       "X-Title": "Template Studio",
     },
     // Turn off hidden reasoning: it otherwise uses the token budget and leaves the JSON answer empty.
-    body: JSON.stringify({ model, messages, temperature, max_tokens: maxTokens, reasoning: { enabled: false } }),
+    body: JSON.stringify({
+      models,
+      messages,
+      temperature,
+      max_tokens: maxTokens,
+      reasoning: { enabled: false },
+      response_format: { type: "json_object" },
+    }),
     signal: AbortSignal.timeout(90_000),
     cache: "no-store",
   });
@@ -63,18 +80,19 @@ async function callOnce(
 
 export async function requestOpenRouterText(
   messages: Array<{ role: "system" | "user" | "assistant"; content: string | Array<Record<string, unknown>> }>,
-  { keys, model, temperature = 0.6, maxTokens = 2000 }: { keys: string[]; model: string; temperature?: number; maxTokens?: number },
+  { keys, models, temperature = 0.6, maxTokens = 2000 }: { keys: string[]; models: string[]; temperature?: number; maxTokens?: number },
 ): Promise<string> {
   if (!keys.length) throw new Error("No OpenRouter API key is configured.");
 
   let lastStatus = 0;
   for (const apiKey of keyOrder(keys)) {
-    const response = await callOnce(apiKey, messages, { model, temperature, maxTokens });
+    const response = await callOnce(apiKey, messages, { models, temperature, maxTokens });
     if (!response.ok) {
       lastStatus = response.status;
       // Try the next key only when this one is rate-limited, out of credit or refused; other errors are final.
       if (ROTATE_STATUSES.has(response.status)) continue;
-      throw new Error(`OpenRouter request failed (${response.status}).`);
+      const detail = (await response.text().catch(() => "")).slice(0, 300);
+      throw new Error(`OpenRouter request failed (${response.status}). ${detail}`);
     }
 
     const data = await response.json() as { choices?: Array<{ message?: { content?: string | null } }> };

@@ -94,13 +94,13 @@ export function InstagramScreen({ initial: serverState }: { initial: InstagramSt
   );
 }
 
-/** The page's only navigation: a back arrow, top left. Without onBack it leaves the page. */
+/** The page's only navigation: a back arrow. On desktop it is in the screen's top left corner, as on other pages, not over the narrow column. Without onBack it leaves the page. */
 function BackBar({ onBack, label }: { onBack?: () => void; label?: string }) {
   const router = useRouter();
   const leave = () => { if (window.history.length > 1) router.back(); else router.push("/"); };
   return (
-    <div className="flex items-center gap-3 pb-3 pt-4 md:pt-6">
-      <BackButton onClick={onBack ?? leave} />
+    <div className="flex items-center gap-3 pb-3 pt-4 md:max-[1033px]:pt-6 min-[1033px]:pt-16">
+      <div className="min-[1033px]:absolute min-[1033px]:left-5 min-[1033px]:top-3"><BackButton onClick={onBack ?? leave} /></div>
       {label ? <span className="text-xs font-semibold text-black/55">{label}</span> : null}
     </div>
   );

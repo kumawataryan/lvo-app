@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     imageUrls: Array.isArray(body.imageUrls) ? body.imageUrls.filter(isAllowedImageUrl).slice(0, MAX_IMAGES) : [],
   };
 
-  const { keys, model } = openRouterConfig();
+  const { keys, models } = openRouterConfig();
   if (!keys.length) return Response.json({ error: "AI drafts are not configured yet." }, { status: 503 });
 
   const messages = buildDraftMessages(input);
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   try {
     // One retry: free models sometimes return prose or a truncated object.
     for (let attempt = 0; attempt < 2; attempt++) {
-      const raw = await requestOpenRouterText(messages, { keys, model });
+      const raw = await requestOpenRouterText(messages, { keys, models });
       const suggestion = parseAiDraft(raw, fallback);
       if (suggestion) return Response.json({ suggestion });
     }

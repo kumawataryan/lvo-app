@@ -102,7 +102,7 @@ export function InstagramAdminScreen({ items, notSetUp, subscribed }: { items: A
 
   return (
     <section className="fixed inset-0 flex flex-col bg-white text-black">
-      <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(next) => router.push(tabRoute(next))} alwaysShowNav />
+      <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(next) => router.push(tabRoute(next))} alwaysShowNav hideDesktopActions />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
         <div className="mx-auto flex w-full max-w-3xl flex-col px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-2">
           <p className="text-2xl font-semibold tracking-tight">Instagram subscribers</p>

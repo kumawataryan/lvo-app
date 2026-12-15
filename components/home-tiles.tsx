@@ -5,20 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Avatar from "boring-avatars";
-import { Dices, LoaderCircle, MonitorOff, PencilLine, Plus, Printer, Share2 } from "lucide-react";
+import { Dices, LoaderCircle, MonitorOff, PencilLine, Plus, Share2 } from "lucide-react";
 
 import { EmptyAvatar } from "@/components/add-child-chip";
-import type { ProfileKidSummary, Template } from "@/components/craft-app";
+import type { ProfileKidSummary } from "@/components/craft-app";
 import { ShareLinkGrid } from "@/components/share-options";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { AVATAR_COLORS } from "@/components/user-avatar";
 import { KidAvatar } from "@/components/kid-avatar";
-import { noteDownloaded, useDownloadedIds } from "@/lib/downloads/quota-client";
+import { useDownloadedIds } from "@/lib/downloads/quota-client";
 import { daysBetween, type HolidayCountdown } from "@/lib/holidays";
 import { fetchInvite } from "@/lib/invites/client";
 import { startNavigationProgress } from "@/lib/navigation/progress";
-import { PrintingIcon } from "@/components/making-icons";
-import { requestPrint, usePrintBusy } from "@/lib/print-drag/store";
 import { setCover } from "@/lib/sets/types";
 import { fetchTemplatePage } from "@/lib/templates/client";
 import { craftMinutes, type CraftMonth, type CraftPeek, type HomeHighlights, type SavedPeek } from "@/lib/templates/highlights-shared";
@@ -123,59 +121,6 @@ export function AddChildTile({ signedIn }: { signedIn: boolean }) {
       <p className="mt-3 text-base font-semibold leading-tight">Crafts picked for your child</p>
       <p className="mt-2 text-xs leading-5 text-black/65">Add their first name and birth year, and crafts for their age show up here.</p>
       <Link prefetch={false} href={href} onClick={() => startNavigationProgress(href)} className={`${BUTTON} mt-4 bg-black text-white`}><Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />Add your child</Link>
-    </div>
-  );
-}
-
-const pictureOf = (template: Template) => template.thumbnailUrl ?? template.galleryImages[0];
-
-/**
- * The crafts they downloaded last, ready to print once more: the chosen one stands in a printer's slot as its sheet
- * of paper. Printing these does not use one of the day's downloads.
- */
-export function PrintAgainTile({ templates, subscribed }: { templates: Template[]; subscribed: boolean }) {
-  const [chosenId, setChosenId] = useState(templates[0].id);
-  const template = templates.find((item) => item.id === chosenId) ?? templates[0];
-  const busy = usePrintBusy(template.id);
-  const href = `/t/${template.slug}`;
-  const image = pictureOf(template);
-  return (
-    <div className={TILE}>
-      <p className="text-base font-semibold leading-tight">Print it again</p>
-
-      {/* The sheet's lower edge is hidden in the slot. It is drawn in while it prints. */}
-      <div className="relative mt-3 overflow-hidden px-[12%] pt-1">
-        <Link key={template.id} prefetch={false} href={href} aria-label={`Open ${template.name}`} onClick={() => startNavigationProgress(href)} className={`again-sheet relative block aspect-[4/5] rounded-t-lg bg-white p-1.5 pb-0 shadow-[0_2px_12px_rgba(0,0,0,0.14)] ${busy ? "again-sheet-feeding" : ""}`}>
-          <span className="relative block h-full overflow-hidden rounded-t-[4px] bg-black/[0.06]">{image ? <Image src={image} alt="" fill sizes="(max-width: 639px) 40vw, 200px" className="object-cover" /> : null}</span>
-        </Link>
-      </div>
-      <div aria-hidden="true" className="relative h-2.5 rounded-full bg-[#1a1a1a]" />
-
-      {templates.length > 1 ? (
-        <div role="group" aria-label="Your last downloads" className="mt-4 flex justify-center gap-2.5">
-          {templates.map((item) => {
-            const picture = pictureOf(item);
-            const on = item.id === template.id;
-            return (
-              <button key={item.id} type="button" aria-label={item.name} aria-pressed={on} onClick={() => setChosenId(item.id)} className={`relative h-10 w-10 overflow-hidden rounded-[10px] bg-black/[0.06] transition active:scale-95 ${on ? "ring-2 ring-black ring-offset-2 ring-offset-[#f2eee8]" : "opacity-60 hover:opacity-100"}`}>
-                {picture ? <Image src={picture} alt="" fill sizes="40px" className="object-cover" /> : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-
-      <button
-        type="button"
-        disabled={busy}
-        aria-busy={busy}
-        aria-label={`Print ${template.name}`}
-        // They have this craft already. Said here too, because their download list may still be loading.
-        onClick={() => { noteDownloaded(template.id); requestPrint({ template, subscribed }); }}
-        className={`${BUTTON} mt-4 bg-brand text-white`}
-      >
-        {busy ? <PrintingIcon className="h-4 w-4" /> : <Printer className="h-4 w-4" aria-hidden="true" />}Print
-      </button>
     </div>
   );
 }

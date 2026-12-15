@@ -44,7 +44,7 @@ import { PaperSizeRow, PaperSizeSelect } from "@/components/paper-size-select";
 import { warmUpVimeo } from "@/lib/vimeo/player-api";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
 import { AddChildChip } from "@/components/add-child-chip";
-import { AddChildTile, ChildTile, CommunityTile, FavouritesTile, HolidayTile, MonthTile, NewThisWeekTile, PrintAgainTile, RequestTile, SavedTile, SurpriseTile } from "@/components/home-tiles";
+import { AddChildTile, ChildTile, CommunityTile, FavouritesTile, HolidayTile, MonthTile, NewThisWeekTile, RequestTile, SavedTile, SurpriseTile } from "@/components/home-tiles";
 import { setCover } from "@/lib/sets/types";
 import type { HolidayCountdown } from "@/lib/holidays";
 import type { CraftMonth, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
@@ -585,7 +585,6 @@ export function useTemplateInteractions(): TemplateInteractions {
 }
 
 const EMPTY_SETS: TemplateSetSummary[] = [];
-const EMPTY_TEMPLATES: PublishedTemplate[] = [];
 const EMPTY_SAVED: SavedPeek[] = [];
 
 type AppShellContextValue = {
@@ -595,7 +594,6 @@ type AppShellContextValue = {
   holiday: HolidayCountdown | null;
   highlights: HomeHighlights | null;
   /** The crafts this person downloaded last, newest first. */
-  recentDownloads: PublishedTemplate[];
   /** Crafts they saved but never downloaded. */
   savedNotPrinted: SavedPeek[];
   /** How many crafts they got this month, once there are a few. */
@@ -636,7 +634,7 @@ export function tabRoute(tab: Tab): string {
   return TAB_ROUTES[tab] ?? "/";
 }
 
-function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, recentDownloads = EMPTY_TEMPLATES, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; recentDownloads?: PublishedTemplate[]; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const player = useStoryPlayer();
@@ -676,7 +674,7 @@ function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holi
   };
 
   const contextValue: AppShellContextValue = {
-    initialPage, sets: initialSets, holiday, highlights, recentDownloads, savedNotPrinted, craftMonth, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
+    initialPage, sets: initialSets, holiday, highlights, savedNotPrinted, craftMonth, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
     parentName, subscription, profileKids, activeTab, goToTab, openTemplate,
   };
 
@@ -752,7 +750,7 @@ const homeTilePlace = (index: number) => (index ? 1 + index * 4 : 2);
 
 export function TemplatesTabContent() {
   const router = useRouter();
-  const { initialPage, sets, holiday, highlights, recentDownloads, savedNotPrinted, craftMonth, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids } = useAppShell();
+  const { initialPage, sets, holiday, highlights, savedNotPrinted, craftMonth, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids } = useAppShell();
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_HOME_FILTERS);
   const filtersActive = Object.entries(filters).some(([key, value]) => value !== EMPTY_HOME_FILTERS[key as keyof HomeFilters]);
   const category = [...categories, ...subcategories].find((item) => item.id === filters.category)?.slug;
@@ -766,7 +764,6 @@ export function TemplatesTabContent() {
   })), [categories, subcategories]);
   // Promo tiles would crowd a filtered result list, so they only appear in the unfiltered feed.
   const signedIn = useSignedInHint();
-  const again = useMemo(() => recentDownloads.map(mapPublishedTemplate).filter((template) => template.canPrint && (subscribed || template.isFree)).slice(0, 3), [recentDownloads, subscribed]);
   const feedCrafts = useMemo(() => (initialPage?.data ?? []).map(mapPublishedTemplate), [initialPage]);
   // A few crafts from further down the feed, so the pile does not repeat the pictures right beside it.
   const surpriseCovers = (initialPage?.data ?? []).slice(-3).flatMap((template) => setCover(template) ?? []);
@@ -775,7 +772,6 @@ export function TemplatesTabContent() {
   const tiles: ReactNode[] = [
     holiday ? <HolidayTile holiday={holiday} subscribed={subscribed} /> : setTiles.shift(),
     subscribed ? null : <PlanCard currency={currency} templates={feedCrafts} />,
-    again.length ? <PrintAgainTile templates={again} subscribed={subscribed} /> : null,
     profileKids.length ? <ChildTile kids={profileKids} onSeeAll={(kid) => setFilters({ ...EMPTY_HOME_FILTERS, ...kidFilters(kid) })} /> : <AddChildTile signedIn={signedIn} />,
     savedNotPrinted.length ? <SavedTile crafts={savedNotPrinted} saved={interactions.collections.length ? interactions.saved : null} /> : null,
     craftMonth ? <MonthTile month={craftMonth} kids={profileKids} /> : null,
@@ -797,7 +793,7 @@ export function TemplatesTabContent() {
       <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
       <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} kids={profileKids} addChild={!profileKids.length} tight={signedIn} />
       {/* Below the last crafts: the height of the bottom menu (58px and its own margin) and a 56px gap above it. No menu on wide screens. */}
-      <TemplateFeed topPadding="pt-3 min-[1033px]:pt-10" bottomPadding="pb-[calc(114px+max(0.625rem,env(safe-area-inset-bottom)))] min-[1033px]:pb-24" templates={templates} paging={paging} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
+      <TemplateFeed topPadding="pt-2 min-[1033px]:pt-6" bottomPadding="pb-[calc(114px+max(0.625rem,env(safe-area-inset-bottom)))] min-[1033px]:pb-24" templates={templates} paging={paging} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
     </section>
   );
 }
@@ -1305,7 +1301,7 @@ function SearchField({ dark, onOpen, className = "" }: { dark: boolean; onOpen: 
   );
 }
 
-export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false, leading }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean; /** Replaces the logo on the left, e.g. with a back button and page title. */ leading?: ReactNode }) {
+export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false, hideDesktopActions = false, leading, onBack }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean; /** Wide screens: leaves out search, Categories and Subscribe, keeping the logo and profile. */ hideDesktopActions?: boolean; /** Replaces the logo on the left, e.g. with a back button and page title. */ leading?: ReactNode; /** Shows a back button on the left, below 900px only: wider pages have it on the video. */ onBack?: () => void }) {
   // Pages with the bottom navigation (no back button, no nav in the bar): on phones and tablets the logo and Subscribe
   // live down there, so the bar has nothing to show and shrinks to a little room above the page.
   const bareOnPhones = !leading && !alwaysShowNav;
@@ -1385,10 +1381,11 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
             <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" loading="eager" className="h-8 w-auto" />
           </Link>
         </div>}
+        {onBack ? <BackButton onClick={onBack} className="shrink-0 min-[900px]:hidden" /> : null}
         {/* Wide screens: search is always open in the bar, as wide as the bar allows. */}
-        {currentTab === "search" ? null : <SearchField dark={dark} onOpen={openSearch} className="hidden h-14 min-w-0 flex-1 min-[1033px]:flex" />}
+        {currentTab === "search" || hideDesktopActions ? null : <SearchField dark={dark} onOpen={openSearch} className="hidden h-14 min-w-0 flex-1 min-[1033px]:flex" />}
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <nav aria-label="Main" className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
+          <nav aria-label="Main" className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab !== "profile").map(({ tab, label, icon: Icon }) => (
                 <div
                   key={tab}
@@ -1414,7 +1411,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
               ))}
           </nav>
           {/* Subscribe is in the bottom navigation on phones and tablets. Inner pages have no bottom navigation, so there it stays in the bar. */}
-          {subscribed ? null : <PlanButton dark={dark} className={bareOnPhones ? "hidden min-[1033px]:flex" : "flex"} />}
+          {subscribed ? null : <PlanButton dark={dark} className={`${bareOnPhones ? "hidden" : "flex"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`} />}
           <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {/* Nobody is signed in: a way to join, which comes back to this page. The same screen signs in people who have an account. */}
               {!signedIn ? (
@@ -2604,7 +2601,6 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const saveLabel = `${saved ? "Saved. Change where" : "Save"}${saves ? `, saved by ${saves} ${saves === 1 ? "person" : "people"}` : ""}`;
   // The page's own number is downloads and prints together, so it only stands in when the fresh ones cannot be read.
   const made = counts ? counts.downloads ?? (template.downloadCount || null) : null;
-  const prints = counts?.prints ?? 0;
   // Free accounts download only the crafts marked free, a few a day. Paid crafts, and free ones once the day's
   // are used, lead to the plans instead.
   const quota = useDownloadQuota(!subscribed);
@@ -2742,7 +2738,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // row over the title and the two tall tiles instead. Without a plan (or once
   // today’s free ones are used) tapping them says what is needed.
   const railButton = "flex h-14 w-14 cursor-pointer touch-manipulation select-none flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold leading-none tabular-nums transition active:scale-90";
-  // Print, Like, Share and Save: the icon, with its count under it, straight on the video; only Print has a tile behind it (.video-icon).
+  // Print, Like, Share and Save: the icon straight on the video, with its count under it except on Print, which has a tile behind it (.video-icon).
   const railIcon = `${railButton} video-icon text-white`;
   const videoActions = (
     <>
@@ -2751,9 +2747,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
         {downloading ? <DownloadingIcon className="h-6 w-6" /> : downloadDone ? <Check className="h-6 w-6 animate-icon-pop" aria-hidden="true" /> : <Download className="h-6 w-6" aria-hidden="true" />}
       </button>
       {template.canPrint ? (
-        <button type="button" aria-label={prints ? `Print, printed ${prints} ${prints === 1 ? "time" : "times"}` : "Print"} onClick={requestPrint} disabled={printing} aria-busy={printing} data-tile="" className={railIcon}>
+        <button type="button" aria-label="Print" onClick={requestPrint} disabled={printing} aria-busy={printing} data-tile="" className={railIcon}>
           {printing ? <PrintingIcon className="h-6 w-6" /> : <Printer className="h-6 w-6" aria-hidden="true" />}
-          {prints ? shortCount(prints) : null}
         </button>
       ) : null}
     </div>
@@ -2816,7 +2811,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       </Popover>
     </div>
   );
-  // The paper size is one choice for the whole site, offered here because this is where the file is asked for.
+  // The paper size is one choice for the whole site, offered here because this is where the file is asked for. Computers only: phones and tablets leave it out.
   const paperRow = template.hasPrintable ? <PaperSizeRow hasLetter={counts?.letter} /> : null;
   const actionTiles = (
     <div className="grid auto-cols-fr grid-flow-col gap-2">
@@ -2827,7 +2822,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       {template.canPrint ? (
         <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className={`${actionTile} h-24 gap-2 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`}>
           {printing ? <PrintingIcon className="h-8 w-8" /> : <Printer className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />}
-          {printing ? "Getting it ready…" : prints ? <span className="whitespace-nowrap tabular-nums">{`${shortCount(prints)} ${prints === 1 ? "Print" : "Prints"}`}</span> : "Print"}
+          {printing ? "Getting it ready…" : "Print"}
         </button>
       ) : null}
     </div>
@@ -2867,9 +2862,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const tiles: MasonryTile[] = [
     {
       key: template.id,
-      // Full width on phones and iPad portrait, 3 columns on laptops, and half of the 8 on large screens, where the card
-      // is split evenly and the video stops short of the bottom of the screen.
-      span: (columns) => (columns >= 8 ? 4 : Math.min(columns, 3)),
+      // Full width up to 1279px (5 columns), then half of the row: 3 of 6 columns on laptops, and 4 of 8 on large screens,
+      // where the card is split evenly and the video stops short of the bottom of the screen.
+      span: (columns) => (columns >= 6 ? columns / 2 : columns),
       render: (
         // Like a pin opened on a board: the video on one side, everything about the craft on the other, and more crafts
         // around it. On phones and portrait tablets it is one column, no wider than a portrait video that fits the screen.
@@ -2881,7 +2876,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             {photo ? <Image src={photo} alt="" aria-hidden="true" fill sizes="64px" className="hidden scale-125 object-cover blur-2xl min-[900px]:block" /> : null}
             <div className="relative overflow-hidden bg-[#f2f2f2] max-md:-mx-3 max-md:-mt-2 md:max-[899px]:rounded-3xl min-[900px]:sticky min-[900px]:top-0">
               {heroMedia}
-              <BackButton onClick={onBack} tone="overlay" className="video-icon absolute left-3 top-3 z-20" />
+              <BackButton onClick={onBack} tone="overlay" className="video-icon absolute left-3 top-3 z-20 md:max-[900px]:hidden" />
               {videoActions}
               {stacks ? <div className="absolute bottom-20 right-4 z-10 hidden flex-col gap-2 min-[900px]:flex">{stacks}</div> : null}
             </div>
@@ -2925,11 +2920,10 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
             {shopSupplies || setStrip ? <div className={`flex flex-col gap-5 ${folded} max-[899px]:px-4 max-[899px]:pb-4`}>{shopSupplies}{setStrip}</div> : null}
             </div>
-            {paperRow ? <div className="min-[900px]:hidden">{paperRow}</div> : null}
             </div>
 
             {/* Always in view under the part that scrolls, which fades out where it goes on. */}
-            <div className="relative hidden shrink-0 flex-col gap-2.5 bg-white px-4 pb-4 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-white before:to-transparent min-[900px]:flex">{actionTiles}{paperRow}</div>
+            <div className="relative hidden shrink-0 flex-col gap-2.5 bg-white px-4 pb-4 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-white before:to-transparent min-[900px]:flex">{actionTiles}{paperRow ? <div className="hidden min-[1033px]:block">{paperRow}</div> : null}</div>
 
           </div>
           </div>
@@ -2951,8 +2945,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     <main className="fixed inset-0 flex w-screen max-w-none flex-col bg-white text-black">
       {overlays}
       {/* Phones have the bottom bar here. Tablets (768–1032px) have this full top navigation instead. */}
+      {/* On portrait tablets (768–899px) the bar has the back button; everywhere else it is on the video. */}
       <div className="hidden shrink-0 md:block">
-        <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => { startNavigationProgress(tabRoute(tab)); router.push(tabRoute(tab)); }} alwaysShowNav />
+        <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => { startNavigationProgress(tabRoute(tab)); router.push(tabRoute(tab)); }} alwaysShowNav onBack={onBack} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="w-full px-3 pb-28 pt-2 md:px-5 md:pb-16">

@@ -901,16 +901,6 @@ html[data-print-drag] .tips-button {
 @keyframes tip-send { 0% { transform: translateX(-52px) scale(1); opacity: 0; } 15% { transform: translateX(-30px); opacity: 1; } 70% { transform: translateX(40px); opacity: 1; } 85%, 100% { transform: translateX(66px); opacity: 0; } }
 @keyframes tip-bounce { 0%, 100% { transform: none; } 50% { transform: translateY(7px); } }
 
-/* "Print it again" on the home page (components/home-tiles.tsx): the sheet rises out of the printer when it is
-   chosen, and is drawn back in while it prints. */
-.again-sheet { transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
-@media (prefers-reduced-motion: no-preference) {
-  .again-sheet { animation: again-rise 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
-  @media (hover: hover) { .again-sheet:hover { transform: translateY(-3px); } }
-  .again-sheet-feeding, .again-sheet-feeding:hover { transform: translateY(38%); }
-}
-@keyframes again-rise { from { transform: translateY(45%); } }
-
 /* "Can't decide?" on the home page (components/home-tiles.tsx): two crafts fanned out behind a question mark. The
    cards swing out and back while a craft is picked. */
 .surprise-card { transition: transform 0.2s ease; }
