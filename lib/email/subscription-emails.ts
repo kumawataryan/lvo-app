@@ -1,7 +1,8 @@
 import "server-only";
 
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
-import { escapeHtml, sendBrevoEmail } from "@/lib/email/brevo";
+import { sendBrevoEmail } from "@/lib/email/brevo";
+import { renderEmail, type EmailContent } from "@/lib/email/layout";
 
 export type LifecycleEmailKey = "payment_failed" | "ending_7d" | "ending_1d" | "winback_30d" | "winback_60d";
 
@@ -67,64 +68,62 @@ function buildEmail(key: LifecycleEmailKey, ctx: { greeting: string; kidNames: s
   const { greeting, kidNames, endDate } = ctx;
 
   const keepList = [
-    `New templates every month for ${kidNames}`,
-    "Print-ready downloads you can use anytime",
+    `New printables every month for ${kidNames}`,
+    "Unlimited downloads, ready whenever you are",
     "Your saved collections and favorites",
   ];
 
-  const copy: Record<LifecycleEmailKey, { subject: string; intro: string; list: string[]; cta: string; href: string }> = {
+  const copy: Record<LifecycleEmailKey, { subject: string } & Omit<EmailContent, "greeting">> = {
     ending_7d: {
-      subject: "Your Lovely Vibes Only access ends in 7 days",
-      intro: `Your subscription ends on ${endDate}. Here's what you'd lose:`,
+      subject: "Your Lovely subscription ends in 7 days",
+      preheader: `Your access ends on ${endDate}. Here's what you'd miss.`,
+      heading: "Your subscription ends in a week",
+      paragraphs: [`Your subscription ends on ${endDate}. If you stay, you'll keep:`],
       list: keepList,
-      cta: "Stay with us",
-      href: `${site}/subscription`,
+      cta: { label: "Stay with Lovely", href: `${site}/subscription` },
+      note: "Changed your mind? You can restart your subscription anytime from your account.",
     },
     ending_1d: {
-      subject: "Your access ends tomorrow",
-      intro: `Your subscription ends on ${endDate}. Keep everything you've been using:`,
+      subject: "Your Lovely access ends tomorrow",
+      preheader: "One tap keeps everything just as it is.",
+      heading: "Your access ends tomorrow",
+      paragraphs: [`Your subscription ends on ${endDate}. Restart it today and keep everything you've been using:`],
       list: keepList,
-      cta: "Keep my access",
-      href: `${site}/subscription`,
+      cta: { label: "Keep my access", href: `${site}/subscription` },
     },
     payment_failed: {
-      subject: "We couldn't renew your subscription",
-      intro: "Your last payment didn't go through, so your access is paused. Update your payment details to pick up where you left off.",
-      list: [],
-      cta: "Update payment details",
-      href: `${site}/subscription`,
+      subject: "Action needed: we couldn't renew your subscription",
+      preheader: "Update your payment details to unlock your printables again.",
+      heading: "Your payment didn't go through",
+      paragraphs: [
+        "We tried to renew your Lovely subscription, but the payment didn't go through, so your access is paused for now.",
+        "It only takes a minute to update your payment details, and everything will be right where you left it.",
+      ],
+      cta: { label: "Update payment details", href: `${site}/subscription` },
+      note: "This can happen when a card expires or a bank blocks a payment. Nothing is lost.",
     },
     winback_30d: {
-      subject: `New templates for ${kidNames} this month`,
-      intro: `We've added new templates since you left. Come back and find something for ${kidNames}.`,
-      list: [],
-      cta: "See what's new",
-      href: `${site}/browse`,
+      subject: `New printables for ${kidNames} this month`,
+      preheader: "We've been busy making new things since you left.",
+      heading: "There's lots of new stuff",
+      paragraphs: [
+        `We've added new crafts, games and activities since you left. Come take a look and find something new for ${kidNames}.`,
+      ],
+      cta: { label: "See what's new", href: `${site}/browse` },
     },
     winback_60d: {
-      subject: `${kidNames} misses Lovely Vibes Only`,
-      intro: "It's been a while. We'd love to have you back, with a fresh set of activities for the kids.",
-      list: [],
-      cta: "Come back",
-      href: `${site}/subscription`,
+      subject: "We miss crafting with you",
+      preheader: "A fresh batch of printables is waiting.",
+      heading: "It's been a while!",
+      paragraphs: [
+        `We'd love to have you and ${kidNames} back. There's a fresh batch of printables waiting, perfect for rainy days, weekends and everything in between.`,
+      ],
+      cta: { label: "Come back to Lovely", href: `${site}/subscription` },
     },
   };
 
-  const { subject, intro, list, cta, href } = copy[key];
-  const listHtml = list.length ? `<ul>${list.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "";
-  const listText = list.length ? `\n${list.map((item) => `- ${item}`).join("\n")}\n` : "";
-
-  const html = `
-    <div style="font-family:Arial,sans-serif;color:#111;max-width:520px;margin:0 auto;padding:24px">
-      <p>${escapeHtml(greeting)},</p>
-      <p>${escapeHtml(intro)}</p>
-      ${listHtml}
-      <p style="margin:28px 0"><a href="${href}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${escapeHtml(cta)}</a></p>
-      <p style="color:#777;font-size:12px">Lovely Vibes Only</p>
-    </div>`;
-  const text = `${greeting},\n\n${intro}\n${listText}\n${cta}: ${href}\n\nLovely Vibes Only`;
-
-  return { subject, html, text };
+  const { subject, ...content } = copy[key];
+  return { subject, ...renderEmail({ ...content, greeting }) };
 }
 
 // Finds due emails across all purchases, minus the ones already sent.

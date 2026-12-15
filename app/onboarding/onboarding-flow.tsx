@@ -356,7 +356,7 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
             </Footer>
           </section> : null}
 
-          {screen === "premium" ? <PlanOffer kids={kids} picks={picks} inIndia={inIndia} onPaid={() => { buzz(16); go(stayScreen()); }} onSignedOut={() => router.push("/login?next=/onboarding")} onSkip={() => go(stayScreen())} beforeLeaving={finish} /> : null}
+          {screen === "premium" ? <PlanOffer kids={kids} inIndia={inIndia} onPaid={() => { buzz(16); go(stayScreen()); }} onSignedOut={() => router.push("/login?next=/onboarding")} onSkip={() => go(stayScreen())} beforeLeaving={finish} /> : null}
 
           {screen === "stay" ? <section className="flex flex-1 flex-col pt-3 min-[1033px]:pt-8">
             <div className="flex items-center gap-4">

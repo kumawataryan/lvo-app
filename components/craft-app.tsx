@@ -4,6 +4,8 @@ import { StackButton, unlockLabel } from "@/components/sheet-preview";
 import { InstagramGlyph } from "@/components/instagram-glyph";
 import { InstallTile } from "@/components/install-prompt";
 import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
+import { BENEFITS_FOOTNOTE, planBenefits } from "@/lib/payments/offer";
+import { BenefitIconTile } from "@/components/benefit-icons";
 import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -4101,7 +4103,6 @@ function timeUntil(iso: string) {
  * Navbar meter for free accounts. It says it in words: the number in the tile, then "free downloads left today",
  * with one small dot per download underneath (lit while still left). Tapping it explains the limit.
  */
-const PLAN_POINTS = ["Every craft, not only the free ones", "Download or print in one tap", "New crafts added often"];
 
 /**
  * The plan button of the top bar, for everyone without a plan. Today's free downloads are shown on the profile page, not here.
@@ -4109,7 +4110,8 @@ const PLAN_POINTS = ["Every craft, not only the free ones", "Download or print i
  * button, which goes to the same page, so it is left out for keyboards and screen readers.
  */
 function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** Its display, so a page can leave it out on some screens. */ className?: string }) {
-  const { price } = PLAN_DETAILS.monthly;
+  // Rupees in India, dollars everywhere else. Outside the app shell the country is not known, so dollars.
+  const { price } = (useContext(AppShellContext)?.currency === "INR" ? RAZORPAY_PLAN_DETAILS : PLAN_DETAILS).monthly;
   const [open, setOpen] = useState(false);
   const [pictures, setPictures] = useState<string[] | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -4148,10 +4150,11 @@ function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** 
               {[0, 1, 2].map((index) => <span key={index} className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#f2f2f2]">{pictures?.[index] ? <Image src={pictures[index]} alt="" fill sizes="100px" className="object-cover" /> : null}</span>)}
             </div>
             <p className="mt-4 text-lg font-semibold leading-tight tracking-tight">Unlock every craft</p>
-            <ul className="mt-2.5 space-y-2 text-sm text-black/75">
-              {PLAN_POINTS.map((point) => <li key={point} className="flex items-center gap-2.5"><Check className="h-4 w-4 shrink-0 text-brand" strokeWidth={2.6} />{point}</li>)}
+            <ul className="mt-3 space-y-2 text-sm text-black/75">
+              {planBenefits(price).map((point) => <li key={point.icon} className="flex items-center gap-2.5"><BenefitIconTile icon={point.icon} className="h-6 w-6 rounded-[7px]" glyphClassName="h-3.5 w-3.5" />{point.text}</li>)}
             </ul>
-            <Link prefetch={false} tabIndex={-1} href="/subscription" onClick={go} className="mt-4 flex h-12 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#8721d9]">See plans from {price}/mo</Link>
+            <p className="mt-2 text-[11px] leading-4 text-black/45">{BENEFITS_FOOTNOTE}</p>
+            <Link prefetch={false} tabIndex={-1} href="/subscription" onClick={go} className="mt-4 flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#8721d9]">See plans from {price}/mo</Link>
           </div>
         </div>
       ) : null}

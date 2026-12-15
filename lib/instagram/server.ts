@@ -4,7 +4,8 @@ import { randomInt } from "node:crypto";
 
 import { after } from "next/server";
 
-import { escapeHtml, sendBrevoEmail } from "@/lib/email/brevo";
+import { sendBrevoEmail } from "@/lib/email/brevo";
+import { renderEmail, type EmailContent } from "@/lib/email/layout";
 import { notifyAdmins } from "@/lib/push/admin";
 import {
   ACCESS_PERIOD_DAYS,
@@ -238,63 +239,60 @@ function buildUserEmail(key: UserEmailKey, row: Pick<InstagramSubscription, "ig_
   const site = siteUrl();
   const statusHref = `${site}/subscription/instagram`;
   const until = row.access_until ? formatDate(row.access_until) : "";
-  const copy: Record<UserEmailKey, { subject: string; lines: string[]; cta: string; href: string }> = {
+  const handle = `@${INSTAGRAM_HANDLE}`;
+  const copy: Record<UserEmailKey, { subject: string } & Omit<EmailContent, "greeting" | "smallPrint">> = {
     request_received: {
-      subject: "We got your Instagram request",
-      lines: [
-        `Thanks! We're checking that @${row.ig_username} subscribes to @${INSTAGRAM_HANDLE} and sent us your code.`,
-        "We'll email you as soon as your account is unlocked, usually within a few hours.",
+      subject: "Got it! We're checking your Instagram subscription",
+      preheader: "We'll email you as soon as your printables are unlocked.",
+      heading: "We got your request",
+      paragraphs: [
+        `Thanks! We're checking that @${row.ig_username} subscribes to ${handle} and that we've received your code.`,
+        "This usually takes a few hours. We'll email you the moment your printables are unlocked.",
       ],
-      cta: "Check status",
-      href: statusHref,
+      cta: { label: "Check status", href: statusHref },
     },
     renewal_received: {
-      subject: "We got your renewal request",
-      lines: [`Thanks! We're confirming @${row.ig_username} is still subscribed and will extend your access within a few hours.`],
-      cta: "Check status",
-      href: statusHref,
+      subject: "Got it! We're renewing your access",
+      preheader: "We'll extend your access within a few hours.",
+      heading: "We got your renewal",
+      paragraphs: [`Thanks! We're confirming that @${row.ig_username} is still subscribed, and we'll extend your access within a few hours.`],
+      cta: { label: "Check status", href: statusHref },
     },
     approved: {
-      subject: "You're in! All printables unlocked",
-      lines: [
-        `Your Instagram subscription is confirmed. Every printable is unlocked until ${until}.`,
-        "We renew your access every month while you stay subscribed on Instagram. Nothing to do on your side.",
+      subject: "You're in! Every printable is unlocked 🎉",
+      preheader: `Full access until ${until}. Happy crafting!`,
+      heading: "You're in!",
+      paragraphs: [
+        `Your Instagram subscription is confirmed, and every printable on Lovely is unlocked until ${until}.`,
+        "We renew your access every month while you stay subscribed on Instagram, so there's nothing else to do.",
       ],
-      cta: "Start downloading",
-      href: `${site}/browse`,
+      cta: { label: "Start printing", href: `${site}/browse` },
     },
     rejected: {
       subject: "We couldn't confirm your Instagram subscription",
-      lines: [
+      preheader: "A quick fix and you'll be all set.",
+      heading: "We couldn't confirm it yet",
+      paragraphs: [
         row.reject_reason ? REJECT_REASONS[row.reject_reason] : "We couldn't confirm your subscription.",
-        `Make sure you subscribe to @${INSTAGRAM_HANDLE} on Instagram and DM us your code from the same account, then try again.`,
+        `Make sure you're subscribed to ${handle} on Instagram and send us your code by DM from that same account. Then try again and we'll check it right away.`,
       ],
-      cta: "Try again",
-      href: statusHref,
+      cta: { label: "Try again", href: statusHref },
     },
     ending_soon: {
-      subject: "Your access ends soon",
-      lines: [
+      subject: "Your Lovely access ends soon",
+      preheader: `Still subscribed on Instagram? One tap extends it.`,
+      heading: "Your access ends soon",
+      paragraphs: [
         `Your printables access ends on ${until}.`,
-        `Still subscribed to @${INSTAGRAM_HANDLE} on Instagram? Tap below and we'll extend it.`,
+        `Still subscribed to ${handle} on Instagram? Tap below and we'll extend it for another month.`,
       ],
-      cta: "I'm still subscribed",
-      href: statusHref,
+      cta: { label: "I'm still subscribed", href: statusHref },
     },
   };
 
-  const { subject, lines, cta, href } = copy[key];
-  const footer = `Instagram handles billing for this subscription. To cancel or for a refund, use Instagram's settings: ${INSTAGRAM_BILLING_HELP_URL}`;
-  const html = `
-    <div style="font-family:Arial,sans-serif;color:#111;max-width:520px;margin:0 auto;padding:24px">
-      <p>${escapeHtml(greeting)},</p>
-      ${lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
-      <p style="margin:28px 0"><a href="${href}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${escapeHtml(cta)}</a></p>
-      <p style="color:#777;font-size:12px">${escapeHtml(footer)}</p>
-      <p style="color:#777;font-size:12px">Lovely Vibes Only</p>
-    </div>`;
-  const text = `${greeting},\n\n${lines.join("\n\n")}\n\n${cta}: ${href}\n\n${footer}\n\nLovely Vibes Only`;
-  return { subject, html, text };
+  const { subject, ...content } = copy[key];
+  const smallPrint = `Instagram handles billing for this subscription. To cancel or get a refund, use Instagram's settings: ${INSTAGRAM_BILLING_HELP_URL}`;
+  return { subject, ...renderEmail({ ...content, greeting, smallPrint }) };
 }
 
 async function sendUserEmail(userId: string, key: UserEmailKey, row: Pick<InstagramSubscription, "ig_username" | "access_until" | "reject_reason">) {
@@ -315,12 +313,14 @@ async function notifyAdmin(row: InstagramSubscription, renewal: boolean) {
   const href = `${siteUrl()}/templates/instagram`;
   const what = renewal ? "Renewal request" : "New Instagram subscriber request";
   const line = `@${row.ig_username} says they ${renewal ? "are still subscribed" : "subscribed and sent the code"} ${row.code}.`;
-  return sendBrevoEmail({
-    to,
-    subject: `${what}: @${row.ig_username}`,
-    html: `<div style="font-family:Arial,sans-serif;color:#111;padding:24px"><p>${escapeHtml(line)}</p><p>Check your Instagram DMs for the code and the subscriber badge, then <a href="${href}">approve it here</a>.</p></div>`,
-    text: `${line}\n\nCheck your Instagram DMs for the code and the subscriber badge, then approve it here: ${href}`,
+  const { html, text } = renderEmail({
+    preheader: line,
+    heading: what,
+    paragraphs: [line, "Check your Instagram DMs for the code and the subscriber badge, then approve or reject it."],
+    cta: { label: "Review request", href },
+    hideHelp: true,
   });
+  return sendBrevoEmail({ to, subject: `${what}: @${row.ig_username}`, html, text, senderName: "Lovely team" });
 }
 
 /** Daily: one "ending soon" email per access period, for approved users whose access ends within a few days. */

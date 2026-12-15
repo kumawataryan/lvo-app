@@ -2,17 +2,25 @@ import "server-only";
 
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 
-export function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+export { escapeHtml } from "@/lib/email/layout";
 
 // Sends a transactional email through Brevo. Returns false (and logs) instead of throwing, so one failed send doesn't stop a batch.
-export async function sendBrevoEmail({ to, subject, html, text }: { to: string; subject: string; html: string; text: string }) {
+export async function sendBrevoEmail({
+  to,
+  subject,
+  html,
+  text,
+  senderName = "Lovely",
+  replyTo,
+}: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  senderName?: string;
+  /** Where replies go, e.g. the visitor who filled in the contact form. Defaults to the sender. */
+  replyTo?: { email: string; name?: string };
+}) {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
     console.error("BREVO_API_KEY is not set; email not sent.");
@@ -26,7 +34,8 @@ export async function sendBrevoEmail({ to, subject, html, text }: { to: string; 
       headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
       signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
-        sender: { name: "Lovely Vibes Only", email: fromEmail },
+        sender: { name: senderName, email: fromEmail },
+        ...(replyTo ? { replyTo } : {}),
         to: [{ email: to }],
         subject,
         htmlContent: html,

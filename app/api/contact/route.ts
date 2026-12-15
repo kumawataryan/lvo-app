@@ -1,4 +1,6 @@
-const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
+import { sendBrevoEmail } from "@/lib/email/brevo";
+import { renderEmail } from "@/lib/email/layout";
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME = 100;
 const MAX_EMAIL = 254;
@@ -11,19 +13,9 @@ type ContactBody = {
   website?: unknown; // honeypot: real users leave this empty
 };
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 export async function POST(request: Request) {
   const apiKey = process.env.BREVO_API_KEY;
   const toEmail = process.env.CONTACT_TO_EMAIL ?? "hi@lovely.diy";
-  const fromEmail = process.env.CONTACT_FROM_EMAIL ?? "hi@lovely.diy";
   if (!apiKey) return Response.json({ error: "Contact form is not configured yet." }, { status: 500 });
 
   let body: ContactBody;
@@ -50,39 +42,23 @@ export async function POST(request: Request) {
     return Response.json({ error: `Please write a message (up to ${MAX_MESSAGE} characters).` }, { status: 400 });
   }
 
-  const htmlContent = `
-    <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-    <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-    <p><strong>Message:</strong></p>
-    <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
-  `;
+  const { html, text } = renderEmail({
+    preheader: message.slice(0, 120),
+    heading: `New message from ${name}`,
+    paragraphs: [`From ${name} (${email}):`, ...message.split(/\n+/)],
+    note: "Reply to this email to answer them directly.",
+    hideHelp: true,
+  });
 
-  try {
-    const response = await fetch(BREVO_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "api-key": apiKey,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({
-        sender: { name: "lovely.diy contact form", email: fromEmail },
-        to: [{ email: toEmail }],
-        replyTo: { email, name },
-        subject: `New contact message from ${name}`,
-        htmlContent,
-        textContent: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-      }),
-    });
-
-    if (!response.ok) {
-      console.error("Brevo contact email failed", response.status, await response.text());
-      return Response.json({ error: "We could not send your message. Please try again." }, { status: 502 });
-    }
-  } catch (error) {
-    console.error("Brevo contact email error", error);
-    return Response.json({ error: "We could not send your message. Please try again." }, { status: 502 });
-  }
+  const sent = await sendBrevoEmail({
+    to: toEmail,
+    subject: `New contact message from ${name}`,
+    html,
+    text,
+    senderName: "Lovely contact form",
+    replyTo: { email, name },
+  });
+  if (!sent) return Response.json({ error: "We could not send your message. Please try again." }, { status: 502 });
 
   return Response.json({ ok: true });
 }

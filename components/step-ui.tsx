@@ -28,13 +28,13 @@ export function Footer({ children }: { children: ReactNode }) {
 }
 
 /** The screen title also takes focus on every step, so screen readers and keyboards land in the right place. */
-export function Title({ eyebrow, children }: { eyebrow: string; children: ReactNode }) {
+export function Title({ eyebrow, children }: { /** A short line above the title. Optional. */ eyebrow?: string; children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
     <div className="min-w-0">
-      <p className="text-sm font-semibold text-black/55 max-[1032px]:hidden min-[1033px]:text-base">{eyebrow}</p>
-      <h1 ref={ref} tabIndex={-1} className="text-2xl font-semibold leading-tight tracking-tight outline-none min-[1033px]:mt-1 min-[1033px]:text-4xl">{children}</h1>
+      {eyebrow ? <p className="text-sm font-semibold text-black/55 max-[1032px]:hidden min-[1033px]:text-base">{eyebrow}</p> : null}
+      <h1 ref={ref} tabIndex={-1} className={`text-2xl font-extrabold leading-tight tracking-tight outline-none min-[1033px]:text-4xl ${eyebrow ? "min-[1033px]:mt-1" : ""}`}>{children}</h1>
     </div>
   );
 }

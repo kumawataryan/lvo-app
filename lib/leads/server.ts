@@ -2,7 +2,8 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "crypto";
 
-import { addBrevoContact, escapeHtml, sendBrevoEmail } from "@/lib/email/brevo";
+import { addBrevoContact, sendBrevoEmail } from "@/lib/email/brevo";
+import { renderEmail } from "@/lib/email/layout";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,25 +62,21 @@ async function sendFreePack(email: string) {
     .limit(PACK_SIZE);
 
   const site = siteUrl();
-  const items = (templates ?? []).map((template) => ({ title: template.title, href: `${site}/t/${template.slug}` }));
-  const unsubscribe = unsubscribeUrl(email);
-  const intro = "Here are some of our free printable activities to get you started. Print them at home, no card needed.";
-
-  const listHtml = items.length
-    ? `<ul>${items.map((item) => `<li><a href="${item.href}">${escapeHtml(item.title)}</a></li>`).join("")}</ul>`
-    : `<p><a href="${site}/browse">Browse our free templates</a></p>`;
-  const listText = items.length ? items.map((item) => `- ${item.title}: ${item.href}`).join("\n") : `Browse free templates: ${site}/browse`;
-
-  const subject = "Your free printable pack";
-  const html = `
-    <div style="font-family:Arial,sans-serif;color:#111;max-width:520px;margin:0 auto;padding:24px">
-      <p>Hi there,</p>
-      <p>${escapeHtml(intro)}</p>
-      ${listHtml}
-      <p style="margin:28px 0"><a href="${site}/browse" style="background:#7c3aed;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">See all free templates</a></p>
-      <p style="color:#777;font-size:12px">Lovely Vibes Only · <a href="${unsubscribe}" style="color:#777">Unsubscribe</a></p>
-    </div>`;
-  const text = `Hi there,\n\n${intro}\n\n${listText}\n\nSee all free templates: ${site}/browse\n\nUnsubscribe: ${unsubscribe}`;
+  const links = (templates ?? []).map((template) => ({ label: template.title, href: `${site}/t/${template.slug}` }));
+  const { html, text } = renderEmail({
+    preheader: "Free printables for little hands, ready to print at home.",
+    heading: "Your free printable pack 🎁",
+    greeting: "Hi there",
+    paragraphs: [
+      links.length
+        ? "Thanks for joining us! Here are a few of our favorite free printables. Tap one to open it, then print at home."
+        : "Thanks for joining us! Our free printables are ready whenever you are. Print them at home, no card needed.",
+    ],
+    links,
+    cta: { label: "See all free printables", href: `${site}/browse` },
+    unsubscribeUrl: unsubscribeUrl(email),
+  });
+  const subject = "Your free printable pack is here";
 
   return sendBrevoEmail({ to: email, subject, html, text });
 }

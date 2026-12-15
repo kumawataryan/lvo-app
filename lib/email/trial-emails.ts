@@ -1,7 +1,8 @@
 import "server-only";
 
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
-import { escapeHtml, sendBrevoEmail } from "@/lib/email/brevo";
+import { sendBrevoEmail } from "@/lib/email/brevo";
+import { renderEmail, type EmailContent } from "@/lib/email/layout";
 
 export type TrialEmailKey = "trial_started" | "trial_ending_7d" | "trial_ending_1d" | "trial_ended";
 
@@ -28,56 +29,52 @@ function buildTrialEmail(key: TrialEmailKey, ctx: { greeting: string; kidNames: 
   const site = siteUrl();
   const { greeting, kidNames, endDate } = ctx;
 
-  const copy: Record<TrialEmailKey, { subject: string; intro: string; list: string[]; cta: string; href: string }> = {
+  const copy: Record<TrialEmailKey, { subject: string } & Omit<EmailContent, "greeting">> = {
     trial_started: {
-      subject: "Your free month has started",
-      intro: `Welcome! You have full access until ${endDate}. Here's a good place to start:`,
+      subject: "Your free month of Lovely starts now 🎉",
+      preheader: `Every printable is unlocked until ${endDate}.`,
+      heading: "Your free month starts now",
+      paragraphs: [`Everything on Lovely is unlocked for you until ${endDate}. Print as much as you like, as often as you like.`],
       list: [
-        `Printable activities picked for ${kidNames}`,
-        "Every premium craft, ready to print",
-        "New templates added every month",
+        `Activities picked for ${kidNames}`,
+        "Every premium craft, game and worksheet",
+        "New printables added every month",
       ],
-      cta: "Browse templates",
-      href: `${site}/browse`,
+      cta: { label: "Start printing", href: `${site}/browse` },
     },
     trial_ending_7d: {
-      subject: "Your free month ends in 7 days",
-      intro: `Your free month ends on ${endDate}. Subscribe to keep downloading and printing for ${kidNames}.`,
-      list: [],
-      cta: "See plans",
-      href: `${site}/subscription`,
+      subject: "7 days left of your free month",
+      preheader: `Your free month ends on ${endDate}. Keep the crafting going.`,
+      heading: "One more week of free printing",
+      paragraphs: [
+        `Your free month ends on ${endDate}. We hope ${kidNames} has been having fun!`,
+        "Subscribe before then to keep downloading everything, including the new printables we add every month.",
+      ],
+      cta: { label: "See plans", href: `${site}/subscription` },
     },
     trial_ending_1d: {
       subject: "Your free month ends tomorrow",
-      intro: `Your access ends on ${endDate}. Subscribe now to keep everything you've been using.`,
-      list: [],
-      cta: "Keep my access",
-      href: `${site}/subscription`,
+      preheader: "Subscribe today and nothing changes for you.",
+      heading: "Last day of your free month",
+      paragraphs: [
+        `Your access ends on ${endDate}. Subscribe today and keep every printable ${kidNames} loves, with nothing to set up again.`,
+      ],
+      cta: { label: "Keep my access", href: `${site}/subscription` },
     },
     trial_ended: {
-      subject: `Pick up where you left off, ${kidNames}`,
-      intro: "Your free month has ended. Subscribe to get new templates every month and keep downloading.",
-      list: [],
-      cta: "See plans",
-      href: `${site}/subscription`,
+      subject: `Ready for more crafts with ${kidNames}?`,
+      preheader: "Your free month is over, but the fun doesn't have to be.",
+      heading: "Your free month has ended",
+      paragraphs: [
+        "Thanks for crafting with us this month. Your free access has now ended.",
+        `Subscribe to pick up where you left off, with fresh printables for ${kidNames} every month.`,
+      ],
+      cta: { label: "See plans", href: `${site}/subscription` },
     },
   };
 
-  const { subject, intro, list, cta, href } = copy[key];
-  const listHtml = list.length ? `<ul>${list.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "";
-  const listText = list.length ? `\n${list.map((item) => `- ${item}`).join("\n")}\n` : "";
-
-  const html = `
-    <div style="font-family:Arial,sans-serif;color:#111;max-width:520px;margin:0 auto;padding:24px">
-      <p>${escapeHtml(greeting)},</p>
-      <p>${escapeHtml(intro)}</p>
-      ${listHtml}
-      <p style="margin:28px 0"><a href="${href}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${escapeHtml(cta)}</a></p>
-      <p style="color:#777;font-size:12px">Lovely Vibes Only</p>
-    </div>`;
-  const text = `${greeting},\n\n${intro}\n${listText}\n${cta}: ${href}\n\nLovely Vibes Only`;
-
-  return { subject, html, text };
+  const { subject, ...content } = copy[key];
+  return { subject, ...renderEmail({ ...content, greeting }) };
 }
 
 async function loadRecipient(userId: string) {
