@@ -16,6 +16,7 @@ import { PrintDragLayer } from "@/components/print-drag-layer";
 import { MakingLayer } from "@/components/making-layer";
 import { TipsButton } from "@/components/tips-button";
 import { getSessionUser } from "@/lib/auth/session";
+import { getInstagramForPage } from "@/lib/instagram/server";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
@@ -43,11 +44,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const signedIn = /(?:^|;\s*)sb-[^=]*-auth-token/.test(requestHeaders.get("cookie") ?? "");
   // Whose avatar to show. Signed-out visitors have nothing to look up.
   const user = signedIn && isSupabaseConfigured() ? await getSessionUser(await createSupabaseAuthServerClient()) : null;
+  // While we check their Instagram subscription, no page asks them to subscribe.
+  const underReview = user ? (await getInstagramForPage(user.id))?.status === "pending" : false;
+  const country = requestHeaders.get("x-vercel-ip-country");
   return (
     <html lang="en" suppressHydrationWarning className={cn("h-full antialiased", "font-sans", geist.variable)}>
       <body suppressHydrationWarning className="h-full overflow-hidden">
         <Suspense fallback={null}><RouteProgress /></Suspense>
-        <PhoneHintProvider phone={phone} signedIn={signedIn} userId={user?.id ?? null}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /><PaperSizePrompt /><PrintDragLayer /><MakingLayer /><TipsButton /></Toaster></PhoneHintProvider>
+        <PhoneHintProvider phone={phone} signedIn={signedIn} userId={user?.id ?? null} underReview={underReview} currency={country && country !== "IN" ? "USD" : "INR"}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /><PaperSizePrompt /><PrintDragLayer /><MakingLayer /><TipsButton /></Toaster></PhoneHintProvider>
       </body>
     </html>
   );

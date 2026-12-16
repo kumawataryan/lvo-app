@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { Clock3, Gift, Lock, X } from "lucide-react";
 
 import { InvitePanel } from "@/components/invite-friend";
-import { useSignedInHint } from "@/components/phone-hint";
+import { useSignedInHint, useUnderReviewHint } from "@/components/phone-hint";
 import { PlanLimitSheet } from "@/components/plan-limit-sheet";
 import { PlanOffer } from "@/components/plan-offer";
+import { PrimaryButton, TextButton, Title } from "@/components/step-ui";
 import { closeDownloadLimit, getPlanDay, setDownloadQuota, useDownloadLimitOpen, useDownloadQuota, type PaywallReason } from "@/lib/downloads/quota-client";
 import { INVITE_BONUS } from "@/lib/invites/shared";
 import { FREE_DAILY_DOWNLOADS } from "@/lib/downloads/quota-shared";
@@ -30,10 +31,35 @@ function waitText(iso: string | undefined) {
  */
 export function DownloadLimitPaywall() {
   const reason = useDownloadLimitOpen();
+  const underReview = useUnderReviewHint();
   // Someone who already has a plan is told when more arrive, not offered one.
   const day = getPlanDay();
   if (reason === "limit" && day) return <PlanLimitSheet day={day} onClose={closeDownloadLimit} />;
+  if (reason && underReview) return <ReviewSheet reason={reason} />;
   return reason ? <LimitSheet reason={reason} /> : null;
+}
+
+/** For someone whose Instagram subscription we are still checking: where it stands, in place of the plans. */
+function ReviewSheet({ reason }: { reason: PaywallReason }) {
+  const router = useRouter();
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") closeDownloadLimit(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <div className="fixed inset-0 z-[2300] flex flex-col min-[1033px]:items-center min-[1033px]:justify-center min-[1033px]:p-6">
+      <button type="button" aria-label="Close" onClick={closeDownloadLimit} className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm duration-200 animate-in fade-in" />
+      <div role="dialog" aria-modal="true" aria-label="Subscription under review" className="relative mt-auto w-full rounded-t-[28px] bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 duration-300 animate-in slide-in-from-bottom min-[1033px]:mt-0 min-[1033px]:max-w-[420px] min-[1033px]:rounded-[28px] min-[1033px]:px-7">
+        <Title>Subscription under review</Title>
+        <p className="mt-2 text-[15px] leading-relaxed text-black/60">
+          {reason === "limit" ? "You’ve used today’s free downloads. " : ""}We’re checking your Instagram, usually within a few hours. Then every craft unlocks.
+        </p>
+        <PrimaryButton onClick={() => { closeDownloadLimit(); router.push("/subscription/instagram"); }} className="mt-5">View status</PrimaryButton>
+        <TextButton onClick={closeDownloadLimit}>Keep browsing</TextButton>
+      </div>
+    </div>
+  );
 }
 
 function LimitSheet({ reason }: { reason: PaywallReason }) {
@@ -64,7 +90,7 @@ function LimitSheet({ reason }: { reason: PaywallReason }) {
     <div className="fixed inset-0 z-[2300] flex flex-col min-[1033px]:items-center min-[1033px]:justify-center min-[1033px]:p-6">
       <button type="button" aria-label="Close" onClick={closeDownloadLimit} className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm duration-200 animate-in fade-in" />
       {/* The plan screen's buttons (its last block) stay in view at the bottom of the popup on desktop too. */}
-      <div role="dialog" aria-modal="true" aria-labelledby="download-limit-title" className="relative mt-auto flex max-h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-[28px] bg-white px-5 pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.25)] duration-300 animate-in slide-in-from-bottom min-[1033px]:mt-0 min-[1033px]:max-h-[min(92vh,860px)] min-[1033px]:max-w-[460px] min-[1033px]:rounded-[28px] min-[1033px]:px-7 min-[1033px]:pt-6 min-[1033px]:zoom-in-95 min-[1033px]:slide-in-from-bottom-4 min-[1033px]:[&>section>div:last-child]:sticky min-[1033px]:[&>section>div:last-child]:mt-4 min-[1033px]:[&>section>div:last-child]:bg-white min-[1033px]:[&>section>div:last-child]:pb-6 min-[1033px]:[&>section>div:last-child]:pt-3">
+      <div role="dialog" aria-modal="true" aria-labelledby="download-limit-title" className="relative mt-auto flex max-h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-[28px] bg-white px-5 pt-3 [&>section]:mt-4 min-[1033px]:[&>section]:mt-5 shadow-[0_-12px_40px_rgba(0,0,0,0.25)] duration-300 animate-in slide-in-from-bottom min-[1033px]:mt-0 min-[1033px]:max-h-[min(92vh,860px)] min-[1033px]:max-w-[460px] min-[1033px]:rounded-[28px] min-[1033px]:px-7 min-[1033px]:pt-6 min-[1033px]:zoom-in-95 min-[1033px]:slide-in-from-bottom-4 min-[1033px]:[&>section>div:last-child]:sticky min-[1033px]:[&>section>div:last-child]:mt-4 min-[1033px]:[&>section>div:last-child]:bg-white min-[1033px]:[&>section>div:last-child]:pb-6 min-[1033px]:[&>section>div:last-child]:pt-3">
         <span aria-hidden className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-black/15 min-[1033px]:hidden" />
         <div className="flex shrink-0 items-start gap-3 rounded-2xl bg-[#fff1e0] p-3.5 text-[#7c3d06]">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#b45309] text-white">{paid ? <Lock className="h-4 w-4" strokeWidth={2.4} /> : <Clock3 className="h-4.5 w-4.5" strokeWidth={2.2} />}</span>

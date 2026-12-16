@@ -25,7 +25,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
     <AuthShell>
       <RememberInvite code={code} source="invite" />
       <AuthTitle sub={`Printable crafts with videos, for home and class. Join free and you and your friend each get ${INVITE_BONUS} extra downloads.`}>A friend invited you to Lovely</AuthTitle>
-      <Link prefetch={false} href={`/login?join=1&next=${encodeURIComponent(`/invite/${code}`)}`} className="mt-5 flex h-14 w-full items-center gap-2 rounded-2xl bg-black px-5 text-base font-bold text-white transition hover:bg-neutral-800 active:scale-[.98] min-[1033px]:mt-8 min-[1033px]:h-16 min-[1033px]:px-6 min-[1033px]:text-lg">Join free <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+      <Link prefetch={false} href={`/login?next=${encodeURIComponent(`/invite/${code}`)}`} className="mt-5 flex h-14 w-full items-center gap-2 rounded-2xl bg-black px-5 text-base font-bold text-white transition hover:bg-neutral-800 active:scale-[.98] min-[1033px]:mt-8 min-[1033px]:h-16 min-[1033px]:px-6 min-[1033px]:text-lg">Join free <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
       <Link prefetch={false} href="/" className="mt-2 flex h-12 items-center text-sm font-semibold text-black/60 transition hover:text-black">Look around first</Link>
     </AuthShell>
   );

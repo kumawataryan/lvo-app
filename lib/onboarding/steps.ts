@@ -6,3 +6,6 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 export const USER_ROLES = ["parent", "teacher", "school", "other"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 export const toUserRole = (value: unknown): UserRole | null => USER_ROLES.find((role) => role === value) ?? null;
+
+/** Remembers, per account, that setup should end on the Instagram steps instead of the home page. */
+export const AFTER_SETUP_COOKIE = "lovely-after-setup";

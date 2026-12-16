@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2, Eye, EyeOff, LoaderCircle, Mail } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -9,8 +9,6 @@ import { AuthButton, AuthShell, AuthTitle, Notice, authField } from "@/component
 import { startGoogleSignIn } from "@/lib/auth/google";
 import { loadSupabase } from "@/lib/supabase/lazy";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
-
-type LoginMode = "signin" | "signup";
 
 // Where to go after signing in: the `next` query param when it is a local path, otherwise home.
 function getNextPath() {
@@ -39,29 +37,33 @@ function readLastMethod(): LoginMethod | null {
   try { const value = localStorage.getItem(LAST_METHOD_KEY); return value === "google" || value === "email" ? value : null; } catch { return null; }
 }
 
+/** A small tag on the corner of the compact phone button; a pill inside the big desktop tile. */
 function LastUsed() {
-  // A small tag on the corner of the compact phone button; a pill inside the big desktop tile.
   return <span className="absolute -top-2 right-3 rounded-full bg-black px-2 py-0.5 text-[10px] font-semibold text-white min-[1033px]:right-6 min-[1033px]:top-6 min-[1033px]:px-3 min-[1033px]:py-1.5 min-[1033px]:text-xs">Last used</span>;
 }
 
+const TILE = "group relative flex h-16 flex-col items-start justify-center rounded-[20px] bg-[#f2f2f2] pl-[54px] pr-4 text-left transition hover:bg-[#ebebeb] active:scale-[.97] disabled:opacity-50 min-[1033px]:h-60 min-[1033px]:justify-end min-[1033px]:rounded-[28px] min-[1033px]:p-7 min-[1033px]:hover:-translate-y-1 min-[1033px]:hover:shadow-xl";
+
+const MIN_PASSWORD = 6;
+
 /** Plain-language versions of the messages people actually hit. */
-function friendlyError(message: string, mode: LoginMode) {
+function friendlyError(message: string) {
   const text = message.toLowerCase();
-  if (text.includes("invalid login credentials")) return "Wrong email or password.";
-  if (text.includes("already registered") || text.includes("already been registered")) return "You already have an account. Sign in instead.";
-  if (text.includes("email not confirmed")) return "Confirm your email first. Check your inbox.";
-  if (text.includes("rate limit") || text.includes("too many")) return "Too many tries. Try again in a minute.";
-  if (mode === "signup" && text.includes("password")) return "Use at least 6 characters.";
+  if (text.includes("rate limit") || text.includes("too many") || text.includes("only request this")) return "Too many tries. Try again in a minute.";
+  if (text.includes("password")) return `Choose a stronger password, with at least ${MIN_PASSWORD} characters.`;
   return message;
 }
 
-export function LoginForm({ notice = null, startWithSignUp = false }: { /** People invited by a friend have no account yet. */ startWithSignUp?: boolean; /** Shown above the form when the page opens, e.g. why they were signed out. */ notice?: string | null }) {
+/**
+ * One way in for everyone: Google, or an email and password. Nobody is asked whether they already have an account:
+ * an email we know signs in, a new one creates the account.
+ */
+export function LoginForm({ notice = null }: { /** Shown above the form when the page opens, e.g. why they were signed out. */ notice?: string | null }) {
   const router = useRouter();
   const lastMethod = useSyncExternalStore(subscribeLastMethod, readLastMethod, () => null);
   // Everyone starts on the choice of Google or email; the email form opens only when they pick it.
-  const [withEmail, setEmailStep] = useState(false);
+  const [withEmail, setWithEmail] = useState(false);
   const [email, setEmail] = useState("");
-  const [mode, setMode] = useState<LoginMode>(startWithSignUp ? "signup" : "signin");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -88,73 +90,42 @@ export function LoginForm({ notice = null, startWithSignUp = false }: { /** Peop
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
-  const switchMode = (next: LoginMode) => {
-    if (next === mode) return;
-    setMode(next); setMessage(null); setShowPassword(false);
-  };
-
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !password || loading) return;
-
     setLoading(true);
     setMessage(null);
     const supabase = await loadSupabase();
     const next = getNextPath();
+    const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+    const enter = () => { rememberMethod("email"); router.replace(next); router.refresh(); };
+    const fail = (text: string) => { setLoading(false); setMessage(text); };
+    const checkInbox = () => { rememberMethod("email"); setLoading(false); setConfirmEmail(normalizedEmail); setPassword(""); };
 
-    if (mode === "signin") {
-      const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
-      setLoading(false);
-      if (error) {
-        setMessage(friendlyError(error.message, mode));
-        return;
-      }
-      rememberMethod("email");
-      router.replace(next);
-      router.refresh();
-      return;
+    // An account with this email and password: straight in.
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+    if (!signInError) return enter();
+    // The right password, but the email was never confirmed: send the link again.
+    if (/not confirmed/i.test(signInError.message)) {
+      const { error } = await supabase.auth.resend({ type: "signup", email: normalizedEmail, options: { emailRedirectTo } });
+      return error ? fail(friendlyError(error.message)) : checkInbox();
     }
+    if (!/invalid login credentials/i.test(signInError.message)) return fail(friendlyError(signInError.message));
 
-    const { data, error } = await supabase.auth.signUp({
-      email: normalizedEmail,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-    });
-    // Signing up with an email that already has an account. Supabase reports it either as an error or, so strangers
-    // can't probe for accounts, as a user with no identities and no email sent. Either way, don't leave them waiting
-    // for an email that will never come: sign them in if the password is right, otherwise switch to sign in.
+    // Supabase gives the same answer for "no such account" and "wrong password", so try creating the account. When the
+    // email is already taken nothing is created or changed. That is reported as an error or, so strangers can't probe
+    // for accounts, as a user with no identities and no email sent. Either way, the password was wrong.
+    const { data, error } = await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo } });
     const exists = error ? /already (been )?registered/i.test(error.message) : Boolean(data.user && data.user.identities?.length === 0);
     if (exists) {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
-      setLoading(false);
-      if (!signInError) {
-        rememberMethod("email");
-        router.replace(next);
-        router.refresh();
-        return;
-      }
-      setMode("signin");
-      setPassword("");
-      setShowPassword(false);
-      setMessage("You already have an account. Enter your password to sign in, or use Google.");
-      setMessageTone("info");
+      fail("You already have an account, but that password isn’t right. Try again, reset it, or use Google.");
       document.getElementById("login-password")?.focus();
       return;
     }
-    setLoading(false);
-    if (error) {
-      setMessage(friendlyError(error.message, mode));
-      return;
-    }
-    rememberMethod("email");
-    if (data.session) {
-      router.replace(next);
-      router.refresh();
-      return;
-    }
-    setConfirmEmail(normalizedEmail);
-    setPassword("");
+    if (error) return fail(friendlyError(error.message));
+    if (data.session) return enter();
+    checkInbox();
   };
 
   const signInWithGoogle = async () => {
@@ -165,76 +136,61 @@ export function LoginForm({ notice = null, startWithSignUp = false }: { /** Peop
     // Google returns to lovely.diy (see lib/auth/google.ts); this only resolves when it couldn't be reached.
     const error = await startGoogleSignIn(getNextPath());
     setGoogleLoading(false);
-    setMessage(friendlyError(error, mode));
+    setMessage(friendlyError(error));
   };
 
   // Back from the email form to the choice of Google or email.
-  const showOptions = () => { setEmailStep(false); setMessage(null); setShowPassword(false); };
+  const showOptions = () => { setWithEmail(false); setMessage(null); setShowPassword(false); };
 
   return (
-    <AuthShell footer={<p className="text-xs leading-5 text-black/55">By continuing, you agree to our <Link prefetch={false} href="/terms-and-conditions" className="underline underline-offset-2">Terms</Link> and <Link prefetch={false} href="/privacy-policy" className="underline underline-offset-2">Privacy Policy</Link>.</p>} back={withEmail && !confirmEmail ? { label: "Back to sign-in options", phoneOnly: true, onClick: showOptions } : undefined}>
+    <AuthShell back={withEmail && !confirmEmail ? { label: "Back to Google or email", phoneOnly: true, onClick: showOptions } : undefined} footer={<p className="text-xs leading-5 text-black/55">By continuing, you agree to our <Link prefetch={false} href="/terms-and-conditions" className="underline underline-offset-2">Terms</Link> and <Link prefetch={false} href="/privacy-policy" className="underline underline-offset-2">Privacy Policy</Link>.</p>}>
       {confirmEmail ? (
         <div>
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 min-[1033px]:h-16 min-[1033px]:w-16"><CheckCircle2 className="h-6 w-6 min-[1033px]:h-8 min-[1033px]:w-8" /></span>
-          <div className="mt-4 min-[1033px]:mt-6"><AuthTitle sub={<>We sent a link to <span className="font-semibold text-black">{confirmEmail}</span>.</>}>Check your email</AuthTitle></div>
+          <AuthTitle sub={<>Tap the link we sent to <span className="font-semibold text-black">{confirmEmail}</span> and you’re in.</>}>Check your email</AuthTitle>
           <div className="mt-4 min-[1033px]:mt-8">
-            <AuthButton type="button" onClick={() => { setConfirmEmail(null); setMode("signin"); }}>Go to sign in</AuthButton>
+            <AuthButton type="button" onClick={() => setConfirmEmail(null)}>I’ve confirmed it</AuthButton>
             <button type="button" onClick={() => { setConfirmEmail(null); setEmail(""); }} className="mt-1 h-10 w-full text-left text-sm font-semibold text-black/55 transition hover:text-black/70 min-[1033px]:mt-3 min-[1033px]:h-12 min-[1033px]:text-base">Use a different email</button>
           </div>
         </div>
       ) : (
         <div>
-          {/* The email form needs no subtext, and on the phone card no heading either: the fields say what to do. */}
-          <div className={withEmail ? "max-[1032px]:sr-only" : undefined}><AuthTitle sub={mode === "signin" ? "Your crafts are right where you left them." : "Printable crafts with videos, for home and class."}>{mode === "signin" ? "Welcome back" : "Join Lovely"}</AuthTitle></div>
+          <AuthTitle sub="New here? We’ll create your account.">Continue to Lovely</AuthTitle>
+          {message ? <Notice tone={messageTone}>{message}</Notice> : null}
 
-          {withEmail ? null : (
-            <div className="mt-4 grid grid-cols-2 gap-3 min-[1033px]:mt-8">
-              <button type="button" disabled={loading || googleLoading} onClick={signInWithGoogle} className="group relative flex h-16 flex-col items-start justify-center rounded-[20px] bg-[#f2f2f2] pl-[54px] pr-4 text-left transition hover:bg-[#ebebeb] active:scale-[.97] disabled:opacity-50 min-[1033px]:h-60 min-[1033px]:justify-end min-[1033px]:rounded-[28px] min-[1033px]:p-7 min-[1033px]:hover:-translate-y-1 min-[1033px]:hover:shadow-xl">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:translate-y-0">{googleLoading ? <LoaderCircle className="h-6 w-6 min-[1033px]:h-10 min-[1033px]:w-10 animate-spin" /> : <GoogleIcon />}</span>
-                {lastMethod === "google" && !googleLoading ? <LastUsed /> : null}
-                <span className="text-[17px] font-bold min-[1033px]:text-2xl">Google</span>
-                <span className="mt-1 hidden text-base text-black/60 min-[1033px]:block">{googleLoading ? "Opening…" : mode === "signin" ? "Sign in with your Google account" : "Join with your Google account"}</span>
-              </button>
-              <button type="button" disabled={googleLoading} onClick={() => { setEmailStep(true); setMessage(null); }} className="group relative flex h-16 flex-col items-start justify-center rounded-[20px] bg-[#f2f2f2] pl-[54px] pr-4 text-left transition hover:bg-[#ebebeb] active:scale-[.97] disabled:opacity-50 min-[1033px]:h-60 min-[1033px]:justify-end min-[1033px]:rounded-[28px] min-[1033px]:p-7 min-[1033px]:hover:-translate-y-1 min-[1033px]:hover:shadow-xl">
-                <Mail className="absolute left-4 top-1/2 h-6 w-6 min-[1033px]:h-10 min-[1033px]:w-10 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:translate-y-0" />
-                {lastMethod === "email" ? <LastUsed /> : null}
-                <span className="text-[17px] font-bold min-[1033px]:text-2xl">Email</span>
-                <span className="mt-1 hidden text-base text-black/60 min-[1033px]:block">{mode === "signin" ? "Sign in with a password" : "Join with a password"}</span>
-              </button>
-            </div>
-          )}
-
-          {withEmail ? <form onSubmit={submit} className="space-y-2.5 min-[1033px]:mt-8 min-[1033px]:space-y-3">
-            <label htmlFor="login-email" className="sr-only">Email address</label>
-            <input autoFocus={!email} id="login-email" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className={authField} />
-
-            <div>
+          {withEmail ? (
+            <form onSubmit={submit} className="mt-4 space-y-2.5 min-[1033px]:mt-8 min-[1033px]:space-y-3">
+              <label htmlFor="login-email" className="sr-only">Email address</label>
+              <input autoFocus={!email} id="login-email" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className={authField} />
               <label htmlFor="login-password" className="sr-only">Password</label>
               <div className="relative">
-                <input autoFocus={Boolean(email)} id="login-password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={mode === "signup" ? 6 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "signup" ? "Password (6+ characters)" : "Password"} className={`${authField} pr-12`} />
+                <input id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password" required minLength={MIN_PASSWORD} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={`Password (${MIN_PASSWORD}+ characters)`} className={`${authField} pr-12`} />
                 <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} tabIndex={-1} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-black/55 transition hover:text-black/70">
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
-              {mode === "signin"
-                ? <div className="mt-3"><Link href="/forgot-password" className="text-xs font-semibold text-black/60 transition hover:text-black">Forgot password?</Link></div>
-                : password
-                  ? <p aria-live="polite" className={`mt-3 text-xs font-semibold ${password.length >= 6 ? "text-emerald-600" : "text-black/60"}`}>{password.length >= 6 ? "Password looks good" : `${6 - password.length} more character${6 - password.length === 1 ? "" : "s"}`}</p>
-                  : null}
+              <AuthButton type="submit" loading={loading} disabled={!email.trim() || password.length < MIN_PASSWORD}>Continue <ArrowRight className="h-4 w-4" /></AuthButton>
+              <div className="flex items-center justify-between text-sm font-medium text-black/60">
+                <Link prefetch={false} href="/forgot-password" className="flex h-11 items-center transition hover:text-black">Forgot password?</Link>
+                {/* Desktop has no back arrow here, so the way back to the tiles is a plain link. */}
+                <button type="button" onClick={showOptions} className="hidden h-11 items-center transition hover:text-black min-[1033px]:flex">Use Google instead</button>
+              </div>
+            </form>
+          ) : (
+            <div className="mt-5 grid grid-cols-2 gap-3 min-[1033px]:mt-8">
+              <button type="button" disabled={googleLoading} onClick={signInWithGoogle} className={TILE}>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:translate-y-0">{googleLoading ? <LoaderCircle className="h-6 w-6 animate-spin min-[1033px]:h-10 min-[1033px]:w-10" /> : <GoogleIcon />}</span>
+                {lastMethod === "google" && !googleLoading ? <LastUsed /> : null}
+                <span className="text-[17px] font-bold min-[1033px]:text-2xl">Google</span>
+                <span className="mt-1 hidden text-base text-black/60 min-[1033px]:block">{googleLoading ? "Opening…" : "Continue with Google"}</span>
+              </button>
+              <button type="button" disabled={googleLoading} onClick={() => { setWithEmail(true); setMessage(null); }} className={TILE}>
+                <Mail className="absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:h-10 min-[1033px]:w-10 min-[1033px]:translate-y-0" />
+                {lastMethod === "email" ? <LastUsed /> : null}
+                <span className="text-[17px] font-bold min-[1033px]:text-2xl">Email</span>
+                <span className="mt-1 hidden text-base text-black/60 min-[1033px]:block">Continue with a password</span>
+              </button>
             </div>
-
-            <AuthButton type="submit" loading={loading} disabled={!email.trim() || !password || (mode === "signup" && password.length < 6)} className={`mt-2 ${email.trim() && password ? "" : "max-[1032px]:hidden"}`}>{mode === "signin" ? "Sign in" : "Create my account"} <ArrowRight className="h-4 w-4" /></AuthButton>
-          </form> : null}
-
-          {message ? <Notice tone={messageTone}>{message}</Notice> : null}
-
-          <p className="mt-4 text-sm text-black/60 min-[1033px]:mt-8">
-            {mode === "signin" ? "New here?" : "Have an account?"}{" "}
-            <button type="button" onClick={() => switchMode(mode === "signin" ? "signup" : "signin")} className="font-semibold text-black underline underline-offset-4">{mode === "signin" ? "Sign up" : "Sign in"}</button>
-          </p>
-          {/* Desktop has no back arrow, so the way back to the Google / email choice is a plain link. */}
-          {withEmail ? <button type="button" onClick={showOptions} className="mt-3 hidden text-left text-sm text-black/60 underline underline-offset-4 transition hover:text-black min-[1033px]:block">Other sign-in options</button> : null}
-
+          )}
         </div>
       )}
     </AuthShell>

@@ -796,15 +796,6 @@ html[data-print-dock] .mobile-nav {
   .kav-anim .kav-float, .kav-anim .kav-squish, .kav-anim .kav-shadow, .kav-anim .kav-blink, .kav-anim .kav-look { animation: none; }
 }
 
-/* Onboarding desktop wall of crafts: columns drift slowly and pause under the pointer. */
-@keyframes ob-marquee { to { transform: translateY(-50%); } }
-.ob-marquee { animation: ob-marquee var(--ob-speed, 100s) linear infinite; will-change: transform; }
-.ob-marquee-reverse { animation-direction: reverse; }
-.ob-stage:hover .ob-marquee { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .ob-marquee { animation: none; }
-}
-
 /* Login scene: characters bob, their arms keep busy, and the director (components/scene/director.ts) poses them. */
 @keyframes ps-bob { 50% { transform: translateY(-2px); } }
 .ps-bob { animation: ps-bob 2.8s ease-in-out infinite; animation-delay: var(--ps-d, 0s); }
@@ -891,6 +882,48 @@ html[data-print-drag] .tips-button {
   .tip-send { animation: tip-send 3.2s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
   .tip-bounce { animation: tip-bounce 1.6s ease-in-out infinite; }
 }
+/* How unlocking with Instagram works (InstagramScene, same file): every part runs on the same 12 second loop, three
+   seconds or so for each scene. */
+@media (prefers-reduced-motion: no-preference) {
+  .ig-press, .ig-open, .ig-check-1, .ig-check-2 { transform-box: fill-box; transform-origin: center; }
+  .ig-code { transform-box: fill-box; transform-origin: right bottom; }
+  .ig-scene-1 { animation: ig-scene-1 12s ease infinite; }
+  .ig-scene-2 { animation: ig-scene-2 12s ease infinite; }
+  .ig-scene-3 { animation: ig-scene-3 12s ease infinite; }
+  .ig-scene-4 { animation: ig-scene-4 12s ease infinite; }
+  .ig-caption-1 { animation: ig-caption-1 12s ease infinite; }
+  .ig-caption-2 { animation: ig-caption-2 12s ease infinite; }
+  .ig-caption-3 { animation: ig-caption-3 12s ease infinite; }
+  .ig-caption-4 { animation: ig-caption-4 12s ease infinite; }
+  .ig-press { animation: ig-press 12s ease infinite; }
+  .ig-touch { animation: ig-touch 12s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  .ig-before { animation: ig-before 12s linear infinite; }
+  .ig-subscribed { animation: ig-subscribed 12s linear infinite; }
+  .ig-code { animation: ig-code 12s cubic-bezier(0.3, 1.3, 0.5, 1) infinite; }
+  .ig-sent { animation: ig-sent 12s ease infinite; }
+  .ig-check-1 { animation: ig-check-1 12s cubic-bezier(0.3, 1.4, 0.5, 1) infinite; }
+  .ig-check-2 { animation: ig-check-2 12s cubic-bezier(0.3, 1.4, 0.5, 1) infinite; }
+  .ig-lock { animation: ig-lock 12s ease infinite; }
+  .ig-open { animation: ig-open 12s cubic-bezier(0.3, 1.4, 0.5, 1) infinite; }
+}
+@keyframes ig-scene-1 { 0%, 24% { opacity: 1; transform: none; } 26% { opacity: 0; transform: translateX(-24px); } 97% { opacity: 0; transform: none; } 100% { opacity: 1; transform: none; } }
+@keyframes ig-scene-2 { 0%, 25% { opacity: 0; transform: translateX(24px); } 27%, 48% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: translateX(-24px); } }
+@keyframes ig-scene-3 { 0%, 49% { opacity: 0; transform: translateX(24px); } 51%, 74% { opacity: 1; transform: none; } 76%, 100% { opacity: 0; transform: translateX(-24px); } }
+@keyframes ig-scene-4 { 0%, 75% { opacity: 0; transform: translateX(24px); } 77%, 97% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
+@keyframes ig-caption-1 { 0%, 24% { opacity: 1; } 26%, 97% { opacity: 0.35; } 100% { opacity: 1; } }
+@keyframes ig-caption-2 { 0%, 25% { opacity: 0.35; } 27%, 48% { opacity: 1; } 50%, 100% { opacity: 0.35; } }
+@keyframes ig-caption-3 { 0%, 49% { opacity: 0.35; } 51%, 74% { opacity: 1; } 76%, 100% { opacity: 0.35; } }
+@keyframes ig-caption-4 { 0%, 75% { opacity: 0.35; } 77%, 97% { opacity: 1; } 99%, 100% { opacity: 0.35; } }
+@keyframes ig-press { 0%, 11%, 15%, 100% { transform: none; } 13% { transform: scale(0.93); } }
+@keyframes ig-touch { 0%, 3% { opacity: 0; transform: translate(14px, 44px); } 9%, 14% { opacity: 1; transform: none; } 18%, 100% { opacity: 0; transform: none; } }
+@keyframes ig-before { 0%, 13% { opacity: 1; } 14%, 90% { opacity: 0; } 91%, 100% { opacity: 1; } }
+@keyframes ig-subscribed { 0%, 13% { opacity: 0; } 14%, 90% { opacity: 1; } 91%, 100% { opacity: 0; } }
+@keyframes ig-code { 0%, 31% { transform: translateY(40px) scale(0.5); opacity: 0; } 36%, 100% { transform: none; opacity: 1; } }
+@keyframes ig-sent { 0%, 38% { opacity: 0; } 40%, 100% { opacity: 1; } }
+@keyframes ig-check-1 { 0%, 56% { transform: scale(0.4); opacity: 0; } 59%, 100% { transform: none; opacity: 1; } }
+@keyframes ig-check-2 { 0%, 63% { transform: scale(0.4); opacity: 0; } 66%, 100% { transform: none; opacity: 1; } }
+@keyframes ig-lock { 0%, 81% { opacity: 1; } 84%, 100% { opacity: 0; } }
+@keyframes ig-open { 0%, 84% { transform: scale(0.4); opacity: 0; } 88%, 100% { transform: none; opacity: 1; } }
 @keyframes tip-carry { 0%, 14% { transform: translateY(-22px); } 22% { transform: translateY(-26px); } 58%, 66% { transform: translateY(26px); opacity: 1; } 78% { transform: translateY(70px); opacity: 0; } 79% { transform: translateY(-22px); opacity: 0; } 90%, 100% { transform: translateY(-22px); opacity: 1; } }
 @keyframes tip-page-off { 0%, 20% { opacity: 1; } 30%, 85% { opacity: 0.4; } 95%, 100% { opacity: 1; } }
 @keyframes tip-tick-off { 0%, 20% { opacity: 1; } 28%, 87% { opacity: 0; } 95%, 100% { opacity: 1; } }

@@ -30,8 +30,8 @@ export function planBenefits(monthlyPrice: string): Benefit[] {
     { icon: "tag", text: "Etsy & TPT: $2.50 for just one activity." },
     { icon: "unlimited", text: `Here: Unlimited crafts for 30 days at ${monthlyPrice}.` },
     { icon: "fresh", text: "50+ new crafts every month, all included." },
-    { icon: "file", text: "Pinterest only shows images, and redirects you elsewhere. Here, you get real files." },
-    { icon: "ruler", text: "No size or quality issues. Every file is tested in Illustrator, and sizes are set manually by our designer." },
+    { icon: "file", text: "Pinterest: only pictures. Here: real files." },
+    { icon: "ruler", text: "Every file is sized and tested by our designer." },
     { icon: "print", text: "Easy to download, print, and manage." },
     { icon: "video", text: "Easy video tutorial for every craft." },
   ];

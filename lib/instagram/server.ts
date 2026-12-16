@@ -3,6 +3,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 
 import { after } from "next/server";
+import { cache } from "react";
 
 import { sendBrevoEmail } from "@/lib/email/brevo";
 import { renderEmail, type EmailContent } from "@/lib/email/layout";
@@ -78,6 +79,9 @@ export async function getInstagramSubscription(userId: string) {
   if (error) throw new Error(`Unable to load Instagram subscription: ${error.message}`);
   return data as InstagramSubscription | null;
 }
+
+/** The same, for pages: asked once per page load however many layouts need it, and null when it can't be read. */
+export const getInstagramForPage = cache((userId: string) => getInstagramSubscription(userId).catch(() => null));
 
 async function usernameTakenByOther(username: string, userId: string) {
   const { data, error } = await createSupabaseServiceRoleClient()

@@ -38,7 +38,7 @@ function AddCircle({ className }: { className: string }) {
 export function AddChildChip({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   // New people add their child during setup; those who already have an account go to the form after signing in.
-  const href = signedIn ? "/kids/new" : `/login?join=1&next=${encodeURIComponent("/kids/new")}`;
+  const href = signedIn ? "/kids/new" : `/login?next=${encodeURIComponent("/kids/new")}`;
   return (
     <>
       {/* As tall as the filter chips beside it but narrower, and with a dashed edge: it is something to do, not a filter. */}

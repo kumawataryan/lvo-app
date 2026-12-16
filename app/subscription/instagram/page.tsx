@@ -28,9 +28,11 @@ export default async function InstagramSubscriptionPage() {
 
   const supabase = await createSupabaseAuthServerClient();
   const user = await getSessionUser(supabase);
-  if (!user) redirect(`/login?next=${encodeURIComponent("/subscription/instagram")}`);
+  // Sign in first: the subscription is linked to an account. The sign-in page says why (reason=instagram).
+  if (!user) redirect(`/login?reason=instagram&next=${encodeURIComponent("/subscription/instagram")}`);
+  // New accounts finish setup first, then come straight back here (without the plan offer on the way).
   const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);
-  if (!onboarding?.completed) redirect("/onboarding");
+  if (!onboarding?.completed) redirect("/onboarding?then=instagram");
 
   const row = await getInstagramSubscription(user.id).catch((error) => {
     console.error("Unable to load Instagram subscription", error);

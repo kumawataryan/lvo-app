@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { AuthButton, AuthShell, AuthTitle, Notice, authField } from "@/components/auth-shell";
 import { loadSupabase } from "@/lib/supabase/lazy";
@@ -47,8 +47,7 @@ export default function ForgotPasswordPage() {
     <AuthShell back={{ label: "Back to sign in", href: "/login" }}>
       {sent ? (
         <div>
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 min-[1033px]:h-16 min-[1033px]:w-16"><CheckCircle2 className="h-6 w-6 min-[1033px]:h-8 min-[1033px]:w-8" /></span>
-          <div className="mt-4 min-[1033px]:mt-6"><AuthTitle sub={<>We sent a link to <span className="font-semibold text-black">{email.trim()}</span>.</>}>Check your email</AuthTitle></div>
+          <AuthTitle sub={<>We sent a link to <span className="font-semibold text-black">{email.trim()}</span>.</>}>Check your email</AuthTitle>
           <div className="mt-4 min-[1033px]:mt-8">
             <Link prefetch={false} href="/login" className="flex h-14 w-full items-center justify-center rounded-2xl bg-black text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,.55)] transition hover:bg-neutral-800 active:scale-[.98]">Back to sign in</Link>
             <button type="button" onClick={() => setSent(false)} className="mt-1 h-10 w-full text-left text-sm font-semibold text-black/55 transition hover:text-black/70 min-[1033px]:mt-2 min-[1033px]:h-12">Use a different email</button>

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { INSTAGRAM_HANDLE } from "@/lib/instagram/config";
 import { INVITE_BONUS } from "@/lib/invites/shared";
 
 // The small moving pictures on the tips. Plain shapes, moved by the .tip-* rules in app/globals.css: every part is
@@ -148,4 +149,109 @@ const SCENES: Record<SceneName, ReactNode> = {
 
 export function TipScene({ name }: { name: SceneName }) {
   return <svg aria-hidden="true" viewBox="0 0 320 160" className="mt-1 block w-full rounded-[22px] bg-[#f2eee8]">{SCENES[name]}</svg>;
+}
+
+/** The account's picture in a story ring, as Instagram shows it. */
+function Avatar({ x, y, r, id }: { x: number; y: number; r: number; id: string }) {
+  return (
+    <g>
+      <defs><clipPath id={`${id}-clip`}><circle cx={x} cy={y} r={r} /></clipPath><linearGradient id={`${id}-ring`} x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#feda75" /><stop offset="0.5" stopColor="#d62976" /><stop offset="1" stopColor="#962fbf" /></linearGradient></defs>
+      <circle cx={x} cy={y} r={r + r * 0.17} fill="none" stroke={`url(#${id}-ring)`} strokeWidth={r * 0.12} />
+      <image href="/lvo.jpg" x={x - r} y={y - r} width={r * 2} height={r * 2} clipPath={`url(#${id}-clip)`} />
+    </g>
+  );
+}
+
+/** Real crafts from the catalogue, kept as small copies in /public/instagram so the picture never waits for a request. */
+const POSTS = ["birds", "pizza", "dots"];
+const Post = ({ x, y, w, h, index }: { x: number; y: number; w: number; h: number; index: number }) => (
+  <image href={`/instagram/${POSTS[index]}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" />
+);
+
+const IG_BLUE = "#4a5df9";
+const GREY = "#efefef";
+
+/**
+ * How unlocking with Instagram works, one scene after another: tap Subscribe on the profile, send the code by DM,
+ * we review it by hand, every craft opens. The captions stay, and the one being shown is dark. Moved by the .ig-* rules in
+ * app/globals.css; standing still it shows the profile with its Subscribe button.
+ */
+export function InstagramScene({ className = "" }: { className?: string }) {
+  return (
+    <svg role="img" aria-label={`Subscribe to @${INSTAGRAM_HANDLE} on Instagram, send us your code by direct message, we review it within a few hours, and every craft is unlocked.`} viewBox="0 0 320 190" className={`block w-full rounded-[22px] bg-[#f2eee8] ${className}`}>
+      <defs><clipPath id="ig-screen"><rect x="6" y="6" width="308" height="168" rx="17" /></clipPath></defs>
+      {/* The screen sits in the middle, a little narrower than the section around it. */}
+      <g transform="translate(160 13) scale(0.86) translate(-160 -6)">
+      <rect x="6" y="6" width="308" height="168" rx="17" fill="#fff" />
+      <g clipPath="url(#ig-screen)">
+        {/* 1. The profile: picture, numbers, the row of buttons and the posts, three across. */}
+        <g className="ig-scene-1">
+          <Avatar x={43} y={40} r={20} id="ig-profile" />
+          <text x="80" y="32" fontSize="13" fontWeight="700" fill={INK}>{INSTAGRAM_HANDLE}</text>
+          {[0, 1, 2].map((index) => <g key={index}><rect x={80 + index * 76} y="41" width="24" height="6.5" rx="3.25" fill={INK} opacity="0.75" /><rect x={80 + index * 76} y="52" width="46" height="5" rx="2.5" fill={INK} opacity="0.18" /></g>)}
+          <rect x="18" y="74" width="88" height="27" rx="8" fill={GREY} /><text x="62" y="91" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={INK}>Following</text>
+          <rect x="111" y="74" width="88" height="27" rx="8" fill={GREY} /><text x="155" y="91" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={INK}>Message</text>
+          <g className="ig-press">
+            <g className="ig-before">
+              <rect x="204" y="74" width="98" height="27" rx="8" fill={IG_BLUE} />
+              <path d="M218 91.5 l-1.6 -8 l4.1 2.8 l2.5 -4.3 l2.5 4.3 l4.1 -2.8 l-1.6 8 z" fill="#fff" /><text x="235" y="91" fontSize="10.5" fontWeight="700" fill="#fff">Subscribe</text>
+            </g>
+            <g className="ig-subscribed" opacity="0">
+              <rect x="204" y="74" width="98" height="27" rx="8" fill={GREY} />
+              <path d="M215 87.5 l3 3 l5.5 -6" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><text x="229" y="91" fontSize="10.5" fontWeight="700" fill={INK}>Subscribed</text>
+            </g>
+          </g>
+          {[0, 1, 2].map((index) => <Post key={index} x={6 + index * 103.33} y={112} w={101.33} h={62} index={index} />)}
+          <g className="ig-touch" opacity="0"><Touch x={284} y={99} /></g>
+        </g>
+
+        {/* 2. The chat: the code goes out as a message. */}
+        <g className="ig-scene-2" opacity="0">
+          <Avatar x={33} y={30} r={11} id="ig-chat" />
+          <text x="54" y="34" fontSize="12" fontWeight="700" fill={INK}>{INSTAGRAM_HANDLE}</text>
+          <rect x="6" y="50" width="308" height="1" fill={INK} opacity="0.08" />
+          <g className="ig-code"><rect x="180" y="68" width="122" height="36" rx="18" fill={IG_BLUE} /><text x="241" y="91" textAnchor="middle" fontSize="14.5" fontWeight="700" fill="#fff">LVO-7K2P9D</text></g>
+          <text x="297" y="118" textAnchor="end" fontSize="9.5" fontWeight="500" fill={INK} fillOpacity="0.5" className="ig-sent">Sent</text>
+          <rect x="18" y="134" width="284" height="29" rx="14.5" fill={GREY} /><rect x="33" y="145" width="62" height="7" rx="3.5" fill={INK} opacity="0.18" />
+        </g>
+
+        {/* 3. The wait, explained: a person checks both things, usually within a few hours. */}
+        <g className="ig-scene-3" opacity="0">
+          <text x="160" y="42" textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>We review your request</text>
+          <text x="160" y="60" textAnchor="middle" fontSize="11.5" fontWeight="500" fill={INK} fillOpacity="0.6">Usually within a few hours</text>
+          {["Subscription", "Code"].map((text, index) => (
+            <g key={text}>
+              <rect x="50" y={76 + index * 41} width="220" height="34" rx="11" fill={GREY} /><text x="66" y={97 + index * 41} fontSize="12" fontWeight="600" fill={INK}>{text}</text>
+              <circle cx="250" cy={93 + index * 41} r="8" fill="none" stroke={INK} strokeOpacity="0.2" strokeWidth="2" />
+              <g className={`ig-check-${index + 1}`}><Tick x={250} y={93 + index * 41} r={9} /></g>
+            </g>
+          ))}
+        </g>
+
+        {/* 4. Back on Lovely: the lock goes and the crafts are theirs. */}
+        <g className="ig-scene-4" opacity="0">
+          {[0, 1, 2].map((index) => (
+            <g key={index}>
+              <clipPath id={`ig-craft-${index}`}><rect x={18 + index * 97} y="20" width="90" height="126" rx="12" /></clipPath>
+              <g clipPath={`url(#ig-craft-${index})`}><Post x={18 + index * 97} y={20} w={90} h={126} index={index} /></g>
+              <rect x={18 + index * 97} y="154" width="48" height="6" rx="3" fill={INK} opacity="0.18" />
+            </g>
+          ))}
+          {[0, 1, 2].map((index) => <g key={index} className="ig-open"><Tick x={93 + index * 97} y={35} r={9} /></g>)}
+          <g className="ig-lock" opacity="0">
+            <rect x="6" y="6" width="308" height="168" fill="#fff" fillOpacity="0.72" />
+            <path d="M149 82 v-9 a11 11 0 0 1 22 0 v9" fill="none" stroke={INK} strokeWidth="5" /><rect x="141" y="81" width="38" height="29" rx="8" fill={INK} />
+          </g>
+        </g>
+      </g>
+      </g>
+
+      {["Subscribe", "DM code", "We review", "Unlocked"].map((text, index) => (
+        <g key={text} className={`ig-caption-${index + 1}`}>
+          <circle cx={[21, 100, 172, 251][index]} cy="174" r="7" fill={INK} /><text x={[21, 100, 172, 251][index]} y="177.4" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fff">{index + 1}</text>
+          <text x={[31, 110, 182, 261][index]} y="178" fontSize="10.5" fontWeight="600" fill={INK}>{text}</text>
+        </g>
+      ))}
+    </svg>
+  );
 }

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { TagDetailScreen } from "./tag-detail-screen";
 import { getSessionUser } from "@/lib/auth/session";
-import { getActivePurchase } from "@/lib/payments/repository";
+import { hasActiveSubscription } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { getCachedTag, getCachedTagPage } from "@/lib/templates/cached";
 
@@ -32,7 +32,7 @@ export default async function TagPage({ params, searchParams }: { params: Promis
   const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
   if (page > totalPages) redirect(`/tags/${slug}?page=${totalPages}`);
   const user = await getSessionUser(supabase);
-  const purchase = user ? await getActivePurchase(supabase, user.id).catch(() => null) : null;
+  const subscribed = user ? await hasActiveSubscription(supabase, user.id).catch(() => false) : false;
 
-  return <TagDetailScreen tag={tag} publishedTemplates={templates} subscribed={Boolean(purchase)} page={page} total={total} pageSize={PAGE_SIZE} />;
+  return <TagDetailScreen tag={tag} publishedTemplates={templates} subscribed={subscribed} page={page} total={total} pageSize={PAGE_SIZE} />;
 }

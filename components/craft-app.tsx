@@ -2,6 +2,7 @@
 
 import { StackButton, unlockLabel } from "@/components/sheet-preview";
 import { InstagramGlyph } from "@/components/instagram-glyph";
+import type { InstagramStatus } from "@/lib/instagram/config";
 import { InstallTile } from "@/components/install-prompt";
 import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
 import { PANEL_BENEFITS } from "@/lib/payments/offer";
@@ -53,7 +54,7 @@ import type { HolidayCountdown } from "@/lib/holidays";
 import type { CraftMonth, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
 // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
 // import { InviteCard, InviteFriendRow } from "@/components/invite-friend";
-import { usePhoneHint, useSignedInHint } from "@/components/phone-hint";
+import { useCurrencyHint, usePhoneHint, useSignedInHint, useUnderReviewHint } from "@/components/phone-hint";
 import { isPageSettled, subscribeToPageSettled } from "@/lib/navigation/page-settled";
 import { useStoryPlayer } from "@/components/story-player";
 import { SHOW_SPECIAL_SECTIONS } from "@/lib/features";
@@ -163,6 +164,7 @@ export type SubscriptionSummary = {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
 };
+export type InstagramSummary = { status: InstagramStatus; username: string };
 export type ProfileKidSummary = { id: string; name: string; birthYear: number; avatar: string; gender: string | null };
 
 function triggerHaptic(pattern: number | number[] = 10) {
@@ -611,6 +613,8 @@ type AppShellContextValue = {
   currency: "INR" | "USD";
   parentName: string;
   subscription: SubscriptionSummary | null;
+  /** Their Instagram request, unless a paid plan covers them. */
+  instagram: InstagramSummary | null;
   profileKids: ProfileKidSummary[];
   activeTab: Tab;
   goToTab: (tab: Tab) => void;
@@ -625,6 +629,14 @@ export function useAppShell() {
   return context;
 }
 
+/** Whether their Instagram subscription is being checked: until then nothing asks them to subscribe. */
+export function useUnderReview() {
+  const shell = useContext(AppShellContext);
+  const hint = useUnderReviewHint();
+  // The tabs load this themselves, so theirs is the newer answer.
+  return shell ? shell.instagram?.status === "pending" : hint;
+}
+
 export const TAB_ROUTES: Partial<Record<Tab, string>> = {
   templates: "/",
   browse: "/browse",
@@ -637,7 +649,7 @@ export function tabRoute(tab: Tab): string {
   return TAB_ROUTES[tab] ?? "/";
 }
 
-function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, instagram = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; instagram?: InstagramSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const player = useStoryPlayer();
@@ -678,13 +690,19 @@ function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holi
 
   const contextValue: AppShellContextValue = {
     initialPage, sets: initialSets, holiday, highlights, savedNotPrinted, craftMonth, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
-    parentName, subscription, profileKids, activeTab, goToTab, openTemplate,
+    parentName, subscription, instagram, profileKids, activeTab, goToTab, openTemplate,
   };
 
   return (
     <AppShellContext.Provider value={contextValue}>
       <main className="h-dvh w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)]">
         <div className="relative isolate flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--background)]">
+          {/* While we check their Instagram subscription: a thin line of text above every tab. The tap area reaches a little below it. */}
+          {!subscribed && instagram?.status === "pending" ? (
+            <Link prefetch={false} href="/subscription/instagram" onClick={() => startNavigationProgress("/subscription/instagram")} className="group relative z-10 block shrink-0 whitespace-nowrap bg-[#fff1e0] px-3 py-1 text-center text-xs font-medium leading-4 text-[#5c2d04] transition-colors after:absolute after:inset-x-0 after:top-full after:h-2.5 hover:bg-[#ffe4c4] active:bg-[#ffd9ad]">
+              Subscription under review. <span className="font-semibold underline underline-offset-2 group-hover:no-underline">View status</span>
+            </Link>
+          ) : null}
           {children}
         </div>
 
@@ -753,7 +771,9 @@ const homeTilePlace = (index: number) => (index ? 1 + index * 4 : 2);
 
 export function TemplatesTabContent() {
   const router = useRouter();
-  const { initialPage, sets, holiday, highlights, savedNotPrinted, craftMonth, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids } = useAppShell();
+  const { initialPage, sets, holiday, highlights, savedNotPrinted, craftMonth, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids, instagram } = useAppShell();
+  // Someone waiting for us to check their Instagram has a banner saying so (AppShell), so no plan cards between the crafts.
+  const underReview = !subscribed && instagram?.status === "pending";
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_HOME_FILTERS);
   const filtersActive = Object.entries(filters).some(([key, value]) => value !== EMPTY_HOME_FILTERS[key as keyof HomeFilters]);
   const category = [...categories, ...subcategories].find((item) => item.id === filters.category)?.slug;
@@ -774,7 +794,7 @@ export function TemplatesTabContent() {
   // The tiles between the crafts, most useful first. One with nothing to show is left out and the next takes its place.
   const tiles: ReactNode[] = [
     holiday ? <HolidayTile holiday={holiday} subscribed={subscribed} /> : setTiles.shift(),
-    subscribed ? null : <PlanCard currency={currency} templates={feedCrafts} />,
+    subscribed || underReview ? null : <PlanCard currency={currency} templates={feedCrafts} />,
     profileKids.length ? <ChildTile kids={profileKids} onSeeAll={(kid) => setFilters({ ...EMPTY_HOME_FILTERS, ...kidFilters(kid) })} /> : <AddChildTile signedIn={signedIn} />,
     savedNotPrinted.length ? <SavedTile crafts={savedNotPrinted} saved={interactions.collections.length ? interactions.saved : null} /> : null,
     craftMonth ? <MonthTile month={craftMonth} kids={profileKids} /> : null,
@@ -788,7 +808,7 @@ export function TemplatesTabContent() {
     <RequestTile key="request" />,
     // Only known to be possible once the page is live, so it stays well below the first screen: it pushes the cards after it down.
     <InstallTile key="install" />,
-    subscribed ? null : <PlanCard currency={currency} templates={feedCrafts} />,
+    subscribed || underReview ? null : <PlanCard currency={currency} templates={feedCrafts} />,
     setTiles.shift(),
   ].filter(Boolean);
   const inserts = filtersActive ? [] : tiles.map((node, index) => ({ at: homeTilePlace(index), node }));
@@ -1062,8 +1082,8 @@ export function SearchTabContent() {
 }
 
 export function ProfileTabContent() {
-  const { interactions, subscribed, canAddTemplates, isAdmin, activeTab, goToTab, parentName, subscription, profileKids } = useAppShell();
-  return <ProfileScreen interactions={interactions} subscribed={subscribed} canAddTemplates={canAddTemplates} isAdmin={isAdmin} activeTab={activeTab} onTabChange={goToTab} parentName={parentName} subscription={subscription} profileKids={profileKids} />;
+  const { interactions, subscribed, canAddTemplates, isAdmin, activeTab, goToTab, parentName, subscription, instagram, profileKids } = useAppShell();
+  return <ProfileScreen interactions={interactions} subscribed={subscribed} canAddTemplates={canAddTemplates} isAdmin={isAdmin} activeTab={activeTab} onTabChange={goToTab} parentName={parentName} subscription={subscription} instagram={instagram} profileKids={profileKids} />;
 }
 
 export function StoriesScreen({ onOpenStory }: { onOpenStory: (story: Story) => void }) {
@@ -1314,7 +1334,8 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
   const router = useRouter();
   const pathname = usePathname();
   const signedIn = useSignedInHint();
-  const joinHref = `/login?join=1&next=${encodeURIComponent(pathname)}`;
+  const underReview = useUnderReview();
+  const joinHref = `/login?next=${encodeURIComponent(pathname)}`;
   // Every page gets the same navigation: pages that pass no handler (contact, policies, stories…) navigate
   // directly, and the current section is worked out from the address when the page doesn't say.
   const changeTab = onTabChange ?? ((tab: Tab) => {
@@ -1415,7 +1436,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
               ))}
           </nav>
           {/* Subscribe is in the bottom navigation on phones and tablets. Inner pages have no bottom navigation, so there it stays in the bar. */}
-          {subscribed ? null : <PlanButton dark={dark} className={`${bareOnPhones ? "hidden" : "flex"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`} />}
+          {subscribed || underReview ? null : <PlanButton dark={dark} className={`${bareOnPhones ? "hidden" : "flex"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`} />}
           <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {/* Nobody is signed in: a way to join, which comes back to this page. The same screen signs in people who have an account. */}
               {!signedIn ? (
@@ -1480,6 +1501,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
 }
 
 export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false, kids = [] }: { /** The signed-in person's children, for the "crafts for this child" filter chips. */ kids?: ProfileKidSummary[]; category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
+  const underReview = useUnderReview();
   const router = useRouter();
   // Only the hidden invite tile used this.
   // const signedIn = useSignedInHint();
@@ -1569,7 +1591,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             paging={paging}
             // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
             // Was: ...(signedIn && templates.length >= 4 ? [{ at: Math.min(INVITE_TILE_INDEX, templates.length - 1), node: <InviteCard subscribed={subscribed} /> }] : [])
-            inserts={filtersActive ? undefined : [...(subscribed ? [] : planInsert(templates))]}
+            inserts={filtersActive ? undefined : [...(subscribed || underReview ? [] : planInsert(templates))]}
             scrollResetKey={JSON.stringify(filters)}
             onOpenDetail={(template) => navigate(`/t/${template.slug}`)}
             subscribed={subscribed}
@@ -3131,17 +3153,18 @@ export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Wh
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => document.removeEventListener("scroll", onScroll, { capture: true });
   }, []);
+  const underReview = useUnderReview();
   const items: { tab: Tab; label: string; icon: NavIconName; /** A page outside the tabs: the item is a plain link to it. */ href?: string; }[] = [
     // Home is the logo beside the capsule.
     { tab: "browse", label: "Categories", icon: "browse" },
     { tab: "search", label: "Search", icon: "search" },
     // The way to the plans, for everyone without one. Left out where the page does not know (so a subscriber is never asked).
-    ...(subscribed === false ? [{ tab: "profile" as Tab, label: "Subscribe", icon: "subscribe" as NavIconName, href: "/subscription" }] : []),
+    ...(subscribed === false && !underReview ? [{ tab: "profile" as Tab, label: "Subscribe", icon: "subscribe" as NavIconName, href: "/subscription" }] : []),
     // Subscribers have that place for their library: the page of their collections, liked crafts and downloads.
     ...(subscribed ? [{ tab: "profile" as Tab, label: "Library", icon: "saved" as NavIconName, href: "/saved" }] : []),
     // { tab: "products", label: "Products", icon: "products" },
     // Signed out, there is no profile yet: the same place leads to joining, and back to this page after.
-    signedIn ? { tab: "profile", label: "Profile", icon: "profile" } : { tab: "profile", label: "Join free", icon: "profile", href: `/login?join=1&next=${encodeURIComponent(pathname)}` },
+    signedIn ? { tab: "profile", label: "Profile", icon: "profile" } : { tab: "profile", label: "Join free", icon: "profile", href: `/login?next=${encodeURIComponent(pathname)}` },
   ];
 
   return (
@@ -3366,7 +3389,7 @@ export function CollectionsGrid({ interactions }: { interactions: TemplateIntera
   );
 }
 
-function ProfileScreen({ interactions, subscribed = false, canAddTemplates = false, isAdmin = false, onTabChange, parentName = "", subscription = null, profileKids = [] }: { interactions: TemplateInteractions; subscribed?: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; parentName?: string; subscription?: SubscriptionSummary | null; profileKids?: ProfileKidSummary[] }) {
+function ProfileScreen({ interactions, subscribed = false, canAddTemplates = false, isAdmin = false, onTabChange, parentName = "", subscription = null, instagram = null, profileKids = [] }: { interactions: TemplateInteractions; subscribed?: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; parentName?: string; subscription?: SubscriptionSummary | null; instagram?: InstagramSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>();
   const collectionCount = interactions.collections.filter((collection) => collection.templateIds.length > 0).length;
@@ -3389,6 +3412,15 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     };
   }, [router]);
 
+  const reviewing = instagram?.status === "pending";
+  // They often come back from the "You're in!" email with this page still open: show the answer without a reload.
+  useEffect(() => {
+    if (!reviewing) return;
+    const check = () => { if (document.visibilityState === "visible") router.refresh(); };
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [reviewing, router]);
+
   if (!user) return <section className="h-full bg-white" aria-label="Loading profile" />;
 
   const displayName = parentName || (typeof user.user_metadata.full_name === "string"
@@ -3407,14 +3439,22 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     ? subscriptionDate ? `Ending · ${subscriptionDate}` : "Ending"
     : subscription?.status === "completed" && subscription.billingType === "one_time"
       ? "Lifetime"
-      : subscription ? subscriptionDate ? `Active · Renews ${subscriptionDate}` : "Active" : subscribed ? "Active" : "Inactive";
+      : subscription ? subscriptionDate ? `Active · Renews ${subscriptionDate}` : "Active" : subscribed ? "Active" : reviewing ? "Under review" : "Inactive";
   const subscriptionStatusTone = !subscription
-    ? subscribed ? "bg-emerald-100 text-emerald-700" : "bg-black/[0.06] text-black/55"
+    ? subscribed ? "bg-emerald-100 text-emerald-700" : reviewing ? "bg-amber-100 text-amber-800" : "bg-black/[0.06] text-black/55"
     : subscription.cancelAtPeriodEnd
       ? "bg-red-100 text-red-700"
       : subscription.billingType === "one_time"
         ? "bg-blue-100 text-blue-700"
         : "bg-emerald-100 text-emerald-700";
+
+  // Without a paid plan: what the Instagram request is waiting for, if there is one.
+  const subscriptionNote = reviewing
+    ? subscribed ? `Checking your renewal for @${instagram.username}` : `Checking @${instagram.username}, usually a few hours`
+    : subscribed
+      ? instagram?.status === "approved" ? `Instagram · @${instagram.username}` : "Every craft is unlocked"
+      : instagram?.status === "rejected" ? "We couldn’t confirm your Instagram. Tap to try again" : "Choose a plan to unlock all templates";
+  const subscriptionHref = !subscribed && (reviewing || instagram?.status === "rejected") ? "/subscription/instagram" : subscribed ? "/subscription/manage" : "/subscription";
 
   const signOut = async () => {
     const supabase = await loadSupabase();
@@ -3453,22 +3493,22 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
       {subscribed ? null : (
         <div className="mt-6 space-y-2">
           <FreeDownloadsLeft />
-        <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className="flex items-center gap-3 whitespace-normal rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98]">
+        {reviewing ? null : <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className="flex items-center gap-3 whitespace-normal rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><CrownIcon className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-base font-semibold leading-tight">Unlock every craft</span>
             <span className="mt-0.5 block text-xs text-white/90">Download and print every premium craft.</span>
           </span>
           <span className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-brand">See plans</span>
-        </Link>
+        </Link>}
         </div>
       )}
       <div className={`${subscribed ? "mt-6" : "mt-2"} space-y-2`}>
-        <button type="button" onClick={() => router.push(subscribed ? "/subscription/manage" : "/subscription")} className="flex w-full items-start gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+        <button type="button" onClick={() => router.push(subscriptionHref)} className="flex w-full items-start gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><CrownIcon className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1 pt-0.5">
             <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold">{subscriptionPlan ? `${subscriptionPlan.name} plan` : "Subscription"}</span><span className={`rounded-md px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${subscriptionStatusTone}`}>{subscriptionStatus}</span></span>
-            {subscription ? <span className="mt-1 block text-xs font-medium text-black/60">{subscriptionAmount} · {subscriptionPlan?.period}</span> : <span className="mt-1 block text-xs text-black/55">Choose a plan to unlock all templates</span>}
+            {subscription ? <span className="mt-1 block text-xs font-medium text-black/60">{subscriptionAmount} · {subscriptionPlan?.period}</span> : <span className="mt-1 block whitespace-normal text-xs text-black/55">{subscriptionNote}</span>}
           </span>
           <ChevronRight className="mt-3.5 h-4 w-4 shrink-0 text-black/30" />
         </button>
@@ -4191,7 +4231,8 @@ function ProfilePeek({ children }: { children: ReactNode }) {
 
   // Outside the app shell (a few inner pages) there is nothing to show beyond the link itself.
   if (!shell) return <>{children}</>;
-  const { parentName, profileKids: kids, subscription } = shell;
+  const { parentName, profileKids: kids, subscription, instagram } = shell;
+  const underReview = !subscribed && instagram?.status === "pending";
   const plan = subscription ? PLAN_DETAILS[subscription.planId] : null;
   const renews = subscription?.currentPeriodEnd ? new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.currentPeriodEnd)) : null;
   const planLine = !subscribed ? "Free account"
@@ -4215,7 +4256,9 @@ function ProfilePeek({ children }: { children: ReactNode }) {
               <UserAvatar className="h-12 w-12 shrink-0" />
               <div className="min-w-0">
                 <p className="truncate text-base font-semibold leading-tight">{parentName.trim() || "Your account"}</p>
-                <p className={`mt-1 truncate text-[13px] leading-tight ${subscribed ? "font-medium text-brand" : "text-black/55"}`}>{planLine}</p>
+                {underReview
+                  ? <Link prefetch={false} tabIndex={-1} href="/subscription/instagram" onClick={() => go("/subscription/instagram")} className="mt-1 block truncate text-[13px] font-medium leading-tight text-amber-700 hover:underline">Subscription under review</Link>
+                  : <p className={`mt-1 truncate text-[13px] leading-tight ${subscribed ? "font-medium text-brand" : "text-black/55"}`}>{planLine}</p>}
               </div>
             </div>
 
@@ -4245,8 +4288,8 @@ function ProfilePeek({ children }: { children: ReactNode }) {
  * button, which goes to the same page, so it is left out for keyboards and screen readers.
  */
 function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** Its display, so a page can leave it out on some screens. */ className?: string }) {
-  // Rupees in India, dollars everywhere else. Outside the app shell the country is not known, so dollars.
-  const { price } = (useContext(AppShellContext)?.currency === "INR" ? RAZORPAY_PLAN_DETAILS : PLAN_DETAILS).monthly;
+  // Rupees in India, dollars everywhere else.
+  const { price } = (useCurrencyHint() === "INR" ? RAZORPAY_PLAN_DETAILS : PLAN_DETAILS).monthly;
   const [open, setOpen] = useState(false);
   const [pictures, setPictures] = useState<string[] | null>(null);
   const timer = useRef<number | undefined>(undefined);

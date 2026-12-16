@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { SubscriptionScreen } from "./subscription-screen";
+import { getInstagramForPage } from "@/lib/instagram/server";
 import { PLAN_ORDER, type PlanId } from "@/lib/payments/plans";
 import { hasActiveSubscription } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -12,9 +13,9 @@ import { getFamilyOnboarding } from "@/lib/onboarding/server";
 export const dynamic = "force-dynamic";
 export const metadata = pageMeta({ title: "Subscribe", description: "Unlock every craft template with a Lovely subscription.", path: "/subscription" });
 
-export default async function SubscriptionPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+export default async function SubscriptionPage({ searchParams }: { searchParams: Promise<{ plan?: string; paypal?: string; stripe?: string }> }) {
   // The plan comes back in the URL after login, so the choice made before signing in is kept.
-  const [{ plan }, headerStore] = await Promise.all([searchParams, headers()]);
+  const [{ plan, paypal, stripe }, headerStore] = await Promise.all([searchParams, headers()]);
   // Razorpay only charges in INR, so it's offered to visitors in India. Vercel sets this header; when it's
   // missing (local dev) we treat the visitor as Indian, matching the rupee pricing in the app layout.
   const country = headerStore.get("x-vercel-ip-country");
@@ -34,6 +35,9 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   }
   const subscribed = user ? await hasActiveSubscription(supabase, user.id).catch(() => false) : false;
   if (subscribed) redirect("/");
+  // Their Instagram subscription is being checked: show that instead of asking them to pay again. Someone coming
+  // back from a payment stays here, to see how it went.
+  if (user && !paypal && !stripe && (await getInstagramForPage(user.id))?.status === "pending") redirect("/subscription/instagram");
 
   return <SubscriptionScreen {...initialProps} kids={kids} />;
 }

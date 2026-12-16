@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import AppShell from "@/components/craft-app";
 import { getSessionUser } from "@/lib/auth/session";
 import { canUserAddTemplates, isTemplateAdmin } from "@/lib/auth/permissions";
+import { getInstagramForPage } from "@/lib/instagram/server";
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { getAccess } from "@/lib/payments/repository";
 import { isTrialOfferEligible } from "@/lib/trials/server";
@@ -29,8 +30,10 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
   const trialPromise = userPromise.then((user) => (user ? isTrialOfferEligible(user.id).catch(() => false) : false));
   const savedNotPrintedPromise = userPromise.then((user) => (user ? getSavedNotPrinted(supabase, user.id).catch(() => []) : []));
   const craftMonthPromise = userPromise.then((user) => (user ? getCraftMonth(supabase, user.id).catch(() => null) : null));
+  // Shown in the profile and on home while an Instagram request is being checked.
+  const instagramPromise = userPromise.then((user) => (user ? getInstagramForPage(user.id) : null));
   const headersPromise = headers();
-  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, savedNotPrinted, craftMonth] = await Promise.all([
+  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, savedNotPrinted, craftMonth, instagram] = await Promise.all([
     getFirstPage().catch(() => null),
     getCachedCategories(),
     // The home feed shows a few sets between the crafts. Sent with the page, so they don't pop in afterwards and push the cards down.
@@ -43,6 +46,7 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
     getHomeHighlights().catch(() => null),
     savedNotPrintedPromise,
     craftMonthPromise,
+    instagramPromise,
   ]);
   const purchase = access?.purchase ?? null;
   const subscribed = access?.subscribed ?? false;
@@ -88,6 +92,8 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
         currentPeriodEnd: purchase.current_period_end,
         cancelAtPeriodEnd: purchase.cancel_at_period_end,
       } : null}
+      // A paid plan already covers everything, so the Instagram request no longer matters then.
+      instagram={instagram && !purchase ? { status: instagram.status, username: instagram.ig_username } : null}
       profileKids={profileKids}
     >
       {children}

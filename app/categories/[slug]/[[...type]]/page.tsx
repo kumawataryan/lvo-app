@@ -6,7 +6,7 @@ import { CategoryDetailScreen } from "@/components/craft-app";
 import { canUserAddTemplates } from "@/lib/auth/permissions";
 import { getSessionUser } from "@/lib/auth/session";
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
-import { getActivePurchase } from "@/lib/payments/repository";
+import { hasActiveSubscription } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getCachedCategoryPage, getCachedCategoryTrail, getFirstPage } from "@/lib/templates/cached";
 import { categoryCopy } from "@/lib/templates/category-copy";
@@ -62,12 +62,12 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const supabase = await createSupabaseAuthServerClient();
   const pagePromise = getCachedCategoryPage(slug);
   const userPromise = getSessionUser(supabase);
-  const purchasePromise = userPromise
-    .then((user) => (user ? getActivePurchase(supabase, user.id).catch(() => null) : null));
+  const subscribedPromise = userPromise
+    .then((user) => (user ? hasActiveSubscription(supabase, user.id).catch(() => false) : false));
   // The signed-in person's children get their own filter chips. Failing to load them only leaves the chips out.
   const kidsPromise = userPromise
     .then((user) => (user ? getFamilyOnboarding(supabase, user.id).then((family) => family.kids.map(({ id, name, birthYear, avatar, gender }) => ({ id, name, birthYear, avatar, gender }))).catch(() => []) : []));
-  const [data, purchase, kids] = await Promise.all([pagePromise, purchasePromise, kidsPromise]);
+  const [data, subscribed, kids] = await Promise.all([pagePromise, subscribedPromise, kidsPromise]);
 
   const category = data?.category;
   if (!category) {
@@ -115,7 +115,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     types={subcategories.filter((subcategory) => subcategory.templateCount)}
     initialCategory={shown.slug}
     initialPage={await getFirstPage(shown.slug)}
-    subscribed={Boolean(purchase)}
+    subscribed={subscribed}
     kids={kids}
   />;
 }

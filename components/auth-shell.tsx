@@ -5,7 +5,7 @@ import { LoaderCircle } from "lucide-react";
 
 import { BackButton } from "@/components/back-button";
 
-import { craftImage } from "@/components/craft-wall";
+import { craftImage } from "@/lib/templates/craft-image";
 import { PlayScene } from "@/components/play-scene";
 import { VideoStage } from "@/components/video-stage";
 import { fetchTemplatePage } from "@/lib/templates/client";
@@ -40,7 +40,7 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info"; 
 
 type Back = { label: string; href?: string; onClick?: () => void; close?: boolean; /** Show the back arrow on phones only; desktop gets none. */ phoneOnly?: boolean };
 
-export function AuthShell({ children, back, footer }: { children: ReactNode; back?: Back; /** Small print pinned to the bottom of the page. */ footer?: ReactNode }) {
+export function AuthShell({ children, back, progress, footer }: { children: ReactNode; back?: Back; /** Step dots, where onboarding shows them: on top of the phone card, in the top right corner on desktop. */ progress?: ReactNode; /** Small print pinned to the bottom of the page. */ footer?: ReactNode }) {
   const [crafts, setCrafts] = useState<PublishedTemplate[]>([]);
   // Unknown until the page is live in the browser; the video is only ever mounted in one place, so it never plays twice.
   const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => null);
@@ -94,6 +94,7 @@ export function AuthShell({ children, back, footer }: { children: ReactNode; bac
               <BackButton {...backProps} />
             </header>
           ) : null}
+          {progress ? <div className="flex h-4 items-center min-[1033px]:absolute min-[1033px]:right-0 min-[1033px]:top-0 min-[1033px]:h-auto min-[1033px]:px-10 min-[1033px]:pt-8">{progress}</div> : null}
           <div className={`flex flex-col justify-center pb-5 duration-300 animate-in slide-in-from-bottom-2 motion-reduce:animate-none min-[1033px]:flex-1 min-[1033px]:py-8 min-[1033px]:pb-16`}>
             {children}
           </div>

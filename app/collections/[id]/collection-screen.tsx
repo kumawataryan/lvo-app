@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { KidAvatar } from "@/components/kid-avatar";
-import { BottomNav, MasonryColumns, withPlanTile, TemplateTopBar, TemplateCard, mapPublishedTemplate, tabRoute, useTemplateInteractions } from "@/components/craft-app";
+import { BottomNav, MasonryColumns, withPlanTile, TemplateTopBar, TemplateCard, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview } from "@/components/craft-app";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { ShareCollectionSheet, type CollectionLink } from "@/components/share-collection-sheet";
 import { loadSupabase } from "@/lib/supabase/lazy";
@@ -18,6 +18,7 @@ const actionButton = "flex h-11 w-11 shrink-0 items-center justify-center rounde
 
 export function CollectionScreen({ collection, publicName, share, templates: publishedTemplates, subscribed }: { collection: CollectionInfo; /** The name friends see: a child's collection never shows the child's name. */ publicName: string; share: CollectionLink | null; templates: PublishedTemplate[]; subscribed: boolean }) {
   const router = useRouter();
+  const underReview = useUnderReview();
   const templates = publishedTemplates.map(mapPublishedTemplate);
   const interactions = useTemplateInteractions();
   const [collectionName, setCollectionName] = useState(collection.name);
@@ -95,7 +96,7 @@ export function CollectionScreen({ collection, publicName, share, templates: pub
           </div>
         </header>
 
-        {templates.length ? <MasonryColumns className="mt-5" items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="save" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed, templates)} /> : (
+        {templates.length ? <MasonryColumns className="mt-5" items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="save" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, templates)} /> : (
           <div className="mx-auto flex min-h-[50dvh] max-w-xs flex-col items-center justify-center text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#f2f2f2]"><Bookmark className="h-6 w-6 text-black/55" /></span>
             <h2 className="mt-5 text-lg font-semibold">Save crafts here</h2>

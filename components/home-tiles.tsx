@@ -114,7 +114,7 @@ export function ChildTile({ kids, onSeeAll }: { kids: ProfileKidSummary[]; /** S
 
 /** For visitors who have not added a child: what they would get here. */
 export function AddChildTile({ signedIn }: { signedIn: boolean }) {
-  const href = signedIn ? "/kids/new" : `/login?join=1&next=${encodeURIComponent("/kids/new")}`;
+  const href = signedIn ? "/kids/new" : `/login?next=${encodeURIComponent("/kids/new")}`;
   return (
     <div className={TILE}>
       <EmptyAvatar className="h-12 w-12 border-2" />
@@ -176,7 +176,7 @@ const FACES = Array.from({ length: 24 }, (_, index) => `craft-face-${index * 7 +
 
 /** For visitors who are not signed in: who Lovely is for, under a quiet wall of small faces, and a way to join. */
 export function CommunityTile() {
-  const href = "/login?join=1";
+  const href = "/login";
   const numbers = COMMUNITY as { count: string; where: string } | null;
   return (
     <div className={TILE}>

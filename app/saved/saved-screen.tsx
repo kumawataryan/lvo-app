@@ -8,7 +8,7 @@ import { Download, Printer } from "lucide-react";
 import { DownloadingIcon, PrintingIcon } from "@/components/making-icons";
 import { useRouter } from "next/navigation";
 
-import { BottomNav, CollectionsGrid, announceDownload, downloadTemplate, filterChipClass, printTemplate, type Template, MasonryColumns, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, withPlanTile } from "@/components/craft-app";
+import { BottomNav, CollectionsGrid, announceDownload, downloadTemplate, filterChipClass, printTemplate, type Template, MasonryColumns, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview, withPlanTile } from "@/components/craft-app";
 import { openDownloadLimit } from "@/lib/downloads/quota-client";
 import type { PublishedTemplate } from "@/lib/templates/types";
 
@@ -67,6 +67,7 @@ function DownloadedRow({ template, downloadedAt, subscribed }: { template: Templ
 /** Collections and liked crafts on one page. The toggle switches between them without loading a new page. */
 export function SavedScreen({ liked: publishedLiked, downloads, subscribed, initialTab }: { liked: PublishedTemplate[]; downloads: DownloadedCraft[]; subscribed: boolean; initialTab: SavedTab }) {
   const router = useRouter();
+  const underReview = useUnderReview();
   const interactions = useTemplateInteractions();
   const [tab, setTab] = useState<SavedTab>(initialTab);
   const likedCrafts = publishedLiked.map(mapPublishedTemplate);
@@ -112,7 +113,7 @@ export function SavedScreen({ liked: publishedLiked, downloads, subscribed, init
               <p className="mt-1 text-xs text-black/55">Every craft you download is kept here, to get or print again.</p>
             </div>
           )) : likedCrafts.length ? (
-            <MasonryColumns items={withPlanTile(likedCrafts.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="like" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed, likedCrafts)} />
+            <MasonryColumns items={withPlanTile(likedCrafts.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="like" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, likedCrafts)} />
           ) : (
             <div className="flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center">
               <p className="text-sm font-medium text-black/60">No liked crafts yet</p>

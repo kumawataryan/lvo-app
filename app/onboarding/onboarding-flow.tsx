@@ -15,8 +15,8 @@ import { craftMinutes } from "@/lib/templates/highlights-shared";
 import { templateQueryString, type TemplateQuery } from "@/lib/templates/page-query";
 import type { PublishedTemplate } from "@/lib/templates/types";
 import type { FamilyOnboarding } from "@/lib/onboarding/server";
-import { ONBOARDING_STEPS, toUserRole, type OnboardingStep, type UserRole } from "@/lib/onboarding/steps";
-import { craftImage } from "@/components/craft-wall";
+import { AFTER_SETUP_COOKIE, ONBOARDING_STEPS, toUserRole, type OnboardingStep, type UserRole } from "@/lib/onboarding/steps";
+import { craftImage } from "@/lib/templates/craft-image";
 import { toast } from "@/components/ui/toast";
 import { VideoStage } from "@/components/video-stage";
 
@@ -141,7 +141,7 @@ function readProgress(raw: string, family: FamilyOnboarding): Progress | null {
 /** What this device can be offered after the plans: installing the app and turning on notifications. */
 const stayOfferFor = (hasInstallPrompt: boolean) => ({ install: OFFER_INSTALL ? installWay(hasInstallPrompt) : null, push: pushSupported() && Notification.permission === "default" });
 
-type FlowProps = { initialFamily: FamilyOnboarding; /** The step saved to the account. */ savedStep?: Screen | null; showPlans?: boolean; inIndia?: boolean; /** Keeps saved progress apart for each account on a shared device. */ userId?: string };
+type FlowProps = { initialFamily: FamilyOnboarding; /** The step saved to the account. */ savedStep?: Screen | null; showPlans?: boolean; inIndia?: boolean; /** Where to go when setup is done, instead of the home page (for example back to the Instagram steps). */ afterSetup?: string; /** Keeps saved progress apart for each account on a shared device. */ userId?: string };
 
 /** Reads the saved progress first (only the browser has it), then shows the flow from the right step. */
 export function OnboardingFlow(props: FlowProps) {
@@ -152,7 +152,7 @@ export function OnboardingFlow(props: FlowProps) {
   return <Flow {...props} storageKey={storageKey} resume={readProgress(raw, props.initialFamily)} />;
 }
 
-function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = true, storageKey, resume }: FlowProps & { storageKey: string; resume: Progress | null }) {
+function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = true, afterSetup: destination, userId, storageKey, resume }: FlowProps & { storageKey: string; resume: Progress | null }) {
   const router = useRouter();
   const initialKids: Kid[] = initialFamily.kids.map(toKidDraft);
   // Drafts are only worth restoring from before the save; after it, the account holds the real children.
@@ -241,17 +241,25 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
 
   /** Marks setup as finished. Until this runs, reloading or coming back always returns to onboarding. */
   const [finishing, setFinishing] = useState(false);
-  // Where they go next: back to what a friend shared with them, or the home page.
-  const afterSetup = useRef("/");
+  // Where they go next: where they were headed before setup (the Instagram steps), back to what a friend shared
+  // with them, or the home page.
+  const afterSetup = useRef(destination ?? "/");
+  // Kept for a day, so leaving part-way and coming back through the home page still ends on the Instagram steps.
+  useEffect(() => {
+    if (destination && userId) document.cookie = `${AFTER_SETUP_COOKIE}=instagram.${userId}; path=/; max-age=86400; samesite=lax`;
+  }, [destination, userId]);
   async function finish() {
     setFinishing(true); setError(null);
     const result = await fetch("/api/onboarding/complete", { method: "POST" }).then((response) => (response.ok ? response.json() as Promise<{ next?: string | null; bonus?: number }> : null)).catch(() => null);
     const done = Boolean(result);
-    if (result?.next) afterSetup.current = result.next;
+    if (result?.next && !destination) afterSetup.current = result.next;
     if (result?.bonus) toast.add({ title: `${result.bonus} extra free downloads added`, timeout: 6000 });
     setFinishing(false);
     if (!done) setError("We couldn’t finish setting up. Check your connection and try again.");
-    else try { localStorage.removeItem(storageKey); } catch { /* nothing saved */ }
+    else {
+      document.cookie = `${AFTER_SETUP_COOKIE}=; path=/; max-age=0; samesite=lax`;
+      try { localStorage.removeItem(storageKey); } catch { /* nothing saved */ }
+    }
     return done;
   }
 
@@ -292,7 +300,7 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
   return (
     <main className="fixed inset-0 overflow-y-auto bg-[#f4f3f0] text-black min-[1033px]:flex min-[1033px]:bg-white">
       {/* Desktop only: craft videos play beside the form. */}
-      <aside className="ob-stage sticky top-0 hidden h-dvh w-[44%] max-w-[680px] shrink-0 overflow-hidden bg-[#f4f3f0] min-[1033px]:block">
+      <aside className="sticky top-0 hidden h-dvh w-[44%] max-w-[680px] shrink-0 overflow-hidden bg-[#f4f3f0] min-[1033px]:block">
         {desktop ? <VideoStage crafts={crafts} /> : null}
       </aside>
 
@@ -305,7 +313,7 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
 
         <div key={screen} className={`flex flex-col duration-300 min-[1033px]:flex-1 animate-in fade-in motion-reduce:animate-none min-[1033px]:justify-center min-[1033px]:pb-10 min-[1033px]:[&>section]:flex-none ${dir === "back" ? "slide-in-from-left-6" : "slide-in-from-right-6"}`}>
           {screen === "role" ? <section className="flex flex-1 flex-col pb-5 pt-3 min-[1033px]:pb-0 min-[1033px]:pt-8">
-            <Title eyebrow="Quick setup · under a minute">Which describes you best?</Title>
+            <Title>Which describes you best?</Title>
             <div className="mt-5 grid grid-cols-2 gap-3 min-[1033px]:mt-8" role="radiogroup" aria-label="I am a">
               {ROLES.map((option) => { const selected = role === option.id; return (
                 <button key={option.id} type="button" role="radio" aria-checked={selected} onClick={() => { buzz(); setRole(option.id); advance(() => go("details")); }} className={`relative flex h-28 flex-col items-start justify-end rounded-3xl p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg active:scale-[.98] min-[1033px]:h-44 min-[1033px]:p-6 ${selected ? "bg-black text-white" : "bg-[#f2f2f2]"}`}>
@@ -317,7 +325,7 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
           </section> : null}
 
           {screen === "details" ? <section className="flex flex-1 flex-col pt-3 min-[1033px]:pt-8">
-            <Title eyebrow="Last step">{role === "parent" || !role ? "Add your child" : "Add a child"}</Title>
+            <Title>{role === "parent" || !role ? "Add your child" : "Add a child"}</Title>
             <div className="mt-6"><KidFields kid={onboardingKid} onChange={updateForm} autoFocus onEnter={() => { if (ready && !saving) void finishOnboarding([...pendingKids, onboardingKid]); }} /></div>
             {error ? <ErrorNote>{error}</ErrorNote> : null}
             <Footer>
@@ -405,7 +413,7 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
             </div> : null}
             <Footer>
               {error ? <ErrorNote>{error}</ErrorNote> : null}
-              <PrimaryButton loading={finishing} onClick={async () => { if (!(await finish())) return; router.replace(afterSetup.current); router.refresh(); }}>Start exploring <ArrowRight className="h-4 w-4" /></PrimaryButton>
+              <PrimaryButton loading={finishing} onClick={async () => { if (!(await finish())) return; router.replace(afterSetup.current); router.refresh(); }}>{destination === "/subscription/instagram" ? "Continue to Instagram" : "Start exploring"} <ArrowRight className="h-4 w-4" /></PrimaryButton>
             </Footer>
           </section> : null}
 

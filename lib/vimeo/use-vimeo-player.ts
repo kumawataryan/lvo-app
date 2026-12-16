@@ -104,15 +104,18 @@ export function useVimeoPlayer(
     };
   }, [containerRef, cover, loop, videoId, videoHash]);
 
+  // Vimeo's setVolume also unmutes the player, so the volume is only set while sound is wanted.
+  // Otherwise muted cards (which start muted) would start playing with sound once the player is ready.
   useEffect(() => {
     if (!ready) return;
-    playerRef.current?.setMuted(muted).catch(() => undefined);
-  }, [muted, ready]);
-
-  useEffect(() => {
-    if (!ready) return;
-    playerRef.current?.setVolume(volume).catch(() => undefined);
-  }, [volume, ready]);
+    const player = playerRef.current;
+    if (!player) return;
+    if (muted) {
+      player.setMuted(true).catch(() => undefined);
+      return;
+    }
+    player.setVolume(volume).then(() => player.setMuted(false)).catch(() => undefined);
+  }, [muted, volume, ready]);
 
   const play = useCallback(() => { playerRef.current?.play().catch(() => undefined); }, []);
   const pause = useCallback(() => { playerRef.current?.pause().catch(() => undefined); }, []);

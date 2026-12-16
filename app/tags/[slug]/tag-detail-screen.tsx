@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { MasonryColumns, withPlanTile, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions } from "@/components/craft-app";
+import { MasonryColumns, withPlanTile, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview } from "@/components/craft-app";
 import type { TemplateTag } from "@/lib/templates/repository";
 import type { PublishedTemplate } from "@/lib/templates/types";
 
 export function TagDetailScreen({ tag, publishedTemplates, subscribed, page, total, pageSize }: { tag: TemplateTag; publishedTemplates: PublishedTemplate[]; subscribed: boolean; page: number; total: number; pageSize: number }) {
   const router = useRouter();
+  const underReview = useUnderReview();
   const templates = publishedTemplates.map(mapPublishedTemplate);
   const interactions = useTemplateInteractions();
   const totalPages = Math.max(Math.ceil(total / pageSize), 1);
@@ -18,7 +19,7 @@ export function TagDetailScreen({ tag, publishedTemplates, subscribed, page, tot
       <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} onTabChange={(tab) => router.push(tabRoute(tab))} />
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="w-full px-4 pb-16 pt-2 md:px-5 lg:px-6">
-        {templates.length ? <MasonryColumns items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed, templates)} /> : <div className="rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center text-sm text-black/55">No templates use this tag yet.</div>}
+        {templates.length ? <MasonryColumns items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, templates)} /> : <div className="rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center text-sm text-black/55">No templates use this tag yet.</div>}
 
         {totalPages > 1 ? <nav aria-label="Tag template pages" className="mt-8 flex items-center justify-between gap-3">
           {page > 1 ? <Link prefetch={false} href={`/tags/${tag.slug}?page=${page - 1}`} className="rounded-xl bg-[#f2f2f2] px-4 py-2.5 text-sm font-semibold">Previous</Link> : <span />}

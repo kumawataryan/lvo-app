@@ -117,7 +117,7 @@ export function TipsSheet({ onClose }: { onClose: () => void }) {
     titleRef.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 });
   }, [at]);
 
-  const href = tip?.go ? (tip.go.account && !signedIn ? `/login?join=1&next=${encodeURIComponent(tip.go.href)}` : tip.go.href) : null;
+  const href = tip?.go ? (tip.go.account && !signedIn ? `/login?next=${encodeURIComponent(tip.go.href)}` : tip.go.href) : null;
   const primary = "flex h-12 min-w-0 flex-1 items-center justify-center rounded-xl bg-black px-4 text-sm font-semibold text-white transition active:scale-[0.99]";
   const quiet = "flex h-12 min-w-0 flex-1 items-center justify-center rounded-xl bg-[#f2f2f2] px-4 text-sm font-semibold transition active:scale-[0.99]";
 

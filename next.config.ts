@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/avatars/:path*", headers: keep },
       { source: "/icons/:path*", headers: keep },
+      { source: "/instagram/:path*", headers: keep },
       { source: "/affiliate/:path*", headers: keep },
       { source: "/lovely-logo.png", headers: keep },
     ];

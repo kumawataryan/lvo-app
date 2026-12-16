@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 
 import { BenefitGlyph } from "@/components/benefit-icons";
 import { InstagramGlyph } from "@/components/instagram-glyph";
+import { INSTAGRAM_HANDLE } from "@/lib/instagram/config";
 import { CardPaymentMarks, IndianPaymentMarks } from "@/components/payment-marks";
 import { PayPalGlyph } from "@/components/paypal-glyph";
 import { KidAvatar } from "@/components/kid-avatar";
@@ -123,7 +124,8 @@ export function PlanOffer({ kids = [], inIndia, initialPlan = "yearly", notice =
           {inIndia ? <><IndianPaymentMarks /><span>& netbanking</span></> : <><CardPaymentMarks /><span>& other cards · or pay with</span></>}
         </div>
         {/* No PayPal in India: PayPal blocks payments between Indian accounts, so it always fails there. */}
-        <div className={`mt-2 grid gap-2 ${inIndia ? "grid-cols-1" : "grid-cols-2"}`}>
+        {/* One per row, so the Instagram label is never cut short on phones. */}
+        <div className="mt-2 grid grid-cols-1 gap-2">
           {inIndia ? null : (
             <button type="button" disabled={busy} onClick={() => void pay("paypal")} className={OTHER_WAY}>
               <PayPalGlyph className="h-5 w-5 shrink-0" />
@@ -132,7 +134,8 @@ export function PlanOffer({ kids = [], inIndia, initialPlan = "yearly", notice =
           )}
           <button type="button" disabled={busy} onClick={() => void pay("instagram")} className={OTHER_WAY}>
             <InstagramGlyph className="h-5 w-5 shrink-0" />
-            <span className="min-w-0 truncate">Instagram</span>
+            {/* "Or," says it is another way to get the same plan. The exact account, so nobody searches Instagram for "Lovely" and finds nothing. */}
+            <span className="min-w-0 text-balance text-[13px] leading-tight min-[430px]:text-[15px]">Or, subscribe to @{INSTAGRAM_HANDLE} on Instagram</span>
           </button>
         </div>
         {onSkip ? <button type="button" disabled={busy} onClick={onSkip} className={`mt-2 ${SECONDARY}`}>Maybe later</button> : null}

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Image from "next/image";
 import Link from "next/link";
 
-import { CraftWall, craftImage } from "@/components/craft-wall";
+import { craftImage } from "@/lib/templates/craft-image";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
 import { loadVimeoPlayerApi, type VimeoPlayerInstance } from "@/lib/vimeo/player-api";
 import { parseVideoEmbedUrl, vimeoPlayerSrc } from "@/lib/templates/video-embed";
@@ -14,8 +14,8 @@ const MAX_VIDEOS = 3;
 
 /**
  * The desktop side panel: a full-bleed craft video that plays on its own and moves to the next one when it ends,
- * with the logo and tagline over it. While the crafts are still loading it stays a calm dark panel, so nothing else
- * flashes up first; the wall of crafts only appears if the crafts arrived and none of them has a Vimeo video.
+ * with the logo and tagline over it. While the crafts are still loading, or if none of them has a Vimeo video, it
+ * stays a calm dark panel.
  */
 export function VideoStage({ crafts }: { crafts: PublishedTemplate[] }) {
   const videos = useMemo(
@@ -92,9 +92,6 @@ export function VideoStage({ crafts }: { crafts: PublishedTemplate[] }) {
     };
   }, [currentId, reduceMotion, count, ready]);
 
-  // No crafts yet means they are still on their way: keep the video look instead of flashing the wall.
-  const loading = crafts.length === 0;
-  const video = Boolean(current) || loading;
   const poster = current ? craftImage(current.craft) : null;
 
   return (
@@ -120,15 +117,14 @@ export function VideoStage({ crafts }: { crafts: PublishedTemplate[] }) {
           <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/60 via-black/20 to-transparent min-[1033px]:h-40 min-[1033px]:from-black/55 min-[1033px]:via-black/15" />
           <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         </div>
-      ) : loading ? <div aria-hidden className="absolute inset-0 bg-[#1c1a24]" /> : <CraftWall crafts={crafts} />}
+      ) : <div aria-hidden className="absolute inset-0 bg-[#1c1a24]" />}
 
       {/* Desktop logo, top-left. Phones draw theirs in the text block below. Either one leads home. */}
-      <Link prefetch={false} href="/" aria-label="Lovely home" className="absolute left-12 top-10 z-20 hidden rounded-lg transition active:scale-95 min-[1033px]:block"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className={`h-8 w-auto ${video ? "brightness-0 invert" : ""}`} /></Link>
+      <Link prefetch={false} href="/" aria-label="Lovely home" className="absolute left-12 top-10 z-20 hidden rounded-lg transition active:scale-95 min-[1033px]:block"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className="h-8 w-auto brightness-0 invert" /></Link>
 
-      <div className={`absolute inset-x-0 top-0 z-10 flex flex-col p-5 pt-[max(1.5rem,env(safe-area-inset-top))] min-[1033px]:bottom-0 min-[1033px]:top-auto min-[1033px]:p-12 ${video ? "text-white" : ""}`}>
-        {video ? null : <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-72 min-[1033px]:block bg-gradient-to-t from-[#f4f3f0] via-[#f4f3f0]/90 to-transparent" />}
+      <div className="absolute inset-x-0 top-0 z-10 flex flex-col p-5 pt-[max(1.5rem,env(safe-area-inset-top))] text-white min-[1033px]:bottom-0 min-[1033px]:top-auto min-[1033px]:p-12">
         {/* Phones: just the logo at the top; the card below carries the words. Desktop adds the tagline and progress pills. */}
-        <Link prefetch={false} href="/" aria-label="Lovely home" className="relative self-center rounded-lg transition active:scale-95 min-[1033px]:hidden"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className={`h-8 w-auto ${video ? "brightness-0 invert" : ""}`} /></Link>
+        <Link prefetch={false} href="/" aria-label="Lovely home" className="relative self-center rounded-lg transition active:scale-95 min-[1033px]:hidden"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className="h-8 w-auto brightness-0 invert" /></Link>
         <p className="relative hidden text-[34px] font-bold leading-[1.1] tracking-tight min-[1033px]:block">Ready-to-print crafts<br />for any day.</p>
         {current ? (
           <div className="relative mt-6 hidden gap-1.5 min-[1033px]:flex" aria-hidden>

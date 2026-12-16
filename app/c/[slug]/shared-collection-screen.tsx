@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Gift } from "lucide-react";
 
 import { BackButton } from "@/components/back-button";
-import { BottomNav, MasonryColumns, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, withPlanTile } from "@/components/craft-app";
+import { BottomNav, MasonryColumns, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview, withPlanTile } from "@/components/craft-app";
 // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
 // import { INVITE_BONUS } from "@/lib/invites/shared";
 import type { PublishedTemplate } from "@/lib/templates/types";
@@ -13,6 +13,7 @@ import type { PublishedTemplate } from "@/lib/templates/types";
 /** A friend's collection: the same cards as anywhere else, so saving, opening and downloading work as usual. */
 export function SharedCollectionScreen({ slug, name, templates: publishedTemplates, signedIn, subscribed }: { slug: string; name: string; templates: PublishedTemplate[]; signedIn: boolean; subscribed: boolean }) {
   const router = useRouter();
+  const underReview = useUnderReview();
   const interactions = useTemplateInteractions();
   const templates = publishedTemplates.map(mapPublishedTemplate);
   return (
@@ -30,7 +31,7 @@ export function SharedCollectionScreen({ slug, name, templates: publishedTemplat
           <p className="mt-0.5 text-sm text-black/60">{templates.length} {templates.length === 1 ? "craft" : "crafts"} to print and make</p>
         </header>
         {signedIn ? null : (
-          <Link prefetch={false} href={`/login?join=1&next=${encodeURIComponent(`/c/${slug}`)}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98] min-[1033px]:max-w-lg">
+          <Link prefetch={false} href={`/login?next=${encodeURIComponent(`/c/${slug}`)}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98] min-[1033px]:max-w-lg">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><Gift className="h-5 w-5" aria-hidden="true" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold leading-tight">Join free</span>
@@ -41,7 +42,7 @@ export function SharedCollectionScreen({ slug, name, templates: publishedTemplat
           </Link>
         )}
         {templates.length ? (
-          <MasonryColumns className="mt-5" items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed, templates)} />
+          <MasonryColumns className="mt-5" items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, templates)} />
         ) : <p className="py-20 text-center text-sm text-black/60">There are no crafts in this collection right now.</p>}
       </div>
       <BottomNav subscribed={subscribed} active="templates" onChange={(tab) => router.push(tabRoute(tab))} />
