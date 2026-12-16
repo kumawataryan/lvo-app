@@ -870,6 +870,27 @@ html[data-print-drag] .tips-button {
   transition: opacity 0.12s ease, visibility 0s 0.12s;
 }
 
+/* The cookie question (components/analytics-consent.tsx). Above the bottom navigation and the Tips button, below every popup. */
+.cookie-banner {
+  position: fixed;
+  z-index: 1950;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  max-width: 26rem;
+  margin-inline: auto;
+}
+body:not(:has(.mobile-nav)) .cookie-banner { bottom: max(16px, env(safe-area-inset-bottom)); }
+@media (min-width: 1033px) {
+  .cookie-banner,
+  body:not(:has(.mobile-nav)) .cookie-banner { left: 24px; right: auto; bottom: 24px; }
+}
+html[data-print-dock] .cookie-banner,
+html[data-print-drag] .cookie-banner { visibility: hidden; }
+@media print {
+  .cookie-banner { display: none; }
+}
+
 /* The small pictures on the tips (components/tip-scenes.tsx). Still for people who asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   .tip-carry { animation: tip-carry 3.6s cubic-bezier(0.45, 0, 0.2, 1) infinite; }

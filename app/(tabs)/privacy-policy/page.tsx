@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { AnalyticsChoice } from "@/components/analytics-consent";
 import { TemplateTopBar, useAppShell } from "@/components/craft-app";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
 
@@ -29,7 +30,7 @@ export default function PrivacyPolicyPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-2">
           <h1 className="mt-6 text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-black/60">Last updated: December 15, 2026</p>
+          <p className="mt-2 text-sm text-black/60">Last updated: December 16, 2026</p>
 
           <p className="mt-6 text-base leading-7 text-black/70">
             Lovely Vibes Only, operating the website lovely.diy (the “Service,” “we,” “us,” or “our”), is owned and operated by Anchal Kharbanda, an individual proprietor based in Jaipur, Rajasthan, India. This Privacy Policy explains how we collect, use, share, keep, and protect personal information when you use the Service. It applies to everyone who uses lovely.diy, including visitors who are not signed in, and to information a parent or guardian provides about a child through a Kids Profile.
@@ -54,16 +55,19 @@ export default function PrivacyPolicyPage() {
             <p><Label>m. Signed-in devices.</Label> An account can be in use on 2 devices at a time. To enforce this and to let you see and sign out your devices on the Devices page, our authentication provider records each sign-in session, including when it started, the browser and device type, and the IP address it came from.</p>
             <p><Label>n. Approximate location.</Label> Our hosting provider, Vercel, tells us the country your connection comes from, based on your IP address. We use it only to show prices in the right currency and offer the right payment method. We do not save it to your account, and we do not collect precise location.</p>
             <p><Label>o. Technical and log data.</Label> Our hosting and authentication providers automatically record standard technical information such as IP address, browser and device type, and access times, to run, secure, and troubleshoot the Service.</p>
+            <p><Label>p. Analytics (only if you accept).</Label> If you accept analytics cookies, Google Analytics collects information about how you use the Service: the pages you visit and their addresses (which can include search terms), how you reached us, actions such as scrolling, clicking links to other sites, downloading files, playing videos, and using forms, your browser and device type, and your approximate location. It uses a random ID stored in a cookie to recognize your browser.</p>
           </Section>
 
           <Section title="2. Cookies and Browser Storage">
-            <p>We do not use advertising or analytics cookies. We use:</p>
+            <p>We do not use advertising cookies. We use analytics cookies only if you accept them. We use:</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li><Label>Sign-in cookies</Label> set by Supabase, to keep you signed in.</li>
               <li><Label>A device-check cookie</Label> that remembers for about a minute that your device is within the 2-device limit, so we do not have to check on every page.</li>
               <li><Label>An invite cookie</Label> that remembers a shared link you opened for up to 30 days, so you and the person who shared it get your extra downloads if you join. It is removed once you have joined.</li>
-              <li><Label>Browser storage</Label> (on your device only, never sent to us) for preferences such as your paper size, recent searches, the sign-in method you last used, tips you have already seen, and your progress through the Instagram access steps.</li>
+              <li><Label>Browser storage</Label> (on your device only, never sent to us) for preferences such as your paper size, recent searches, the sign-in method you last used, tips you have already seen, your answer about analytics cookies, and your progress through the Instagram access steps.</li>
+              <li><Label>Analytics cookies, only if you accept.</Label> Google Analytics sets cookies whose names start with “_ga”, which last up to 2 years. We load it through Google Tag Manager, and neither is loaded unless you accept. The Service works the same if you decline.</li>
             </ul>
+            <p><Label>Changing your choice.</Label> <AnalyticsChoice /> Turning them off stops Google Analytics in this browser and removes its cookies.</p>
             <p>Embedded videos and the shops we link to may set their own cookies; see Section 12.</p>
           </Section>
 
@@ -75,6 +79,7 @@ export default function PrivacyPolicyPage() {
               <li>To enforce the 2-device limit and let you manage your signed-in devices.</li>
               <li>To send emails about your account and subscription, and, where allowed, promotional emails (see Section 13).</li>
               <li>To understand what people search for{SEARCH_ALERTS_ENABLED ? " and, if you turn on search alerts, to notify you about new templates matching your searches" : ""}.</li>
+              <li>If you accept analytics cookies, to understand how people use the Service and improve it.</li>
               <li>To show public totals of likes, saves, shares, downloads, and prints.</li>
               <li>To answer messages you send us.</li>
               <li>To keep the Service secure, prevent fraud and abuse, and enforce our Terms &amp; Conditions.</li>
@@ -96,8 +101,8 @@ export default function PrivacyPolicyPage() {
 
           <Section title="5. Our Legal Basis for Processing Your Information">
             <p>We operate from India and serve people in many countries, so the rules that apply depend on where you are.</p>
-            <p><Label>If you are in India (DPDP Act, 2023):</Label> we process your personal data with your consent (for example, when you create an account, a Kids Profile, or join our mailing list) and for other legitimate uses the Act allows, such as handling a request you made or meeting a legal obligation. You can withdraw consent at any time by emailing <Mail />; this does not affect processing already done.</p>
-            <p><Label>If you are in the European Economic Area, the United Kingdom, or a similar jurisdiction (GDPR/UK GDPR):</Label> we rely on performance of a contract (your account, subscription, trial, and downloads), consent (Kids Profiles and promotional emails), legitimate interests (security, fraud prevention, the device limit, public counts, and service emails such as reminders before your access ends), and legal obligation (tax and accounting records).</p>
+            <p><Label>If you are in India (DPDP Act, 2023):</Label> we process your personal data with your consent (for example, when you create an account, a Kids Profile, join our mailing list, or accept analytics cookies) and for other legitimate uses the Act allows, such as handling a request you made or meeting a legal obligation. You can withdraw consent at any time by emailing <Mail />; this does not affect processing already done.</p>
+            <p><Label>If you are in the European Economic Area, the United Kingdom, or a similar jurisdiction (GDPR/UK GDPR):</Label> we rely on performance of a contract (your account, subscription, trial, and downloads), consent (Kids Profiles, promotional emails, and analytics cookies), legitimate interests (security, fraud prevention, the device limit, public counts, and service emails such as reminders before your access ends), and legal obligation (tax and accounting records).</p>
           </Section>
 
           <Section title="6. Who We Share Your Information With">
@@ -108,7 +113,7 @@ export default function PrivacyPolicyPage() {
               <li><Label>Brevo</Label> — sending emails and keeping our mailing list.</li>
               <li><Label>Razorpay, PayPal, and Stripe</Label> — payment processing.</li>
               <li><Label>Dropbox</Label> — storing and delivering template files.</li>
-              <li><Label>Google</Label> — if you choose to sign in with Google.</li>
+              <li><Label>Google</Label> — if you choose to sign in with Google, and, if you accept analytics cookies, Google Analytics and Google Tag Manager.</li>
               <li><Label>Instagram (Meta)</Label> — only if you choose to unlock access through an Instagram subscription; you share your username and code with us through Instagram.</li>
               <li><Label>Vimeo and YouTube</Label> — embedded craft videos (see Section 12).</li>
               {SEARCH_ALERTS_ENABLED ? <li><Label>Your browser’s push service</Label> (such as Google, Apple, Mozilla, or Microsoft) — delivering search alerts, if you turn them on.</li> : null}
@@ -128,6 +133,7 @@ export default function PrivacyPolicyPage() {
               <li><Label>Mailing list.</Label> If you unsubscribe, we keep your email address marked as unsubscribed so we do not email you again. Ask us if you want it removed entirely.</li>
               <li><Label>Contact messages</Label> stay in our inbox for as long as needed to help you and keep a record of the conversation.</li>
               <li><Label>Searches.</Label> Search counts{SEARCH_ALERTS_ENABLED ? " and saved alert terms" : ""} are deleted after about 180 days.</li>
+              <li><Label>Analytics.</Label> Google Analytics keeps information linked to your browser’s random ID for up to 14 months. Totals that do not identify anyone may be kept longer.</li>
               <li><Label>Account deletion.</Label> If you ask us to delete your account (Section 9), we start once we have verified the request and aim to finish within 30 days.</li>
               <li><Label>Transaction and tax records</Label> are kept for as long as the law requires, even after your account is deleted.</li>
               <li><Label>Backups.</Label> Deleted information may remain in backups for a limited time until they are replaced.</li>

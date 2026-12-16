@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
 import { RouteProgress } from "@/components/route-progress";
 import { Suspense } from "react";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import { DownloadLimitPaywall } from "@/components/download-limit-paywall";
 import { PrintPrompt } from "@/components/print-prompt";
 import { PaperSizePrompt } from "@/components/paper-size-prompt";
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body suppressHydrationWarning className="h-full overflow-hidden">
         <Suspense fallback={null}><RouteProgress /></Suspense>
         <PhoneHintProvider phone={phone} signedIn={signedIn} userId={user?.id ?? null} underReview={underReview} currency={country && country !== "IN" ? "USD" : "INR"}><Toaster timeout={2500}><StoryPlayerProvider>{children}</StoryPlayerProvider><DownloadLimitPaywall /><PrintPrompt /><PaperSizePrompt /><PrintDragLayer /><MakingLayer /><TipsButton /></Toaster></PhoneHintProvider>
+        <AnalyticsConsent />
       </body>
     </html>
   );
