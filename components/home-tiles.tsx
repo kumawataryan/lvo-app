@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Avatar from "boring-avatars";
-import { Dices, LoaderCircle, MonitorOff, PencilLine, Plus, Share2 } from "lucide-react";
+import { Check, Dices, LoaderCircle, MonitorOff, PencilLine, Plus, Share2 } from "lucide-react";
 
 import { EmptyAvatar } from "@/components/add-child-chip";
 import type { ProfileKidSummary } from "@/components/craft-app";
@@ -16,11 +16,16 @@ import { KidAvatar } from "@/components/kid-avatar";
 import { useDownloadedIds } from "@/lib/downloads/quota-client";
 import { daysBetween, type HolidayCountdown } from "@/lib/holidays";
 import { fetchInvite } from "@/lib/invites/client";
+import { loadMadeToday, loadStickerCounts } from "@/lib/made/client";
+import { pickForDay, pickQuery } from "@/lib/made/today-pick";
 import { startNavigationProgress } from "@/lib/navigation/progress";
 import { setCover } from "@/lib/sets/types";
 import { fetchTemplatePage } from "@/lib/templates/client";
+import { useTemplateCounts } from "@/lib/templates/counts-client";
+import { MADE_SHOWN_FROM, shortCount } from "@/lib/templates/counts-shared";
 import { craftMinutes, type CraftMonth, type CraftPeek, type HomeHighlights, type SavedPeek } from "@/lib/templates/highlights-shared";
 import { PAGE_SIZE, templateQueryString } from "@/lib/templates/page-query";
+import type { PublishedTemplate } from "@/lib/templates/types";
 
 // The tiles that sit between the crafts of the home feed. Which ones show, and in what order, is decided in
 // TemplatesTabContent (components/craft-app.tsx).
@@ -110,6 +115,90 @@ export function ChildTile({ kids, onSeeAll }: { kids: ProfileKidSummary[]; /** S
       {crafts.length ? <button type="button" onClick={() => onSeeAll(kid)} className={`${BUTTON} mt-3 bg-black text-white`}>See all</button> : null}
     </div>
   );
+}
+
+const titleCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/**
+ * "Today's pick for Meera": one craft a day for each child, the same all day, a new one tomorrow (lib/made/today-pick.ts).
+ * Once the child has made something today it says so, and a sticker count leads to their sticker book.
+ */
+export function TodayPickTile({ kids }: { kids: ProfileKidSummary[] }) {
+  const [chosenId, setChosenId] = useState(kids[0].id);
+  const kid = kids.find((item) => item.id === chosenId) ?? kids[0];
+  const age = ageOf(kid);
+  const query = pickQuery(kid);
+  const [loaded, setLoaded] = useState<{ query: string; crafts: PublishedTemplate[] } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTemplatePage(query, 0, controller.signal)
+      .then((page) => setLoaded({ query, crafts: page.data }))
+      .catch(() => { if (!controller.signal.aborted) setLoaded({ query, crafts: [] }); });
+    return () => controller.abort();
+  }, [query]);
+  // The browser's own day, so the pick changes at the family's midnight.
+  const day = useSyncExternalStore(noSubscribe, localToday, () => null);
+  const craft = loaded?.query === query && day ? pickForDay(loaded.crafts, kid.id, day) : null;
+
+  const kidIds = kids.map((item) => item.id).join(",");
+  const [progress, setProgress] = useState<{ doneToday: Set<string>; stickers: Map<string, number> } | null>(null);
+  useEffect(() => {
+    let live = true;
+    const ids = kidIds.split(",");
+    void Promise.all([loadMadeToday(ids), loadStickerCounts(ids)])
+      .then(([doneToday, stickers]) => { if (live) setProgress({ doneToday, stickers }); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [kidIds]);
+  const done = progress?.doneToday.has(kid.id) ?? false;
+  const stickers = progress?.stickers.get(kid.id) ?? 0;
+
+  const href = craft ? `/t/${craft.slug}` : null;
+  const go = (event: { preventDefault: () => void }) => { if (!href) event.preventDefault(); else startNavigationProgress(href); };
+  const minutes = craft?.durationMinutes || craftMinutes(age);
+  const picture = craft ? setCover(craft) : null;
+  return (
+    <div className="rounded-[22px] bg-brand p-4 text-white">
+      <div className="mb-3 flex items-center gap-2">
+        {kids.length > 1 ? (
+          <div className="flex min-w-0 flex-1 gap-1.5">
+            {kids.slice(0, 4).map((item) => <button key={item.id} type="button" aria-label={`Today’s pick for ${item.name}`} aria-pressed={item.id === kid.id} onClick={() => setChosenId(item.id)} className={`relative rounded-full transition active:scale-95 ${item.id === kid.id ? "ring-2 ring-white ring-offset-2 ring-offset-brand" : "opacity-60 hover:opacity-100"}`}><KidAvatar avatar={item.avatar} size={30} className="bg-white" />{progress?.doneToday.has(item.id) ? <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#06d6a0] ring-2 ring-brand"><Check className="h-2 w-2" strokeWidth={4} aria-hidden="true" /></span> : null}</button>)}
+          </div>
+        ) : <div className="min-w-0 flex-1"><KidAvatar avatar={kid.avatar} size={36} className="bg-white" /></div>}
+        <Link prefetch={false} href={`/made?kid=${kid.id}`} onClick={() => startNavigationProgress("/made")} aria-label={`${kid.name}’s sticker book: ${stickers} ${stickers === 1 ? "sticker" : "stickers"}`} className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 text-xs font-semibold tabular-nums transition hover:bg-white/30 active:scale-95">
+          <span aria-hidden="true">⭐</span>{stickers}
+        </Link>
+      </div>
+      <p className="text-xs font-semibold uppercase tracking-wider text-white/70">Today’s pick</p>
+      <p className="mt-0.5 text-xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">for {kid.name}</p>
+
+      {loaded?.query === query && !craft ? (
+        <p className="mt-3 text-xs leading-5 text-white/80">No crafts for this age yet. New ones are added often.</p>
+      ) : (
+        <>
+          <Link prefetch={false} href={href ?? "#"} aria-label={craft ? craft.title : "Loading today’s pick"} onClick={go} className="relative mt-3 block aspect-[4/5] overflow-hidden rounded-xl bg-white/15 transition active:scale-[0.98]">
+            {picture ? <Image src={picture} alt="" fill sizes={PICTURE_SIZES} className={`object-cover ${done ? "opacity-60" : ""}`} /> : <span aria-hidden="true" className="absolute inset-0 animate-pulse motion-reduce:animate-none" />}
+            {craft && !done ? <PickCommunity slug={craft.slug} /> : null}
+            {done ? <span className="absolute inset-x-3 top-3 flex items-center justify-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black shadow"><span aria-hidden="true">🎉</span>Made today!</span> : null}
+          </Link>
+          <p className="mt-2.5 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5">{craft?.title ?? ""}</p>
+          <p className="mt-0.5 text-xs text-white/75">{craft ? `About ${minutes} min · ${titleCase(craft.difficulty)}` : "\u00a0"}</p>
+          {done ? (
+            <p className="mt-3 rounded-xl bg-white/15 px-3 py-2.5 text-center text-xs font-medium leading-5">A new pick for {kid.name} tomorrow ✨</p>
+          ) : (
+            <Link prefetch={false} href={href ?? "#"} onClick={go} className={`${BUTTON} mt-3 bg-white text-black`}>Let’s make it</Link>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** "12 families made this" over the pick's picture, once enough have: other families are making it too. */
+function PickCommunity({ slug }: { slug: string }) {
+  const families = useTemplateCounts(slug)?.made ?? 0;
+  if (families < MADE_SHOWN_FROM) return null;
+  return <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-sm">{shortCount(families)} families made this</span>;
 }
 
 /** For visitors who have not added a child: what they would get here. */

@@ -40,10 +40,20 @@ export async function getTemplateCounts(slug: string): Promise<TemplateCounts | 
     if (error && error.code !== "42703") console.error("Unable to count prints", error);
     return error ? null : count;
   };
-  const [likes, shares, saves, prints, letterPath] = await Promise.all([rows("template_likes"), rows("template_shares"), savers(), printed(), getLetterPath(template.id)]);
+  // "We made it!": one per family, however many of their kids made it or how often.
+  const makers = async () => {
+    const { data, error } = await supabase.from("craft_completions").select("user_id, made_on").eq("template_id", template.id).limit(20000);
+    // 42P01: migration 202612180001 has not run yet.
+    if (error && error.code !== "42P01") console.error("Unable to count makers", error);
+    if (error) return { made: null, madeThisWeek: null };
+    const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+    const rows = data as Array<{ user_id: string; made_on: string }>;
+    return { made: new Set(rows.map((row) => row.user_id)).size, madeThisWeek: new Set(rows.filter((row) => row.made_on >= weekAgo).map((row) => row.user_id)).size };
+  };
+  const [likes, shares, saves, prints, letterPath, made] = await Promise.all([rows("template_likes"), rows("template_shares"), savers(), printed(), getLetterPath(template.id), makers()]);
   // The stored total is downloads and prints together.
   const downloads = template.download_count === null ? null : Math.max(0, template.download_count - (prints ?? 0));
-  return { id: template.id, likes, shares, saves, downloads, prints, letter: letterPath !== null };
+  return { id: template.id, likes, shares, saves, downloads, prints, letter: letterPath !== null, ...made };
 }
 
 /**

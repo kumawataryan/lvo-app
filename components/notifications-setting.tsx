@@ -40,7 +40,7 @@ export function NotificationsSetting() {
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Bell className="h-5 w-5" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">Notifications</span>
-        <span className="mt-1 block text-xs text-black/55">New printables and plan reminders on this device</span>
+        <span className="mt-1 block text-xs text-black/55">Weekend craft picks, holidays and plan reminders</span>
       </span>
       <button
         type="button"

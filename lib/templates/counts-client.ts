@@ -37,6 +37,14 @@ export function bumpCount(slug: string, what: "likes" | "shares" | "saves" | "do
   set(slug, { ...current, [what]: Math.max(0, current[what] + by) });
 }
 
+/** This family just made the craft for the first time: one more family, also this week. */
+export function bumpMadeById(templateId: string) {
+  for (const [slug, current] of counts) {
+    if (current.id !== templateId || current.made == null) continue;
+    set(slug, { ...current, made: current.made + 1, madeThisWeek: (current.madeThisWeek ?? 0) + 1 });
+  }
+}
+
 /** As above, where only the craft's id is known. */
 export function bumpCountById(templateId: string, what: "likes" | "saves" | "downloads" | "prints", by: 1 | -1) {
   for (const [slug, current] of counts) if (current.id === templateId) bumpCount(slug, what, by);

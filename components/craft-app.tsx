@@ -79,6 +79,7 @@ const TemplateGallery = dynamic(() => import("@/components/template-gallery").th
 const SearchDialog = dynamic(() => import("@/components/search-dialog").then((module) => module.SearchDialog), { ssr: false });
 const CategoriesMenu = dynamic(() => import("@/components/categories-menu").then((module) => module.CategoriesMenu), { ssr: false });
 const CategoriesDialog = dynamic(() => import("@/components/categories-dialog").then((module) => module.CategoriesDialog), { ssr: false });
+const MadeItInline = dynamic(() => import("@/components/made/made-it-card").then((module) => module.MadeItInline), { ssr: false });
 
 /** Stays out of the page until first opened; after that it stays, so closing can animate. */
 function useOpenedOnce(open: boolean) {
@@ -799,6 +800,8 @@ export function TemplatesTabContent() {
   const setTiles = sets.map((set, index) => <SetCard key={set.id} set={set} subscribed={subscribed} eager={index === 0 && !holiday} />);
   // The tiles between the crafts, most useful first. One with nothing to show is left out and the next takes its place.
   const tiles: ReactNode[] = [
+    // TODAY'S PICK HIDDEN for now: uncomment (and import TodayPickTile from home-tiles) to bring it back, first in the list.
+    // profileKids.length ? <TodayPickTile kids={profileKids} /> : null,
     holiday ? <HolidayTile holiday={holiday} subscribed={subscribed} /> : setTiles.shift(),
     subscribed || underReview ? null : <PlanCard currency={currency} templates={feedCrafts} />,
     profileKids.length ? <ChildTile kids={profileKids} onSeeAll={(kid) => setFilters({ ...EMPTY_HOME_FILTERS, ...kidFilters(kid) })} /> : <AddChildTile signedIn={signedIn} />,
@@ -2621,6 +2624,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const [printing, setPrinting] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [madeSignInOpen, setMadeSignInOpen] = useState(false);
 
   const runDetailPrint = () => { void printTemplate(template).finally(() => setPrinting(false)); };
 
@@ -2887,6 +2891,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       {sheetMode && sharePopoverOpen ? <ShareSheet template={template} onClose={() => setSharePopoverOpen(false)} /> : null}
       {sheetMode && savePopoverOpen ? <SaveSheet template={template} interactions={interactions} onClose={() => setSavePopoverOpen(false)} onChange={(active) => { if (active) animateIcon("save"); }} /> : null}
       {signInOpen ? <SignInSheet onClose={() => setSignInOpen(false)} /> : null}
+      {madeSignInOpen ? <SignInSheet title="Sign in to collect stickers" onClose={() => setMadeSignInOpen(false)} /> : null}
       {gateOpen ? <EmailGateSheet template={template} onClose={() => setGateOpen(false)} onSignIn={() => { setGateOpen(false); setSignInOpen(true); }} /> : null}
       {previews && openPage !== null ? <TemplateGallery plain start={openPage} template={{ ...template, galleryImages: previews.images, galleryAltText: previews.images.map((_, index) => `Page ${index + 1} of ${template.name}`) }} onClose={() => setOpenPage(null)} footer={needsPlan ? <button type="button" onClick={() => { setOpenPage(null); requestDownload(); }} className="mx-auto flex h-14 w-full max-w-md items-center justify-center gap-2.5 rounded-2xl bg-brand px-4 text-base font-semibold text-white transition active:scale-[0.98] hover:bg-brand/90"><Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />{unlockLabel(previews.pageCount)}</button> : null} /> : null}
       {galleryTemplate ? <TemplateGallery template={galleryTemplate} onClose={() => setGalleryTemplate(null)} /> : null}
@@ -2938,7 +2943,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                   <h1 className="text-base font-semibold leading-snug tracking-tight min-[900px]:text-balance min-[900px]:text-[22px] min-[900px]:leading-tight min-[1536px]:text-[27px]">
                     <span className={`block ${detailsOpen ? "" : "max-[899px]:truncate"}`}>{title}</span>
                   </h1>
-                  {(counts ? made : template.downloadCount) ? <DownloadedBy count={counts ? made : null} faces={counts ? made ?? 0 : template.downloadCount} /> : null}
+                  {/* Downloads, then how many families made it and the "We made it" pill: one quiet line under the title. */}
+                  <div className="mt-1 flex items-center divide-x divide-black/15 whitespace-nowrap text-xs font-medium leading-4 text-black/60 min-[900px]:mb-3 min-[900px]:mt-2 min-[900px]:text-[13px] [&>*]:px-2.5 [&>*:first-child]:pl-0">
+                    {(counts ? made : template.downloadCount) ? <DownloadedBy count={counts ? made : null} faces={counts ? made ?? 0 : template.downloadCount} /> : null}
+                    <MadeItInline key={template.id} templateId={template.id} slug={template.slug} templateName={template.name} signedIn={signedIn} onNeedSignIn={() => setMadeSignInOpen(true)} />
+                  </div>
                 </div>
                 <ChevronDown className={`h-5 w-5 shrink-0 transition-transform motion-reduce:transition-none min-[900px]:hidden ${detailsOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                 <button type="button" aria-label={`Details of ${title}`} aria-expanded={detailsOpen} aria-controls="craft-details" onClick={() => setDetailsOpenFor(detailsOpen ? null : template.id)} className="absolute inset-0 touch-manipulation rounded-2xl min-[900px]:hidden" />
@@ -3004,7 +3013,7 @@ const DOWNLOAD_FACES = ["Maple", "Juniper", "Willow"];
 /** "17 downloads" with a few drawn faces, never more faces than downloads. The line keeps its place until the number is known. */
 function DownloadedBy({ count, faces }: { count: number | null; faces: number }) {
   return (
-    <span className={`mt-1 flex items-center gap-1.5 text-xs min-[900px]:mt-2 min-[900px]:text-[13px] font-medium tracking-normal text-black/60 ${count ? "" : "invisible"}`}>
+    <span className={`flex items-center gap-1.5 text-xs min-[900px]:text-[13px] font-medium tracking-normal text-black/60 ${count ? "" : "invisible"}`}>
       <span aria-hidden="true" className="flex -space-x-1.5">
         {DOWNLOAD_FACES.slice(0, faces).map((name) => <Avatar key={name} variant="beam" name={name} colors={AVATAR_COLORS} className="h-5 w-5 shrink-0 rounded-full ring-2 ring-[#f2f2f2] min-[900px]:ring-white" />)}
       </span>
@@ -3525,6 +3534,13 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage kids</span><span className="mt-1 block truncate text-xs text-black/55">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : "No kids added"}</span></span>
           <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
         </button>
+        {profileKids.length ? (
+          <Link prefetch={false} href="/made" onClick={() => startNavigationProgress("/made")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2eee8] p-4 text-left transition active:scale-[0.98]">
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl">⭐</span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Sticker book</span><span className="mt-1 block truncate text-xs text-black/55">Stickers and photos of what you made</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+          </Link>
+        ) : null}
         {canAddTemplates ? (
           <Link prefetch={false} href={isAdmin ? "/admin" : "/admin/templates"} onClick={() => startNavigationProgress(isAdmin ? "/admin" : "/admin/templates")} className="flex w-full items-center gap-3 rounded-2xl bg-black p-4 text-left text-white transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><LayoutGrid className="h-5 w-5" /></span>

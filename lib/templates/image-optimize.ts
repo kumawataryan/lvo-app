@@ -1,7 +1,7 @@
 const MAX_DIMENSION = 2048;
 const WEBP_QUALITY = 0.82;
 
-async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
+export async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
   if (typeof createImageBitmap === "function") {
     try {
       return await createImageBitmap(file);

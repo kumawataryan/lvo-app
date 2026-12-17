@@ -40,7 +40,7 @@ export function offerNotificationsOnce(signedIn: boolean) {
     toast.add({
       title: "Get a heads-up from Lovely?",
       timeout: 12_000,
-      data: { note: "New printables and plan reminders, now and then.", action: { label: "Turn on", onClick: () => void turnOnNotifications() } },
+      data: { note: "A weekend craft for your kids on Fridays, and plan reminders.", action: { label: "Turn on", onClick: () => void turnOnNotifications() } },
     });
   }, 4_000);
 }

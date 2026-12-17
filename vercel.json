@@ -6,6 +6,10 @@
     {
       "path": "/api/cron/subscription-emails",
       "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/retention-push",
+      "schedule": "30 12 * * *"
     }
   ]
 }

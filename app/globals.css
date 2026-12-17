@@ -1089,3 +1089,14 @@ html:has(.admin-root) {
   --sidebar-border: rgb(255 255 255 / 0.08);
   --sidebar-ring: #992bf1;
 }
+
+/* Stickers: a just-earned one is slapped on (spins in, overshoots, settles at its tilt). Disabled for reduced motion. */
+@keyframes sticker-pop {
+  0% { transform: scale(0.2) rotate(-40deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(calc(var(--sticker-tilt, 0deg) + 6deg)); opacity: 1; }
+  100% { transform: scale(1) rotate(var(--sticker-tilt, 0deg)); }
+}
+.sticker-pop { animation: sticker-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--sticker-delay, 0.15s); }
+@media (prefers-reduced-motion: reduce) {
+  .sticker-pop { animation: none; transform: rotate(var(--sticker-tilt, 0deg)); }
+}
