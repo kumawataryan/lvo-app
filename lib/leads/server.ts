@@ -83,9 +83,16 @@ async function sendFreePack(email: string) {
 
 export async function unsubscribeLead(email: string) {
   const supabase = createSupabaseServiceRoleClient();
-  const { error } = await supabase
+  const unsubscribedAt = new Date().toISOString();
+  const { data: updated, error: updateError } = await supabase
     .from("email_leads")
-    .update({ unsubscribed_at: new Date().toISOString() })
-    .eq("email", email);
+    .update({ unsubscribed_at: unsubscribedAt })
+    .eq("email", email)
+    .select("email");
+  if (updateError) throw new Error(`Unable to unsubscribe: ${updateError.message}`);
+  if (updated?.length) return;
+  // Customers emailed from the admin dashboard may never have joined the free-printable list; their opt-out still has
+  // to stick, because the dashboard leaves out every address marked here.
+  const { error } = await supabase.from("email_leads").insert({ email: email.toLowerCase(), source: "unsubscribe", unsubscribed_at: unsubscribedAt });
   if (error) throw new Error(`Unable to unsubscribe: ${error.message}`);
 }

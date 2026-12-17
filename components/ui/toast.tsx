@@ -138,8 +138,10 @@ function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
   return toasts.map((toastItem) => {
-    // `note` is a second, quieter line; `action` is a link at the end of the toast (e.g. to the plans).
-    const { image, note, action } = (toastItem.data ?? {}) as { image?: string; note?: string; action?: { label: string; href: string } }
+    // `note` is a second, quieter line; `action` is a link (href) or a button (onClick) at the end of the toast,
+    // e.g. to the plans, or to turn on notifications (which browsers only allow from a tap).
+    const { image, note, action } = (toastItem.data ?? {}) as { image?: string; note?: string; action?: { label: string; href?: string; onClick?: () => void } }
+    const actionClass = "shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-black transition active:scale-95"
     return (
       <Toast key={toastItem.id} toast={toastItem} className="rounded-2xl border-0 bg-black text-white shadow-none">
         <ToastContent className="justify-start gap-2.5 px-2 py-2">
@@ -148,7 +150,8 @@ function ToastList() {
             <ToastTitle className={image ? "text-sm font-semibold" : "text-center text-sm font-semibold"} />
             {note ? <p className="mt-0.5 text-xs text-white/75">{note}</p> : null}
           </div>
-          {action ? <Link prefetch={false} href={action.href} onClick={() => toast.close(toastItem.id)} className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-black transition active:scale-95">{action.label}</Link> : null}
+          {action?.href ? <Link prefetch={false} href={action.href} onClick={() => toast.close(toastItem.id)} className={actionClass}>{action.label}</Link> : null}
+          {action?.onClick ? <button type="button" onClick={() => { toast.close(toastItem.id); action.onClick?.() }} className={actionClass}>{action.label}</button> : null}
         </ToastContent>
       </Toast>
     )

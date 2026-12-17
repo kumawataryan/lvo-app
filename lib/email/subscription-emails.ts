@@ -3,6 +3,7 @@ import "server-only";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { sendBrevoEmail } from "@/lib/email/brevo";
 import { renderEmail, type EmailContent } from "@/lib/email/layout";
+import { loadEmailSwitches } from "@/lib/email/automation-switches";
 
 export type LifecycleEmailKey = "payment_failed" | "ending_7d" | "ending_1d" | "winback_30d" | "winback_60d";
 
@@ -140,16 +141,20 @@ export async function planSubscriptionEmails(now = new Date()) {
     const key = plannedEmailFor(purchase as PurchaseRow, now);
     return key ? [{ purchaseId: purchase.id, userId: purchase.user_id, key }] : [];
   });
-  if (!due.length) return [];
+  // Emails switched off on the admin's Automatic emails page are left out (and not logged, so turning one back on
+  // sends whatever is due at that point).
+  const switches = await loadEmailSwitches();
+  const wanted = due.filter((item) => switches.isOn(item.key));
+  if (!wanted.length) return [];
 
   const { data: sent, error: sentError } = await supabase
     .from("subscription_email_log")
     .select("purchase_id, email_key")
-    .in("purchase_id", due.map((item) => item.purchaseId));
+    .in("purchase_id", wanted.map((item) => item.purchaseId));
   if (sentError) throw new Error(`Unable to load email log: ${sentError.message}`);
 
   const alreadySent = new Set((sent ?? []).map((row) => `${row.purchase_id}:${row.email_key}`));
-  return due.filter((item) => !alreadySent.has(`${item.purchaseId}:${item.key}`));
+  return wanted.filter((item) => !alreadySent.has(`${item.purchaseId}:${item.key}`));
 }
 
 // Sends the planned emails (or only reports them when dryRun is set), recording each successful send.

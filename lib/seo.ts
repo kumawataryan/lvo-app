@@ -9,6 +9,13 @@ export const SITE_DESCRIPTION = "Premium art and craft templates for calm, easy 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.lovely.diy").replace(/\/$/, "");
 export const METADATA_BASE = new URL(SITE_URL);
 
+/**
+ * Whether search engines may list the site. Off for now: every page says noindex, nofollow and robots.txt asks
+ * crawlers to stay away. The sitemap is still built, ready for the day this is switched on.
+ */
+export const SITE_INDEXABLE = false;
+export const ROBOTS = SITE_INDEXABLE ? { index: true, follow: true } : { index: false, follow: false };
+
 // The share card drawn by app/opengraph-image.tsx. Pages without a picture of their own use it.
 const DEFAULT_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: SITE_NAME, type: "image/png" };
 

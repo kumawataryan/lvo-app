@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { PhoneHintProvider } from "@/components/phone-hint";
-import { METADATA_BASE, SITE_NAME, SITE_SHORT_NAME, pageMeta } from "@/lib/seo";
+import { METADATA_BASE, ROBOTS, SITE_NAME, SITE_SHORT_NAME, pageMeta } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { StoryPlayerProvider } from "@/components/story-player";
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s | ${SITE_SHORT_NAME}` },
   applicationName: SITE_SHORT_NAME,
   // Not public yet. Remove this, and the X-Robots-Tag header in next.config.ts, to let search engines in.
-  robots: { index: false, follow: false },
+  robots: ROBOTS,
   other: {
     "google-adsense-account": "ca-pub-6918828347390330",
   },

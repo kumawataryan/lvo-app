@@ -1,11 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { recordPayment } from "@/lib/payments/payment-log";
 import { findPurchaseByRazorpayId, markPurchaseStatus } from "@/lib/payments/repository";
 
 type RazorpayWebhookPayload = {
   event: string;
   payload: {
-    payment?: { entity?: { id?: string; order_id?: string } };
+    payment?: { entity?: { id?: string; order_id?: string; amount?: number; currency?: string; created_at?: number } };
     subscription?: { entity?: { id?: string; current_end?: number } };
   };
 };
@@ -16,6 +17,21 @@ function isValidSignature(rawBody: string, signature: string, secret: string) {
   const signatureBuffer = Buffer.from(signature, "hex");
   if (expectedBuffer.length !== signatureBuffer.length) return false;
   return timingSafeEqual(expectedBuffer, signatureBuffer);
+}
+
+type RazorpayPayment = NonNullable<NonNullable<RazorpayWebhookPayload["payload"]["payment"]>["entity"]>;
+
+/** Saves the payment a webhook reports (amounts already in paise/cents). Does nothing when there's no payment. */
+function recordRazorpayPayment(purchase: { id: string; user_id: string }, payment: RazorpayPayment | undefined) {
+  if (!payment?.id || typeof payment.amount !== "number") return;
+  return recordPayment({
+    purchase,
+    gateway: "razorpay",
+    gatewayPaymentId: payment.id,
+    amount: payment.amount,
+    currency: payment.currency ?? "INR",
+    paidAt: payment.created_at ? new Date(payment.created_at * 1000).toISOString() : null,
+  });
 }
 
 export async function POST(request: Request) {
@@ -44,6 +60,7 @@ export async function POST(request: Request) {
           const purchase = await findPurchaseByRazorpayId("razorpay_order_id", payment.order_id);
           if (purchase) {
             await markPurchaseStatus(purchase.id, { status: "completed", razorpayPaymentId: payment.id });
+            await recordRazorpayPayment(purchase, payment);
           }
         }
         break;
@@ -58,6 +75,8 @@ export async function POST(request: Request) {
               status: "active",
               currentPeriodEnd: subscription.current_end ? new Date(subscription.current_end * 1000).toISOString() : null,
             });
+            // "charged" comes with the payment: the first one and every renewal. "activated" may repeat it; saved once.
+            await recordRazorpayPayment(purchase, body.payload.payment?.entity);
           }
         }
         break;

@@ -1,4 +1,4 @@
-import { SITE_NAME, pageMeta } from "@/lib/seo";
+import { ROBOTS, SITE_NAME, pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import { permanentRedirect, redirect } from "next/navigation";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = template.metaTitle || `${template.title} | ${SITE_NAME}`;
   const description = template.metaDescription || template.shortDescription || `${template.title}: a ${template.category.name.toLowerCase()} template with clear, easy steps.`;
   // The craft's own picture leads the share card.
-  return { ...pageMeta({ absoluteTitle: title, description, path: `/t/${template.slug}`, image: template.thumbnailUrl, type: "article" }), robots: { index: false, follow: false } };
+  return { ...pageMeta({ absoluteTitle: title, description, path: `/t/${template.slug}`, image: template.thumbnailUrl, type: "article" }), robots: ROBOTS };
 }
 
 export default async function TemplatePage({ params }: { params: Promise<{ slug: string }> }) {

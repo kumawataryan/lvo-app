@@ -75,6 +75,12 @@ function LimitSheet({ reason }: { reason: PaywallReason }) {
   const canInvite = false;
   const [inviting, setInviting] = useState(false);
 
+  // For the admin's funnel: a signed-in person ran out of free downloads (kept the first time only).
+  useEffect(() => {
+    if (reason !== "limit" || !signedIn) return;
+    void fetch("/api/milestones", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ milestone: "paywall_seen" }) }).catch(() => undefined);
+  }, [reason, signedIn]);
+
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/downloads/quota?offer=1", { signal: controller.signal })

@@ -30,7 +30,7 @@ export default function PrivacyPolicyPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-2">
           <h1 className="mt-6 text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-black/60">Last updated: December 16, 2026</p>
+          <p className="mt-2 text-sm text-black/60">Last updated: December 17, 2026</p>
 
           <p className="mt-6 text-base leading-7 text-black/70">
             Lovely Vibes Only, operating the website lovely.diy (the “Service,” “we,” “us,” or “our”), is owned and operated by Anchal Kharbanda, an individual proprietor based in Jaipur, Rajasthan, India. This Privacy Policy explains how we collect, use, share, keep, and protect personal information when you use the Service. It applies to everyone who uses lovely.diy, including visitors who are not signed in, and to information a parent or guardian provides about a child through a Kids Profile.
@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
             <p><Label>m. Signed-in devices.</Label> An account can be in use on 2 devices at a time. To enforce this and to let you see and sign out your devices on the Devices page, our authentication provider records each sign-in session, including when it started, the browser and device type, and the IP address it came from.</p>
             <p><Label>n. Approximate location.</Label> Our hosting provider, Vercel, tells us the country your connection comes from, based on your IP address. We use it only to show prices in the right currency and offer the right payment method. We do not save it to your account, and we do not collect precise location.</p>
             <p><Label>o. Technical and log data.</Label> Our hosting and authentication providers automatically record standard technical information such as IP address, browser and device type, and access times, to run, secure, and troubleshoot the Service.</p>
-            <p><Label>p. Analytics (only if you accept).</Label> If you accept analytics cookies, Google Analytics collects information about how you use the Service: the pages you visit and their addresses (which can include search terms), how you reached us, actions such as scrolling, clicking links to other sites, downloading files, playing videos, and using forms, your browser and device type, and your approximate location. It uses a random ID stored in a cookie to recognize your browser.</p>
+            <p><Label>p. Analytics (only if you accept).</Label> If you accept analytics cookies, Google Analytics collects information about how you use the Service: the pages you visit and their addresses (which can include search terms), how you reached us, actions such as scrolling, clicking links to other sites, downloading files, playing videos, and using forms, your browser and device type, and your approximate location. It uses a random ID stored in a cookie to recognize your browser. If you accept, we also note how you first found Lovely (for example, a link from Instagram or a Google search, and the page you first opened) and, if you then create an account, keep it with your account so we can see which ways of finding us are most useful.</p>
           </Section>
 
           <Section title="2. Cookies and Browser Storage">
@@ -65,7 +65,8 @@ export default function PrivacyPolicyPage() {
               <li><Label>A device-check cookie</Label> that remembers for about a minute that your device is within the 2-device limit, so we do not have to check on every page.</li>
               <li><Label>An invite cookie</Label> that remembers a shared link you opened for up to 30 days, so you and the person who shared it get your extra downloads if you join. It is removed once you have joined.</li>
               <li><Label>Browser storage</Label> (on your device only, never sent to us) for preferences such as your paper size, recent searches, the sign-in method you last used, tips you have already seen, your answer about analytics cookies, and your progress through the Instagram access steps.</li>
-              <li><Label>Analytics cookies, only if you accept.</Label> Google Analytics sets cookies whose names start with “_ga”, which last up to 2 years. We load it through Google Tag Manager, and neither is loaded unless you accept. The Service works the same if you decline.</li>
+              <li><Label>Analytics cookies, only if you accept.</Label> Google Analytics sets cookies whose names start with “_ga”, which last up to 2 years. We load it through Google Tag Manager, and neither is loaded unless you accept. We also set our own “lv_src” cookie, for up to 90 days, which remembers how you first found Lovely until you create an account. The Service works the same if you decline, and declining removes it.</li>
+              <li><Label>A payment cookie</Label> that lasts up to 5 minutes after you pay with PayPal, so the next page can report the purchase to Google Analytics if you accepted analytics cookies. Otherwise it is ignored and expires on its own.</li>
             </ul>
             <p><Label>Changing your choice.</Label> <AnalyticsChoice /> Turning them off stops Google Analytics in this browser and removes its cookies.</p>
             <p>Embedded videos and the shops we link to may set their own cookies; see Section 12.</p>
@@ -133,6 +134,7 @@ export default function PrivacyPolicyPage() {
               <li><Label>Mailing list.</Label> If you unsubscribe, we keep your email address marked as unsubscribed so we do not email you again. Ask us if you want it removed entirely.</li>
               <li><Label>Contact messages</Label> stay in our inbox for as long as needed to help you and keep a record of the conversation.</li>
               <li><Label>Searches.</Label> Search counts{SEARCH_ALERTS_ENABLED ? " and saved alert terms" : ""} are deleted after about 180 days.</li>
+              <li><Label>How you found us.</Label> Kept with your account while it is active, and deleted with it.</li>
               <li><Label>Analytics.</Label> Google Analytics keeps information linked to your browser’s random ID for up to 14 months. Totals that do not identify anyone may be kept longer.</li>
               <li><Label>Account deletion.</Label> If you ask us to delete your account (Section 9), we start once we have verified the request and aim to finish within 30 days.</li>
               <li><Label>Transaction and tax records</Label> are kept for as long as the law requires, even after your account is deleted.</li>

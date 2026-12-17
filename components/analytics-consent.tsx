@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetSource, rememberSource, reportPendingPurchase } from "@/lib/analytics/client";
 import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Script from "next/script";
@@ -62,7 +63,14 @@ export function AnalyticsConsent() {
     if (answer === null) return;
     // Google's own off switch. It also stops a tag that is already running, after someone changes their mind.
     (window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = answer !== "accepted";
-    if (answer === "declined") clearAnalyticsCookies();
+    if (answer === "declined") {
+      clearAnalyticsCookies();
+      forgetSource();
+    }
+    if (answer === "accepted") {
+      rememberSource();
+      reportPendingPurchase();
+    }
   }, [answer]);
 
   if (answer === "accepted") {

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { StackButton, unlockLabel } from "@/components/sheet-preview";
 import { InstagramGlyph } from "@/components/instagram-glyph";
 import type { InstagramStatus } from "@/lib/instagram/config";
@@ -45,6 +46,8 @@ import { startGoogleSignIn } from "@/lib/auth/google";
 import { hasSession, loadSupabase } from "@/lib/supabase/lazy";
 import { adoptAccountPaperSize, confirmPaperSize, getPaperSize } from "@/lib/paper-size-client";
 import { PaperSizeSelect } from "@/components/paper-size-select";
+import { NotificationsSetting } from "@/components/notifications-setting";
+import { offerNotificationsOnce } from "@/lib/push/customer-client";
 import { warmUpVimeo } from "@/lib/vimeo/player-api";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
 import { AddChildChip } from "@/components/add-child-chip";
@@ -182,7 +185,10 @@ class DownloadLimitError extends Error {}
  * and offers the plans: the moment right after getting a craft is when more downloads mean the most.
  */
 export function announceDownload(template: Template, subscribed: boolean) {
+  track("download_craft", { craft_id: template.id, craft_name: template.name, craft_category: template.category, subscribed });
   const image = template.thumbnailUrl ?? template.galleryImages[0];
+  // Right after getting a craft, once ever: offer notifications (after the "Download started" toast).
+  offerNotificationsOnce(hasSession());
   const quota = subscribed ? null : getDownloadQuota();
   if (!quota) {
     // The show over the page says so itself.
@@ -3520,55 +3526,13 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
           <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
         </button>
         {canAddTemplates ? (
-          <button type="button" onClick={() => router.push("/templates/manage")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><LayoutGrid className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage templates</span><span className="mt-1 block truncate text-xs text-black/55">Edit templates you&apos;ve added</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-          </button>
-        ) : null}
-        {canAddTemplates ? (
-          <button type="button" onClick={() => router.push("/templates/categories")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Shapes className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage categories</span><span className="mt-1 block truncate text-xs text-black/55">Add, rename and order categories</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-          </button>
+          <Link prefetch={false} href={isAdmin ? "/admin" : "/admin/templates"} onClick={() => startNavigationProgress(isAdmin ? "/admin" : "/admin/templates")} className="flex w-full items-center gap-3 rounded-2xl bg-black p-4 text-left text-white transition active:scale-[0.98]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><LayoutGrid className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Admin dashboard</span><span className="mt-1 block truncate text-xs text-white/70">{isAdmin ? "Revenue, subscriptions, templates and more" : "Your templates and categories"}</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
+          </Link>
         ) : null}
         {SEARCH_ALERTS_ENABLED ? <SearchAlerts /> : null}
-        {isAdmin ? (
-          <button type="button" onClick={() => router.push("/templates/search-insights")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Search className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">What people search</span><span className="mt-1 block truncate text-xs text-black/55">Popular and missing searches</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-          </button>
-        ) : null}
-        {isAdmin ? (
-          <button type="button" onClick={() => router.push("/templates/instagram")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><InstagramGlyph className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Instagram subscribers</span><span className="mt-1 block truncate text-xs text-black/55">Approve requests and monthly renewals</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-          </button>
-        ) : null}
-        {isAdmin ? (
-          <button type="button" onClick={() => router.push("/templates/sets")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><LayoutGrid className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Sets</span><span className="mt-1 block truncate text-xs text-black/55">Group crafts and offer the whole set to download</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-          </button>
-        ) : null}
-        {isAdmin ? (
-          <button type="button" onClick={() => router.push("/templates/redirects")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><ArrowLeftRight className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Redirects</span><span className="mt-1 block truncate text-xs text-black/55">Old links that point to new ones</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-          </button>
-        ) : null}
-        {isAdmin ? (
-          <button type="button" onClick={() => router.push("/templates/affiliate-products")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Share2 className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Affiliate products</span><span className="mt-1 block truncate text-xs text-black/55">Add and manage shop picks</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-          </button>
-        ) : null}
       </div>
 
       {/* Collections and liked crafts have a page of their own. */}
@@ -3599,7 +3563,10 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         <PaperSizeSelect className="bg-white" />
       </div>
 
+      <NotificationsSetting />
+
       <div className="mt-10 space-y-2">
+        <Link prefetch={false} href="/invoices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">Invoices</Link>
         <Link prefetch={false} href="/devices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">Your devices</Link>
         <button type="button" onClick={signOut} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#f2f2f2] text-sm font-semibold text-red-600 transition active:scale-[0.98]"><LogOut className="h-4 w-4" /> Sign out</button>
       </div>

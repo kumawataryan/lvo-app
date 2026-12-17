@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 
+import { readSourceCookie, saveAcquisition } from "@/lib/analytics/server";
 import { sendWelcomeEmailIfNew } from "@/lib/email/welcome-email";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
@@ -13,6 +14,8 @@ export async function GET(request: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/login?error=oauth", url.origin));
 
+  const source = await readSourceCookie();
   after(() => sendWelcomeEmailIfNew(user).catch((emailError) => console.error("Welcome email failed", emailError)));
+  after(() => saveAcquisition(user, source));
   return NextResponse.redirect(new URL(next, url.origin));
 }

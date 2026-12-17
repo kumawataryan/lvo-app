@@ -1,3 +1,5 @@
+import { sendCheckoutNudges } from "@/lib/email/checkout-nudge";
+import { runCustomAutomations } from "@/lib/email/custom-automations";
 import { sendSubscriptionEmails } from "@/lib/email/subscription-emails";
 import { sendDueTrialEmails } from "@/lib/email/trial-emails";
 import { sendInstagramExpiryEmails } from "@/lib/instagram/server";
@@ -15,13 +17,23 @@ export async function GET(request: Request) {
 
   const dryRun = new URL(request.url).searchParams.get("dryRun") === "1";
   try {
-    const [subscriptions, trials, instagram] = await Promise.all([
+    const [subscriptions, trials, instagram, custom, checkoutNudges] = await Promise.all([
       sendSubscriptionEmails({ dryRun }),
       sendDueTrialEmails({ dryRun }),
       sendInstagramExpiryEmails({ dryRun }),
+      // The team's own automatic emails from the admin dashboard; a failure there mustn't stop the others.
+      runCustomAutomations({ dryRun }).catch((error) => {
+        console.error("Custom automatic emails failed", error);
+        return { sent: 0, failed: 0, due: 0, error: true };
+      }),
+      // "Finish signing up" for checkouts started but not paid; also kept apart so it can't stop the others.
+      sendCheckoutNudges({ dryRun }).catch((error) => {
+        console.error("Checkout nudges failed", error);
+        return { sent: 0, failed: 0, due: 0, error: true };
+      }),
     ]);
     if (!dryRun) await deleteOldSearches().catch((error) => console.error("Search cleanup failed", error));
-    return Response.json({ subscriptions, trials, instagram });
+    return Response.json({ subscriptions, trials, instagram, custom, checkoutNudges });
   } catch (error) {
     console.error("Subscription email job failed", error);
     return Response.json({ error: "Subscription email job failed." }, { status: 500 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -257,6 +258,7 @@ function Flow({ initialFamily, savedStep = null, showPlans = false, inIndia = tr
     setFinishing(false);
     if (!done) setError("We couldn’t finish setting up. Check your connection and try again.");
     else {
+      track("sign_up");
       document.cookie = `${AFTER_SETUP_COOKIE}=; path=/; max-age=0; samesite=lax`;
       try { localStorage.removeItem(storageKey); } catch { /* nothing saved */ }
     }

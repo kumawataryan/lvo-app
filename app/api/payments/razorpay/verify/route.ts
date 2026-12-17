@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
+import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { findPurchaseByRazorpayId, markPurchaseStatus } from "@/lib/payments/repository";
 
 type VerifyBody = {
@@ -57,5 +57,8 @@ export async function POST(request: Request) {
     razorpayPaymentId: paymentId,
   });
 
-  return Response.json({ ok: true, planId: purchase.plan_id });
+  // For Google Analytics' purchase event (sent from the browser, and only with analytics consent).
+  const { data: paid } = await createSupabaseServiceRoleClient().from("purchases").select("amount, currency").eq("id", purchase.id).maybeSingle();
+  const analytics = paid ? { transactionId: paymentId, plan: purchase.plan_id, value: paid.amount / 100, currency: paid.currency } : undefined;
+  return Response.json({ ok: true, planId: purchase.plan_id, analytics });
 }

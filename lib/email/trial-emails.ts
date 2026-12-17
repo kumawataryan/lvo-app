@@ -3,6 +3,7 @@ import "server-only";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { sendBrevoEmail } from "@/lib/email/brevo";
 import { renderEmail, type EmailContent } from "@/lib/email/layout";
+import { isEmailOn, loadEmailSwitches } from "@/lib/email/automation-switches";
 
 export type TrialEmailKey = "trial_started" | "trial_ending_7d" | "trial_ending_1d" | "trial_ended";
 
@@ -96,6 +97,8 @@ async function loadRecipient(userId: string) {
 
 // Sends one trial email and records it. Skips if it was already sent. Returns true if sent.
 export async function sendTrialEmail(userId: string, endsAt: string, key: TrialEmailKey) {
+  // Switched off on the admin's Automatic emails page.
+  if (!(await isEmailOn(key))) return false;
   const supabase = createSupabaseServiceRoleClient();
   const { data: already } = await supabase
     .from("trial_email_log")
@@ -140,6 +143,7 @@ export async function sendDueTrialEmails({ dryRun = false, now = new Date() } = 
   ]);
   const subscribed = new Set([...(purchases ?? []), ...(instagram ?? [])].map((row) => row.user_id));
 
+  const switches = await loadEmailSwitches();
   let sent = 0;
   for (const trial of trials.slice(0, BATCH_LIMIT)) {
     if (subscribed.has(trial.user_id)) continue;
@@ -150,7 +154,7 @@ export async function sendDueTrialEmails({ dryRun = false, now = new Date() } = 
       : daysLeft > 0 && daysLeft <= 1 ? "trial_ending_1d"
       : daysLeft <= 0 ? "trial_ended"
       : null;
-    if (!key) continue;
+    if (!key || !switches.isOn(key)) continue;
     if (await sendTrialEmail(trial.user_id, trial.ends_at, key)) sent += 1;
   }
   return { sent };

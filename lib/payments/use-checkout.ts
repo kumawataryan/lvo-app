@@ -1,5 +1,6 @@
 "use client";
 
+import { track, trackPurchase, type PurchaseEvent } from "@/lib/analytics/client";
 import { useState } from "react";
 
 import { loadRazorpayCheckout, type RazorpaySuccessResponse } from "@/lib/razorpay/checkout";
@@ -48,6 +49,8 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
           setError("We couldn't confirm your payment. Contact support if you were charged.");
           return;
         }
+        const verified = (await verifyResponse.json().catch(() => null)) as { analytics?: PurchaseEvent } | null;
+        if (verified?.analytics) trackPurchase(verified.analytics);
         onPaid();
       } finally {
         setProcessing(false);
@@ -101,6 +104,7 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
   const start = async (planId: PlanId, gateway: Gateway) => {
     setError(null);
     setProcessing(true);
+    track("begin_checkout", { plan: planId, payment_method: gateway });
     try {
       if (gateway === "razorpay") await startRazorpay(planId);
       else if (gateway === "paypal") await startPaypal(planId);

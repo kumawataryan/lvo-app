@@ -1061,3 +1061,31 @@ html[data-print-drag] .cookie-banner { visibility: hidden; }
   .making-show, .making-show *, .mk-icon * { animation: none !important; }
   .mk-card[data-phase="done"] .mk-page { transform: translateY(40px); }
 }
+
+/* Admin dashboard: the dark sidebar, and the app's own plain look for the content (white page, #f2f2f2 surfaces).
+   Set on <html> while the dashboard is open, so popups and the phone sidebar (rendered outside it) match. */
+html:has(.admin-root) {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #f2f2f2;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --muted: #f2f2f2;
+  --muted-foreground: rgb(0 0 0 / 0.55);
+  --accent: #f2f2f2;
+  --accent-foreground: #000000;
+  --border: rgb(0 0 0 / 0.06);
+  --input: #f2f2f2;
+  --ring: rgb(0 0 0 / 0.1);
+  --sidebar: #1b1433;
+  --sidebar-foreground: #c9c2df;
+  --sidebar-primary: #992bf1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #992bf1;
+}

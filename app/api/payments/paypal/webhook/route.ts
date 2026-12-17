@@ -1,4 +1,5 @@
 import { paypalFetch } from "@/lib/paypal/client";
+import { paypalAmountToMinor, recordPayment } from "@/lib/payments/payment-log";
 import { findPurchaseById, findPurchaseByPaypalId, markPurchaseStatus } from "@/lib/payments/repository";
 
 type PaypalWebhookEvent = {
@@ -9,6 +10,9 @@ type PaypalWebhookEvent = {
     billing_agreement_id?: string;
     status?: string;
     billing_info?: { next_billing_time?: string };
+    /** On PAYMENT.SALE.COMPLETED: what was charged, in whole units ("9.99"). */
+    amount?: { total?: string; currency?: string };
+    create_time?: string;
   };
 };
 
@@ -74,7 +78,20 @@ export async function POST(request: Request) {
         // Recurring subscription charge — resource.billing_agreement_id is the subscription id.
         if (body.resource.billing_agreement_id) {
           const purchase = await findPurchaseByPaypalId("paypal_subscription_id", body.resource.billing_agreement_id);
-          if (purchase) await markPurchaseStatus(purchase.id, { status: "active" });
+          if (purchase) {
+            await markPurchaseStatus(purchase.id, { status: "active" });
+            // Each charge (the first and every renewal) has its own sale id; saved once even if PayPal retries.
+            if (body.resource.id && body.resource.amount?.currency) {
+              await recordPayment({
+                purchase,
+                gateway: "paypal",
+                gatewayPaymentId: body.resource.id,
+                amount: paypalAmountToMinor(body.resource.amount.total),
+                currency: body.resource.amount.currency,
+                paidAt: body.resource.create_time ?? null,
+              });
+            }
+          }
         }
         break;
       }

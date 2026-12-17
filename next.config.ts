@@ -6,6 +6,20 @@ const nextConfig: NextConfig = {
   // Lets phones/iPads on the local network load the dev server's JavaScript. Without this the page
   // renders but never starts (blank or frozen screens) whenever the device's local IP changes.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "127.0.0.1", "*.local"],
+  // The admin pages moved into the /admin dashboard. Old links (bookmarks, emails already sent) still work.
+  async redirects() {
+    return [
+      { source: "/templates/manage", destination: "/admin/templates", permanent: false },
+      { source: "/templates/categories", destination: "/admin/categories", permanent: false },
+      { source: "/templates/sets", destination: "/admin/sets", permanent: false },
+      { source: "/templates/redirects", destination: "/admin/redirects", permanent: false },
+      { source: "/templates/affiliate-products", destination: "/admin/affiliate-products", permanent: false },
+      { source: "/templates/instagram", destination: "/admin/subscriptions/instagram", permanent: false },
+      { source: "/templates/search-insights", destination: "/admin/searches", permanent: false },
+      { source: "/templates/new", destination: "/admin/templates/new", permanent: false },
+      { source: "/templates/:id/edit", destination: "/admin/templates/:id/edit", permanent: false },
+    ];
+  },
   // Site is not public yet: ask crawlers not to index or follow anything, including non-HTML assets.
   async headers() {
     // Pictures in /public never change under the same name, so browsers keep them for a month instead of asking

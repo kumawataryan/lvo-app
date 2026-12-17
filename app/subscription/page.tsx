@@ -1,3 +1,6 @@
+import { after } from "next/server";
+
+import { recordMilestone } from "@/lib/analytics/server";
 import { pageMeta } from "@/lib/seo";
 import { getSessionUser } from "@/lib/auth/session";
 import { headers } from "next/headers";
@@ -39,5 +42,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   // back from a payment stays here, to see how it went.
   if (user && !paypal && !stripe && (await getInstagramForPage(user.id))?.status === "pending") redirect("/subscription/instagram");
 
+  // For the admin's funnel: the first time this person looked at the plans.
+  if (user) after(() => recordMilestone(user.id, "plans_viewed"));
   return <SubscriptionScreen {...initialProps} kids={kids} />;
 }

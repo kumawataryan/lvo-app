@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { isEmailOn } from "@/lib/email/automation-switches";
 import { sendBrevoEmail } from "@/lib/email/brevo";
 import { renderEmail } from "@/lib/email/layout";
 
@@ -14,6 +15,8 @@ function siteUrl() {
 export async function sendWelcomeEmailIfNew(user: { id: string; email?: string | null; created_at?: string }) {
   if (!user.email) return false;
   if (!user.created_at || Date.now() - new Date(user.created_at).getTime() > NEW_ACCOUNT_WINDOW_MS) return false;
+  // Switched off on the admin's Automatic emails page.
+  if (!(await isEmailOn("welcome"))) return false;
 
   const supabase = createSupabaseServiceRoleClient();
   const { data: already } = await supabase

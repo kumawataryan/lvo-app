@@ -5,6 +5,7 @@ import { randomInt } from "node:crypto";
 import { after } from "next/server";
 import { cache } from "react";
 
+import { isEmailOn } from "@/lib/email/automation-switches";
 import { sendBrevoEmail } from "@/lib/email/brevo";
 import { renderEmail, type EmailContent } from "@/lib/email/layout";
 import { notifyAdmins } from "@/lib/push/admin";
@@ -157,7 +158,7 @@ export async function submitInstagramRequest(userId: string): Promise<Result<Ins
     notifyAdmins({
       title: renewal ? "Instagram renewal to check" : "New Instagram subscriber to approve",
       body: `@${row.ig_username} · code ${row.code}`,
-      url: "/templates/instagram",
+      url: "/admin/subscriptions/instagram",
     }),
   ]).catch((emailError) => console.error("Instagram request notifications failed", emailError)));
   return { ok: true, value: row };
@@ -314,7 +315,7 @@ async function sendUserEmail(userId: string, key: UserEmailKey, row: Pick<Instag
 async function notifyAdmin(row: InstagramSubscription, renewal: boolean) {
   const to = process.env.CONTACT_TO_EMAIL;
   if (!to) return false;
-  const href = `${siteUrl()}/templates/instagram`;
+  const href = `${siteUrl()}/admin/subscriptions/instagram`;
   const what = renewal ? "Renewal request" : "New Instagram subscriber request";
   const line = `@${row.ig_username} says they ${renewal ? "are still subscribed" : "subscribed and sent the code"} ${row.code}.`;
   const { html, text } = renderEmail({
@@ -329,6 +330,8 @@ async function notifyAdmin(row: InstagramSubscription, renewal: boolean) {
 
 /** Daily: one "ending soon" email per access period, for approved users whose access ends within a few days. */
 export async function sendInstagramExpiryEmails({ dryRun = false, now = new Date() } = {}) {
+  // Switched off on the admin's Automatic emails page.
+  if (!(await isEmailOn("instagram_ending"))) return { sent: 0, due: 0, off: true };
   const supabase = createSupabaseServiceRoleClient();
   const { data, error } = await supabase
     .from("instagram_subscriptions")
