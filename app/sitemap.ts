@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { defaultLocale, localizeHref, locales } from "@/i18n/config";
 import { SITE_URL } from "@/lib/seo";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { categoryPath } from "@/lib/templates/category-path";
@@ -44,19 +45,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     readAll((from, to) => supabase.from("template_tags").select("slug").range(from, to)),
   ]);
 
-  const url = (path: string) => `${SITE_URL}${path}`;
+  const address = (path: string, locale: (typeof locales)[number]) => { const local = localizeHref(path, locale); return `${SITE_URL}${local === "/" ? "" : local}`; };
+  // Every page is listed once per language, each pointing at the others, so search engines show the right one.
+  const inEachLanguage = <Entry extends { path: string }>({ path, ...rest }: Entry) => {
+    const languages = { ...Object.fromEntries(locales.map((locale) => [locale, address(path, locale)])), "x-default": address(path, defaultLocale) };
+    return locales.map((locale) => ({ ...rest, url: address(path, locale), alternates: { languages } }));
+  };
   const date = (row: Row) => (typeof row.updated_at === "string" ? row.updated_at : typeof row.published_at === "string" ? row.published_at : undefined);
   const slugById = new Map(categories.map((row) => [row.id as string, row.slug as string]));
 
   return [
-    ...STATIC_PAGES.map((page) => ({ url: url(page.path), changeFrequency: page.changeFrequency, priority: page.priority })),
-    ...templates.map((row) => ({ url: url(`/t/${row.slug}`), lastModified: date(row), changeFrequency: "monthly" as const, priority: 0.8 })),
-    ...sets.map((row) => ({ url: url(`/sets/${row.slug}`), lastModified: date(row), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...STATIC_PAGES.flatMap((page) => inEachLanguage({ path: page.path, changeFrequency: page.changeFrequency, priority: page.priority })),
+    ...templates.flatMap((row) => inEachLanguage({ path: `/t/${row.slug}`, lastModified: date(row), changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...sets.flatMap((row) => inEachLanguage({ path: `/sets/${row.slug}`, lastModified: date(row), changeFrequency: "monthly" as const, priority: 0.7 })),
     ...categories.flatMap((row) => {
       const parent = row.parent_id ? slugById.get(row.parent_id as string) : null;
       if (row.parent_id && !parent) return [];
-      return [{ url: url(parent ? categoryPath(parent, row.slug as string) : categoryPath(row.slug as string)), changeFrequency: "weekly" as const, priority: parent ? 0.6 : 0.7 }];
+      return inEachLanguage({ path: parent ? categoryPath(parent, row.slug as string) : categoryPath(row.slug as string), changeFrequency: "weekly" as const, priority: parent ? 0.6 : 0.7 });
     }),
-    ...tags.map((row) => ({ url: url(`/tags/${row.slug}`), changeFrequency: "weekly" as const, priority: 0.4 })),
+    ...tags.flatMap((row) => inEachLanguage({ path: `/tags/${row.slug}`, changeFrequency: "weekly" as const, priority: 0.4 })),
   ];
 }

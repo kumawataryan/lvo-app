@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/api";
 import { getCachedSet, getCachedSets, getSetForTemplate } from "@/lib/sets/server";
 
 const headers = { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" };
@@ -7,6 +8,7 @@ const headers = { "Cache-Control": "public, max-age=60, s-maxage=300, stale-whil
 // With `?slug=<slug>` it answers with that one set and all of its crafts, for the set sheet.
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
+  const t = apiTranslator(request, "api");
   const template = params.get("template");
   const slug = params.get("slug");
   try {
@@ -15,6 +17,6 @@ export async function GET(request: Request) {
     return Response.json({ sets: await getCachedSets() }, { headers });
   } catch (error) {
     console.error("Unable to load sets", error);
-    return Response.json({ error: "Unable to load sets." }, { status: 500 });
+    return Response.json({ error: t("loadSetsFailed") }, { status: 500 });
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { translator } from "@/i18n/outside-react";
 import { loadImage } from "@/lib/templates/image-optimize";
 
 // Craft photos from a phone are often 3–8 MB. They are only ever shown small (a sticker book, a card), so they are
@@ -25,7 +26,7 @@ export async function optimizeCraftPhoto(file: File): Promise<OptimizedPhoto> {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("This browser cannot prepare photos.");
+  if (!context) throw new Error(translator("made")("photoNotPrepared"));
   context.imageSmoothingQuality = "high";
   context.drawImage(image, 0, 0, width, height);
   if ("close" in image) image.close();
@@ -35,7 +36,7 @@ export async function optimizeCraftPhoto(file: File): Promise<OptimizedPhoto> {
   const result: OptimizedPhoto | null = webp?.type === "image/webp"
     ? { blob: webp, extension: "webp", width, height }
     : await encode(canvas, "image/jpeg").then((jpeg) => (jpeg ? { blob: jpeg, extension: "jpg" as const, width, height } : null));
-  if (!result) throw new Error("This browser cannot prepare photos.");
-  if (result.blob.size > MAX_BYTES) throw new Error("That photo is too large.");
+  if (!result) throw new Error(translator("made")("photoNotPrepared"));
+  if (result.blob.size > MAX_BYTES) throw new Error(translator("made")("photoTooLarge"));
   return result;
 }

@@ -32,5 +32,6 @@ export async function savePagePicker(templateId: string, on: boolean) {
   if (!error) return;
   console.error("Unable to save the page picker switch", error.message);
   // Off is what a template without the setting does anyway, so only switching it on can fail.
-  if (on) throw new Error("Couldn’t switch on “Choose pages to print”. Switch it off to save the rest, and try again later.");
+  // messageKey: the same text in messages/<lang>/printing.json, for the API route to show in the visitor's language.
+  if (on) throw Object.assign(new Error("Couldn’t switch on “Choose pages to print”. Switch it off to save the rest, and try again later."), { messageNamespace: "printing" as const, messageKey: "pagePickerSaveFailed" as const });
 }

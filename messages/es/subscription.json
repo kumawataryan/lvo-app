@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Suscríbete",
+    "description": "Desbloquea todas las plantillas de manualidades con una suscripción a Lovely."
+  },
+  "manage": {
+    "metaTitle": "Tu suscripción",
+    "title": "Suscripción",
+    "currentPlan": "Plan actual",
+    "statusEnding": "Por terminar",
+    "statusLifetime": "De por vida",
+    "statusActive": "Activa",
+    "noteLifetime": "Acceso de por vida. Sin cobros recurrentes.",
+    "accessUntil": "Acceso disponible hasta el {date}.",
+    "accessUntilPeriodEnd": "Acceso disponible hasta el final del periodo de facturación.",
+    "renewsOn": "Se renueva el {date}.",
+    "renewsAuto": "Se renueva automáticamente.",
+    "detailsLabel": "Detalles de la suscripción",
+    "planDetails": "Detalles del plan",
+    "billingCycle": "Ciclo de facturación",
+    "accessEnds": "El acceso termina",
+    "expires": "Vence",
+    "nextRenewal": "Próxima renovación",
+    "never": "Nunca",
+    "notAvailable": "No disponible",
+    "memberSince": "Miembro desde",
+    "paymentProvider": "Proveedor de pago",
+    "legacy": "Este plan antiguo se activó manualmente. Escríbenos para cambiarlo o cancelarlo.",
+    "endingNote": "Tu acceso sigue activo hasta el {date}. Después podrás elegir un plan nuevo.",
+    "endingNotePeriodEnd": "Tu acceso sigue activo hasta el final del periodo de facturación. Después podrás elegir un plan nuevo.",
+    "cancelImmediate": "¿Cancelar tu plan {plan, select, monthly {mensual} yearly {anual} other {de por vida}}? El acceso termina de inmediato y no se puede deshacer.",
+    "cancelAtDate": "¿Cancelar tu plan {plan, select, monthly {mensual} yearly {anual} other {de por vida}}? Conservarás el acceso hasta el {date} y después no se renovará.",
+    "cancelAtPeriodEnd": "¿Cancelar tu plan {plan, select, monthly {mensual} yearly {anual} other {de por vida}}? Conservarás el acceso hasta el final del periodo actual y después no se renovará.",
+    "keep": "Conservar suscripción",
+    "confirmCancel": "Confirmar cancelación",
+    "cancel": "Cancelar suscripción"
+  },
+  "paywall": {
+    "reviewTitle": "Suscripción en revisión",
+    "reviewBody": "Estamos revisando tu Instagram; suele tardar unas horas. Después se desbloquean todas las manualidades.",
+    "reviewBodyLimit": "Ya usaste las descargas gratis de hoy. Estamos revisando tu Instagram; suele tardar unas horas. Después se desbloquean todas las manualidades.",
+    "viewStatus": "Ver estado",
+    "keepBrowsing": "Seguir explorando",
+    "setTitle": "Los sets completos son para suscriptores",
+    "setBody": "Suscríbete para descargar o imprimir un set entero de una vez y desbloquear todas las manualidades.",
+    "paidTitle": "Esta manualidad es para suscriptores",
+    "paidBody": "Suscríbete para desbloquear todas las manualidades. Las gratis siguen siendo gratis, {limit} al día.",
+    "limitTitle": "Ya usaste las {limit} descargas gratis de hoy",
+    "limitBodyTomorrow": "Las próximas {limit} llegan mañana. Suscríbete para desbloquear todas las manualidades ahora.",
+    "limitBodyIn": "Las próximas {limit} llegan en {duration}. Suscríbete para desbloquear todas las manualidades ahora.",
+    "hours": "{count, plural, one {# hora} other {# horas}}",
+    "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+    "alreadyHavePlan": "¿Ya tienes un plan?",
+    "backToPlans": "Volver a los planes",
+    "inviteFriend": "O invita a alguien: cada quien recibe {count} descargas extra"
+  },
+  "planLimit": {
+    "title": "Eso es todo por hoy",
+    "moreTomorrow": "Mañana podrás descargar más manualidades {kind, select, free {gratis} other {premium}}.",
+    "stillToday": "Hoy todavía puedes conseguir manualidades {kind, select, free {gratis} other {premium}}.",
+    "again": "Las manualidades que ya tienes se pueden descargar e imprimir de nuevo cuando quieras."
+  }
+}

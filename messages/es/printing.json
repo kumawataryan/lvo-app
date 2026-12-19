@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "Inicia sesión para imprimir",
+    "signInArmed": "Suelta para iniciar sesión",
+    "signInSubArmed": "Volverás directamente aquí",
+    "signInSub": "Unirse es gratis y toma un momento",
+    "paidTitle": "Para imprimir esto necesitas un plan",
+    "limitTitle": "Ya usaste las descargas gratis de hoy",
+    "limitSub": "Vuelve mañana o consigue más con un plan",
+    "plansArmed": "Suelta para ver los planes",
+    "seePlans": "Ver planes",
+    "cannotTitle": "Esta manualidad no se puede imprimir",
+    "cannotSub": "Ábrela para descargar los archivos",
+    "printTitle": "Suelta aquí para imprimir",
+    "printArmed": "Suelta para imprimir",
+    "printSpends": "{left, plural, one {Usa la única descarga gratis que te queda hoy} other {Usa 1 de las # descargas gratis que te quedan hoy}}",
+    "print": "Imprimir",
+    "buttonLabel": "{action}: {name}",
+    "close": "Cerrar"
+  },
+  "status": {
+    "printed": "Abierto para imprimir",
+    "busy": "Primero se imprimen estas",
+    "busySub": "Suéltala de nuevo en un momento",
+    "cannotPrintFiles": "Este navegador no puede imprimir archivos",
+    "downloadInstead": "Mejor descargar",
+    "couldNotGet": "No se pudo obtener {name}",
+    "couldNotPrint": "No se pudo imprimir {name}",
+    "tryAgain": "Intentar de nuevo",
+    "gettingReady": "Preparando {name}…",
+    "moreWaiting": "{count, plural, one {# más en espera} other {# más en espera}}",
+    "tipTouch": "Consejo: mantén pulsada una manualidad para imprimirla",
+    "tipMouse": "Consejo: arrastra cualquier manualidad hacia abajo para imprimirla",
+    "gotIt": "Entendido"
+  },
+  "say": {
+    "cannot": "Esta manualidad no se puede imprimir",
+    "signIn": "Te llevamos a iniciar sesión",
+    "busy": "Primero se imprimen estas",
+    "gettingReady": "Preparando {name} para imprimir",
+    "printed": "{name} se abrió para imprimir",
+    "cannotPrintFiles": "Este navegador no puede imprimir archivos",
+    "couldNotPrint": "No se pudo imprimir {name}"
+  },
+  "sheet": {
+    "title": "Listo para imprimir",
+    "bodySheet": "«{name}» está listo. Toca Imprimir y luego elige Imprimir o tu impresora en la lista que se abre.",
+    "bodyOpen": "«{name}» está listo. Se abre en una pestaña nueva, donde puedes imprimirlo.",
+    "print": "Imprimir",
+    "openToPrint": "Abrir para imprimir",
+    "cancel": "Cancelar"
+  },
+  "picker": {
+    "title": "Elige las páginas que quieres imprimir",
+    "selected": "{picked} de {count} seleccionadas",
+    "clear": "Quitar todas",
+    "selectAll": "Seleccionar todas",
+    "page": "Página {number}",
+    "nextStep": {
+      "dialog": "A continuación se abre la ventana de impresión. Elige tu impresora y pulsa Imprimir.",
+      "page": "A continuación se abre la pantalla de impresión. Elige tu impresora arriba y toca el botón de imprimir.",
+      "sheet": "A continuación se abre una lista. Elige Imprimir y luego tu impresora.",
+      "open": "A continuación tus páginas se abren en una pestaña nueva. Pulsa allí el botón de imprimir.",
+      "none": "Este navegador no puede imprimir. Guarda las páginas y luego imprímelas desde tus archivos o envíalas a una copistería."
+    },
+    "printPages": "{count, plural, =0 {Imprimir} one {Imprimir # página} other {Imprimir # páginas}}",
+    "savePages": "{count, plural, one {Guardar esta página} other {Guardar estas páginas}}",
+    "saved": "{count, plural, one {# página guardada} other {# páginas guardadas}}",
+    "prepareFailed": "No se pudieron preparar estas páginas. Inténtalo de nuevo o elige todas las páginas.",
+    "opening": "Abriendo las páginas…"
+  },
+  "cannotPrintHere": "Este navegador no puede imprimir archivos. Descarga el archivo e imprímelo desde ahí, o abre esta página en Chrome o Safari.",
+  "downloadPdf": "Descargar PDF",
+  "unlockSheets": "{count, plural, one {Desbloquear esta hoja} other {Desbloquear las # hojas}}",
+  "previews": {
+    "label": "Vistas previas de las páginas",
+    "making": "Creando vistas previas: {at} de {total}",
+    "missing": "{count, plural, one {# manualidad sin vistas previas de sus páginas} other {# manualidades sin vistas previas de sus páginas}}",
+    "allDone": "Todas las manualidades muestran sus páginas",
+    "keepOpen": "Mantén esta página abierta hasta que termine.",
+    "what": "Muestra páginas pequeñas con marca de agua en cada manualidad.",
+    "updated": "{count, plural, one {# manualidad actualizada.} other {# manualidades actualizadas.}}",
+    "stop": "Detener",
+    "tryAgain": "Intentar de nuevo",
+    "make": "Crear vistas previas",
+    "failed": "No se pudieron crear: {names}"
+  },
+  "pagePickerSaveFailed": "No se pudo activar «Elegir las páginas que quieres imprimir». Desactívalo para guardar lo demás e inténtalo más tarde."
+}

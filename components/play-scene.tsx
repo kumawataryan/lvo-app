@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { ACTS, CLASS, FLOORS, HOME, LITTLE, P, SPOTS, STAGE, STUDIO, o, type Act, type Face, type Pt } from "./scene/map";
 import { startScene } from "./scene/director";
 
@@ -235,6 +236,7 @@ const corner = (anchor: Pt, [w, d]: readonly [number, number]): Pt => { const p 
  * the printer comes out. Everyone can be picked up and dropped anywhere: they walk back and carry on.
  */
 export function PlayScene() {
+  const t = useTranslations("play");
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -273,8 +275,8 @@ export function PlayScene() {
           <IsoProp kind="none" z={0} at={CLASS} items={floor(...FLOORS.class, "#cfe8ff")} />
           <IsoProp kind="none" z={0} at={HOME} items={floor(...FLOORS.home, "#ffd3e2")} />
           <IsoProp kind="none" z={0} at={LITTLE} items={floor(...FLOORS.little, "#ffe7a8")} />
-          {([[STUDIO, FLOORS.studio, "Our team makes new crafts daily"], [CLASS, FLOORS.class, "Teachers print, kids make"], [HOME, FLOORS.home, "Screens off at home"], [LITTLE, FLOORS.little, "For little hands too"]] as const).map(([anchor, size, text]) => (
-            <span key={text} className="ps-label" style={{ left: corner(anchor, size)[0], top: corner(anchor, size)[1] }}>{text}</span>
+          {([[STUDIO, FLOORS.studio, "studio"], [CLASS, FLOORS.class, "class"], [HOME, FLOORS.home, "home"], [LITTLE, FLOORS.little, "little"]] as const).map(([anchor, size, area]) => (
+            <span key={area} className="ps-label" style={{ left: corner(anchor, size)[0], top: corner(anchor, size)[1] }}>{t(area)}</span>
           ))}
 
           {/* Lovely studio: Mansi, Mau, Lovely and Lakshya design, test and film a new craft every day; baby Rio naps in his cot */}
@@ -359,7 +361,7 @@ export function PlayScene() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 bg-gradient-to-t from-white via-white/85 to-transparent" />
       <Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className="absolute left-12 top-10 z-10 h-8 w-auto" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-12">
-        <p className="text-[34px] font-bold leading-[1.1] tracking-tight">Ready-to-print crafts<br />for any day.</p>
+        <p className="text-[34px] font-bold leading-[1.1] tracking-tight">{t.rich("headline", { br: () => <br /> })}</p>
       </div>
     </>
   );

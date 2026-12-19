@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} la hicieron",
+  "youAndMadeIt": "Tú + {count} la hicieron",
+  "madeItAsk": "¿La hiciste?",
+  "sheetTitle": "¡La hicimos! 🎉",
+  "whoMadeIt": "¿Quién la hizo?",
+  "saveAndCollect": "Guardar y ganar pegatina",
+  "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+  "signInAgain": "Vuelve a iniciar sesión.",
+  "chooseWho": "Elige quién la hizo.",
+  "photoUploadFailed": "La foto no se subió. Revisa tu conexión e inténtalo de nuevo.",
+  "photoNotPrepared": "Este navegador no puede preparar fotos.",
+  "photoTooLarge": "Esa foto es demasiado grande.",
+  "addChildFirstTitle": "Primero añade a tu peque",
+  "addChildFirstBody": "Cada peque tiene su propio álbum de pegatinas. Añade al tuyo y vuelve a tocar «¡La hicimos!».",
+  "addChild": "Añadir peque",
+  "notNow": "Ahora no",
+  "newStickers": "{count, plural, one {¡Nueva pegatina!} other {¡Nuevas pegatinas!}}",
+  "lovelyWork": "¡Qué buen trabajo!",
+  "intoBook": "Directo al álbum de pegatinas.",
+  "savedToBook": "Guardado en el álbum de pegatinas.",
+  "youAndOthers": "Tú y otras {count} familias hicieron esta manualidad 💜",
+  "oneOfFirst": "Tu familia es de las primeras en hacerla ✨",
+  "kidEarned": "{count, plural, one {¡{name} ganó una pegatina!} other {¡{name} ganó # pegatinas!}}",
+  "niceOne": "¡Muy bien, {name}!",
+  "craftsMade": "{count, plural, one {# manualidad hecha} other {# manualidades hechas}}",
+  "goalLeft": "{left, plural, one {Falta # manualidad} other {Faltan # manualidades}} para {sticker}",
+  "pushOffer": "¿Quieres recibir cada viernes una manualidad de fin de semana elegida para {name}?",
+  "yesPlease": "Sí, por favor",
+  "stickerBook": "Álbum de pegatinas",
+  "stickerEarned": "{name}, conseguida",
+  "stickerNotEarned": "{name}, aún sin conseguir: {how}",
+  "emptyBookTitle": "Cada peque tiene un álbum de pegatinas",
+  "emptyBookBody": "Añade a tu peque, hagan una manualidad juntos y toca «¡La hicimos!» en su página.",
+  "chooseChild": "Elige de quién es el álbum",
+  "kidsStickers": "Pegatinas de {name}",
+  "bookSummary": "{crafts, plural, one {# manualidad hecha} other {# manualidades hechas}} · {earned} de {total} pegatinas",
+  "stickersLabel": "Pegatinas",
+  "craftsKidMade": "Manualidades que hizo {name}",
+  "ourPhoto": "📸 Nuestra foto",
+  "aCraft": "Una manualidad",
+  "nothingYetTitle": "Aún no hay nada aquí",
+  "nothingYetBody": "Haz una manualidad con {name} y toca «¡La hicimos!» en su página para ganar la primera pegatina.",
+  "findCraft": "Buscar una manualidad",
+  "stickers": {
+    "first": {
+      "name": "Primera manualidad",
+      "how": "Haz tu primera manualidad"
+    },
+    "photo": {
+      "name": "¡Sonríe!",
+      "how": "Añade una foto de una manualidad"
+    },
+    "weekend": {
+      "name": "Artista de finde",
+      "how": "Haz una manualidad en fin de semana"
+    },
+    "five": {
+      "name": "Choca esos cinco",
+      "how": "Haz 5 manualidades"
+    },
+    "busy-week": {
+      "name": "Abejita trabajadora",
+      "how": "Haz 3 manualidades en una semana"
+    },
+    "ten": {
+      "name": "Estrella creativa",
+      "how": "Haz 10 manualidades"
+    },
+    "three-weeks": {
+      "name": "En racha",
+      "how": "Haz una manualidad 3 semanas seguidas"
+    },
+    "twenty-five": {
+      "name": "Superartista",
+      "how": "Haz 25 manualidades"
+    },
+    "fifty": {
+      "name": "Leyenda creativa",
+      "how": "Haz 50 manualidades"
+    }
+  }
+}

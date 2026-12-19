@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Avatar from "boring-avatars";
 import { BellRing, Check, LoaderCircle, PartyPopper } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { KidAvatar } from "@/components/kid-avatar";
 import { StickerBadge } from "@/components/made/sticker";
@@ -34,6 +35,7 @@ const vibrate = (pattern: number | number[]) => { try { navigator.vibrate?.(patt
  * "Made it?" text button that opens the sheet. Once this family has made it the button is gone and the count includes them.
  */
 export function MadeItInline({ templateId, slug, templateName, signedIn, onNeedSignIn }: { templateId: string; slug: string; templateName: string; signedIn: boolean; /** Signed out: asks them to sign in first. */ onNeedSignIn: () => void }) {
+  const t = useTranslations("made");
   const [kids, setKids] = useState<MadeKid[] | null>(null);
   // Which of this family's kids made it (newest first): the first one's face leads the "made it" faces.
   const [makerIds, setMakerIds] = useState<string[] | null>(null);
@@ -65,7 +67,7 @@ export function MadeItInline({ templateId, slug, templateName, signedIn, onNeedS
             {myKid ? <KidAvatar avatar={myKid.avatar} size={20} className={`bg-white ${FACE_RING}`} /> : null}
             {MADE_FACES.slice(0, Math.min(3, families) - (myKid ? 1 : 0)).map((name) => <Avatar key={name} variant="beam" name={name} colors={AVATAR_COLORS} className={`h-5 w-5 shrink-0 rounded-full ${FACE_RING}`} />)}
           </span>
-          {youMade ? `You + ${shortCount(others ?? 0)}` : shortCount(families)} made it
+          {youMade ? t("youAndMadeIt", { count: shortCount(others ?? 0) }) : t("madeItCount", { count: shortCount(families) })}
         </span>
       ) : null}
       {/* Asked until the family has made it, then gone: the count above says "You + 23" instead. */}
@@ -76,7 +78,7 @@ export function MadeItInline({ templateId, slug, templateName, signedIn, onNeedS
           className="relative z-10 inline-flex items-center gap-1 font-semibold text-brand transition hover:opacity-75 active:scale-95"
         >
           <PartyPopper className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
-          Made it?
+          {t("madeItAsk")}
         </button>
       ) : null}
       {open ? <MadeItSheet kids={kids} templateId={templateId} templateName={templateName} others={others} onClose={() => setOpen(false)} onSaved={() => { if (!youMade) bumpMadeById(templateId); void loadMakerIds(templateId).then(setMakerIds); }} /> : null}
@@ -85,6 +87,8 @@ export function MadeItInline({ templateId, slug, templateName, signedIn, onNeedS
 }
 
 function MadeItSheet({ kids, templateId, templateName, others, onClose, onSaved }: { kids: MadeKid[] | null; templateId: string; templateName: string; /** Other families who made this, when known. */ others: number | null; onClose: () => void; onSaved: () => void }) {
+  const t = useTranslations("made");
+  const tCommon = useTranslations("common");
   const [selected, setSelected] = useState<Set<string>>(() => new Set(kids?.map((kid) => kid.id) ?? []));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +110,7 @@ function MadeItSheet({ kids, templateId, templateName, others, onClose, onSaved 
       setResult(saved);
       onSaved();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Couldn’t save that. Try again.");
+      setError(saveError instanceof Error ? saveError.message : t("saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -127,10 +131,10 @@ function MadeItSheet({ kids, templateId, templateName, others, onClose, onSaved 
           : result && kids ? <Celebration result={result} kids={kids} others={others} onClose={onClose} />
           : (
             <>
-              <DrawerTitle className="text-xl font-semibold tracking-tight">We made it! 🎉</DrawerTitle>
+              <DrawerTitle className="text-xl font-semibold tracking-tight">{t("sheetTitle")}</DrawerTitle>
               <DrawerDescription className="mt-1 truncate text-sm text-black/60">{templateName}</DrawerDescription>
 
-              <p className="mb-2.5 mt-5 text-sm font-semibold">Who made it?</p>
+              <p className="mb-2.5 mt-5 text-sm font-semibold">{t("whoMadeIt")}</p>
               {kids ? (
                 <div className="flex flex-wrap gap-2.5">
                   {kids.map((kid) => {
@@ -148,7 +152,7 @@ function MadeItSheet({ kids, templateId, templateName, others, onClose, onSaved 
 
               {error ? <p role="alert" className="mt-3 text-sm text-red-600">{error}</p> : null}
               <button type="button" disabled={busy || !selected.size} onClick={() => void save()} className={`${BRAND_BUTTON} mt-5 h-14 w-full text-[15px]`}>
-                {busy ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}{busy ? "Saving…" : "Save & collect sticker"}
+                {busy ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}{busy ? tCommon("saving") : t("saveAndCollect")}
               </button>
             </>
           )}
@@ -158,18 +162,21 @@ function MadeItSheet({ kids, templateId, templateName, others, onClose, onSaved 
 }
 
 function AddChildFirst({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("made");
   return (
     <div className="text-center">
       <span aria-hidden="true" className="mx-auto mt-2 flex h-16 w-16 items-center justify-center rounded-full bg-[#f2eee8] text-3xl">🧒</span>
-      <DrawerTitle className="mt-4 text-xl font-semibold tracking-tight">Add your child first</DrawerTitle>
-      <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">Every child gets their own sticker book. Add them, then tap “We made it!” again.</DrawerDescription>
-      <Link prefetch={false} href="/kids/new" className="mt-5 flex h-12 items-center justify-center rounded-xl bg-black text-sm font-semibold text-white">Add child</Link>
-      <button type="button" onClick={onClose} className="mt-2 h-11 w-full text-sm font-semibold text-black/60">Not now</button>
+      <DrawerTitle className="mt-4 text-xl font-semibold tracking-tight">{t("addChildFirstTitle")}</DrawerTitle>
+      <DrawerDescription className="mt-2 text-sm leading-6 text-black/60">{t("addChildFirstBody")}</DrawerDescription>
+      <Link prefetch={false} href="/kids/new" className="mt-5 flex h-12 items-center justify-center rounded-xl bg-black text-sm font-semibold text-white">{t("addChild")}</Link>
+      <button type="button" onClick={onClose} className="mt-2 h-11 w-full text-sm font-semibold text-black/60">{t("notNow")}</button>
     </div>
   );
 }
 
 function Celebration({ result, kids, others, onClose }: { result: MadeResult; kids: MadeKid[]; others: number | null; onClose: () => void }) {
+  const t = useTranslations("made");
+  const tCommon = useTranslations("common");
   const anyNew = result.some((item) => item.earned.length);
   const firstKid = kids.find((kid) => kid.id === result[0]?.kidId);
   // Offered at the happiest moment, once: only where notifications can work and nobody has answered the browser yet.
@@ -184,12 +191,12 @@ function Celebration({ result, kids, others, onClose }: { result: MadeResult; ki
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-3 h-[70vh] overflow-hidden">
         {Array.from({ length: 22 }, (_, i) => <span key={i} className="ob-confetti block h-2.5 w-1.5 rounded-[2px]" style={{ left: `${(i * 37) % 100}%`, background: CONFETTI[i % CONFETTI.length], animationDelay: `${(i % 7) * 0.1}s`, ["--ob-drift" as string]: `${((i % 5) - 2) * 18}px` }} />)}
       </div>
-      <DrawerTitle className="text-center text-2xl font-bold tracking-tight">{anyNew ? (result.reduce((sum, item) => sum + item.earned.length, 0) > 1 ? "New stickers!" : "New sticker!") : "Lovely work!"}</DrawerTitle>
-      <DrawerDescription className="mt-1 text-center text-sm text-black/60">{anyNew ? "Straight into the sticker book." : "Saved to the sticker book."}</DrawerDescription>
+      <DrawerTitle className="text-center text-2xl font-bold tracking-tight">{anyNew ? t("newStickers", { count: result.reduce((sum, item) => sum + item.earned.length, 0) }) : t("lovelyWork")}</DrawerTitle>
+      <DrawerDescription className="mt-1 text-center text-sm text-black/60">{anyNew ? t("intoBook") : t("savedToBook")}</DrawerDescription>
       {/* You are not crafting alone. Small numbers would feel lonely, so they become "one of the first". */}
       {others !== null ? (
         <p className="mx-auto mt-3 w-fit rounded-full bg-brand/10 px-3.5 py-1.5 text-center text-xs font-semibold text-brand">
-          {others >= MADE_SHOWN_FROM - 1 ? `You and ${shortCount(others)} other families made this 💜` : "You’re one of the first families to make this ✨"}
+          {others >= MADE_SHOWN_FROM - 1 ? t("youAndOthers", { count: shortCount(others) }) : t("oneOfFirst")}
         </p>
       ) : null}
 
@@ -202,7 +209,7 @@ function Celebration({ result, kids, others, onClose }: { result: MadeResult; ki
             <div key={item.kidId} className="rounded-2xl bg-[#f7f5f2] p-4">
               <div className="flex items-center gap-3">
                 <span className="ob-hop" style={{ animationDelay: `${row * 0.12}s` }}><KidAvatar avatar={kid.avatar} size={44} className="bg-white" /></span>
-                <p className="min-w-0 flex-1 text-[15px] font-semibold leading-tight">{item.earned.length ? `${kid.name} earned ${item.earned.length > 1 ? `${item.earned.length} stickers` : "a sticker"}!` : `Nice one, ${kid.name}!`}<span className="block text-xs font-normal text-black/55">{item.count} {item.count === 1 ? "craft" : "crafts"} made</span></p>
+                <p className="min-w-0 flex-1 text-[15px] font-semibold leading-tight">{item.earned.length ? t("kidEarned", { name: kid.name, count: item.earned.length }) : t("niceOne", { name: kid.name })}<span className="block text-xs font-normal text-black/55">{t("craftsMade", { count: item.count })}</span></p>
               </div>
               {item.earned.length ? (
                 <div className="mt-4 flex flex-wrap justify-center gap-4">
@@ -212,7 +219,7 @@ function Celebration({ result, kids, others, onClose }: { result: MadeResult; ki
               {goal ? (
                 <div className="mt-3.5">
                   <div className="h-2 overflow-hidden rounded-full bg-black/[0.07]"><div className="h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${Math.round(((goal.goal - goal.left) / goal.goal) * 100)}%` }} /></div>
-                  <p className="mt-1.5 text-xs text-black/55">{goal.left} more {goal.left === 1 ? "craft" : "crafts"} to {goal.sticker.emoji} {goal.sticker.name}</p>
+                  <p className="mt-1.5 text-xs text-black/55">{t("goalLeft", { left: goal.left, sticker: `${goal.sticker.emoji} ${t(`stickers.${goal.sticker.id}.name`)}` })}</p>
                 </div>
               ) : null}
             </div>
@@ -223,14 +230,14 @@ function Celebration({ result, kids, others, onClose }: { result: MadeResult; ki
       {offerPush && firstKid ? (
         <div className="mt-3 flex items-center gap-3 rounded-2xl border border-black/10 p-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"><BellRing className="h-5 w-5" /></span>
-          <p className="min-w-0 flex-1 text-[13px] leading-snug">Get a weekend craft picked for {firstKid.name}, every Friday?</p>
-          <button type="button" onClick={() => { setOfferPush(false); void turnOnNotifications(); }} className="h-9 shrink-0 rounded-lg bg-black px-3 text-xs font-semibold text-white">Yes please</button>
+          <p className="min-w-0 flex-1 text-[13px] leading-snug">{t("pushOffer", { name: firstKid.name })}</p>
+          <button type="button" onClick={() => { setOfferPush(false); void turnOnNotifications(); }} className="h-9 shrink-0 rounded-lg bg-black px-3 text-xs font-semibold text-white">{t("yesPlease")}</button>
         </div>
       ) : null}
 
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <button type="button" onClick={onClose} className="h-12 rounded-xl bg-[#f2f2f2] text-sm font-semibold">Done</button>
-        <Link prefetch={false} href={`/made${firstKid ? `?kid=${firstKid.id}` : ""}`} className="flex h-12 items-center justify-center rounded-xl bg-black text-sm font-semibold text-white">Sticker book</Link>
+        <button type="button" onClick={onClose} className="h-12 rounded-xl bg-[#f2f2f2] text-sm font-semibold">{tCommon("done")}</button>
+        <Link prefetch={false} href={`/made${firstKid ? `?kid=${firstKid.id}` : ""}`} className="flex h-12 items-center justify-center rounded-xl bg-black text-sm font-semibold text-white">{t("stickerBook")}</Link>
       </div>
     </div>
   );

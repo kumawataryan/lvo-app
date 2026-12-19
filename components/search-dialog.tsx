@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { browserPathname } from "@/i18n/config";
+import { useRouter } from "@/i18n/navigation";
 import { ArrowRight, LoaderCircle, Search, X } from "lucide-react";
 
 import { useStoryPlayer } from "@/components/story-player";
@@ -22,7 +24,7 @@ type ResultState = { query: string; items: PublishedTemplate[]; failed: boolean 
 
 /** On the search page the popup opens with the term being shown. (Only runs in the browser, when it opens.) */
 function currentSearchTerm() {
-  return window.location.pathname === "/search" ? (new URLSearchParams(window.location.search).get("q") ?? "").slice(0, 80) : "";
+  return browserPathname() === "/search" ? (new URLSearchParams(window.location.search).get("q") ?? "").slice(0, 80) : "";
 }
 
 /** A quick search popup: live results as you type, without leaving the page. */
@@ -39,6 +41,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 }
 
 function SearchDialogBody({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("search");
   const router = useRouter();
   const player = useStoryPlayer();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -112,8 +115,8 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <DrawerTitle className="sr-only">Search templates</DrawerTitle>
-      <DrawerDescription className="sr-only">Type to see matching templates. Use the arrow keys and Enter to open one.</DrawerDescription>
+      <DrawerTitle className="sr-only">{t("title")}</DrawerTitle>
+      <DrawerDescription className="sr-only">{t("description")}</DrawerDescription>
 
       <label className="flex h-14 items-center gap-3 rounded-2xl bg-[#f2f2f2] px-4 ring-black/10 focus-within:ring-2">
         {loading ? <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-black/55" /> : <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-black/55" />}
@@ -128,14 +131,14 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search crafts, coloring pages, worksheets…"
-          aria-label="Search templates"
+          placeholder={t("placeholder")}
+          aria-label={t("title")}
           aria-controls="search-dialog-results"
           aria-activedescendant={items[highlighted] ? `search-result-${items[highlighted].id}` : undefined}
           className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-black/55 [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
-          <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); inputRef.current?.focus(); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-black/55 transition hover:bg-black/[0.05] hover:text-black">
+          <button type="button" aria-label={t("clear")} onClick={() => { setQuery(""); inputRef.current?.focus(); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-black/55 transition hover:bg-black/[0.05] hover:text-black">
             <X className="h-4 w-4" />
           </button>
         ) : null}
@@ -143,13 +146,13 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
 
       <div className="mt-3 min-h-40">
         {!trimmed ? (
-          <RecentSearches onPick={setQuery} empty={<p className="px-2 py-10 text-center text-sm text-black/55">Start typing to find a template.</p>} />
+          <RecentSearches onPick={setQuery} empty={<p className="px-2 py-10 text-center text-sm text-black/55">{t("startTyping")}</p>} />
         ) : result.failed && result.query === trimmed ? (
-          <p className="px-2 py-10 text-center text-sm text-black/55">Search isn&apos;t working right now. Please try again.</p>
+          <p className="px-2 py-10 text-center text-sm text-black/55">{t("failed")}</p>
         ) : !loading && items.length === 0 ? (
-          <p className="px-2 py-10 text-center text-sm text-black/55">No templates match &ldquo;{trimmed}&rdquo;.</p>
+          <p className="px-2 py-10 text-center text-sm text-black/55">{t("noMatches", { term: trimmed })}</p>
         ) : (
-          <ul id="search-dialog-results" role="listbox" aria-label="Search results" className="max-h-[46dvh] overflow-y-auto">
+          <ul id="search-dialog-results" role="listbox" aria-label={t("results")} className="max-h-[46dvh] overflow-y-auto">
             {items.map((template, index) => {
               const image = template.thumbnailUrl ?? template.galleryImages[0]?.url ?? null;
               return (
@@ -166,7 +169,7 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-black">{template.title}</span>
                       <span className="mt-0.5 block truncate text-xs text-black/55">
-                        {template.category.name} · {template.durationMinutes} min{template.isFree ? " · Free" : ""}
+                        {template.category.name} · {t("minutes", { count: template.durationMinutes })}{template.isFree ? ` · ${t("free")}` : ""}
                       </span>
                     </span>
                   </button>
@@ -180,7 +183,7 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
       {SEARCH_ALERTS_ENABLED && trimmed.length >= 3 && !loading ? <div className="mt-3"><SearchAlerts term={trimmed} /></div> : null}
       {trimmed ? (
         <button type="button" onClick={seeAll} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition hover:bg-[#e9e9e9] active:scale-[0.99]">
-          See all results for &ldquo;{trimmed}&rdquo;
+          {t("seeAllFor", { term: trimmed })}
           <ArrowRight className="h-4 w-4" />
         </button>
       ) : null}

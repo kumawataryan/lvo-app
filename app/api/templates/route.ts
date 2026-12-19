@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/api";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { listTemplatePage, searchTemplates } from "@/lib/templates/cached";
 import { parseTemplateQuery } from "@/lib/templates/page-query";
@@ -10,19 +11,20 @@ const SEARCH_LIMITS = new Set(["8", "48"]);
 export async function GET(request: Request) {
   if (!isSupabaseConfigured()) return Response.json({ error: "Templates backend is not configured." }, { status: 503 });
   const params = new URL(request.url).searchParams;
+  const t = apiTranslator(request, "api");
   try {
     const search = params.get("search");
     if (search !== null) {
       const limit = params.get("limit") ?? "48";
       const term = search.trim().toLowerCase().replace(/\s+/g, " ");
-      if (!term || term.length > 80 || !SEARCH_LIMITS.has(limit) || [...params.keys()].some((key) => key !== "search" && key !== "limit")) return Response.json({ error: "Invalid search." }, { status: 400 });
+      if (!term || term.length > 80 || !SEARCH_LIMITS.has(limit) || [...params.keys()].some((key) => key !== "search" && key !== "limit")) return Response.json({ error: t("invalidSearch") }, { status: 400 });
       return Response.json({ data: await searchTemplates(term, Number(limit)) }, { headers: HEADERS });
     }
     const parsed = parseTemplateQuery(params);
-    if (!parsed) return Response.json({ error: "Invalid filters." }, { status: 400 });
+    if (!parsed) return Response.json({ error: t("invalidFilters") }, { status: 400 });
     return Response.json(await listTemplatePage(parsed.query, parsed.offset), { headers: HEADERS });
   } catch (error) {
     console.error("Failed to list templates", error);
-    return Response.json({ error: "Unable to load templates." }, { status: 500 });
+    return Response.json({ error: t("loadTemplatesFailed") }, { status: 500 });
   }
 }

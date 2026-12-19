@@ -1,0 +1,11 @@
+{
+  "downloadStarted": "Descarga iniciada",
+  "freeDownloadsLeft": "{count, plural, one {Te queda # descarga gratis hoy} other {Te quedan # descargas gratis hoy}}",
+  "lastFreeDownload": "Esa fue tu última descarga gratis de hoy",
+  "seePlans": "Ver planes",
+  "printableNotAvailable": "El archivo imprimible de esta plantilla aún no está disponible.",
+  "downloadFailed": "No se pudo descargar el archivo imprimible. Inténtalo de nuevo.",
+  "openFailed": "No se pudo abrir el archivo imprimible. Inténtalo de nuevo.",
+  "printOpenFailed": "No se pudo abrir el archivo imprimible para imprimirlo. Descárgalo e imprímelo desde el archivo.",
+  "underReviewBanner": "Suscripción en revisión. <link>Ver estado</link>"
+}

@@ -2,24 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Download, LoaderCircle, Printer } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
-import { printWay, type PrintWay } from "@/lib/printing/client";
+import { printWay } from "@/lib/printing/client";
 import { answerPageChoice, type PageChoice } from "@/lib/printing/page-choice";
 import { openPdf, type OpenPdf } from "@/lib/printing/pdf-pages";
 
-/** What happens after Print on this device, for people who do not print often. */
-const NEXT_STEP: Record<PrintWay, string | null> = {
-  dialog: "Next, your print window opens. Choose your printer and press Print.",
-  page: "Next, your print screen opens. Choose your printer at the top and tap the print button.",
-  sheet: "Next, a list opens. Choose Print, then your printer.",
-  open: "Next, your pages open in a new tab. Press the print button there.",
-  none: "This browser can’t print. Save the pages, then print them from your files or send them to a print shop.",
-};
-
 /** Shows every page of a craft's PDF, all ticked, so only the wanted ones are printed or saved. */
 export function PagePicker({ choice }: { choice: PageChoice }) {
+  const t = useTranslations("printing.picker");
   const { file, name } = choice;
   const pdfRef = useRef<OpenPdf | null>(null);
   const [pictures, setPictures] = useState<Array<string | null>>([]);
@@ -91,31 +84,30 @@ export function PagePicker({ choice }: { choice: PageChoice }) {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      toast.add({ title: picked.size === 1 ? "1 page saved" : `${picked.size} pages saved` });
+      toast.add({ title: t("saved", { count: picked.size }) });
     } catch {
-      setError("These pages could not be prepared. Try again, or choose all pages.");
+      setError(t("prepareFailed"));
     }
     setBusy(null);
   };
 
-  const pagesText = `${picked.size} ${picked.size === 1 ? "page" : "pages"}`;
   return (
     <Drawer open onOpenChange={(open) => { if (!open && !busy) answerPageChoice(choice, null); }}>
       <DrawerContent widthClassName="max-w-[520px]">
-        <DrawerTitle className="text-xl font-semibold tracking-tight">Choose pages to print</DrawerTitle>
+        <DrawerTitle className="text-xl font-semibold tracking-tight">{t("title")}</DrawerTitle>
         <DrawerDescription className="mt-1 truncate text-sm text-black/60">{name}</DrawerDescription>
         {count ? (
           <>
             <div className="mt-3 flex items-center justify-between gap-3">
-              <p aria-live="polite" className="text-sm font-medium text-black/70">{picked.size} of {count} selected</p>
-              <button type="button" onClick={() => setPicked(all ? new Set() : new Set(pictures.keys()))} className="h-11 rounded-lg px-3 text-sm font-semibold text-brand transition active:scale-95">{all ? "Clear" : "Select all"}</button>
+              <p aria-live="polite" className="text-sm font-medium text-black/70">{t("selected", { picked: picked.size, count })}</p>
+              <button type="button" onClick={() => setPicked(all ? new Set() : new Set(pictures.keys()))} className="h-11 rounded-lg px-3 text-sm font-semibold text-brand transition active:scale-95">{all ? t("clear") : t("selectAll")}</button>
             </div>
             <ul className="mt-1 grid max-h-[42dvh] grid-cols-3 gap-2.5 overflow-y-auto overscroll-contain p-0.5 sm:grid-cols-4">
               {pictures.map((picture, index) => {
                 const on = picked.has(index);
                 return (
                   <li key={index}>
-                    <button type="button" aria-pressed={on} aria-label={`Page ${index + 1}`} onClick={() => toggle(index)} className={`relative block aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#f2f2f2] ring-2 transition active:scale-95 ${on ? "ring-brand" : "ring-black/10"}`}>
+                    <button type="button" aria-pressed={on} aria-label={t("page", { number: index + 1 })} onClick={() => toggle(index)} className={`relative block aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#f2f2f2] ring-2 transition active:scale-95 ${on ? "ring-brand" : "ring-black/10"}`}>
                       {/* A picture made in this browser: there is nothing for the image service to resize. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {picture ? <img src={picture} alt="" className={`h-full w-full object-contain transition-opacity ${on ? "" : "opacity-45"}`} /> : <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-black/5" />}
@@ -127,19 +119,20 @@ export function PagePicker({ choice }: { choice: PageChoice }) {
               })}
             </ul>
             {error ? <p role="alert" className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
-            <p className="mt-4 text-xs leading-5 text-black/60">{NEXT_STEP[way]}</p>
+            {/* What happens after Print on this device, for people who do not print often. */}
+            <p className="mt-4 text-xs leading-5 text-black/60">{t(`nextStep.${way}`)}</p>
             <div className="mt-3 flex gap-2">
               {way === "none" ? null : (
                 <button type="button" disabled={!picked.size || Boolean(busy)} onClick={() => void finish("print")} className="flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-50">
-                  {busy === "print" ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Printer className="h-5 w-5" aria-hidden="true" />}{picked.size ? `Print ${pagesText}` : "Print"}
+                  {busy === "print" ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Printer className="h-5 w-5" aria-hidden="true" />}{t("printPages", { count: picked.size })}
                 </button>
               )}
               <button type="button" disabled={!picked.size || Boolean(busy)} onClick={() => void finish("save")} className="flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50">
-                {busy === "save" ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Download className="h-5 w-5" aria-hidden="true" />}Save {picked.size === 1 ? "this page" : "these pages"}
+                {busy === "save" ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Download className="h-5 w-5" aria-hidden="true" />}{t("savePages", { count: picked.size })}
               </button>
             </div>
           </>
-        ) : <div aria-busy="true" className="flex h-48 items-center justify-center gap-2 text-sm text-black/60"><LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />Opening the pages…</div>}
+        ) : <div aria-busy="true" className="flex h-48 items-center justify-center gap-2 text-sm text-black/60"><LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />{t("opening")}</div>}
       </DrawerContent>
     </Drawer>
   );

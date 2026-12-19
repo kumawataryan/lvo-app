@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Categories",
+  "browseDescription": "Browse craft templates by category.",
+  "searchTitle": "Search",
+  "searchDescription": "Search every craft template on Lovely.",
+  "profileTitle": "Profile",
+  "tagTitle": "{name} crafts",
+  "tagDescription": "Craft templates tagged {name}.",
+  "tagEmpty": "No templates use this tag yet.",
+  "tagPages": "Tag template pages",
+  "previous": "Previous",
+  "pageOf": "{page} of {total}",
+  "templateDescription": "{title}: a {category} template with clear, easy steps.",
+  "homeLabel": "Lovely home",
+  "tagline": "Ready-to-print crafts<br></br>for any day."
+}

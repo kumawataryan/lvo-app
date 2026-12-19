@@ -3,6 +3,24 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { localizeHref, pathLocale, stripLocale, type Locale } from "@/i18n/config";
+
+// The two texts this file can answer an API call with. Kept here so the proxy doesn't load every text of the site.
+const TEXTS: Record<Locale, { signedOut: string; deviceLimit: string }> = {
+  en: { signedOut: "You were signed out from another device.", deviceLimit: "This account is already signed in on 2 devices." },
+  es: { signedOut: "Se cerró tu sesión desde otro dispositivo.", deviceLimit: "Esta cuenta ya tiene la sesión iniciada en 2 dispositivos." },
+};
+
+/** The language of the page: its own address, or for an API call the address of the page that made it. */
+function languageOf(request: NextRequest, isApi: boolean): Locale {
+  if (!isApi) return pathLocale(request.nextUrl.pathname);
+  try {
+    return pathLocale(new URL(request.headers.get("referer") ?? "").pathname);
+  } catch {
+    return "en";
+  }
+}
+
 /**
  * An account can be signed in on 2 devices at a time (see the device_limit migration). A device that passed the
  * check is remembered in a signed cookie for a minute, so most requests skip the database call.
@@ -58,14 +76,17 @@ export async function refreshAuthSession(request: NextRequest) {
     return response;
   }
 
-  const { pathname, search } = request.nextUrl;
+  const { search } = request.nextUrl;
+  // The address without its language: "/es/devices" is the devices screen too.
+  const pathname = stripLocale(request.nextUrl.pathname);
   const isApi = pathname.startsWith("/api/");
+  const locale = languageOf(request, isApi);
 
   // This sign-in was ended from another device: forget it here too.
   if (status === "gone") {
     const signedOut = isApi
-      ? NextResponse.json({ error: "You were signed out from another device.", code: "signed_out" }, { status: 401 })
-      : NextResponse.redirect(new URL("/login?reason=signed-out", request.url));
+      ? NextResponse.json({ error: TEXTS[locale].signedOut, code: "signed_out" }, { status: 401 })
+      : NextResponse.redirect(new URL(localizeHref("/login?reason=signed-out", locale), request.url));
     request.cookies.getAll().forEach(({ name }) => { if (name.startsWith("sb-")) signedOut.cookies.delete(name); });
     return signedOut;
   }
@@ -73,8 +94,8 @@ export async function refreshAuthSession(request: NextRequest) {
   // Both slots are taken. Only the devices screen (to free a slot) and the sign-in callbacks stay open.
   if (pathname === "/devices" || pathname.startsWith("/auth/")) return response;
   const blocked = isApi
-    ? NextResponse.json({ error: "This account is already signed in on 2 devices.", code: "device_limit" }, { status: 403 })
-    : NextResponse.redirect(new URL(`/devices?next=${encodeURIComponent(pathname + search)}`, request.url));
+    ? NextResponse.json({ error: TEXTS[locale].deviceLimit, code: "device_limit" }, { status: 403 })
+    : NextResponse.redirect(new URL(localizeHref(`/devices?next=${encodeURIComponent(request.nextUrl.pathname + search)}`, locale), request.url));
   // A session refreshed during this request must still reach the browser.
   response.cookies.getAll().forEach((cookie) => blocked.cookies.set(cookie));
   return blocked;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Bell, BellRing, LoaderCircle } from "lucide-react";
 
 import { currentPushSubscription, disablePush, enablePush, pushSupported } from "@/lib/search/client";
@@ -9,6 +10,7 @@ type State = "loading" | "unsupported" | "off" | "on" | "denied" | "failed";
 
 /** With a term: "notify me" for that search. Without one: the on/off setting in the profile. */
 export function SearchAlerts({ term }: { term?: string }) {
+  const t = useTranslations("search.alerts");
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
 
@@ -30,7 +32,7 @@ export function SearchAlerts({ term }: { term?: string }) {
     setBusy(false);
   };
   const isOn = state === "on";
-  if (isOn && term) return <p className="flex items-center gap-2 px-1 py-2 text-xs text-black/60"><BellRing className="h-4 w-4 shrink-0" />Search alerts are on. We&apos;ll tell you when something new matches.</p>;
+  if (isOn && term) return <p className="flex items-center gap-2 px-1 py-2 text-xs text-black/60"><BellRing className="h-4 w-4 shrink-0" />{t("onNote")}</p>;
 
   return (
     <button
@@ -42,12 +44,12 @@ export function SearchAlerts({ term }: { term?: string }) {
     >
       {busy ? <LoaderCircle className="h-5 w-5 shrink-0 animate-spin" /> : isOn ? <BellRing className="h-5 w-5 shrink-0" /> : <Bell className="h-5 w-5 shrink-0" />}
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">{term ? `Notify me about “${term}”` : `Search alerts: ${isOn ? "on" : "off"}`}</span>
+        <span className="block text-sm font-semibold">{term ? t("notifyAbout", { term }) : isOn ? t("settingOn") : t("settingOff")}</span>
         <span className="mt-0.5 block text-xs text-black/60">
-          {state === "denied" ? "Notifications are blocked. Allow them in your browser settings."
-            : state === "failed" ? "That didn't work. Please try again."
-              : isOn ? "Tap to turn off and delete this device's saved searches."
-                : "We'll save what you search on this device and notify you when we add a match. Turn off anytime in Profile."}
+          {state === "denied" ? t("blocked")
+            : state === "failed" ? t("failed")
+              : isOn ? t("turnOff")
+                : t("explain")}
         </span>
       </span>
     </button>

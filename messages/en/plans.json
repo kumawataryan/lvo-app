@@ -1,0 +1,66 @@
+{
+  "names": {
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "lifetime": "Lifetime"
+  },
+  "planNames": {
+    "monthly": "Monthly plan",
+    "yearly": "Yearly plan",
+    "lifetime": "Lifetime plan"
+  },
+  "periods": {
+    "monthly": "per month",
+    "yearly": "per year",
+    "lifetime": "one-time"
+  },
+  "cycles": {
+    "monthly": "Every month",
+    "yearly": "Every year",
+    "lifetime": "One-time"
+  },
+  "saveBadge": "Save {percent}%",
+  "benefits": {
+    "tag": "Etsy & TPT: $2.50 for just one activity.",
+    "unlimited": "Here: Unlimited crafts for 30 days at {price}.",
+    "fresh": "50+ new crafts every month, all included.",
+    "file": "Pinterest: only pictures. Here: real files.",
+    "ruler": "Every file is sized and tested by our designer.",
+    "print": "Easy to download, print, and manage.",
+    "video": "Easy video tutorial for every craft."
+  },
+  "panelBenefits": {
+    "tag": "Etsy & TPT: $2.50 for just one activity",
+    "fresh": "50+ new crafts every month",
+    "file": "Real files, not just images",
+    "ruler": "Tested in Illustrator, sized by our designer",
+    "print": "Easy to download, print, and manage",
+    "video": "Video tutorial for every craft"
+  },
+  "offer": {
+    "title": "Unlock every craft",
+    "titleFor": "Unlock every craft for {names}",
+    "twoNames": "{first} & {last}",
+    "planGroup": "Plan",
+    "unitMonth": "/month",
+    "unitOnce": "once",
+    "billedMonthly": "Billed monthly",
+    "billedYearly": "{price} billed yearly",
+    "billedOnce": "Pay once, keep forever",
+    "cta": "Get {plan, select, monthly {Monthly} yearly {Yearly} other {Lifetime}} for {price}",
+    "netbanking": "& netbanking",
+    "otherCards": "& other cards · or pay with",
+    "instagram": "Or, subscribe to @{handle} on Instagram",
+    "maybeLater": "Maybe later",
+    "needHelp": "Need help?",
+    "legalOnce": "One-time payment. By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "legalRenews": "Renews until you cancel. Cancel any time. By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>."
+  },
+  "checkout": {
+    "unableToStart": "Unable to start checkout. Please try again.",
+    "notConfirmed": "We couldn't confirm your payment. Contact support if you were charged.",
+    "failed": "Payment failed. Please try again.",
+    "cancelled": "Checkout was cancelled.",
+    "paypalPending": "Thanks! PayPal is still activating your subscription. Refresh in a minute and you'll be all set."
+  }
+}

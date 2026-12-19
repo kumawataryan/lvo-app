@@ -1,6 +1,7 @@
 // Customer notifications: plan reminders and news the team sends with emails from the admin dashboard.
 
 import { toast } from "@/components/ui/toast";
+import { translator } from "@/i18n/outside-react";
 import { disablePush, enablePush, pushEnabled, pushSupported } from "@/lib/push/client";
 
 const ROUTE = "/api/push/me";
@@ -12,9 +13,10 @@ export const enableCustomerPush = () => enablePush(ROUTE);
 export const disableCustomerPush = () => disablePush(ROUTE);
 
 function tellResult(result: "on" | "denied" | "failed") {
-  if (result === "on") toast.add({ title: "Notifications are on" });
-  else if (result === "denied") toast.add({ title: "Notifications are blocked", data: { note: "Allow them for this site in your browser settings, then try again." } });
-  else toast.add({ title: "Couldn’t turn on notifications. Try again" });
+  const t = translator("notifications");
+  if (result === "on") toast.add({ title: t("on") });
+  else if (result === "denied") toast.add({ title: t("blocked"), data: { note: t("blockedNote") } });
+  else toast.add({ title: t("failed") });
 }
 
 /** Turns notifications on from a tap and says how it went. */
@@ -37,10 +39,11 @@ export function offerNotificationsOnce(signedIn: boolean) {
     return;
   }
   window.setTimeout(() => {
+    const t = translator("notifications");
     toast.add({
-      title: "Get a heads-up from Lovely?",
+      title: t("offerTitle"),
       timeout: 12_000,
-      data: { note: "A weekend craft for your kids on Fridays, and plan reminders.", action: { label: "Turn on", onClick: () => void turnOnNotifications() } },
+      data: { note: t("offerNote"), action: { label: t("turnOn"), onClick: () => void turnOnNotifications() } },
     });
   }, 4_000);
 }

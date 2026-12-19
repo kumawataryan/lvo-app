@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+import { LOCALE_COOKIE, defaultLocale, locales } from "./i18n/config";
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+// Languages: pages live in app/[lang]. English keeps its plain addresses ("/sets" is served by "/en/sets"), other
+// languages show their prefix ("/es/sets"). All of it is done by the rewrites and redirects below, which cost no function call.
+const otherLocales = locales.filter((locale) => locale !== defaultLocale);
+// A page address without a language. The API, build files and addresses that already carry a language are left out.
+const notAPage = ["api", "_next", ...locales];
+const pages = (skip: string[] = []) => `/:path((?!(?:${[...notAPage, ...skip].join("|")})(?:/|$)).+)`;
+// The same, also leaving out files ("/sw.js", "/avatars/fox.png") and the admin dashboard, which is English only.
+const visitorPages = `/:path((?!(?:${[...notAPage, "admin", "opengraph-image"].join("|")})(?:/|$))(?!.*\\.[a-z0-9]+$).+)`;
 
 const nextConfig: NextConfig = {
   // Lets phones/iPads on the local network load the dev server's JavaScript. Without this the page
@@ -18,6 +32,28 @@ const nextConfig: NextConfig = {
       { source: "/templates/search-insights", destination: "/admin/searches", permanent: false },
       { source: "/templates/new", destination: "/admin/templates/new", permanent: false },
       { source: "/templates/:id/edit", destination: "/admin/templates/:id/edit", permanent: false },
+      // English has no prefix.
+      { source: `/${defaultLocale}`, destination: "/", permanent: false },
+      { source: `/${defaultLocale}/:path*`, destination: "/:path*", permanent: false },
+      ...otherLocales.flatMap((locale) => {
+        // Someone who picked this language (the cookie is set by the language picker) and follows a plain link,
+        // e.g. from an email or a sign-in callback, comes back in their language.
+        const picked = { has: [{ type: "cookie" as const, key: LOCALE_COOKIE, value: locale }], permanent: false };
+        // A first visit from a browser set to this language starts in it. The admin dashboard is English only.
+        const browser = { has: [{ type: "header" as const, key: "accept-language", value: `${locale}.*` }], missing: [{ type: "cookie" as const, key: LOCALE_COOKIE }], permanent: false };
+        return [
+          { source: "/", destination: `/${locale}`, ...picked },
+          { source: visitorPages, destination: `/${locale}/:path`, ...picked },
+          { source: "/", destination: `/${locale}`, ...browser },
+          { source: visitorPages, destination: `/${locale}/:path`, ...browser },
+        ];
+      }),
+    ];
+  },
+  async rewrites() {
+    return [
+      { source: "/", destination: `/${defaultLocale}` },
+      { source: pages(), destination: `/${defaultLocale}/:path` },
     ];
   },
   // Site is not public yet: ask crawlers not to index or follow anything, including non-HTML assets.
@@ -71,4 +107,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

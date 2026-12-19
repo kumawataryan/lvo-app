@@ -1,0 +1,42 @@
+{
+  "seekLabel": "Avanzar o retroceder en {name}",
+  "seekValue": "{current} de {total}",
+  "timeHoursMinutes": "{hours} h {minutes} min",
+  "timeMinutes": "{minutes} min",
+  "yourAccount": "Tu cuenta",
+  "freeAccount": "Cuenta gratuita",
+  "proMember": "Miembro Pro",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · se renueva el {date}",
+  "planEnds": "Pro · {plan} · termina el {date}",
+  "planNames": {
+    "monthly": "Mensual",
+    "yearly": "Anual",
+    "lifetime": "De por vida"
+  },
+  "underReview": "Suscripción en revisión",
+  "addChild": "Añade a tu peque para ver manualidades para su edad",
+  "linkProfile": "Perfil",
+  "linkSaved": "Guardados",
+  "linkDownloads": "Descargas",
+  "subscribeAria": "Suscribirse, {price} al mes",
+  "subscribe": "Suscribirse",
+  "perMonth": "{price}/mes",
+  "unlockEveryCraft": "Desbloquea todas las manualidades",
+  "benefits": {
+    "tag": "Etsy y TPT: $2.50 por una sola actividad",
+    "unlimited": "Manualidades ilimitadas, todos los días",
+    "fresh": "Más de 50 manualidades nuevas cada mes",
+    "file": "Archivos de verdad, no solo imágenes",
+    "ruler": "Probados en Illustrator, a medida por nuestra diseñadora",
+    "print": "Fáciles de descargar, imprimir y organizar",
+    "video": "Videotutorial para cada manualidad"
+  },
+  "seePlans": "Ver planes desde {price}/mes",
+  "noFreeLeft": "No te quedan descargas gratis hoy",
+  "freeLeft": "{count, plural, one {Descarga gratis disponible} other {Descargas gratis disponibles}}",
+  "freeLeftToday": "{count, plural, one {Descarga gratis disponible hoy} other {Descargas gratis disponibles hoy}}",
+  "moreIn": "{limit} más en {time}",
+  "todayPlusExtra": "{today} de hoy + {bonus} extra que no caducan",
+  "everyDay": "{limit} cada día · se renuevan en {time}"
+}

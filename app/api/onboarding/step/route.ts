@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/api";
 import { ONBOARDING_STEPS, toUserRole, type OnboardingStep } from "@/lib/onboarding/steps";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
@@ -6,13 +7,14 @@ import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
  * so they continue from there after a reload, or in another browser or on another device.
  */
 export async function POST(request: Request) {
+  const t = apiTranslator(request, "apiAccount");
   const supabase = await createSupabaseAuthServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return Response.json({ error: "Please sign in again." }, { status: 401 });
+  if (authError || !user) return Response.json({ error: t("signInAgain") }, { status: 401 });
 
   const body = await request.json().catch(() => null) as { step?: unknown; role?: unknown } | null;
   const step = ONBOARDING_STEPS.includes(body?.step as OnboardingStep) ? (body!.step as OnboardingStep) : null;
-  if (!step) return Response.json({ error: "Invalid request." }, { status: 400 });
+  if (!step) return Response.json({ error: t("invalidRequest") }, { status: 400 });
   const role = toUserRole(body?.role);
 
   // The role is saved on its own first: it must not be lost if the step cannot be written.

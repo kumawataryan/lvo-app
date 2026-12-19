@@ -1,0 +1,10 @@
+{
+  "sizeLabel": "Tamaño de papel",
+  "sizes": { "a4": "A4", "letter": "Carta (EE. UU.)" },
+  "measures": { "a4": "210 × 297 mm", "letter": "8,5 × 11 pulgadas" },
+  "where": { "a4": "India, Reino Unido, Europa, Australia y la mayoría de los países", "letter": "Estados Unidos, Canadá y México" },
+  "promptTitle": "¿En qué papel imprimes?",
+  "promptBody": "Todas las manualidades se descargarán e imprimirán en este tamaño. Puedes cambiarlo cuando quieras en Perfil.",
+  "suggested": "Sugerido",
+  "letterSaveFailed": "No se pudo guardar el archivo en tamaño Carta (EE. UU.). Quítalo para guardar lo demás e inténtalo más tarde."
+}

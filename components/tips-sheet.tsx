@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, ChevronRight, FileCheck2, FolderHeart, /* Gift (hidden invite tip), */ History, Layers, Printer, Share2, SlidersHorizontal, Smartphone, Smile, type LucideIcon } from "lucide-react";
 
 import { useSignedInHint } from "@/components/phone-hint";
@@ -36,65 +36,64 @@ function readDevice(): Device {
   };
 }
 
-/** Every tip, in the words that fit the device. Change these when the feature they describe changes. */
-function tipsFor({ mouse, ios, installed }: Device): Tip[] {
+/** Every tip, in the words that fit the device. Change the texts in messages/<language>/tips.json when the feature they describe changes. */
+function tipsFor({ mouse, ios, installed }: Device, t: ReturnType<typeof useTranslations<"tips">>): Tip[] {
+  const device = mouse ? "mouse" : "touch";
+  const system = ios ? "ios" : "other";
   return [
     {
-      id: "print", icon: Printer, title: mouse ? "Drag a craft to print it" : "Hold a craft to print it", short: "The quickest way to print",
-      steps: mouse
-        ? ["Press a craft and drag it. A printer appears at the bottom of the screen.", "Drop the craft on the printer.", "Your print window opens. Choose your printer and press Print."]
-        : ["Press and hold a craft until a printer appears at the bottom.", "Slide the craft onto the printer. Or just let go, then tap Print.", "Choose your printer on the next screen."],
-      note: "You can also open a craft and press its print button.",
-      go: { label: "Try it on a craft", href: "/" },
+      id: "print", icon: Printer, title: t("print.title", { device }), short: t("print.short"),
+      steps: [t("print.step1", { device }), t("print.step2", { device }), t("print.step3", { device })],
+      note: t("print.note"),
+      go: { label: t("print.go"), href: "/" },
     },
     {
-      id: "pages", icon: FileCheck2, title: "Print only the pages you want", short: "Save paper and ink",
-      steps: ["Print a craft as usual. If it lets you choose, its pages appear.", `${mouse ? "Click" : "Tap"} a page to leave it out, or to put it back.`, "Press Print, or save just those pages."],
-      note: "Only some crafts ask this. The others print all their pages.",
+      id: "pages", icon: FileCheck2, title: t("pages.title"), short: t("pages.short"),
+      steps: [t("pages.step1"), t("pages.step2", { device }), t("pages.step3")],
+      note: t("pages.note"),
     },
     {
-      id: "child", icon: Smile, title: "See crafts for your child’s age", short: "Add your child once",
-      steps: ["Add your child’s first name and birth year.", "Their picture appears at the top of the home page.", `${mouse ? "Click" : "Tap"} it to see only crafts that suit them. Do it again to see everything.`],
-      go: { label: "Add your child", href: "/kids/new", account: true },
+      id: "child", icon: Smile, title: t("child.title"), short: t("child.short"),
+      steps: [t("child.step1"), t("child.step2"), t("child.step3", { device })],
+      go: { label: t("child.go"), href: "/kids/new", account: true },
     },
     {
-      id: "find", icon: SlidersHorizontal, title: "Find the right craft", short: "Filter by age, type and difficulty",
-      steps: ["On the home page, use the row of buttons above the crafts.", "Pick an age, a category or a difficulty. You can use several together.", "Press the ✕ at the start of the row to clear them."],
-      go: { label: "See crafts", href: "/" },
+      id: "find", icon: SlidersHorizontal, title: t("find.title"), short: t("find.short"),
+      steps: [t("find.step1"), t("find.step2"), t("find.step3")],
+      go: { label: t("find.go"), href: "/" },
     },
     {
-      id: "save", icon: FolderHeart, title: "Save crafts for later", short: "Keep them in collections",
-      steps: [mouse ? "Point at a craft, or open it, and press the bookmark." : "Open a craft and tap the bookmark.", "Choose a collection, or make a new one, such as “Rainy days”.", "Find them all on your Saved page."],
-      go: { label: "Open Saved", href: "/saved", account: true },
+      id: "save", icon: FolderHeart, title: t("save.title"), short: t("save.short"),
+      steps: [t("save.step1", { device }), t("save.step2"), t("save.step3")],
+      go: { label: t("save.go"), href: "/saved", account: true },
     },
     {
-      id: "share", icon: Share2, title: "Share a collection", short: "Send one link to friends or parents",
-      steps: ["Open one of your collections and press the share button.", "Press Create link, then send it.", "To end it, open the same screen and press Stop sharing."],
-      note: "Friends see the crafts, never your name or your children’s details.",
-      go: { label: "My collections", href: "/saved", account: true },
+      id: "share", icon: Share2, title: t("share.title"), short: t("share.short"),
+      steps: [t("share.step1"), t("share.step2"), t("share.step3")],
+      note: t("share.note"),
+      go: { label: t("share.go"), href: "/saved", account: true },
     },
     {
-      id: "sets", icon: Layers, title: "Print a whole set", short: "Crafts that go together",
-      steps: ["Open a set.", "Untick any crafts you don’t want.", "Press Download or Print. They come one by one."],
-      note: `On a free account, each craft uses one of your ${FREE_DAILY_DOWNLOADS} free downloads a day.`,
-      go: { label: "See the sets", href: "/sets" },
+      id: "sets", icon: Layers, title: t("sets.title"), short: t("sets.short"),
+      steps: [t("sets.step1"), t("sets.step2"), t("sets.step3")],
+      note: t("sets.note", { count: FREE_DAILY_DOWNLOADS }),
+      go: { label: t("sets.go"), href: "/sets" },
     },
     {
-      id: "again", icon: History, title: "Get a craft again", short: "Without using a free download",
-      steps: ["Open your Saved page and choose Downloads.", "Find the craft you had before.", "Download or print it again."],
-      go: { label: "Open Downloads", href: "/saved?tab=downloads", account: true },
+      id: "again", icon: History, title: t("again.title"), short: t("again.short"),
+      steps: [t("again.step1"), t("again.step2"), t("again.step3")],
+      go: { label: t("again.go"), href: "/saved?tab=downloads", account: true },
     },
-    // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
+    // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back, and add its texts
+    // ("invite": title, short, step1–3, go) to messages/en/tips.json and messages/es/tips.json.
     // {
-    //   id: "invite", icon: Gift, title: "Invite a friend", short: `${INVITE_BONUS} extra free downloads`,
-    //   steps: ["Open your profile and press Invite a friend.", "Send them your link.", `When they join, they get ${INVITE_BONUS} extra free downloads. On a free account, so do you.`],
-    //   go: { label: "Open my profile", href: "/profile", account: true },
+    //   id: "invite", icon: Gift, title: t("invite.title"), short: t("invite.short", { count: INVITE_BONUS }),
+    //   steps: [t("invite.step1"), t("invite.step2"), t("invite.step3", { count: INVITE_BONUS })],
+    //   go: { label: t("invite.go"), href: "/profile", account: true },
     // },
     ...(mouse || installed ? [] : [{
-      id: "install", icon: Smartphone, title: "Put Lovely on your phone", short: "Open it like an app",
-      steps: ios
-        ? ["Tap the Share button in your browser.", "Choose Add to Home Screen.", "Tap Add. Lovely now sits with your apps."]
-        : ["Open your browser’s menu (the three dots).", "Choose Add to Home screen, or Install app.", "Lovely now sits with your apps."],
+      id: "install", icon: Smartphone, title: t("install.title"), short: t("install.short"),
+      steps: [t("install.step1", { system }), t("install.step2", { system }), t("install.step3", { system })],
     } satisfies Tip]),
   ];
 }
@@ -103,7 +102,9 @@ function tipsFor({ mouse, ios, installed }: Device): Tip[] {
 export function TipsSheet({ onClose }: { onClose: () => void }) {
   const signedIn = useSignedInHint();
   const pathname = usePathname();
-  const [tips] = useState(() => tipsFor(readDevice()));
+  const t = useTranslations("tips");
+  const [device] = useState(readDevice);
+  const tips = tipsFor(device, t);
   const [at, setAt] = useState<number | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const tip = at === null ? null : tips[at];
@@ -127,8 +128,8 @@ export function TipsSheet({ onClose }: { onClose: () => void }) {
         {tip && at !== null ? (
           <>
             <div className="flex items-center justify-between">
-              <button type="button" onClick={() => show(null)} className="-ml-2 flex h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-black/70 transition active:scale-95"><ArrowLeft className="h-4 w-4" aria-hidden="true" />All tips</button>
-              <span className="text-xs tabular-nums text-black/55">{at + 1} of {tips.length}</span>
+              <button type="button" onClick={() => show(null)} className="-ml-2 flex h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-black/70 transition active:scale-95"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t("allTips")}</button>
+              <span className="text-xs tabular-nums text-black/55">{t("position", { current: at + 1, total: tips.length })}</span>
             </div>
             <TipScene key={tip.id} name={tip.id} />
             <DrawerTitle ref={titleRef} tabIndex={-1} className="mt-5 text-xl font-semibold tracking-tight outline-none">{tip.title}</DrawerTitle>
@@ -144,14 +145,14 @@ export function TipsSheet({ onClose }: { onClose: () => void }) {
             <div className="mt-5 flex gap-2">
               {tip.go && href ? <Link prefetch={false} href={href} onClick={(event) => { if (href === pathname) event.preventDefault(); else startNavigationProgress(href); onClose(); }} className={primary}>{tip.go.label}</Link> : null}
               {at + 1 < tips.length
-                ? <button type="button" onClick={() => show(at + 1)} className={tip.go ? quiet : primary}>Next tip</button>
-                : <button type="button" onClick={onClose} className={tip.go ? quiet : primary}>Done</button>}
+                ? <button type="button" onClick={() => show(at + 1)} className={tip.go ? quiet : primary}>{t("nextTip")}</button>
+                : <button type="button" onClick={onClose} className={tip.go ? quiet : primary}>{t("done")}</button>}
             </div>
           </>
         ) : (
           <>
-            <DrawerTitle ref={titleRef} tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none">Tips</DrawerTitle>
-            <DrawerDescription className="mt-1 text-sm text-black/60">Short guides to what you can do here.</DrawerDescription>
+            <DrawerTitle ref={titleRef} tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none">{t("title")}</DrawerTitle>
+            <DrawerDescription className="mt-1 text-sm text-black/60">{t("description")}</DrawerDescription>
             <ul className="-mx-2 mt-3">
               {tips.map(({ id, icon: Icon, title, short }, index) => (
                 <li key={id}>

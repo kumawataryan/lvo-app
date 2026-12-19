@@ -1,0 +1,13 @@
+{
+  "metaTitle": "Saved and liked crafts",
+  "openNamed": "Open {name}",
+  "downloadedOn": "Downloaded {date}",
+  "tabsLabel": "Saved, liked or downloads",
+  "tabSaved": "Saved",
+  "tabLiked": "Liked",
+  "tabDownloads": "Downloads",
+  "noDownloadsTitle": "No downloads yet",
+  "noDownloadsBody": "Every craft you download is kept here, to get or print again.",
+  "noLikedTitle": "No liked crafts yet",
+  "noLikedBody": "Tap the heart on a craft to keep it here."
+}

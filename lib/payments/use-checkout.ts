@@ -2,6 +2,7 @@
 
 import { track, trackPurchase, type PurchaseEvent } from "@/lib/analytics/client";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { loadRazorpayCheckout, type RazorpaySuccessResponse } from "@/lib/razorpay/checkout";
 import { PLAN_DETAILS, type Gateway, type PlanId } from "@/lib/payments/plans";
@@ -15,6 +16,7 @@ import { PLAN_DETAILS, type Gateway, type PlanId } from "@/lib/payments/plans";
 export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSignedOut: (planId: PlanId, gateway: Gateway) => void }) {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useTranslations("plans");
 
   const startRazorpay = async (planId: PlanId) => {
     await loadRazorpayCheckout();
@@ -33,7 +35,7 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
 
     const data = await response.json();
     if (!response.ok) {
-      setError(data.error || "Unable to start checkout. Please try again.");
+      setError(data.error || t("checkout.unableToStart"));
       setProcessing(false);
       return;
     }
@@ -46,7 +48,7 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
           body: JSON.stringify(razorpayResponse),
         });
         if (!verifyResponse.ok) {
-          setError("We couldn't confirm your payment. Contact support if you were charged.");
+          setError(t("checkout.notConfirmed"));
           return;
         }
         const verified = (await verifyResponse.json().catch(() => null)) as { analytics?: PurchaseEvent } | null;
@@ -60,7 +62,7 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
     const razorpay = new window.Razorpay!({
       key: data.keyId,
       name: "Lovely.diy",
-      description: `${plan.name} plan`,
+      description: t(`planNames.${planId}`),
       theme: { color: "#000000" },
       ...(plan.billingType === "one_time"
         ? { order_id: data.orderId, amount: data.amount, currency: data.currency }
@@ -70,7 +72,7 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
     });
 
     razorpay.on("payment.failed", (failure) => {
-      setError(failure.error.description || "Payment failed. Please try again.");
+      setError(failure.error.description || t("checkout.failed"));
       setProcessing(false);
     });
 
@@ -93,7 +95,7 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
 
     const data = await response.json();
     if (!response.ok || !data.approveUrl) {
-      setError(data.error || "Unable to start checkout. Please try again.");
+      setError(data.error || t("checkout.unableToStart"));
       setProcessing(false);
       return;
     }
@@ -110,7 +112,7 @@ export function useCheckout({ onPaid, onSignedOut }: { onPaid: () => void; onSig
       else if (gateway === "paypal") await startPaypal(planId);
       else setProcessing(false);
     } catch {
-      setError("Unable to start checkout. Please try again.");
+      setError(t("checkout.unableToStart"));
       setProcessing(false);
     }
   };

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 
 import { endMaking, type Making } from "@/lib/making/store";
@@ -12,12 +13,13 @@ import { endMaking, type Making } from "@/lib/making/store";
 /** How long it stays after the end. */
 const STAY = 2600;
 
-function words({ kind, phase, name }: Making): [string, string] {
-  if (kind === "print") return phase === "done" ? ["Opened for printing", name] : phase === "ready" ? ["Your pages are ready", name] : ["Getting your pages ready", name];
-  return phase === "done" ? ["Download started", "Find it in your downloads folder"] : ["Getting your file ready", name];
+function words({ kind, phase, name }: Making, t: ReturnType<typeof useTranslations<"making">>): [string, string] {
+  if (kind === "print") return [t(phase === "done" ? "printDone" : phase === "ready" ? "printReady" : "printWorking"), name];
+  return phase === "done" ? [t("downloadDone"), t("downloadDoneHint")] : [t("downloadWorking"), name];
 }
 
 export function MakingShow({ making, aside }: { making: Making; /** Another sheet needs the screen. */ aside: boolean }) {
+  const t = useTranslations("making");
   const { id, kind, phase, image, progress } = making;
   const root = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
@@ -56,7 +58,7 @@ export function MakingShow({ making, aside }: { making: Making; /** Another shee
     return () => window.clearTimeout(timer);
   }, [leaving, id]);
 
-  const [title, sub] = words(making);
+  const [title, sub] = words(making, t);
   const page = <span className="mk-sheet"><span className="mk-picture">{image ? <Image src={image} alt="" fill sizes="128px" className="object-cover" /> : <span className="mk-lines" />}</span></span>;
 
   return (
@@ -79,7 +81,7 @@ export function MakingShow({ making, aside }: { making: Making; /** Another shee
               <p role="status" className="truncate text-lg font-semibold tracking-tight min-[1033px]:text-base">{title}</p>
               <p className="truncate text-sm text-black/60 min-[1033px]:text-[13px]">{sub}</p>
             </div>
-            <button type="button" aria-label="Hide" onClick={() => setLeaving(true)} className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-90"><X className="h-5 w-5" aria-hidden="true" /></button>
+            <button type="button" aria-label={t("hide")} onClick={() => setLeaving(true)} className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-90"><X className="h-5 w-5" aria-hidden="true" /></button>
           </div>
           <span aria-hidden="true" className="mk-bar mt-4 min-[1033px]:mt-3"><span /></span>
         </div>

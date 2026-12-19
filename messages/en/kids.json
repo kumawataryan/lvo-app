@@ -1,0 +1,52 @@
+{
+  "metaTitle": "Kids",
+  "childMetaTitle": "Child",
+  "title": "Kids",
+  "backToProfile": "Back to profile",
+  "backToKids": "Back to kids",
+  "ageUnderOne": "Under 1",
+  "ageYears": "{years, plural, one {# year old} other {# years old}}",
+  "addChild": "Add child",
+  "editor": {
+    "removeNamed": "Remove {name}?",
+    "removeUnnamed": "Remove this child?",
+    "removeNote": "Their saved crafts stay in your collections.",
+    "removeChild": "Remove child",
+    "editNamed": "Edit {name}",
+    "editUnnamed": "Edit child",
+    "chooseAvatar": "Choose an avatar",
+    "yourChild": "Your child",
+    "born": "Born {year}",
+    "addNameAndYear": "Add their name and birth year"
+  },
+  "fields": {
+    "boy": "Boy",
+    "girl": "Girl",
+    "boyOrGirl": "Boy or girl",
+    "defaultName": "Child {number}",
+    "avatar": "Avatar",
+    "avatarNumber": "Avatar {number}",
+    "childName": "Child name",
+    "firstName": "First name",
+    "birthYear": "Birth year",
+    "choose": "Choose",
+    "chooseBirthYear": "Choose birth year",
+    "moreRecentYears": "More recent years",
+    "earlier": "Earlier",
+    "saveFailed": "We couldn’t save your details.",
+    "saveFailedOffline": "We couldn’t save your details. Check your connection and try again."
+  },
+  "chip": {
+    "sheetTitle": "Crafts picked for your child",
+    "sheetBody": "Add your child’s first name and birth year. Their picture then sits at the top of this page, and one tap shows the crafts that suit their age.",
+    "addYourChild": "Add your child",
+    "accountFirst": "You’ll create a free account first."
+  },
+  "ageRange": {
+    "selectedLabel": "Selected age range {min} to {max}",
+    "noneLabel": "No age range selected",
+    "selected": "Selected: {min}–{max} years",
+    "anyAge": "Any age",
+    "clear": "Clear"
+  }
+}

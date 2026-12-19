@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/api";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
@@ -19,18 +20,19 @@ function verifySignature(payload: string, signature: string, secret: string) {
 }
 
 export async function POST(request: Request) {
+  const t = apiTranslator(request, "apiAccount");
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keySecret) return Response.json({ error: "Payments are not configured yet." }, { status: 503 });
+  if (!keySecret) return Response.json({ error: t("paymentsNotConfigured") }, { status: 503 });
 
   const supabase = await createSupabaseAuthServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return Response.json({ error: "Please sign in to continue." }, { status: 401 });
+  if (authError || !user) return Response.json({ error: t("signInToContinue") }, { status: 401 });
 
   let body: VerifyBody;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Invalid request." }, { status: 400 });
+    return Response.json({ error: t("invalidRequest") }, { status: 400 });
   }
 
   const paymentId = typeof body.razorpay_payment_id === "string" ? body.razorpay_payment_id : "";
@@ -39,17 +41,17 @@ export async function POST(request: Request) {
   const signature = typeof body.razorpay_signature === "string" ? body.razorpay_signature : "";
 
   if (!paymentId || !signature || (!orderId && !subscriptionId)) {
-    return Response.json({ error: "Missing payment details." }, { status: 400 });
+    return Response.json({ error: t("missingPaymentDetails") }, { status: 400 });
   }
 
   const payload = orderId ? `${orderId}|${paymentId}` : `${paymentId}|${subscriptionId}`;
   if (!verifySignature(payload, signature, keySecret)) {
-    return Response.json({ error: "Payment could not be verified." }, { status: 400 });
+    return Response.json({ error: t("paymentNotVerified") }, { status: 400 });
   }
 
   const purchase = await findPurchaseByRazorpayId(orderId ? "razorpay_order_id" : "razorpay_subscription_id", orderId || subscriptionId);
   if (!purchase || purchase.user_id !== user.id) {
-    return Response.json({ error: "Purchase not found." }, { status: 404 });
+    return Response.json({ error: t("purchaseNotFound") }, { status: 404 });
   }
 
   await markPurchaseStatus(purchase.id, {

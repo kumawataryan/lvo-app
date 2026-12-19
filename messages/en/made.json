@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} made it",
+  "youAndMadeIt": "You + {count} made it",
+  "madeItAsk": "Made it?",
+  "sheetTitle": "We made it! 🎉",
+  "whoMadeIt": "Who made it?",
+  "saveAndCollect": "Save & collect sticker",
+  "saveFailed": "Couldn’t save that. Try again.",
+  "signInAgain": "Please sign in again.",
+  "chooseWho": "Choose who made it.",
+  "photoUploadFailed": "The photo didn’t upload. Check your connection and try again.",
+  "photoNotPrepared": "This browser cannot prepare photos.",
+  "photoTooLarge": "That photo is too large.",
+  "addChildFirstTitle": "Add your child first",
+  "addChildFirstBody": "Every child gets their own sticker book. Add them, then tap “We made it!” again.",
+  "addChild": "Add child",
+  "notNow": "Not now",
+  "newStickers": "{count, plural, one {New sticker!} other {New stickers!}}",
+  "lovelyWork": "Lovely work!",
+  "intoBook": "Straight into the sticker book.",
+  "savedToBook": "Saved to the sticker book.",
+  "youAndOthers": "You and {count} other families made this 💜",
+  "oneOfFirst": "You’re one of the first families to make this ✨",
+  "kidEarned": "{count, plural, one {{name} earned a sticker!} other {{name} earned # stickers!}}",
+  "niceOne": "Nice one, {name}!",
+  "craftsMade": "{count, plural, one {# craft made} other {# crafts made}}",
+  "goalLeft": "{left, plural, one {# more craft} other {# more crafts}} to {sticker}",
+  "pushOffer": "Get a weekend craft picked for {name}, every Friday?",
+  "yesPlease": "Yes please",
+  "stickerBook": "Sticker book",
+  "stickerEarned": "{name}, earned",
+  "stickerNotEarned": "{name}, not earned yet: {how}",
+  "emptyBookTitle": "Every child gets a sticker book",
+  "emptyBookBody": "Add your child, make a craft together, then tap “We made it!” on its page.",
+  "chooseChild": "Choose a child",
+  "kidsStickers": "{name}’s stickers",
+  "bookSummary": "{crafts, plural, one {# craft made} other {# crafts made}} · {earned} of {total} stickers",
+  "stickersLabel": "Stickers",
+  "craftsKidMade": "Crafts {name} made",
+  "ourPhoto": "📸 Our photo",
+  "aCraft": "A craft",
+  "nothingYetTitle": "Nothing here yet",
+  "nothingYetBody": "Make a craft with {name}, then tap “We made it!” on its page to collect the first sticker.",
+  "findCraft": "Find a craft",
+  "stickers": {
+    "first": {
+      "name": "First craft",
+      "how": "Make your first craft"
+    },
+    "photo": {
+      "name": "Say cheese",
+      "how": "Add a photo of a craft"
+    },
+    "weekend": {
+      "name": "Weekend maker",
+      "how": "Make a craft on a weekend"
+    },
+    "five": {
+      "name": "High five",
+      "how": "Make 5 crafts"
+    },
+    "busy-week": {
+      "name": "Busy bee",
+      "how": "Make 3 crafts in one week"
+    },
+    "ten": {
+      "name": "Craft star",
+      "how": "Make 10 crafts"
+    },
+    "three-weeks": {
+      "name": "On a roll",
+      "how": "Make a craft 3 weeks in a row"
+    },
+    "twenty-five": {
+      "name": "Super crafter",
+      "how": "Make 25 crafts"
+    },
+    "fifty": {
+      "name": "Craft legend",
+      "how": "Make 50 crafts"
+    }
+  }
+}

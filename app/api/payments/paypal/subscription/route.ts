@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/api";
 import { isPaypalConfigured, paypalFetch } from "@/lib/paypal/client";
 import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { createPendingPurchase } from "@/lib/payments/repository";
@@ -9,20 +10,21 @@ const PAYPAL_PLAN_ENV: Record<"monthly" | "yearly", string | undefined> = {
 };
 
 export async function POST(request: Request) {
+  const t = apiTranslator(request, "apiAccount");
   if (!isPaypalConfigured()) {
-    return Response.json({ error: "Payments are not configured yet." }, { status: 503 });
+    return Response.json({ error: t("paymentsNotConfigured") }, { status: 503 });
   }
 
   let body: { planId?: unknown };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Invalid request." }, { status: 400 });
+    return Response.json({ error: t("invalidRequest") }, { status: 400 });
   }
 
   const planId = body.planId;
   if (!isPlanId(planId) || planId === "lifetime") {
-    return Response.json({ error: "Invalid plan." }, { status: 400 });
+    return Response.json({ error: t("invalidPlan") }, { status: 400 });
   }
 
   const paypalPlanId = PAYPAL_PLAN_ENV[planId];
@@ -32,7 +34,7 @@ export async function POST(request: Request) {
 
   const supabase = await createSupabaseAuthServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return Response.json({ error: "Please sign in to continue." }, { status: 401 });
+  if (authError || !user) return Response.json({ error: t("signInToContinue") }, { status: 401 });
 
   const origin = new URL(request.url).origin;
 
@@ -68,6 +70,6 @@ export async function POST(request: Request) {
     return Response.json({ approveUrl });
   } catch (error) {
     console.error("Failed to create PayPal subscription", error);
-    return Response.json({ error: "Unable to start checkout. Please try again." }, { status: 500 });
+    return Response.json({ error: t("checkoutFailed") }, { status: 500 });
   }
 }

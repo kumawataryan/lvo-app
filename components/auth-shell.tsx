@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { BackButton } from "@/components/back-button";
 
@@ -32,6 +33,34 @@ export function AuthButton({ loading, children, className = "", ...props }: Butt
       {loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : children}
     </button>
   );
+}
+
+/** The fewest characters a password may have. */
+export const MIN_PASSWORD = 6;
+
+/**
+ * Turns a message from the sign-in service, which always arrives in English, into one in the visitor's language.
+ * The ones people actually hit have their own text; any other gets a general "try again" (English visitors keep the
+ * original, which says more). `login` adds the sign-in page's rule that anything about a password means "too weak".
+ */
+export function useAuthErrorText() {
+  const t = useTranslations("auth");
+  const locale = useLocale();
+  return (message: string, { login = false }: { login?: boolean } = {}) => {
+    const text = message.toLowerCase();
+    const tooMany = text.includes("rate limit") || text.includes("too many") || text.includes("only request this");
+    if (login) {
+      if (tooMany) return t("tooManyTries");
+      if (text.includes("password")) return t("weakPassword", { min: MIN_PASSWORD });
+    }
+    if (locale === "en") return message;
+    if (tooMany) return t("tooManyTries");
+    if (text.includes("different from the old")) return t("samePassword");
+    if (text.includes("password")) return t("weakPassword", { min: MIN_PASSWORD });
+    if (text.includes("invalid format") || text.includes("invalid email") || text.includes("is invalid")) return t("invalidEmail");
+    if (text.includes("fetch") || text.includes("network")) return t("network");
+    return t("genericError");
+  };
 }
 
 export function Notice({ tone = "error", children }: { tone?: "error" | "info"; children: ReactNode }) {

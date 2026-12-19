@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { BackButton } from "@/components/back-button";
 
@@ -9,13 +10,14 @@ import { BackButton } from "@/components/back-button";
 
 // `back` puts a back arrow to the left of the button, so going back and going on sit together.
 export function PrimaryButton({ loading, children, className = "", back, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean; back?: () => void }) {
+  const t = useTranslations("making");
   const button = (
     <button type="button" {...props} disabled={props.disabled || loading} className={`flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-black has-[.lucide-arrow-right]:justify-between has-[.lucide-arrow-right]:px-5 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,.55)] transition active:scale-[.98] enabled:hover:bg-neutral-800 disabled:bg-black/15 disabled:shadow-none ${className}`}>
       {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}{children}
     </button>
   );
   if (!back) return button;
-  return <div className="flex gap-2"><BackButton label="Go back" disabled={loading} onClick={back} />{button}</div>;
+  return <div className="flex gap-2"><BackButton label={t("goBack")} disabled={loading} onClick={back} />{button}</div>;
 }
 
 export function TextButton({ className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {

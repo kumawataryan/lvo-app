@@ -1,0 +1,10 @@
+{
+  "label": "Cookie choice",
+  "title": "We use cookies",
+  "body": "Some keep Lovely working. Others help us understand how it is used so we can improve it, and those stay off unless you accept. <link>Privacy Policy</link>",
+  "decline": "Decline",
+  "accept": "Accept",
+  "status": "Analytics cookies are currently <b>{state, select, on {on} other {off}}</b> in this browser.",
+  "turnOff": "Turn them off",
+  "turnOn": "Turn them on"
+}

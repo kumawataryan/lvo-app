@@ -1,5 +1,6 @@
 "use client";
 
+import { translator } from "@/i18n/outside-react";
 import { loadSupabase } from "@/lib/supabase/lazy";
 import type { OptimizedPhoto } from "./photo";
 import { earnedStickers, localDay, newStickers, type MadeEntry, type Sticker } from "./stickers";
@@ -70,15 +71,15 @@ export type MadeResult = Array<{ kidId: string; count: number; earned: Sticker[]
  */
 export async function markMade({ templateId, kidIds, photo }: { templateId: string; kidIds: string[]; photo: OptimizedPhoto | null }): Promise<MadeResult> {
   const { supabase, userId } = await signedInUserId();
-  if (!userId) throw new Error("Please sign in again.");
-  if (!kidIds.length) throw new Error("Choose who made it.");
+  if (!userId) throw new Error(translator("made")("signInAgain"));
+  if (!kidIds.length) throw new Error(translator("made")("chooseWho"));
   const before = await entriesByKid(kidIds);
 
   let photoPath: string | null = null;
   if (photo) {
     photoPath = `${userId}/${crypto.randomUUID()}.${photo.extension}`;
     const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(photoPath, photo.blob, { contentType: photo.extension === "webp" ? "image/webp" : "image/jpeg", cacheControl: "31536000", upsert: false });
-    if (error) throw new Error("The photo didn’t upload. Check your connection and try again.");
+    if (error) throw new Error(translator("made")("photoUploadFailed"));
   }
 
   const madeOn = localDay();
@@ -87,7 +88,7 @@ export async function markMade({ templateId, kidIds, photo }: { templateId: stri
   const { error } = await supabase.from("craft_completions").upsert(rows, { onConflict: "kid_id,template_id,made_on" });
   if (error) {
     if (photoPath) await supabase.storage.from(PHOTO_BUCKET).remove([photoPath]);
-    throw new Error("Couldn’t save that. Try again.");
+    throw new Error(translator("made")("saveFailed"));
   }
 
   const after = await entriesByKid(kidIds);

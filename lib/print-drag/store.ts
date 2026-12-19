@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import type { Template } from "@/components/craft-app";
+import { translator } from "@/i18n/outside-react";
 import { getDownloadQuota, hasDownloaded, openDownloadLimit } from "@/lib/downloads/quota-client";
 import { runPrintJob } from "@/lib/printing/print-job";
 import { hasSession } from "@/lib/supabase/lazy";
@@ -145,10 +146,10 @@ export function requestPrint(payload: PrintPayload, { first = false }: { /** Ahe
   // Already on its way.
   if (state.jobs.some((job) => job.template.id === payload.template.id)) return;
   const verdict = printVerdict(payload);
-  if (verdict === "cannot") { announce("This craft can't be printed"); return; }
-  if (verdict === "signin") { set({ signIn: true }); announce("Taking you to sign in"); return; }
+  if (verdict === "cannot") { announce(translator("printing.say")("cannot")); return; }
+  if (verdict === "signin") { set({ signIn: true }); announce(translator("printing.say")("signIn")); return; }
   if (verdict === "paid" || verdict === "limit") { openDownloadLimit(verdict); return; }
-  if (state.jobs.length > MAX_WAITING) { if (!failureNote()) showNote({ kind: "busy", payload: null }, 1600); announce("Printing these first"); return; }
+  if (state.jobs.length > MAX_WAITING) { if (!failureNote()) showNote({ kind: "busy", payload: null }, 1600); announce(translator("printing.say")("busy")); return; }
   const failed = failureNote();
   const keepNote = failed && failed.payload?.template.id !== payload.template.id;
   if (!keepNote) window.clearTimeout(noteTimer);
@@ -164,7 +165,8 @@ async function runQueue() {
     while (state.jobs.length) {
       const job = state.jobs[0];
       const { name } = job.template;
-      announce(`Getting ${name} ready to print`);
+      const t = translator("printing.say");
+      announce(t("gettingReady", { name }));
       const outcome = await runPrintJob(job.template).catch(() => "print-failed" as const);
       // A sign-in, a used-up day or a browser that cannot print stops the others too: they would end the same way.
       const stops = outcome === "signin" || outcome === "limit" || outcome === "none";
@@ -173,13 +175,13 @@ async function runQueue() {
         set({ jobs });
         finishTip();
         if (!failureNote()) showNote({ kind: "printed", payload: job }, jobs.length ? 1000 : 1600);
-        announce(`${name} opened for printing`);
-      } else if (outcome === "signin") { set({ jobs, signIn: true }); announce("Taking you to sign in"); }
+        announce(t("printed", { name }));
+      } else if (outcome === "signin") { set({ jobs, signIn: true }); announce(t("signIn")); }
       else if (outcome === "paid") { set({ jobs }); openDownloadLimit("paid"); }
       else if (outcome === "none" || outcome === "load-failed" || outcome === "print-failed") {
         set({ jobs });
         showNote({ kind: outcome, payload: job }, 8000);
-        announce(outcome === "none" ? "This browser can't print files" : `Couldn't print ${name}`);
+        announce(outcome === "none" ? t("cannotPrintFiles") : t("couldNotPrint", { name }));
       } else set({ jobs });
       // The print dialog is only asked for, not closed, when a job ends: the next one waits for it to settle.
       if (state.jobs.length) await pause(outcome === "printed" ? 1000 : 300);

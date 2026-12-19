@@ -1,5 +1,7 @@
 "use client";
 
+import { browserHref, browserLocale, pathLocale, type Locale } from "@/i18n/config";
+import { translator } from "@/i18n/outside-react";
 import { loadSupabase } from "@/lib/supabase/lazy";
 
 /**
@@ -11,6 +13,9 @@ import { loadSupabase } from "@/lib/supabase/lazy";
  * tab, so a token made for another site or another attempt is refused.
  *
  * Without NEXT_PUBLIC_GOOGLE_CLIENT_ID it falls back to Supabase's own Google flow, so sign-in keeps working.
+ *
+ * The addresses Google and Supabase send people back to are registered with them, so they never carry a language.
+ * The language travels in `next` instead: the page to open afterwards is remembered in the visitor's language.
  */
 const PENDING_KEY = "lovely:google-signin";
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -31,7 +36,8 @@ function safeNext(value: string | null | undefined) {
 
 /** Sends the browser to Google. Resolves only when it could not, with a message to show. */
 export async function startGoogleSignIn(next: string): Promise<string> {
-  const target = safeNext(next);
+  const target = browserHref(safeNext(next));
+  const t = translator("auth");
 
   if (!CLIENT_ID) {
     const supabase = await loadSupabase();
@@ -40,7 +46,7 @@ export async function startGoogleSignIn(next: string): Promise<string> {
       // "select_account" makes Google always show its "Choose an account" page, so returning people can switch.
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
     });
-    if (error || !data.url) return error?.message ?? "Couldn’t reach Google. Try again.";
+    if (error || !data.url) return error?.message ?? t("googleUnreachable");
     window.location.assign(data.url);
     return new Promise(() => {});
   }
@@ -49,7 +55,7 @@ export async function startGoogleSignIn(next: string): Promise<string> {
   try {
     sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
   } catch {
-    return "Your browser blocked sign-in storage. Turn off private mode or try email.";
+    return t("storageBlocked");
   }
   const hashedNonce = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pending.nonce)));
 
@@ -65,6 +71,18 @@ export async function startGoogleSignIn(next: string): Promise<string> {
   }).toString();
   window.location.assign(url.toString());
   return new Promise(() => {});
+}
+
+/**
+ * The language the sign-in was started in, read on /auth/google before it is finished. Google returns to an address
+ * without a language, so this is how a failed attempt still goes back to the sign-in page in the right one.
+ */
+export function googleSignInLocale(): Locale {
+  try {
+    const pending: Pending | null = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null");
+    if (pending?.next) return pathLocale(pending.next);
+  } catch {}
+  return browserLocale();
 }
 
 /**

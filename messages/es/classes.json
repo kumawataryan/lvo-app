@@ -1,0 +1,21 @@
+{
+  "metaTitle": "Clases de manualidades",
+  "searchPlaceholder": "Busca clases de manualidades",
+  "clearSearch": "Borrar búsqueda",
+  "watch": "Ver {title}",
+  "empty": "Aún no hay clases",
+  "emptySearchHint": "Prueba con otra búsqueda.",
+  "emptyHint": "Vuelve pronto.",
+  "notFound": "No encontramos la clase",
+  "backToClasses": "Volver a las clases",
+  "playVideo": "Reproducir vídeo",
+  "pauseVideo": "Pausar vídeo",
+  "play": "Reproducir",
+  "pause": "Pausar",
+  "progress": "Progreso del vídeo",
+  "mute": "Silenciar",
+  "unmute": "Activar sonido",
+  "exitFullscreen": "Salir de pantalla completa",
+  "viewHorizontally": "Ver en horizontal",
+  "nowPlaying": "Reproduciendo"
+}

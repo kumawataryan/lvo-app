@@ -1,0 +1,16 @@
+{
+  "craftText": "Make {name} with Lovely Vibes Only.",
+  "linkCopied": "Link copied",
+  "copyLink": "Copy link",
+  "more": "More",
+  "shareOn": "Share on {app}",
+  "shareByEmail": "Share by email",
+  "email": "Email",
+  "collectionTitle": "Share this collection",
+  "collectionBody": "Anyone with the link can see the crafts in it, including ones you add later. Friends see it as “{name}”. Your name and your children’s details are not shown.",
+  "collectionText": "{name}: crafts to make together, on Lovely.",
+  "privateName": "Crafts we love",
+  "failed": "Something went wrong. Try again.",
+  "stopSharing": "Stop sharing",
+  "createLink": "Create link"
+}

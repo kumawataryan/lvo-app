@@ -1,0 +1,21 @@
+{
+  "metaTitle": "Craft classes",
+  "searchPlaceholder": "Search craft classes",
+  "clearSearch": "Clear search",
+  "watch": "Watch {title}",
+  "empty": "No classes yet",
+  "emptySearchHint": "Try another search.",
+  "emptyHint": "Check back soon.",
+  "notFound": "Class not found",
+  "backToClasses": "Back to classes",
+  "playVideo": "Play video",
+  "pauseVideo": "Pause video",
+  "play": "Play",
+  "pause": "Pause",
+  "progress": "Video progress",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "exitFullscreen": "Exit fullscreen",
+  "viewHorizontally": "View horizontally",
+  "nowPlaying": "Now playing"
+}

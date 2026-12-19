@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics/client";
-import { StackButton, unlockLabel } from "@/components/sheet-preview";
+import { StackButton, useUnlockLabel } from "@/components/sheet-preview";
 import { InstagramGlyph } from "@/components/instagram-glyph";
 import type { InstagramStatus } from "@/lib/instagram/config";
 import { InstallTile } from "@/components/install-prompt";
@@ -15,10 +15,15 @@ import { BackButton } from "@/components/back-button";
 import { KidAvatar } from "@/components/kid-avatar";
 import Avatar from "boring-avatars";
 import { AVATAR_COLORS, UserAvatar } from "@/components/user-avatar";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { translator } from "@/i18n/outside-react";
+import { browserHref, browserLocale, browserPathname, localizeHref } from "@/i18n/config";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { createPortal } from "react-dom";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume1, Volume2, VolumeX, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Languages, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume1, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { SearchAlerts } from "@/components/search-alerts";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
@@ -29,7 +34,7 @@ import { BoyFaceIcon, CakeIcon, CategoriesIcon, CategoryOutlineIcon, CraftShapes
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
 import { choosePages } from "@/lib/printing/page-choice";
-import { CANNOT_PRINT_HERE, askToPrint, canShareFile, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
+import { askToPrint, cannotPrintHere, canShareFile, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { bumpCount, bumpCountById, useTemplateCounts } from "@/lib/templates/counts-client";
 import type { SheetPreviews } from "@/lib/templates/previews-shared";
@@ -191,12 +196,13 @@ export function announceDownload(template: Template, subscribed: boolean) {
   // Right after getting a craft, once ever: offer notifications (after the "Download started" toast).
   offerNotificationsOnce(hasSession());
   const quota = subscribed ? null : getDownloadQuota();
+  const t = translator("craftShell");
   if (!quota) {
     // The show over the page says so itself.
-    if (!isMaking()) toast.add({ title: "Download started", data: { image } });
+    if (!isMaking()) toast.add({ title: t("downloadStarted"), data: { image } });
     return;
   }
-  afterMaking(() => toast.add({ title: "Download started", timeout: 7000, data: { image, note: quota.left > 0 ? `${quota.left} free ${quota.left === 1 ? "download" : "downloads"} left today` : "That was today’s last free download", action: { label: "See plans", href: "/subscription" } } }));
+  afterMaking(() => toast.add({ title: t("downloadStarted"), timeout: 7000, data: { image, note: quota.left > 0 ? t("freeDownloadsLeft", { count: quota.left }) : t("lastFreeDownload"), action: { label: t("seePlans"), href: browserHref("/subscription") } } }));
 }
 
 /** Shows a problem to the visitor, unless the caller shows it in its own way (a queue of files marks the craft as failed). */
@@ -221,8 +227,9 @@ async function fileNamerReady() {
  * the page's memory: the files can be very large, and holding one in memory fails on phones and on full disks.
  */
 export async function downloadTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable" | "thumbnailUrl" | "galleryImages">, { quiet = false }: { quiet?: boolean } = {}): Promise<boolean | "limit"> {
+  const t = translator("craftShell");
   if (!template.hasPrintable) {
-    tell("The printable file for this template is not available yet.", quiet);
+    tell(t("printableNotAvailable"), quiet);
     return false;
   }
 
@@ -235,14 +242,14 @@ export async function downloadTemplate(template: Pick<Template, "slug" | "name" 
     const [linkResponse] = await Promise.all([fetch(`/api/templates/${template.slug}/download?size=${getPaperSize()}`), fileNamerReady()]);
     const linkData = await linkResponse.json();
     if (linkResponse.status === 401) {
-      window.location.href = "/login";
+      window.location.href = browserHref("/login");
       return false;
     }
     noteDownloadAnswer(linkData);
     if (linkData.limitReached) return "limit";
     if (!linkResponse.ok || !linkData.url) {
       show?.stop();
-      tell(linkData.error || "The printable file could not be downloaded. Please try again.", quiet);
+      tell(linkData.error || t("downloadFailed"), quiet);
       return false;
     }
 
@@ -259,7 +266,7 @@ export async function downloadTemplate(template: Pick<Template, "slug" | "name" 
     return true;
   } catch {
     show?.stop();
-    tell("The printable file could not be downloaded. Please try again.", quiet);
+    tell(t("downloadFailed"), quiet);
     return false;
   } finally {
     if (!started) show?.stop();
@@ -267,20 +274,21 @@ export async function downloadTemplate(template: Pick<Template, "slug" | "name" 
 }
 
 async function loadPrintableTemplate(template: Pick<Template, "slug" | "hasPrintable">, { print = false, onProgress }: { print?: boolean; onProgress?: (value: number) => void } = {}) {
+  const t = translator("craftShell");
   if (!template.hasPrintable) {
-    throw new Error("The printable file for this template is not available yet.");
+    throw new Error(t("printableNotAvailable"));
   }
 
   const linkResponse = await fetch(`/api/templates/${template.slug}/download?size=${getPaperSize()}${print ? "&for=print" : ""}`);
   const linkData = await linkResponse.json();
   if (linkResponse.status === 401) {
-    window.location.href = "/login";
+    window.location.href = browserHref("/login");
     return null;
   }
   noteDownloadAnswer(linkData, print ? "prints" : "downloads");
   if (linkData.limitReached) throw new DownloadLimitError();
   if (!linkResponse.ok || !linkData.url) {
-    throw new Error(linkData.error || "The printable file could not be opened. Please try again.");
+    throw new Error(linkData.error || t("openFailed"));
   }
 
   const response = await fetch(linkData.url);
@@ -307,6 +315,7 @@ export async function loadPrintableFile(template: Pick<Template, "slug" | "hasPr
  * Resolves "limit" when today's free downloads are used up, so the caller can offer a plan.
  */
 export async function printTemplate(template: Pick<Template, "slug" | "name" | "hasPrintable" | "thumbnailUrl" | "galleryImages">): Promise<boolean | "limit"> {
+  const t = translator("craftShell");
   await confirmPaperSize();
   const show = startMaking("print", template);
   let printed = false;
@@ -326,14 +335,14 @@ export async function printTemplate(template: Pick<Template, "slug" | "name" | "
     if (!loaded.pagePicker && way !== "none" && !tapCounts) await show.ready();
     if (way === "none") {
       show.stop();
-      window.alert(CANNOT_PRINT_HERE);
+      window.alert(cannotPrintHere());
       return false;
     }
     if (!printNeedsTap(way)) {
       if (await printFile(file, template.name, way)) return (printed = true);
       // A file that could not be drawn into the page (Android) can still be handed to another app.
       if (way === "page" && canShareFile(file)) return (printed = await askToPrint(file, template.name, "sheet"));
-      throw new Error("The printable file could not be opened for printing. Download it and print it from the file.");
+      throw new Error(t("printOpenFailed"));
     }
     // The sheet and the new tab only open straight after a tap. If the file loaded quickly enough the tap that asked
     // for it still counts; otherwise a small prompt asks for one more.
@@ -342,7 +351,7 @@ export async function printTemplate(template: Pick<Template, "slug" | "name" | "
   } catch (error) {
     if (error instanceof DownloadLimitError) return "limit";
     show.stop();
-    window.alert(error instanceof Error && !/fetch/i.test(error.message) ? error.message : "The printable file could not be opened for printing. Download it and print it from the file.");
+    window.alert(error instanceof Error && !/fetch/i.test(error.message) ? error.message : t("printOpenFailed"));
     return false;
   } finally {
     if (printed) show.done(); else show.stop();
@@ -657,6 +666,7 @@ export function tabRoute(tab: Tab): string {
 }
 
 function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, instagram = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; instagram?: InstagramSummary | null; profileKids?: ProfileKidSummary[] }) {
+  const t = useTranslations("craftShell");
   const router = useRouter();
   const pathname = usePathname();
   const player = useStoryPlayer();
@@ -707,7 +717,7 @@ function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holi
           {/* While we check their Instagram subscription: a thin line of text above every tab. The tap area reaches a little below it. */}
           {!subscribed && instagram?.status === "pending" ? (
             <Link prefetch={false} href="/subscription/instagram" onClick={() => startNavigationProgress("/subscription/instagram")} className="group relative z-10 block shrink-0 whitespace-nowrap bg-[#fff1e0] px-3 py-1 text-center text-xs font-medium leading-4 text-[#5c2d04] transition-colors after:absolute after:inset-x-0 after:top-full after:h-2.5 hover:bg-[#ffe4c4] active:bg-[#ffd9ad]">
-              Subscription under review. <span className="font-semibold underline underline-offset-2 group-hover:no-underline">View status</span>
+              {t.rich("underReviewBanner", { link: (chunks) => <span className="font-semibold underline underline-offset-2 group-hover:no-underline">{chunks}</span> })}
             </Link>
           ) : null}
           {children}
@@ -857,17 +867,21 @@ function kidFilters(kid: ProfileKidSummary): Pick<HomeFilters, "ageMin" | "ageMa
   return { ageMin: age, ageMax: age, gender: kid.gender === "boy" || kid.gender === "girl" ? kid.gender : null };
 }
 
-function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel = "Category", kids = [], addChild = false, tight = false }: { /** Home: offers to add a child, for visitors who have none yet. */ addChild?: boolean; /** Home, for signed-in visitors: the row sits closer to the crafts below. */ tight?: boolean; /** The signed-in person's children: each gets a chip that shows crafts for their age. */ kids?: ProfileKidSummary[]; /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
+function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel, kids = [], addChild = false, tight = false }: { /** Home: offers to add a child, for visitors who have none yet. */ addChild?: boolean; /** Home, for signed-in visitors: the row sits closer to the crafts below. */ tight?: boolean; /** The signed-in person's children: each gets a chip that shows crafts for their age. */ kids?: ProfileKidSummary[]; /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
+  const t = useTranslations("craftHome");
+  // Home names the menu "Category"; the category page passes its own name for it.
+  const categoryMenuLabel = categoryLabel ?? t("category");
+  const difficultyLabels = { Easy: t("difficultyEasy"), Medium: t("difficultyMedium"), Advanced: t("difficultyAdvanced") } as const;
   const update = (patch: Partial<HomeFilters>) => onChange({ ...filters, ...patch });
   const ageLabel = filters.ageMin === null || filters.ageMax === null
-    ? "Age"
-    : filters.ageMin === filters.ageMax ? `Age ${filters.ageMin}` : `Age ${filters.ageMin}–${filters.ageMax}`;
+    ? t("age")
+    : filters.ageMin === filters.ageMax ? t("ageExact", { age: filters.ageMin }) : t("ageRange", { min: filters.ageMin, max: filters.ageMax });
   const toggle = <K extends keyof HomeFilters>(key: K, value: HomeFilters[K]) => update({ [key]: filters[key] === value ? EMPTY_HOME_FILTERS[key] : value } as Partial<HomeFilters>);
 
   return (
-    <div role="toolbar" aria-label="Filter templates" className={`flex shrink-0 items-center gap-2 overflow-x-auto px-3 pt-0 min-[1033px]:pt-0.5 [scrollbar-width:none] md:px-4 lg:px-5 [&::-webkit-scrollbar]:hidden ${tight ? "pb-1.5" : "pb-3"}`}>
+    <div role="toolbar" aria-label={t("filterToolbar")} className={`flex shrink-0 items-center gap-2 overflow-x-auto px-3 pt-0 min-[1033px]:pt-0.5 [scrollbar-width:none] md:px-4 lg:px-5 [&::-webkit-scrollbar]:hidden ${tight ? "pb-1.5" : "pb-3"}`}>
       {active ? (
-        <button type="button" aria-label="Clear all filters" onClick={() => onChange(EMPTY_HOME_FILTERS)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-[18px]">
+        <button type="button" aria-label={t("clearAllFilters")} onClick={() => onChange(EMPTY_HOME_FILTERS)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-[18px]">
           <X className="h-5 w-5" strokeWidth={2.25} />
         </button>
       ) : null}
@@ -876,30 +890,30 @@ function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabe
         const wanted = kidFilters(kid);
         const selected = filters.ageMin === wanted.ageMin && filters.ageMax === wanted.ageMax && filters.gender === wanted.gender;
         return (
-          <button key={kid.id} type="button" aria-pressed={selected} aria-label={`Crafts for ${kid.name}`} onClick={() => { triggerHaptic(); update(selected ? { ageMin: null, ageMax: null, gender: null } : wanted); }} className={`${filterChipClass(selected)} pl-1.5 min-[1033px]:pl-2`}>
+          <button key={kid.id} type="button" aria-pressed={selected} aria-label={t("craftsForKid", { name: kid.name })} onClick={() => { triggerHaptic(); update(selected ? { ageMin: null, ageMax: null, gender: null } : wanted); }} className={`${filterChipClass(selected)} pl-1.5 min-[1033px]:pl-2`}>
             <KidAvatar avatar={kid.avatar} size={32} className="bg-white min-[1033px]:!h-10 min-[1033px]:!w-10" />
             <span className="max-w-24 truncate">{kid.name}</span>
           </button>
         );
       })}
 
-      <FilterChip icon={<FlameIcon />} selected={filters.sort === "popular"} onClick={() => toggle("sort", "popular")}>Popular</FilterChip>
-      <FilterChip icon={<NewStickerIcon />} selected={filters.sort === "new"} onClick={() => toggle("sort", "new")}>New</FilterChip>
+      <FilterChip icon={<FlameIcon />} selected={filters.sort === "popular"} onClick={() => toggle("sort", "popular")}>{t("popular")}</FilterChip>
+      <FilterChip icon={<NewStickerIcon />} selected={filters.sort === "new"} onClick={() => toggle("sort", "new")}>{t("new")}</FilterChip>
 
       {/* The menu stays open so a range can be picked with two taps. */}
-      <FilterMenu icon={<CakeIcon />} label={ageLabel} selected={filters.ageMin !== null} title="Age range" className="w-80">
+      <FilterMenu icon={<CakeIcon />} label={ageLabel} selected={filters.ageMin !== null} title={t("ageRangeTitle")} className="w-80">
         <AgeRangeSelector minimumAge={filters.ageMin} maximumAge={filters.ageMax} onChange={(ageMin, ageMax) => update({ ageMin, ageMax })} allowClear startAge={2} />
       </FilterMenu>
-      {categoryGroups.length > (categoryLabel === "Category" ? 1 : 0) || categoryGroups.some((group) => group.children.length) ? (
-        <FilterMenu icon={<CategoriesIcon />} label={categoryFilterLabel(categoryGroups, filters.category) ?? categoryLabel} selected={filters.category !== null} title={categoryLabel} className="w-64">
+      {categoryGroups.length > (categoryLabel === undefined ? 1 : 0) || categoryGroups.some((group) => group.children.length) ? (
+        <FilterMenu icon={<CategoriesIcon />} label={categoryFilterLabel(categoryGroups, filters.category) ?? categoryMenuLabel} selected={filters.category !== null} title={categoryMenuLabel} className="w-64">
           <CategoryFilterOptions groups={categoryGroups} value={filters.category} onSelect={(category) => update({ category })} />
         </FilterMenu>
       ) : null}
-      <FilterChip icon={<GiftIcon />} selected={filters.freeOnly} onClick={() => update({ freeOnly: !filters.freeOnly })}>Free</FilterChip>
-      <FilterChip icon={<BoyFaceIcon />} selected={filters.gender === "boy"} onClick={() => toggle("gender", "boy")}>Boys</FilterChip>
-      <FilterChip icon={<GirlFaceIcon />} selected={filters.gender === "girl"} onClick={() => toggle("gender", "girl")}>Girls</FilterChip>
-      <FilterMenu icon={<DifficultyIcon level={filters.difficulty} />} label={filters.difficulty ?? "Difficulty"} selected={filters.difficulty !== null} title="Difficulty">
-        <FilterOptions options={(["Easy", "Medium", "Advanced"] as const).map((level) => ({ value: level, label: level, icon: <DifficultyIcon level={level} /> }))} value={filters.difficulty} onSelect={(difficulty) => update({ difficulty })} />
+      <FilterChip icon={<GiftIcon />} selected={filters.freeOnly} onClick={() => update({ freeOnly: !filters.freeOnly })}>{t("free")}</FilterChip>
+      <FilterChip icon={<BoyFaceIcon />} selected={filters.gender === "boy"} onClick={() => toggle("gender", "boy")}>{t("boys")}</FilterChip>
+      <FilterChip icon={<GirlFaceIcon />} selected={filters.gender === "girl"} onClick={() => toggle("gender", "girl")}>{t("girls")}</FilterChip>
+      <FilterMenu icon={<DifficultyIcon level={filters.difficulty} />} label={filters.difficulty ? difficultyLabels[filters.difficulty] : t("difficulty")} selected={filters.difficulty !== null} title={t("difficulty")}>
+        <FilterOptions options={(["Easy", "Medium", "Advanced"] as const).map((level) => ({ value: level, label: difficultyLabels[level], icon: <DifficultyIcon level={level} /> }))} value={filters.difficulty} onSelect={(difficulty) => update({ difficulty })} />
       </FilterMenu>
       {addChild ? <AddChildChip signedIn={tight} /> : null}
     </div>
@@ -919,10 +933,11 @@ function FilterChip({ icon, selected, onClick, children }: { icon: ReactNode; se
 }
 
 function EmptyFilterResults({ onClear }: { onClear: () => void }) {
+  const t = useTranslations("craftHome");
   return (
     <div className="flex min-h-64 flex-col items-center justify-center gap-3 px-8 text-center">
-      <p className="text-sm text-black/60">No templates match these filters.</p>
-      <button type="button" onClick={onClear} className="h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition active:scale-95">Clear filters</button>
+      <p className="text-sm text-black/60">{t("noMatches")}</p>
+      <button type="button" onClick={onClear} className="h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition active:scale-95">{t("clearFilters")}</button>
     </div>
   );
 }
@@ -968,6 +983,7 @@ function FilterOptions<T extends string>({ options, value, onSelect }: { options
 // Two-step menu: main categories first; one with subcategories opens its own list ("All …" plus each type),
 // with a back arrow. The menu reopens on the group holding the current choice.
 function CategoryFilterOptions({ groups, value, onSelect }: { groups: CategoryFilterGroup[]; value: string | null; onSelect: (value: string | null) => void }) {
+  const t = useTranslations("craftHome");
   const [openGroupId, setOpenGroupId] = useState<string | null>(() => groups.find((group) => group.children.some((child) => child.id === value))?.id ?? null);
   const openGroup = groups.find((group) => group.id === openGroupId) ?? null;
   const rowClass = (selected: boolean) => `flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition ${selected ? "bg-black/[0.06] font-semibold text-black" : "text-black/75 hover:bg-black/[0.04]"}`;
@@ -984,7 +1000,7 @@ function CategoryFilterOptions({ groups, value, onSelect }: { groups: CategoryFi
           <span className="truncate">{openGroup.name}</span>
         </button>
         <button type="button" data-closes-menu aria-pressed={allSelected} onClick={() => pick(openGroup.id)} className={rowClass(allSelected)}>
-          <span className="truncate">All {openGroup.name}</span>
+          <span className="truncate">{t("allInGroup", { name: openGroup.name })}</span>
           {count(openGroup.count)}
           {allSelected ? <Check className="h-4 w-4 shrink-0" strokeWidth={2.4} /> : null}
         </button>
@@ -1031,20 +1047,21 @@ function CategoryFilterOptions({ groups, value, onSelect }: { groups: CategoryFi
 export function BrowseTabContent({ covers = {} }: { /** The first three craft pictures of each category, by category id. */ covers?: Record<string, string[]> }) {
   const { categories, subscribed, activeTab, goToTab } = useAppShell();
   const router = useRouter();
+  const t = useTranslations("craftHome");
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-white">
       <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
       <div className="mx-auto min-h-0 w-full max-w-none flex-1 overflow-y-auto px-4 pb-28 pt-1 min-[1033px]:max-w-3xl">
-        <h1 className="sr-only">Categories</h1>
+        <h1 className="sr-only">{t("categoriesHeading")}</h1>
         {/* Each category is a neat deck: its first craft as a square picture, with the plain edges of two more cards showing
             above it, and the name and size written underneath where they are easy to read. */}
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-5">
           {categories.map((category, position) => (
-            <DeckCard key={category.id} href={categoryPath(category.slug)} picture={covers[category.id]?.[0]} name={category.name} caption={category.templateCount ? `${category.templateCount} ${category.templateCount === 1 ? "craft" : "crafts"}` : undefined} eager={position < 6} />
+            <DeckCard key={category.id} href={categoryPath(category.slug)} picture={covers[category.id]?.[0]} name={category.name} caption={category.templateCount ? t("craftCount", { count: category.templateCount }) : undefined} eager={position < 6} />
           ))}
         </div>
         {SHOW_SPECIAL_SECTIONS ? <>
-        <p className="mb-2.5 mt-8 text-xs font-medium text-black/55">Special</p>
+        <p className="mb-2.5 mt-8 text-xs font-medium text-black/55">{t("special")}</p>
         <div className="grid grid-cols-1 gap-3">
           <button
             type="button"
@@ -1053,7 +1070,7 @@ export function BrowseTabContent({ covers = {} }: { /** The first three craft pi
           >
             <span className="flex items-center gap-2">
               <CirclePlay aria-hidden="true" className="h-5 w-5 text-white" strokeWidth={2.5} />
-              <span className="text-[15px] font-semibold">Craft Classes</span>
+              <span className="text-[15px] font-semibold">{t("craftClasses")}</span>
             </span>
             <ChevronRight aria-hidden="true" className="h-4 w-4 text-white/45" strokeWidth={2} />
           </button>
@@ -1064,7 +1081,7 @@ export function BrowseTabContent({ covers = {} }: { /** The first three craft pi
           >
             <span className="flex items-center gap-2">
               <BookOpen aria-hidden="true" className="h-5 w-5 text-white" strokeWidth={2.25} />
-              <span className="text-[15px] font-semibold">Stories</span>
+              <span className="text-[15px] font-semibold">{t("stories")}</span>
             </span>
             <ChevronRight aria-hidden="true" className="h-4 w-4 text-white/45" strokeWidth={2} />
           </button>
@@ -1074,7 +1091,7 @@ export function BrowseTabContent({ covers = {} }: { /** The first three craft pi
           >
             <span className="flex items-center gap-2">
               <Puzzle aria-hidden="true" className="h-5 w-5 text-white" strokeWidth={2.25} />
-              <span className="text-[15px] font-semibold">Games</span>
+              <span className="text-[15px] font-semibold">{t("games")}</span>
             </span>
             <ChevronRight aria-hidden="true" className="h-4 w-4 text-white/45" strokeWidth={2} />
           </Link>
@@ -1097,6 +1114,7 @@ export function ProfileTabContent() {
 
 export function StoriesScreen({ onOpenStory }: { onOpenStory: (story: Story) => void }) {
   const player = useStoryPlayer();
+  const t = useTranslations("craftHome");
 
   return (
     <section className="relative min-h-0 flex-1 overflow-hidden bg-white text-black">
@@ -1124,7 +1142,7 @@ export function StoriesScreen({ onOpenStory }: { onOpenStory: (story: Story) => 
                 {isNowPlaying ? (
                   <button
                     type="button"
-                    aria-label={player.playing ? "Pause" : "Play"}
+                    aria-label={player.playing ? t("pause") : t("play")}
                     onClick={(event) => {
                       event.stopPropagation();
                       triggerHaptic(10);
@@ -1141,7 +1159,7 @@ export function StoriesScreen({ onOpenStory }: { onOpenStory: (story: Story) => 
                 )}
                 <span className="absolute inset-x-3 bottom-3 min-w-0">
                   <span className="block truncate text-sm font-semibold">{story.title}</span>
-                  <span className="mt-1 flex items-center gap-1 text-xs text-white/75"><Clock3 className="h-3 w-3" />{Math.ceil(story.duration / 60)} min</span>
+                  <span className="mt-1 flex items-center gap-1 text-xs text-white/75"><Clock3 className="h-3 w-3" />{t("minutes", { count: Math.ceil(story.duration / 60) })}</span>
                 </span>
                 {isNowPlaying ? (
                   <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/25">
@@ -1160,6 +1178,7 @@ export function StoriesScreen({ onOpenStory }: { onOpenStory: (story: Story) => 
 export type StoryDetailHandle = { minimize: (onDone?: () => void) => void };
 
 export const StoryDetail = forwardRef<StoryDetailHandle, { story: Story; progress: number; playing: boolean; onProgressChange: (progress: number) => void; onPlayingChange: (playing: boolean) => void; onMinimize: () => void }>(function StoryDetail({ story, progress, playing, onProgressChange, onPlayingChange, onMinimize }, ref) {
+  const t = useTranslations("craftHome");
   const [view, setView] = useState<"lyrics" | "carousel">("carousel");
   const [timedLyrics, setTimedLyrics] = useState<TimedLyricLine[] | null>(null);
 
@@ -1228,10 +1247,10 @@ export const StoryDetail = forwardRef<StoryDetailHandle, { story: Story; progres
 
       <div className="relative flex h-full flex-col">
         <div className="flex shrink-0 items-center justify-between px-4 pt-4">
-          <button type="button" aria-label="Minimize" onClick={handleMinimize} className={actionButtonClass}><ChevronDown className="h-5 w-5" /></button>
+          <button type="button" aria-label={t("minimize")} onClick={handleMinimize} className={actionButtonClass}><ChevronDown className="h-5 w-5" /></button>
           <button
             type="button"
-            aria-label={view === "lyrics" ? "Switch to gallery view" : "Switch to lyrics view"}
+            aria-label={view === "lyrics" ? t("switchToGallery") : t("switchToLyrics")}
             onClick={() => setView((current) => (current === "lyrics" ? "carousel" : "lyrics"))}
             className={actionButtonClass}
           >
@@ -1247,7 +1266,7 @@ export const StoryDetail = forwardRef<StoryDetailHandle, { story: Story; progres
                   key={line}
                   type="button"
                   onClick={() => handleLineTap(index)}
-                  aria-label={index === activeLine ? (playing ? "Pause" : "Play") : "Jump to this line"}
+                  aria-label={index === activeLine ? (playing ? t("pause") : t("play")) : t("jumpToLine")}
                   className={`block w-full text-left text-2xl font-bold leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] transition-colors duration-500 ${index === activeLine ? "text-white" : "text-white/40"}`}
                 >
                   {line}
@@ -1326,10 +1345,11 @@ function ProBadge({ small = false, className = "" }: { small?: boolean; classNam
 // Search shown as an open field in the top bar. It is a link to the search page that looks like a text box:
 // typing happens in the search popup it opens, where the results are.
 function SearchField({ dark, onOpen, className = "" }: { dark: boolean; onOpen: () => void; className?: string }) {
+  const t = useTranslations("craftHome");
   return (
-    <Link prefetch={false} href={tabRoute("search")} role="search" aria-label="Search crafts" onNavigate={(event) => { event.preventDefault(); onOpen(); }} className={`${className} items-center gap-3 rounded-[18px] px-4 text-sm transition active:scale-[0.99] ${dark ? "bg-white/15 text-white hover:bg-white/20" : "bg-[#f2f2f2] text-black/60 hover:bg-[#e9e9e9]"}`}>
+    <Link prefetch={false} href={tabRoute("search")} role="search" aria-label={t("searchCrafts")} onNavigate={(event) => { event.preventDefault(); onOpen(); }} className={`${className} items-center gap-3 rounded-[18px] px-4 text-sm transition active:scale-[0.99] ${dark ? "bg-white/15 text-white hover:bg-white/20" : "bg-[#f2f2f2] text-black/60 hover:bg-[#e9e9e9]"}`}>
       <SearchIcon className={`h-5 w-5 shrink-0 ${dark ? "" : "text-black"}`} />
-      <span className="min-w-0 flex-1 truncate">Search crafts, themes, ages…</span>
+      <span className="min-w-0 flex-1 truncate">{t("searchPlaceholder")}</span>
     </Link>
   );
 }
@@ -1337,6 +1357,7 @@ function SearchField({ dark, onOpen, className = "" }: { dark: boolean; onOpen: 
 export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false, hideDesktopActions = false, leading, onBack }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean; /** Wide screens: leaves out search, Categories and Subscribe, keeping the logo and profile. */ hideDesktopActions?: boolean; /** Replaces the logo on the left, e.g. with a back button and page title. */ leading?: ReactNode; /** Shows a back button on the left, below 900px only: wider pages have it on the video. */ onBack?: () => void }) {
   // Pages with the bottom navigation (no back button, no nav in the bar): on phones and tablets the logo and Subscribe
   // live down there, so the bar has nothing to show and shrinks to a little room above the page.
+  const t = useTranslations("craftBrowse");
   const bareOnPhones = !leading && !alwaysShowNav;
   const filterCategories = categoriesOverride ?? (categoryOptions ?? []).map((category) => category.name);
   const categoryIcons = new Map((categoryOptions ?? []).map((category) => [category.name, category.icon]));
@@ -1359,9 +1380,9 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
             : undefined
   );
   const desktopNavItems: { tab: Tab; label: string; icon: (props: { className?: string }) => ReactNode }[] = [
-    { tab: "search", label: "Search", icon: SearchIcon },
-    { tab: "browse", label: "Categories", icon: CategoriesIcon },
-    { tab: "profile", label: "Profile", icon: ProfileIcon },
+    { tab: "search", label: t("search"), icon: SearchIcon },
+    { tab: "browse", label: t("categories"), icon: CategoriesIcon },
+    { tab: "profile", label: t("profile"), icon: ProfileIcon },
   ];
   const [searchOpen, setSearchOpen] = useState(false);
   // Wide screens: resting the mouse on Categories opens them all in a menu under the bar, as wide as the screen. A press (touch,
@@ -1404,7 +1425,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
         {leading ? <div className="flex min-w-0 items-center gap-3">{leading}</div> : <div className="hidden shrink-0 items-center gap-2 min-[1033px]:mr-4 min-[1033px]:flex">
           <Link prefetch={false}
             href="/"
-            aria-label="Go to home"
+            aria-label={t("goHome")}
             onClick={(event) => {
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
@@ -1419,7 +1440,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
         {/* Wide screens: search is always open in the bar, as wide as the bar allows. */}
         {currentTab === "search" || hideDesktopActions ? null : <SearchField dark={dark} onOpen={openSearch} className="hidden h-14 min-w-0 flex-1 min-[1033px]:flex" />}
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <nav aria-label="Main" className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`}>
+          <nav aria-label={t("mainNav")} className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab !== "profile").map(({ tab, label, icon: Icon }) => (
                 <div
                   key={tab}
@@ -1449,12 +1470,12 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
           <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {/* Nobody is signed in: a way to join, which comes back to this page. The same screen signs in people who have an account. */}
               {!signedIn ? (
-                <Link prefetch={false} href={joinHref} onClick={() => startNavigationProgress(joinHref)} className={`flex h-14 items-center justify-center whitespace-nowrap rounded-[18px] px-3.5 text-sm font-semibold transition active:scale-95 sm:px-5 sm:text-[15px] ${dark ? "bg-white text-black" : "bg-black text-white hover:bg-black/80"}`}>Join free</Link>
+                <Link prefetch={false} href={joinHref} onClick={() => startNavigationProgress(joinHref)} className={`flex h-14 items-center justify-center whitespace-nowrap rounded-[18px] px-3.5 text-sm font-semibold transition active:scale-95 sm:px-5 sm:text-[15px] ${dark ? "bg-white text-black" : "bg-black text-white hover:bg-black/80"}`}>{t("joinFree")}</Link>
               ) : desktopNavItems.filter(({ tab }) => tab === "profile").map(({ tab, label }) => (
                 <ProfilePeek key={tab}>
                 <Link prefetch={false}
                   href={tabRoute(tab)}
-                  aria-label={subscribed ? `${label}, Pro member` : label}
+                  aria-label={subscribed ? t("profilePro", { label }) : label}
                   aria-current={currentTab === tab ? "page" : undefined}
                   // A real link (open in new tab, long-press, prefetch); normal clicks go through the app's tab switch.
                   onNavigate={(event) => { event.preventDefault(); changeTab(tab); }}
@@ -1499,7 +1520,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
               className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[14px] px-4 py-[9px] text-[15px] font-medium backdrop-blur-xl transition active:scale-95 ${activeCategory === category ? (dark ? "bg-white/90 text-black" : "bg-black/85 text-white") : (dark ? "bg-white/20 text-white hover:bg-white/25" : "bg-black/[0.07] text-black/60 hover:bg-black/11")}`}
             >
               {category !== "All" ? <CategoryIcon name={category} icon={categoryIcons.get(category)} /> : null}
-              {category}
+              {category === "All" ? t("all") : category}
             </button>
           ))}
         </div>
@@ -1510,6 +1531,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
 }
 
 export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false, kids = [] }: { /** The signed-in person's children, for the "crafts for this child" filter chips. */ kids?: ProfileKidSummary[]; category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
+  const t = useTranslations("craftBrowse");
   const underReview = useUnderReview();
   const router = useRouter();
   // Only the hidden invite tile used this.
@@ -1529,13 +1551,14 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
   const interactions = useTemplateInteractions();
   // The chosen type has its own heading and subtext; otherwise the category's are shown.
   const shownCategory = typeOptions.find((subcategory) => subcategory.slug === activeSubcategory) ?? category;
-  const { heading, subtext } = categoryCopy(shownCategory);
+  const tCopy = useTranslations("categoriesCopy");
+  const { heading, subtext } = categoryCopy(shownCategory, tCopy);
 
   // The chosen type lives in the address (/categories/diy/paper), so refresh, back/forward and shared links keep it.
   // replaceState updates the address without reloading the page from the server. It must get null: Next.js
   // ignores calls that pass its own history.state, and usePathname would then keep the old value.
   const chooseType = (slug: string | undefined) => {
-    window.history.replaceState(null, "", categoryPath(category.slug, slug));
+    window.history.replaceState(null, "", browserHref(categoryPath(category.slug, slug)));
   };
   const changeFilters = ({ category: nextTypeId, ...rest }: HomeFilters) => {
     setOtherFilters({ ...rest, category: null });
@@ -1548,9 +1571,9 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
 
   const intro = (
     <div className="max-w-3xl">
-      <nav aria-label="Breadcrumb" className="mb-2 hidden text-xs min-[1033px]:block text-black/55">
+      <nav aria-label={t("breadcrumb")} className="mb-2 hidden text-xs min-[1033px]:block text-black/55">
         <ol className="flex items-center gap-1.5">
-          <li><Link prefetch={false} href="/" onClick={() => startNavigationProgress("/")} className="transition hover:text-black">Home</Link></li>
+          <li><Link prefetch={false} href="/" onClick={() => startNavigationProgress("/")} className="transition hover:text-black">{t("home")}</Link></li>
           <li aria-hidden="true" className="text-black/20">/</li>
           {activeSubcategory ? (
             <>
@@ -1563,7 +1586,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
         </ol>
       </nav>
       <h1 className="text-balance text-2xl font-semibold tracking-tight md:text-3xl">
-        {heading} <span className="whitespace-nowrap text-base font-normal tabular-nums tracking-normal text-black/55 md:text-lg">{total ?? ""}<span className="sr-only"> {total === 1 ? "item" : "items"}</span></span>
+        {heading} <span className="whitespace-nowrap text-base font-normal tabular-nums tracking-normal text-black/55 md:text-lg">{total ?? ""}<span className="sr-only"> {t("itemCount", { count: total ?? 0 })}</span></span>
       </h1>
       {subtext ? <p className="mt-2 text-pretty text-sm leading-6 text-black/55 md:text-base">{subtext}</p> : null}
     </div>
@@ -1595,7 +1618,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             header={intro}
             // No padding above: a sticky row stops below it, which would let cards show through under the top bar.
             topPadding="pt-0"
-            stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel="Type" active={filtersActive} kids={kids} /> : undefined}
+            stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel={t("type")} active={filtersActive} kids={kids} /> : undefined}
             templates={templates}
             paging={paging}
             // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
@@ -1607,9 +1630,9 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             interactions={interactions}
             empty={hasTemplates ? <EmptyFilterResults onClear={() => changeFilters(EMPTY_HOME_FILTERS)} /> : (
               <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
-                <p className="text-sm font-semibold">No templates here yet</p>
-                <p className="mt-1 text-sm text-black/55">Check back soon, or explore another category.</p>
-                <button type="button" onClick={() => (usesPopups() ? setCategoriesOpen(true) : navigate("/browse"))} className="mt-5 h-11 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition active:scale-95">Browse categories</button>
+                <p className="text-sm font-semibold">{t("emptyTitle")}</p>
+                <p className="mt-1 text-sm text-black/55">{t("emptyBody")}</p>
+                <button type="button" onClick={() => (usesPopups() ? setCategoriesOpen(true) : navigate("/browse"))} className="mt-5 h-11 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition active:scale-95">{t("browseCategories")}</button>
               </div>
             )}
           />
@@ -1623,6 +1646,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
 
 // The typed text is kept here so typing is never held up; the address (?q=…) follows after a short pause.
 function MobileSearchField({ query, onCancel }: { query: string; onCancel: () => void }) {
+  const t = useTranslations("craftBrowse");
   const [text, setText] = useState(query);
   const [written, setWritten] = useState(query);
   const [seen, setSeen] = useState(query);
@@ -1662,11 +1686,11 @@ function MobileSearchField({ query, onCancel }: { query: string; onCancel: () =>
         value={text}
         onChange={(event) => change(event.target.value, 250)}
         onKeyDown={(event) => { if (event.key === "Enter") { rememberSearch(text); change(text, 0); event.currentTarget.blur(); } }}
-        placeholder="Search templates"
-        aria-label="Search templates"
+        placeholder={t("searchTemplates")}
+        aria-label={t("searchTemplates")}
         className="ml-1 h-full min-w-0 flex-1 bg-transparent text-base text-black outline-none placeholder:text-black/55 [&::-webkit-search-cancel-button]:hidden"
       />
-      <button type="button" aria-label={text ? "Clear search" : "Cancel search"} onClick={() => (text ? change("", 0) : onCancel())} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black/55 transition active:scale-90">
+      <button type="button" aria-label={text ? t("clearSearch") : t("cancelSearch")} onClick={() => (text ? change("", 0) : onCancel())} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black/55 transition active:scale-90">
         <X className="h-5 w-5" />
       </button>
     </div>
@@ -1677,6 +1701,7 @@ function MobileSearchField({ query, onCancel }: { query: string; onCancel: () =>
 }
 
 function SearchScreen({ initialPage, onOpenDetail, subscribed, activeTab, onTabChange, interactions }: { initialPage: TemplatePage | null; onOpenDetail: (template: Template) => void; subscribed: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; interactions: TemplateInteractions }) {
+  const t = useTranslations("craftBrowse");
   const router = useRouter();
   // The term comes from the address; the search popup is where it is typed.
   const query = (useSearchParams().get("q") ?? "").slice(0, 80);
@@ -1725,12 +1750,12 @@ function SearchScreen({ initialPage, onOpenDetail, subscribed, activeTab, onTabC
       <div className="hidden shrink-0 items-center gap-2 px-3 pb-3 min-[1033px]:flex md:px-4 lg:px-5">
         {/* Same clear button as the home filters: first in the row. */}
         {query ? (
-          <button type="button" aria-label="Clear search" onClick={() => router.push("/search")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-2xl">
+          <button type="button" aria-label={t("clearSearch")} onClick={() => router.push("/search")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-2xl">
             <X className="h-5 w-5" strokeWidth={2.25} />
           </button>
         ) : null}
-        <button type="button" aria-label={query ? `Change search: ${query}` : "Search templates"} onClick={() => setSearchOpen(true)} className="min-w-0 truncate text-left text-lg font-semibold tracking-tight">
-          {query ? <>Results for &ldquo;{query}&rdquo;</> : "Search templates"}
+        <button type="button" aria-label={query ? t("changeSearch", { query }) : t("searchTemplates")} onClick={() => setSearchOpen(true)} className="min-w-0 truncate text-left text-lg font-semibold tracking-tight">
+          {query ? t("resultsFor", { query }) : t("searchTemplates")}
         </button>
       </div>
       <LazySearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
@@ -1741,6 +1766,7 @@ function SearchScreen({ initialPage, onOpenDetail, subscribed, activeTab, onTabC
 }
 
 function TrialOfferCard() {
+  const t = useTranslations("craftBrowse");
   const router = useRouter();
   const [claiming, setClaiming] = useState(false);
   const [error, setError] = useState("");
@@ -1751,10 +1777,10 @@ function TrialOfferCard() {
     try {
       const response = await fetch("/api/trial/claim", { method: "POST" });
       const result = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not start your free month.");
+      if (!response.ok) throw new Error(result.error || t("trialFailed"));
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not start your free month.");
+      setError(caught instanceof Error ? caught.message : t("trialFailed"));
     } finally {
       setClaiming(false);
     }
@@ -1762,14 +1788,14 @@ function TrialOfferCard() {
 
   return (
     <div className="rounded-[22px] bg-[#f2eee8] p-5">
-      <p className="text-base font-semibold leading-tight">Your first month is free</p>
-      <p className="mt-2 text-sm leading-5 text-black/65">You&apos;ve downloaded 50 free templates. Try everything for 30 days, no card needed.</p>
+      <p className="text-base font-semibold leading-tight">{t("trialTitle")}</p>
+      <p className="mt-2 text-sm leading-5 text-black/65">{t("trialBody")}</p>
       <ul className="mt-3 space-y-1.5 text-xs text-black/70">
-        <li>Every premium craft</li>
-        <li>Print-ready files</li>
-        <li>New templates each month</li>
+        <li>{t("trialPerkPremium")}</li>
+        <li>{t("trialPerkPrintReady")}</li>
+        <li>{t("trialPerkMonthly")}</li>
       </ul>
-      <button type="button" disabled={claiming} onClick={claim} className="mt-4 h-11 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{claiming ? "Starting…" : "Start free month"}</button>
+      <button type="button" disabled={claiming} onClick={claim} className="mt-4 h-11 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{claiming ? t("trialStarting") : t("trialStart")}</button>
       {error ? <p role="alert" className="mt-2 text-xs text-red-600">{error}</p> : null}
     </div>
   );
@@ -1868,6 +1894,7 @@ function TemplateFeed(props: {
   /** For lists loaded a page at a time. */
   paging?: FeedPaging;
 }) {
+  const t = useTranslations("craftBrowse");
   const { templates, leading = null, dark = false, topPadding = "pt-3", bottomPadding = "pb-24", horizontalPadding = "px-3 md:px-4 lg:px-5", scrollResetKey } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -1912,10 +1939,10 @@ function TemplateFeed(props: {
       <MasonryColumns items={loading && !failed ? FEED_PLACEHOLDERS : items} />
       {failed ? (
         <div className="flex min-h-32 flex-col items-center justify-center gap-3 px-8 text-center text-sm text-black/60">
-          <p>Templates didn&apos;t load.</p>
-          <button type="button" onClick={onRetry} className="h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition active:scale-95">Try again</button>
+          <p>{t("loadFailed")}</p>
+          <button type="button" onClick={onRetry} className="h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition active:scale-95">{t("tryAgain")}</button>
         </div>
-      ) : !loading && templates.length === 0 ? (props.empty ?? <div className="flex min-h-48 items-center justify-center px-8 text-center text-sm text-black/55">No templates match your search.</div>) : null}
+      ) : !loading && templates.length === 0 ? (props.empty ?? <div className="flex min-h-48 items-center justify-center px-8 text-center text-sm text-black/55">{t("noMatch")}</div>) : null}
       <div ref={endRef} aria-hidden="true" className={hasMore && !failed ? "flex h-16 items-center justify-center text-black/30" : ""}>{hasMore && !failed ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}</div>
     </div>
   );
@@ -1956,6 +1983,7 @@ export function TemplateCard({
   /** One of the very first cards, usually the largest thing on screen: its picture is fetched before anything else. */
   lead?: boolean;
 }) {
+  const t = useTranslations("craftCard");
   const detailHref = `/t/${template.slug}`;
   const openDetail = onOpenDetail ? () => {
     startNavigationProgress(detailHref);
@@ -2023,17 +2051,17 @@ export function TemplateCard({
 
   const quickActions = (
     <>
-          <button type="button" aria-label="Download" onClick={() => { handleDownload(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{downloading ? <DownloadingIcon className="h-5.5 w-5.5" /> : <Download className="h-5.5 w-5.5" />}</button>
-          {template.canPrint ? <button type="button" aria-label="Print" title="Print, or drag the card to the bottom of the screen" onClick={() => { handlePrint(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{printing ? <PrintingIcon className="h-5.5 w-5.5" /> : <Printer className="h-5.5 w-5.5" />}</button> : null}
-          <button type="button" aria-label={liked ? "Unlike" : "Like"} onClick={() => { handleLike(); setMenuOpen(false); }} className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-90 hover:bg-white/15 ${liked ? "text-red-500" : "text-white"}`}><Heart className="h-5.5 w-5.5" fill={liked ? "currentColor" : "none"} /></button>
-          <button type="button" aria-label="Share" onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("share"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Share2 className="h-5.5 w-5.5" /></button>
-          <button type="button" aria-label="Save" onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("save"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Bookmark className="h-5.5 w-5.5" fill={saved ? "currentColor" : "none"} /></button>
+          <button type="button" aria-label={t("download")} onClick={() => { handleDownload(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{downloading ? <DownloadingIcon className="h-5.5 w-5.5" /> : <Download className="h-5.5 w-5.5" />}</button>
+          {template.canPrint ? <button type="button" aria-label={t("print")} title={t("printTitle")} onClick={() => { handlePrint(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{printing ? <PrintingIcon className="h-5.5 w-5.5" /> : <Printer className="h-5.5 w-5.5" />}</button> : null}
+          <button type="button" aria-label={liked ? t("unlike") : t("like")} onClick={() => { handleLike(); setMenuOpen(false); }} className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-90 hover:bg-white/15 ${liked ? "text-red-500" : "text-white"}`}><Heart className="h-5.5 w-5.5" fill={liked ? "currentColor" : "none"} /></button>
+          <button type="button" aria-label={t("share")} onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("share"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Share2 className="h-5.5 w-5.5" /></button>
+          <button type="button" aria-label={t("save")} onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("save"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Bookmark className="h-5.5 w-5.5" fill={saved ? "currentColor" : "none"} /></button>
     </>
   );
 
   // One photo adds nothing to the card, so the gallery needs at least two.
   const galleryButton = template.galleryImages.length > 1 ? (
-    <button type="button" aria-label={`View gallery of ${template.name}, ${template.galleryImages.length} photos`} title="View gallery" onClick={() => setGalleryOpen(true)} className="relative block h-11 w-11 touch-manipulation rounded-xl transition active:scale-95">
+    <button type="button" aria-label={t("viewGallery", { name: template.name, count: template.galleryImages.length })} title={t("viewGalleryTitle")} onClick={() => setGalleryOpen(true)} className="relative block h-11 w-11 touch-manipulation rounded-xl transition active:scale-95">
       <PhotoStack photos={template.galleryImages} size={40} />
     </button>
   ) : null;
@@ -2057,10 +2085,10 @@ export function TemplateCard({
     >
       <ReelMedia template={template} eager={eager} lead={lead} hovered={hovered} />
       {/* Along the top: the flame, then the play icon (in ReelMedia, only where there is a mouse), then words. */}
-      {template.topTen ? <span role="img" aria-label="Top 10 this week" className="pointer-events-none absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md"><FlameSolidIcon className="h-3.5 w-3.5" /></span> : null}
+      {template.topTen ? <span role="img" aria-label={t("topTen")} className="pointer-events-none absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md"><FlameSolidIcon className="h-3.5 w-3.5" /></span> : null}
       {template.badge || (template.isFree && !subscribed) ? (
         <span className={`pointer-events-none absolute z-10 flex min-h-7 flex-wrap items-center gap-1 pr-2 top-2 ${template.topTen ? "left-10" : "left-2"} ${hasVideo ? (template.topTen ? "[@media(hover:hover)]:left-[72px]" : "[@media(hover:hover)]:left-10") : ""}`}>
-          {template.isFree && !subscribed ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75">Free</span> : null}
+          {template.isFree && !subscribed ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75">{t("free")}</span> : null}
           {template.badge ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75 shadow-sm">{template.badge}</span> : null}
         </span>
       ) : null}
@@ -2073,7 +2101,7 @@ export function TemplateCard({
           prefetch={wantsDetail}
           // The page carries the card to the print dock; the browser's own link drag would take the gesture away.
           draggable={false}
-          aria-label={`View ${template.name}`}
+          aria-label={t("view", { name: template.name })}
           className="absolute inset-0 z-[1] rounded-[22px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           onClick={(event) => event.stopPropagation()}
           onNavigate={(event) => { event.preventDefault(); openDetail?.(); }}
@@ -2085,16 +2113,16 @@ export function TemplateCard({
         </span>
       ) : null}
       {cardFeedback ? (
-        <span key={cardFeedback.nonce} aria-live="polite" aria-label={cardFeedback.active ? (cardFeedback.action === "like" ? "Liked" : "Saved") : (cardFeedback.action === "like" ? "Like removed" : "Removed from saved")} className="card-action-feedback pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+        <span key={cardFeedback.nonce} aria-live="polite" aria-label={cardFeedback.active ? (cardFeedback.action === "like" ? t("liked") : t("saved")) : (cardFeedback.action === "like" ? t("likeRemoved") : t("removedFromSaved"))} className="card-action-feedback pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
           <span className="flex items-center justify-center text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.7)]">
             {cardFeedback.action === "like" ? <Heart className="h-8 w-8" fill={cardFeedback.active ? "currentColor" : "none"} strokeWidth={2.2} /> : <Bookmark className="h-8 w-8" fill={cardFeedback.active ? "currentColor" : "none"} strokeWidth={2.2} />}
           </span>
         </span>
       ) : null}
       {downloading ? (
-        <span aria-live="polite" aria-label="Downloading template" className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px]">
+        <span aria-live="polite" aria-label={t("downloadingTemplate")} className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px]">
           <DownloadingIcon className="h-10 w-10 text-white" />
-          <span className="text-[11px] font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">Downloading…</span>
+          <span className="text-[11px] font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">{t("downloading")}</span>
         </span>
       ) : null}
 
@@ -2112,13 +2140,13 @@ export function TemplateCard({
       {/* For a mouse: resting on a card shows that it can be picked up (the pointer turns into a hand too, see globals.css). */}
       {template.canPrint ? (
         <span aria-hidden="true" className="template-card-drag-hint pointer-events-none absolute bottom-2 left-2 z-10 items-center gap-1 rounded-full bg-black/55 py-1 pl-1.5 pr-2.5 text-xs font-medium text-white backdrop-blur-md">
-          <GripVertical className="h-3.5 w-3.5" />Drag to print
+          <GripVertical className="h-3.5 w-3.5" />{t("dragToPrint")}
         </span>
       ) : null}
 
       {/* Printing from a phone's card is by holding it, which a keyboard, a switch or a screen reader cannot do: they get this button. */}
       {sheetMode && template.canPrint ? (
-        <button type="button" aria-label={`Print ${template.name}`} onClick={(event) => { event.stopPropagation(); handlePrint(); }} className="sr-only z-20 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-2 focus-visible:right-2 focus-visible:flex focus-visible:h-11 focus-visible:w-11">
+        <button type="button" aria-label={t("printNamed", { name: template.name })} onClick={(event) => { event.stopPropagation(); handlePrint(); }} className="sr-only z-20 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-2 focus-visible:right-2 focus-visible:flex focus-visible:h-11 focus-visible:w-11">
           {printing ? <PrintingIcon className="h-5 w-5" /> : <Printer className="h-5 w-5" />}
         </button>
       ) : null}
@@ -2128,7 +2156,7 @@ export function TemplateCard({
         <button
           ref={triggerRef}
           type="button"
-          aria-label={menuOpen ? `Close quick actions for ${template.name}` : `Quick actions for ${template.name}`}
+          aria-label={menuOpen ? t("closeQuickActions", { name: template.name }) : t("quickActions", { name: template.name })}
           aria-expanded={menuOpen}
           onClick={(event) => {
             event.stopPropagation();
@@ -2169,8 +2197,8 @@ export function TemplateCard({
 
       <Popover open={!sheetMode && panel === "share"} onOpenChange={(open) => setPanel(open ? "share" : null)}>
         <PopoverContent anchor={panelAnchorRef} align="end" onClick={(event) => event.stopPropagation()}>
-          <PopoverTitle>Share template</PopoverTitle>
-          <PopoverDescription className="sr-only">Choose where to share {template.name}.</PopoverDescription>
+          <PopoverTitle>{t("shareTemplate")}</PopoverTitle>
+          <PopoverDescription className="sr-only">{t("shareChoose", { name: template.name })}</PopoverDescription>
           <ShareOptionsGrid template={template} onClose={() => setPanel(null)} />
         </PopoverContent>
       </Popover>
@@ -2182,7 +2210,8 @@ export function TemplateCard({
   );
 }
 
-export function SignInSheet({ onClose, title = "Sign in to download" }: { onClose: () => void; title?: string }) {
+export function SignInSheet({ onClose, title }: { onClose: () => void; title?: string }) {
+  const t = useTranslations("craftCard");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -2193,17 +2222,17 @@ export function SignInSheet({ onClose, title = "Sign in to download" }: { onClos
     setError("");
     // Google returns to lovely.diy (see lib/auth/google.ts); this only resolves when it couldn't be reached.
     await startGoogleSignIn(nextPath());
-    setError("Google sign-in isn't available right now. Try email instead.");
+    setError(t("googleUnavailable"));
     setBusy(false);
   };
 
   return (
     <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DrawerContent>
-        <DrawerTitle className="text-xl font-semibold tracking-tight">{title}</DrawerTitle>
-        <DrawerDescription className="mt-1 text-sm text-black/55">It&apos;s free to join, and your downloads are saved to your account.</DrawerDescription>
-        <button type="button" onClick={continueWithGoogle} disabled={busy} className="mt-5 h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? "Connecting…" : "Continue with Google"}</button>
-        <button type="button" onClick={() => { onClose(); router.push(`/login?next=${encodeURIComponent(nextPath())}`); }} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.98]">Use email instead</button>
+        <DrawerTitle className="text-xl font-semibold tracking-tight">{title ?? t("signInTitle")}</DrawerTitle>
+        <DrawerDescription className="mt-1 text-sm text-black/55">{t("signInBody")}</DrawerDescription>
+        <button type="button" onClick={continueWithGoogle} disabled={busy} className="mt-5 h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? t("connecting") : t("continueWithGoogle")}</button>
+        <button type="button" onClick={() => { onClose(); router.push(`/login?next=${encodeURIComponent(nextPath())}`); }} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.98]">{t("useEmail")}</button>
         {error ? <p role="alert" className="mt-3 text-xs text-red-600">{error}</p> : null}
       </DrawerContent>
     </Drawer>
@@ -2211,6 +2240,7 @@ export function SignInSheet({ onClose, title = "Sign in to download" }: { onClos
 }
 
 function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; onClose: () => void; onSignIn: () => void }) {
+  const t = useTranslations("craftCard");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -2226,12 +2256,12 @@ function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; o
         body: JSON.stringify({ email, slug: template.slug }),
       });
       const result = (await response.json().catch(() => ({}))) as { url?: string; filename?: string; error?: string };
-      if (!response.ok || !result.url) throw new Error(result.error || "Something went wrong. Please try again.");
+      if (!response.ok || !result.url) throw new Error(result.error || t("genericError"));
       bumpCount(template.slug, "downloads", 1);
       // Browsers ignore the download name on links to another site (Dropbox), which saved files as
       // "printable.pdf". Fetching the file first lets it be saved as "<slug>-template.pdf".
       const fileResponse = await fetch(result.url);
-      if (!fileResponse.ok) throw new Error("The printable couldn't be downloaded. Please try again.");
+      if (!fileResponse.ok) throw new Error(t("printableFailed"));
       const objectUrl = URL.createObjectURL(await fileResponse.blob());
       const link = document.createElement("a");
       link.href = objectUrl;
@@ -2242,7 +2272,7 @@ function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; o
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
       onClose();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+      setError(caught instanceof Error ? caught.message : t("genericError"));
       setBusy(false);
     }
   };
@@ -2250,14 +2280,14 @@ function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; o
   return (
     <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DrawerContent>
-        <DrawerTitle className="text-xl font-semibold tracking-tight">Enter your email to get this printable</DrawerTitle>
-        <DrawerDescription className="mt-1 text-sm text-black/55">{template.name}. We&apos;ll also send you free printables from time to time. Unsubscribe anytime.</DrawerDescription>
+        <DrawerTitle className="text-xl font-semibold tracking-tight">{t("gateTitle")}</DrawerTitle>
+        <DrawerDescription className="mt-1 text-sm text-black/55">{t("gateBody", { name: template.name })}</DrawerDescription>
         <form onSubmit={submit} className="mt-5 space-y-3">
-          <input type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
-          <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? "Preparing…" : "Get printable"}</button>
+          <input type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("emailPlaceholder")} autoComplete="email" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
+          <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? t("preparing") : t("getPrintable")}</button>
         </form>
         {error ? <p role="alert" className="mt-3 text-xs text-red-600">{error}</p> : null}
-        <button type="button" onClick={onSignIn} className="mt-4 w-full text-center text-xs text-black/60 underline">Already have an account? Sign in</button>
+        <button type="button" onClick={onSignIn} className="mt-4 w-full text-center text-xs text-black/60 underline">{t("haveAccount")}</button>
       </DrawerContent>
     </Drawer>
   );
@@ -2271,11 +2301,12 @@ function planCovers(templates: Template[]) {
 
 /** The subscription tile that sits between crafts in a feed: a pile of premium crafts under a crown. Screens that don't know the visitor's currency leave it out, and the tile shows no price. */
 export function PlanCard({ currency, templates }: { currency?: "INR" | "USD"; /** The crafts of the list it sits in. */ templates: Template[] }) {
+  const t = useTranslations("craftCard");
   const { monthly } = currency === "USD" ? PLAN_DETAILS : RAZORPAY_PLAN_DETAILS;
   const covers = planCovers(templates);
   return (
     <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className="group block rounded-[22px] bg-black p-4 text-white transition active:scale-[0.98]">
-      <span className="block text-xl font-bold leading-[1.15] tracking-tight">Unlock every craft</span>
+      <span className="block text-xl font-bold leading-[1.15] tracking-tight">{t("unlockEvery")}</span>
       <span aria-hidden="true" className="relative mx-auto mb-5 mt-5 block aspect-[4/5] w-[62%]">
         {[covers[2], covers[1], covers[0]].map((cover, index) => (
           <span key={index} className={`absolute inset-0 overflow-hidden rounded-xl bg-neutral-700 ring-2 ring-white transition-transform duration-300 ${index === 0 ? "-translate-x-[17%] -rotate-[10deg] group-hover:-translate-x-[24%] group-hover:-rotate-[14deg]" : index === 1 ? "translate-x-[17%] rotate-[10deg] group-hover:translate-x-[24%] group-hover:rotate-[14deg]" : ""}`}>
@@ -2285,9 +2316,9 @@ export function PlanCard({ currency, templates }: { currency?: "INR" | "USD"; /*
         <span className="absolute -bottom-5 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-[#ffd95a] text-black ring-4 ring-black"><CrownIcon className="h-6 w-6" /></span>
       </span>
       {currency ? (
-        <span className="mt-9 block text-center text-2xl font-bold leading-none tracking-tight">{monthly.price}<span className="text-[13px] font-medium tracking-normal"> / month</span></span>
+        <span className="mt-9 block text-center text-2xl font-bold leading-none tracking-tight">{monthly.price}<span className="text-[13px] font-medium tracking-normal"> {t("perMonth")}</span></span>
       ) : null}
-      <span className={`${currency ? "mt-4" : "mt-9"} flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-semibold text-black`}>See plans</span>
+      <span className={`${currency ? "mt-4" : "mt-9"} flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-semibold text-black`}>{t("seePlans")}</span>
     </Link>
   );
 }
@@ -2316,9 +2347,10 @@ function ActionSheet({ onClose, children }: { onClose: () => void; children: Rea
 }
 
 function ShareSheet({ template, onClose }: { template: Template; onClose: () => void }) {
+  const t = useTranslations("craftCard");
   return (
     <ActionSheet onClose={onClose}>
-      <DrawerTitle className="text-xl font-semibold tracking-tight">Share this craft</DrawerTitle>
+      <DrawerTitle className="text-xl font-semibold tracking-tight">{t("shareCraft")}</DrawerTitle>
       <DrawerDescription className="mb-4 mt-1 truncate text-sm text-black/60">{template.name}</DrawerDescription>
       <ShareOptionsGrid template={template} onClose={onClose} variant="sheet" />
     </ActionSheet>
@@ -2326,15 +2358,17 @@ function ShareSheet({ template, onClose }: { template: Template; onClose: () => 
 }
 
 function SaveSheet({ template, interactions, onClose, onChange }: { template: Template; interactions: TemplateInteractions; onClose: () => void; onChange?: (active: boolean) => void }) {
+  const t = useTranslations("craftCard");
   return (
     <ActionSheet onClose={onClose}>
-      <DrawerDescription className="sr-only">Choose a collection for {template.name}.</DrawerDescription>
+      <DrawerDescription className="sr-only">{t("chooseCollection", { name: template.name })}</DrawerDescription>
       <SaveToCollectionOptions template={template} interactions={interactions} onClose={onClose} onChange={onChange} renderTitle={(title) => <DrawerTitle className="text-xl font-semibold tracking-tight">{title}</DrawerTitle>} />
     </ActionSheet>
   );
 }
 
 function SaveToCollectionOptions({ template, interactions, onClose, onChange, renderTitle, compact = false }: { template: Template; interactions: TemplateInteractions; onClose: () => void; onChange?: (active: boolean) => void; renderTitle?: (title: string) => ReactNode; compact?: boolean }) {
+  const t = useTranslations("craftCard");
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -2348,9 +2382,9 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
       : interactions.collections.find((collection) => collection.name.toLowerCase() === newName.toLowerCase())?.name ?? newName;
     const saved = await interactions.saveToCollection(template.id, options).catch(() => false);
     setSaving(false);
-    if (!saved && hasSession()) toast.add({ title: "Couldn’t save it. Try again" });
+    if (!saved && hasSession()) toast.add({ title: t("couldntSave") });
     if (saved) {
-      toast.add({ title: collectionName ? `Saved to ${collectionName}` : "Saved to collection", data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
+      toast.add({ title: collectionName ? t("savedTo", { name: collectionName }) : t("savedToCollection"), data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
       onChange?.(true);
       onClose();
     }
@@ -2363,29 +2397,29 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
     const names = holding.filter((collection) => !collectionId || collection.id === collectionId).map((collection) => collection.name).join(", ");
     const removed = await interactions.removeSaved(template.id, collectionId).catch(() => false);
     setSaving(false);
-    if (!removed) { toast.add({ title: "Couldn’t remove it. Try again" }); return; }
-    toast.add({ title: names ? `Removed from ${names}` : "Removed from saved", data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
+    if (!removed) { toast.add({ title: t("couldntRemove") }); return; }
+    toast.add({ title: names ? t("removedFrom", { names }) : t("removedFromSaved"), data: { image: template.thumbnailUrl ?? template.galleryImages[0] } });
     if (collectionId && holding.length > 1) return;
     onChange?.(false);
     onClose();
   };
 
-  const title = creating ? "New collection" : "Save to collection";
+  const title = creating ? t("newCollection") : t("saveToCollection");
 
   return (
     <div>
       <div className="flex items-center gap-2">
-        {creating ? <button type="button" aria-label="Back" onClick={() => setCreating(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.05]"><ArrowLeft className="h-4 w-4" /></button> : null}
+        {creating ? <button type="button" aria-label={t("back")} onClick={() => setCreating(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.05]"><ArrowLeft className="h-4 w-4" /></button> : null}
         {renderTitle ? renderTitle(title) : <span className="text-lg font-semibold tracking-tight">{title}</span>}
       </div>
       {creating ? (
         <div className={`space-y-3 ${compact ? "mt-2" : "mt-4"}`}>
-          <input id="quick-collection-name" aria-label="Collection name" autoFocus value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && name.trim()) void saveToCollection({ newName: name }); }} placeholder="Collection name" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition focus:ring-2" />
-          <button type="button" disabled={!name.trim() || saving} onClick={() => void saveToCollection({ newName: name })} className="h-12 w-full rounded-xl bg-black text-sm font-semibold text-white transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-black/15">{saving ? "Saving…" : "Create and save"}</button>
+          <input id="quick-collection-name" aria-label={t("collectionName")} autoFocus value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && name.trim()) void saveToCollection({ newName: name }); }} placeholder={t("collectionName")} className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition focus:ring-2" />
+          <button type="button" disabled={!name.trim() || saving} onClick={() => void saveToCollection({ newName: name })} className="h-12 w-full rounded-xl bg-black text-sm font-semibold text-white transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-black/15">{saving ? t("saving") : t("createAndSave")}</button>
         </div>
       ) : (
         <div className={compact ? "mt-2 space-y-1.5" : "mt-4 space-y-2"}>
-          <button type="button" onClick={() => setCreating(true)} className={`flex w-full items-center gap-3 rounded-xl bg-black text-left text-sm font-semibold text-white transition active:scale-[0.99] ${compact ? "px-3 py-2.5" : "px-4 py-3.5"}`}><FolderPlus className="h-5 w-5" /> New collection</button>
+          <button type="button" onClick={() => setCreating(true)} className={`flex w-full items-center gap-3 rounded-xl bg-black text-left text-sm font-semibold text-white transition active:scale-[0.99] ${compact ? "px-3 py-2.5" : "px-4 py-3.5"}`}><FolderPlus className="h-5 w-5" /> {t("newCollection")}</button>
           <div className={compact ? "max-h-64 space-y-1.5 overflow-y-auto" : "max-h-[42dvh] space-y-2 overflow-y-auto overscroll-contain"}>
             {interactions.collections.map((collection) => {
               const here = collection.templateIds.includes(template.id);
@@ -2395,13 +2429,13 @@ function SaveToCollectionOptions({ template, interactions, onClose, onChange, re
                     ? <KidAvatar avatar={collection.childAvatar} size={avatarSize} />
                     : <span className={`flex shrink-0 items-center justify-center rounded-full bg-white ${compact ? "h-7 w-7" : "h-9 w-9"}`}><Folder className="h-4 w-4 text-black/55" /></span>}
                   <span className="min-w-0 flex-1 truncate">{collection.name}</span>
-                  {here ? <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /><span className="sr-only">Saved here, tap to remove</span></span> : null}
+                  {here ? <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /><span className="sr-only">{t("savedHere")}</span></span> : null}
                 </button>
               );
             })}
           </div>
           {/* Outside the list that scrolls, so it is never hidden below it. */}
-          {interactions.saved.has(template.id) ? <button type="button" disabled={saving} onClick={() => void removeSaved()} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-semibold text-red-700 transition active:scale-[0.99] hover:bg-red-100 disabled:opacity-50"><X className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />Unsave</button> : null}
+          {interactions.saved.has(template.id) ? <button type="button" disabled={saving} onClick={() => void removeSaved()} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-semibold text-red-700 transition active:scale-[0.99] hover:bg-red-100 disabled:opacity-50"><X className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />{t("unsave")}</button> : null}
         </div>
       )}
     </div>
@@ -2608,6 +2642,8 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
 
 export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, interactions, categoryTrail = null, previews = null }: { categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; interactions: TemplateInteractions }) {
   const router = useRouter();
+  const t = useTranslations("craftDetail");
+  const unlockLabel = useUnlockLabel();
   const [heartBurst, setHeartBurst] = useState(false);
   const [detailsOpenFor, setDetailsOpenFor] = useState<string | null>(null);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
@@ -2635,9 +2671,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const likes = Math.max(counts?.likes ?? 0, liked ? 1 : 0);
   const shares = counts?.shares ?? 0;
   const saves = Math.max(counts?.saves ?? 0, saved ? 1 : 0);
-  const likeLabel = likes ? `Like, ${likes} ${likes === 1 ? "like" : "likes"}` : "Like";
-  const shareLabel = shares ? `Share, shared by ${shares} ${shares === 1 ? "person" : "people"}` : "Share";
-  const saveLabel = `${saved ? "Saved. Change where" : "Save"}${saves ? `, saved by ${saves} ${saves === 1 ? "person" : "people"}` : ""}`;
+  const likeLabel = t("likeLabel", { count: likes });
+  const shareLabel = t("shareLabel", { count: shares });
+  const saveLabel = saved ? t("saveLabelSaved", { count: saves }) : t("saveLabel", { count: saves });
   // The page's own number is downloads and prints together, so it only stands in when the fresh ones cannot be read.
   const made = counts ? counts.downloads ?? (template.downloadCount || null) : null;
   // Free accounts download only the crafts marked free, a few a day. Paid crafts, and free ones once the day's
@@ -2726,7 +2762,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     ? `${template.minimumAge}–${template.maximumAge}`
     : template.minimumAge != null
       ? `${template.minimumAge}+`
-      : "All";
+      : null;
   // How many sheets: counted in the file itself when its pages are known, else as its author wrote it.
   const isSheetsRow = (label: string) => /^\s*(number|no\.?) of (sheets|pages)\s*$/i.test(label);
   const writtenSheets = Number(template.specs.find((spec) => isSheetsRow(spec.label))?.value.match(/^\s*(\d+)\s*(?:sheets?|pages?)?\s*$/i)?.[1]);
@@ -2739,11 +2775,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const sizeRow = template.specs.find((spec) => isSizeRow(spec.label));
   const resolution = template.specs.find((spec) => isResolutionRow(spec.label))?.value.trim();
   const allRows: Array<{ label: string; value: string }> = [
-    ...(sheets ? [{ label: "Number of sheets", value: String(sheets) }] : []),
-    ...(sizeRow ? [{ label: "Size", value: sizeRow.value }] : []),
-    ...(resolution ? [{ label: "Resolution", value: /^\d+$/.test(resolution) ? `${resolution} DPI` : resolution }] : []),
-    { label: "Age group", value: ageGroup === "All" ? "All ages" : `${ageGroup} years` },
-    { label: "Level", value: template.difficulty },
+    ...(sheets ? [{ label: t("specs.sheets"), value: String(sheets) }] : []),
+    ...(sizeRow ? [{ label: t("specs.size"), value: sizeRow.value }] : []),
+    ...(resolution ? [{ label: t("specs.resolution"), value: /^\d+$/.test(resolution) ? t("specs.dpi", { value: resolution }) : resolution }] : []),
+    { label: t("specs.ageGroup"), value: ageGroup === null ? t("specs.allAges") : t("specs.years", { range: ageGroup }) },
+    { label: t("specs.level"), value: t(`difficulty.${template.difficulty}`) },
   ];
   // Anything else its author wrote (a list of what is in the file, say), at the end of the table.
   const otherRows = template.specs.filter(({ label }) => !(sheets && isSheetsRow(label)) && !isSizeRow(label) && !isResolutionRow(label) && !isAgeRow(label) && !isLevelRow(label));
@@ -2751,13 +2787,13 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // What to have ready, apart from the facts about the file.
   const youWillNeed = supplies.length ? (
     <section>
-      <h2 className="mb-0.5 text-sm font-semibold">Supplies required</h2>
+      <h2 className="mb-0.5 text-sm font-semibold">{t("suppliesRequired")}</h2>
       <p className="text-sm leading-5 text-black/70">{supplies.join(", ")}</p>
     </section>
   ) : null;
   const specsTable = (
     <section>
-      <h2 className="mb-1.5 text-sm font-semibold">Printable details</h2>
+      <h2 className="mb-1.5 text-sm font-semibold">{t("printableDetails")}</h2>
       <dl className="overflow-hidden rounded-2xl border bg-white border-black/10 text-[13px] leading-[18px] min-[900px]:rounded-lg min-[900px]:text-[12px] min-[900px]:leading-4">
         {[...allRows, ...otherRows].map(({ label, value }, index) => <SpecRow key={`${label}-${index}`} label={label} value={value} first={index === 0} />)}
       </dl>
@@ -2768,8 +2804,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // One photo adds nothing to the page, so the gallery needs at least two, as on the cards.
   const stacks = photos.length > 1 || previews?.images.length ? (
     <>
-      {photos.length > 1 ? <StackButton label={`See ${photos.length} photos`} onOpen={() => setGalleryTemplate(template)} stack={<PhotoStack photos={photos} size={44} />} /> : null}
-      {previews?.images.length ? <StackButton label="See what you’ll get" onOpen={() => setOpenPage(0)} stack={<PhotoStack photos={previews.images} total={previews.pageCount} size={44} />} /> : null}
+      {photos.length > 1 ? <StackButton label={t("seePhotos", { count: photos.length })} onOpen={() => setGalleryTemplate(template)} stack={<PhotoStack photos={photos} size={44} />} /> : null}
+      {previews?.images.length ? <StackButton label={t("seeWhatYouGet")} onOpen={() => setOpenPage(0)} stack={<PhotoStack photos={previews.images} total={previews.pageCount} size={44} />} /> : null}
     </>
   ) : null;
 
@@ -2781,12 +2817,12 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const railIcon = `${railButton} video-icon text-white`;
   const videoActions = (
     <>
-    <div role="group" aria-label="Get this craft" className="absolute right-3 top-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
-      <button type="button" aria-label="Download" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${railButton} bg-brand text-white hover:bg-brand/90`}>
+    <div role="group" aria-label={t("getThisCraft")} className="absolute right-3 top-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
+      <button type="button" aria-label={t("download")} onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${railButton} bg-brand text-white hover:bg-brand/90`}>
         {downloading ? <DownloadingIcon className="h-6 w-6" /> : downloadDone ? <Check className="h-6 w-6 animate-icon-pop" aria-hidden="true" /> : <Download className="h-6 w-6" aria-hidden="true" />}
       </button>
       {template.canPrint ? (
-        <button type="button" aria-label="Print" onClick={requestPrint} disabled={printing} aria-busy={printing} data-tile="" className={railIcon}>
+        <button type="button" aria-label={t("print")} onClick={requestPrint} disabled={printing} aria-busy={printing} data-tile="" className={railIcon}>
           {printing ? <PrintingIcon className="h-6 w-6" /> : <Printer className="h-6 w-6" aria-hidden="true" />}
         </button>
       ) : null}
@@ -2794,7 +2830,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     {/* A soft shade along the top and down that side, so white icons show on a bright craft too. */}
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[8] h-36 bg-gradient-to-b from-black/35 to-transparent min-[900px]:hidden" />
     <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-[8] h-[min(32rem,85%)] w-36 bg-[radial-gradient(ellipse_at_100%_50%,rgba(0,0,0,0.5),rgba(0,0,0,0.32)_40%,transparent_72%)] min-[900px]:hidden" />
-    <div role="group" aria-label="Craft actions" className="absolute bottom-20 right-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
+    <div role="group" aria-label={t("craftActions")} className="absolute bottom-20 right-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
       <button type="button" aria-label={likeLabel} aria-pressed={liked} onClick={() => { animateIcon("like"); triggerHaptic(12); void interactions.toggleLike(template.id); }} className={railIcon}>
         <Heart key={iconAnimationKey("like")} className={`h-6 w-6 shrink-0 ${liked ? "text-red-500" : ""} ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} aria-hidden="true" />
         {likes ? shortCount(likes) : null}
@@ -2819,23 +2855,23 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     <div className="grid grid-cols-3 gap-2">
       <button type="button" aria-label={likeLabel} aria-pressed={liked} onClick={() => { animateIcon("like"); triggerHaptic(12); void interactions.toggleLike(template.id); }} className={reactionTile}>
         <Heart key={iconAnimationKey("like")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${liked ? "text-red-500" : ""} ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
-        <span className="whitespace-nowrap tabular-nums">{likes ? `${shortCount(likes)} ${likes === 1 ? "Like" : "Likes"}` : "Like"}</span>
+        <span className="whitespace-nowrap tabular-nums">{t("likes", { count: likes, short: shortCount(likes) })}</span>
       </button>
       <Popover open={!sheetMode && sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
         <PopoverTrigger aria-label={shareLabel} onClick={() => { animateIcon("share"); triggerHaptic(12); }} className={reactionTile}>
           <Share2 key={iconAnimationKey("share")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} strokeWidth={1.8} aria-hidden="true" />
-          <span className="whitespace-nowrap tabular-nums">{shares ? `${shortCount(shares)} ${shares === 1 ? "Share" : "Shares"}` : "Share"}</span>
+          <span className="whitespace-nowrap tabular-nums">{t("shares", { count: shares, short: shortCount(shares) })}</span>
         </PopoverTrigger>
         <PopoverContent>
-          <PopoverTitle>Share template</PopoverTitle>
-          <PopoverDescription className="sr-only">Choose where to share {template.name}.</PopoverDescription>
+          <PopoverTitle>{t("shareTemplate")}</PopoverTitle>
+          <PopoverDescription className="sr-only">{t("chooseWhereToShare", { name: template.name })}</PopoverDescription>
           <ShareOptionsGrid template={template} onClose={() => setSharePopoverOpen(false)} />
         </PopoverContent>
       </Popover>
       <Popover open={!sheetMode && savePopoverOpen} onOpenChange={setSavePopoverOpen}>
         <PopoverTrigger aria-label={saveLabel} onClick={() => triggerHaptic(12)} className={reactionTile}>
           <Bookmark key={iconAnimationKey("save")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "save" && saved ? "animate-icon-pop" : ""}`} fill={saved ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
-          <span className="whitespace-nowrap tabular-nums">{saves ? `${shortCount(saves)} ${saves === 1 ? "Save" : "Saves"}` : "Save"}</span>
+          <span className="whitespace-nowrap tabular-nums">{t("saves", { count: saves, short: shortCount(saves) })}</span>
         </PopoverTrigger>
         <PopoverContent>
           <SaveToCollectionOptions
@@ -2855,19 +2891,19 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     <div className="grid auto-cols-fr grid-flow-col gap-2">
       <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${actionTile} h-24 gap-2 bg-brand text-white hover:bg-brand/85`}>
         {downloading ? <DownloadingIcon className="h-8 w-8" /> : downloadDone ? <Check className="h-8 w-8 animate-icon-pop" strokeWidth={2.5} aria-hidden="true" /> : <Download className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />}
-        {downloading ? "Getting it ready…" : downloadDone ? "Done!" : "Download"}
+        {downloading ? t("gettingReady") : downloadDone ? t("done") : t("download")}
       </button>
       {template.canPrint ? (
         <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className={`${actionTile} h-24 gap-2 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`}>
           {printing ? <PrintingIcon className="h-8 w-8" /> : <Printer className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />}
-          {printing ? "Getting it ready…" : "Print"}
+          {printing ? t("gettingReady") : t("print")}
         </button>
       ) : null}
     </div>
   );
   const shopSupplies = (template.affiliateProducts ?? []).length ? (
       <section>
-        <h2 className="mb-1 text-sm font-semibold">Shop supplies</h2>
+        <h2 className="mb-1 text-sm font-semibold">{t("shopSupplies")}</h2>
         <div className="-mx-1 -mb-5 flex snap-x gap-2 overflow-x-auto px-1 pb-5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {template.affiliateProducts.map((product) => (
             <a key={product.name} href={product.href} target="_blank" rel="sponsored noopener noreferrer" aria-label={product.name} className="group block w-[21%] shrink-0 snap-start transition-transform duration-300 ease-out hover:-rotate-2">
@@ -2891,9 +2927,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       {sheetMode && sharePopoverOpen ? <ShareSheet template={template} onClose={() => setSharePopoverOpen(false)} /> : null}
       {sheetMode && savePopoverOpen ? <SaveSheet template={template} interactions={interactions} onClose={() => setSavePopoverOpen(false)} onChange={(active) => { if (active) animateIcon("save"); }} /> : null}
       {signInOpen ? <SignInSheet onClose={() => setSignInOpen(false)} /> : null}
-      {madeSignInOpen ? <SignInSheet title="Sign in to collect stickers" onClose={() => setMadeSignInOpen(false)} /> : null}
+      {madeSignInOpen ? <SignInSheet title={t("signInForStickers")} onClose={() => setMadeSignInOpen(false)} /> : null}
       {gateOpen ? <EmailGateSheet template={template} onClose={() => setGateOpen(false)} onSignIn={() => { setGateOpen(false); setSignInOpen(true); }} /> : null}
-      {previews && openPage !== null ? <TemplateGallery plain start={openPage} template={{ ...template, galleryImages: previews.images, galleryAltText: previews.images.map((_, index) => `Page ${index + 1} of ${template.name}`) }} onClose={() => setOpenPage(null)} footer={needsPlan ? <button type="button" onClick={() => { setOpenPage(null); requestDownload(); }} className="mx-auto flex h-14 w-full max-w-md items-center justify-center gap-2.5 rounded-2xl bg-brand px-4 text-base font-semibold text-white transition active:scale-[0.98] hover:bg-brand/90"><Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />{unlockLabel(previews.pageCount)}</button> : null} /> : null}
+      {previews && openPage !== null ? <TemplateGallery plain start={openPage} template={{ ...template, galleryImages: previews.images, galleryAltText: previews.images.map((_, index) => t("pageOf", { page: index + 1, name: template.name })) }} onClose={() => setOpenPage(null)} footer={needsPlan ? <button type="button" onClick={() => { setOpenPage(null); requestDownload(); }} className="mx-auto flex h-14 w-full max-w-md items-center justify-center gap-2.5 rounded-2xl bg-brand px-4 text-base font-semibold text-white transition active:scale-[0.98] hover:bg-brand/90"><Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />{unlockLabel(previews.pageCount)}</button> : null} /> : null}
       {galleryTemplate ? <TemplateGallery template={galleryTemplate} onClose={() => setGalleryTemplate(null)} /> : null}
     </>
   );
@@ -2932,9 +2968,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             <div>
               {/* The category and the tags are for wide screens only. */}
               {template.categorySlug ? (
-                <nav aria-label="Category" className="mb-2 hidden h-6 w-fit items-stretch divide-x divide-white/20 overflow-hidden rounded-lg bg-brand text-[11px] font-semibold text-white min-[900px]:flex">
-                  {categoryTrail?.parent ? <Link prefetch={false} href={categoryPath(categoryTrail.parent.slug)} aria-label={`Browse ${categoryTrail.parent.name}`} className="inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25">{categoryTrail.parent.name}</Link> : null}
-                  <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug)} aria-label={`Browse ${template.category}`} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "font-medium" : ""}`}>{template.category}</Link>
+                <nav aria-label={t("category")} className="mb-2 hidden h-6 w-fit items-stretch divide-x divide-white/20 overflow-hidden rounded-lg bg-brand text-[11px] font-semibold text-white min-[900px]:flex">
+                  {categoryTrail?.parent ? <Link prefetch={false} href={categoryPath(categoryTrail.parent.slug)} aria-label={t("browseCategory", { name: categoryTrail.parent.name })} className="inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25">{categoryTrail.parent.name}</Link> : null}
+                  <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug)} aria-label={t("browseCategory", { name: template.category })} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "font-medium" : ""}`}>{template.category}</Link>
                 </nav>
               ) : null}
               {/* One heading for all screens. The text is always in the page, also while it is folded: search engines read it there. */}
@@ -2950,7 +2986,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                   </div>
                 </div>
                 <ChevronDown className={`h-5 w-5 shrink-0 transition-transform motion-reduce:transition-none min-[900px]:hidden ${detailsOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-                <button type="button" aria-label={`Details of ${title}`} aria-expanded={detailsOpen} aria-controls="craft-details" onClick={() => setDetailsOpenFor(detailsOpen ? null : template.id)} className="absolute inset-0 touch-manipulation rounded-2xl min-[900px]:hidden" />
+                <button type="button" aria-label={t("detailsOf", { title })} aria-expanded={detailsOpen} aria-controls="craft-details" onClick={() => setDetailsOpenFor(detailsOpen ? null : template.id)} className="absolute inset-0 touch-manipulation rounded-2xl min-[900px]:hidden" />
               </div>
               <div id="craft-details" className={`${folded} max-[899px]:px-4 max-[899px]:pb-4`}>
                 {template.badge ? <span className="mt-2 inline-flex w-fit rounded-full bg-[#f2eee8] px-2.5 py-0.5 text-xs font-medium text-black/70">{template.badge}</span> : null}
@@ -3012,18 +3048,21 @@ const DOWNLOAD_FACES = ["Maple", "Juniper", "Willow"];
 
 /** "17 downloads" with a few drawn faces, never more faces than downloads. The line keeps its place until the number is known. */
 function DownloadedBy({ count, faces }: { count: number | null; faces: number }) {
+  const t = useTranslations("craftDetail");
   return (
     <span className={`flex items-center gap-1.5 text-xs min-[900px]:text-[13px] font-medium tracking-normal text-black/60 ${count ? "" : "invisible"}`}>
       <span aria-hidden="true" className="flex -space-x-1.5">
         {DOWNLOAD_FACES.slice(0, faces).map((name) => <Avatar key={name} variant="beam" name={name} colors={AVATAR_COLORS} className="h-5 w-5 shrink-0 rounded-full ring-2 ring-[#f2f2f2] min-[900px]:ring-white" />)}
       </span>
-      <span className="tabular-nums">{count ? `${shortCount(count)} ${count === 1 ? "download" : "downloads"}` : "Downloads"}</span>
+      <span className="tabular-nums">{t("downloads", { count: count ?? 0, short: count ? shortCount(count) : "" })}</span>
     </span>
   );
 }
 
 /** What a craft is about. "Read more" is only there when a good part of the text is hidden, never for a short text. */
 function DetailDescription({ description }: { description: string }) {
+  const t = useTranslations("craftDetail");
+  const readMore = t("readMore");
   const textRef = useRef<HTMLParagraphElement | null>(null);
   const [expanded, setExpanded] = useState(false);
   // How many words fit before "… Read more". Null: all of them are shown. Undefined: not measured yet.
@@ -3049,7 +3088,7 @@ function DetailDescription({ description }: { description: string }) {
       if (lines() > WHOLE_DESCRIPTION_LINES) {
         const more = document.createElement("b");
         more.style.fontWeight = "600";
-        more.textContent = "Read more";
+        more.textContent = readMore;
         let low = 1;
         let high = words.length;
         while (low < high) {
@@ -3065,19 +3104,20 @@ function DetailDescription({ description }: { description: string }) {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [text, words]);
+  }, [text, words, readMore]);
 
   const cut = typeof fits === "number";
   return (
     <p ref={textRef} className={`mt-1.5 whitespace-pre-line break-words text-sm leading-5 text-black/70 ${fits === undefined && text.length > 200 ? "line-clamp-2" : ""}`}>
       {cut && !expanded ? `${words.slice(0, fits).join(" ").replace(/[.,;:!?…]+$/, "")}… ` : `${text} `}
-      {cut ? <button type="button" aria-expanded={expanded} onClick={() => setExpanded((current) => !current)} className="-my-2 py-2 font-semibold text-black underline-offset-2 hover:underline">{expanded ? "Show less" : "Read more"}</button> : null}
+      {cut ? <button type="button" aria-expanded={expanded} onClick={() => setExpanded((current) => !current)} className="-my-2 py-2 font-semibold text-black underline-offset-2 hover:underline">{expanded ? t("showLess") : readMore}</button> : null}
     </p>
   );
 }
 
 /** The tags that fit in one row, and "+3" for the others: a tap shows them all. */
 function TagRow({ tags }: { tags: string[] }) {
+  const t = useTranslations("craftDetail");
   const listRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const [fits, setFits] = useState(tags.length);
@@ -3105,7 +3145,7 @@ function TagRow({ tags }: { tags: string[] }) {
   return (
     <div ref={listRef} className={`relative flex gap-1.5 ${open ? "flex-wrap" : "h-6 overflow-hidden"}`}>
       {tags.map((tag, index) => <Link prefetch={false} key={tag} data-tag="" href={tagHref(tag)} className={`${chip} inline-flex max-w-[calc(100%-2.75rem)] shrink-0 text-black/65 hover:text-black ${!open && index >= fits ? "invisible absolute" : ""}`}><span className="truncate">{tag}</span></Link>)}
-      {fits < tags.length ? <button type="button" aria-expanded={open} aria-label={open ? "Show fewer tags" : `Show ${tags.length - fits} more ${tags.length - fits === 1 ? "tag" : "tags"}`} onClick={() => setOpen((current) => !current)} className={`${chip} flex shrink-0 font-semibold tabular-nums`}>{open ? "Show less" : `+${tags.length - fits}`}</button> : null}
+      {fits < tags.length ? <button type="button" aria-expanded={open} aria-label={open ? t("showFewerTags") : t("showMoreTags", { count: tags.length - fits })} onClick={() => setOpen((current) => !current)} className={`${chip} flex shrink-0 font-semibold tabular-nums`}>{open ? t("showLess") : `+${tags.length - fits}`}</button> : null}
     </div>
   );
 }
@@ -3143,6 +3183,7 @@ function SpecRow({ label, value, first }: { label: string; value: string; first:
 const NAV_CAPSULE = "pointer-events-auto rounded-[22px] bg-white shadow-[0_6px_24px_rgba(0,0,0,0.14),0_0_0_1px_rgba(0,0,0,0.05)]";
 
 export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Whether the visitor has a plan. Pages that know pass it: those without one get a Subscribe item. */ subscribed?: boolean; active: Tab; onChange: (tab: Tab) => void; nowPlaying?: { story: Story; progress: number; playing: boolean; onOpen: () => void; onTogglePlaying: () => void } }) {
+  const t = useTranslations("craftProfile");
   const dark = active === "stories";
   const pathname = usePathname();
   const signedIn = useSignedInHint();
@@ -3171,22 +3212,22 @@ export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Wh
   const underReview = useUnderReview();
   const items: { tab: Tab; label: string; icon: NavIconName; /** A page outside the tabs: the item is a plain link to it. */ href?: string; }[] = [
     // Home is the logo beside the capsule.
-    { tab: "browse", label: "Categories", icon: "browse" },
-    { tab: "search", label: "Search", icon: "search" },
+    { tab: "browse", label: t("navCategories"), icon: "browse" },
+    { tab: "search", label: t("navSearch"), icon: "search" },
     // The way to the plans, for everyone without one. Left out where the page does not know (so a subscriber is never asked).
-    ...(subscribed === false && !underReview ? [{ tab: "profile" as Tab, label: "Subscribe", icon: "subscribe" as NavIconName, href: "/subscription" }] : []),
+    ...(subscribed === false && !underReview ? [{ tab: "profile" as Tab, label: t("navSubscribe"), icon: "subscribe" as NavIconName, href: "/subscription" }] : []),
     // Subscribers have that place for their library: the page of their collections, liked crafts and downloads.
-    ...(subscribed ? [{ tab: "profile" as Tab, label: "Library", icon: "saved" as NavIconName, href: "/saved" }] : []),
+    ...(subscribed ? [{ tab: "profile" as Tab, label: t("navLibrary"), icon: "saved" as NavIconName, href: "/saved" }] : []),
     // { tab: "products", label: "Products", icon: "products" },
     // Signed out, there is no profile yet: the same place leads to joining, and back to this page after.
-    signedIn ? { tab: "profile", label: "Profile", icon: "profile" } : { tab: "profile", label: "Join free", icon: "profile", href: `/login?next=${encodeURIComponent(pathname)}` },
+    signedIn ? { tab: "profile", label: t("navProfile"), icon: "profile" } : { tab: "profile", label: t("navJoinFree"), icon: "profile", href: `/login?next=${encodeURIComponent(pathname)}` },
   ];
 
   return (
     <>
-    <nav className="mobile-nav" aria-label="Main navigation" data-hidden={hidden && !searchOpen && active !== "search" ? "true" : undefined} data-raised={searchOpen ? "true" : undefined}>
+    <nav className="mobile-nav" aria-label={t("navMain")} data-hidden={hidden && !searchOpen && active !== "search" ? "true" : undefined} data-raised={searchOpen ? "true" : undefined}>
       {/* The logo is the home button, on its own; the other tabs sit in one capsule beside it. A dark ring marks it while home is showing. */}
-      <Link prefetch={false} href="/" aria-label="Home" aria-current={active === "templates" && !searchOpen ? "page" : undefined} onNavigate={(event) => { event.preventDefault(); triggerHaptic(10); setSearchOpen(false); onChange("templates"); }} className={`${NAV_CAPSULE} relative block h-[58px] w-[58px] shrink-0 overflow-hidden transition active:scale-95 ${active === "templates" && !searchOpen ? "ring-2 ring-black" : ""}`}>
+      <Link prefetch={false} href="/" aria-label={t("navHome")} aria-current={active === "templates" && !searchOpen ? "page" : undefined} onNavigate={(event) => { event.preventDefault(); triggerHaptic(10); setSearchOpen(false); onChange("templates"); }} className={`${NAV_CAPSULE} relative block h-[58px] w-[58px] shrink-0 overflow-hidden transition active:scale-95 ${active === "templates" && !searchOpen ? "ring-2 ring-black" : ""}`}>
         <Image src="/icons/icon-192.png" alt="" fill sizes="58px" className="scale-[0.84] object-contain" />
       </Link>
       <div className={`${NAV_CAPSULE} grid min-w-0 max-w-xs flex-1 auto-cols-fr grid-flow-col p-1`}>
@@ -3214,7 +3255,7 @@ export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Wh
                   triggerHaptic(10);
                   nowPlaying.onOpen();
                 }}
-                aria-label={`Open ${nowPlaying.story.title}`}
+                aria-label={t("openStory", { title: nowPlaying.story.title })}
                 aria-current={active === item.tab ? "page" : undefined}
                 className={itemClassName}
               >
@@ -3239,7 +3280,7 @@ export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Wh
               // A real link (long-press, open in new tab, prefetch); normal taps go through the app's tab switch.
               onNavigate={(event) => {
                 triggerHaptic(10);
-                if (item.href) { setSearchOpen(false); startNavigationProgress(item.href); return; }
+                if (item.href) { setSearchOpen(false); startNavigationProgress(browserHref(item.href)); return; }
                 event.preventDefault();
                 // Search opens the same popup as the search field, over the page the person is on.
                 if (item.tab === "search") setSearchOpen(true);
@@ -3254,7 +3295,7 @@ export function BottomNav({ active, onChange, nowPlaying, subscribed }: { /** Wh
                 <NavIcon name={item.icon} active={active === item.tab} dark={dark} />
                 {subscribed && item.icon === "profile" ? <ProBadge small className="absolute -right-4 -top-1.5" /> : null}
               </span>
-              <span className="truncate">{item.label}{subscribed && item.icon === "profile" ? <span className="sr-only">, Pro member</span> : null}</span>
+              <span className="truncate">{item.label}{subscribed && item.icon === "profile" ? <span className="sr-only">{t("proMemberSuffix")}</span> : null}</span>
             </Link>
           );
         })}
@@ -3290,6 +3331,7 @@ function NavIcon({ name }: { name: NavIconName; active: boolean; dark: boolean }
 }
 
 function StoryThumbnailIcon({ story, progress, playing, dark, onTogglePlaying }: { story: Story; progress: number; playing: boolean; dark: boolean; onTogglePlaying: () => void }) {
+  const t = useTranslations("craftProfile");
   const size = 32;
   const strokeWidth = 2;
   const cornerRadius = 9;
@@ -3331,7 +3373,7 @@ function StoryThumbnailIcon({ story, progress, playing, dark, onTogglePlaying }:
         <span className="absolute inset-0 bg-black/25" aria-hidden="true" />
         <button
           type="button"
-          aria-label={playing ? "Pause" : "Play"}
+          aria-label={playing ? t("pause") : t("play")}
           onClick={(event) => {
             event.stopPropagation();
             onTogglePlaying();
@@ -3353,7 +3395,7 @@ function StoryThumbnailIcon({ story, progress, playing, dark, onTogglePlaying }:
  */
 export function DeckCard({ href, picture, name, caption, eager = false, empty }: { href: string; picture?: string; name: string; caption?: string; eager?: boolean; /** Shown in place of the picture when there is none. */ empty?: ReactNode }) {
   return (
-    <Link prefetch={false} href={href} onClick={() => startNavigationProgress(href)} className="group block min-w-0 text-left transition active:scale-[0.98]">
+    <Link prefetch={false} href={href} onClick={() => startNavigationProgress(browserHref(href))} className="group block min-w-0 text-left transition active:scale-[0.98]">
       <span className="relative block pt-3.5">
         {/* The two cards behind: each a little narrower and higher, so only their top edges show. */}
         <span aria-hidden="true" className="absolute inset-x-[14%] top-0 h-10 rounded-t-[14px] bg-[#ebe8e3] transition-transform duration-200 group-hover:-translate-y-0.5" />
@@ -3370,6 +3412,7 @@ export function DeckCard({ href, picture, name, caption, eager = false, empty }:
 
 /** A person's collections, each as the same deck card as a category. */
 export function CollectionsGrid({ interactions }: { interactions: TemplateInteractions }) {
+  const t = useTranslations("craftProfile");
   const collections = interactions.collections.filter((collection) => collection.templateIds.length > 0);
   // Collection covers: the picture of the first craft of each, read straight from the database.
   const previewIds = useMemo(() => [...new Set(interactions.collections.flatMap((collection) => collection.templateIds.slice(0, 1)))], [interactions.collections]);
@@ -3390,15 +3433,15 @@ export function CollectionsGrid({ interactions }: { interactions: TemplateIntera
   if (!collections.length) {
     return (
       <div className="flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center">
-        <p className="text-sm font-medium text-black/60">No saved crafts yet</p>
-        <p className="mt-1 text-xs text-black/55">They’ll appear here when you save one.</p>
+        <p className="text-sm font-medium text-black/60">{t("noSavedCrafts")}</p>
+        <p className="mt-1 text-xs text-black/55">{t("savedAppearHere")}</p>
       </div>
     );
   }
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-4 xl:grid-cols-6">
       {collections.map((collection, position) => (
-        <DeckCard key={collection.id} href={`/collections/${collection.id}`} picture={previewImages[collection.templateIds[0]]} name={collection.name} caption={`${collection.templateIds.length} ${collection.templateIds.length === 1 ? "craft" : "crafts"}`} eager={position < 6} empty={<Bookmark className="h-7 w-7" />} />
+        <DeckCard key={collection.id} href={`/collections/${collection.id}`} picture={previewImages[collection.templateIds[0]]} name={collection.name} caption={t("craftCount", { count: collection.templateIds.length })} eager={position < 6} empty={<Bookmark className="h-7 w-7" />} />
       ))}
     </div>
   );
@@ -3406,6 +3449,8 @@ export function CollectionsGrid({ interactions }: { interactions: TemplateIntera
 
 function ProfileScreen({ interactions, subscribed = false, canAddTemplates = false, isAdmin = false, onTabChange, parentName = "", subscription = null, instagram = null, profileKids = [] }: { interactions: TemplateInteractions; subscribed?: boolean; canAddTemplates?: boolean; isAdmin?: boolean; activeTab?: Tab; onTabChange?: (tab: Tab) => void; parentName?: string; subscription?: SubscriptionSummary | null; instagram?: InstagramSummary | null; profileKids?: ProfileKidSummary[] }) {
   const router = useRouter();
+  const t = useTranslations("craftProfile");
+  const locale = useLocale();
   const [user, setUser] = useState<User | null>();
   const collectionCount = interactions.collections.filter((collection) => collection.templateIds.length > 0).length;
 
@@ -3436,25 +3481,24 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     return () => document.removeEventListener("visibilitychange", check);
   }, [reviewing, router]);
 
-  if (!user) return <section className="h-full bg-white" aria-label="Loading profile" />;
+  if (!user) return <section className="h-full bg-white" aria-label={t("loadingProfile")} />;
 
   const displayName = parentName || (typeof user.user_metadata.full_name === "string"
     ? user.user_metadata.full_name
     : typeof user.user_metadata.name === "string"
       ? user.user_metadata.name
-      : user.email?.split("@")[0] || "Your account");
-  const subscriptionPlan = subscription ? PLAN_DETAILS[subscription.planId] : null;
+      : user.email?.split("@")[0] || t("yourAccount"));
   const subscriptionDate = subscription?.currentPeriodEnd
-    ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.currentPeriodEnd))
+    ? new Intl.DateTimeFormat(locale === "en" ? "en-IN" : locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.currentPeriodEnd))
     : null;
   const subscriptionAmount = subscription
     ? new Intl.NumberFormat("en-US", { style: "currency", currency: subscription.currency, maximumFractionDigits: 2 }).format(subscription.amount / 100)
     : null;
   const subscriptionStatus = subscription?.cancelAtPeriodEnd
-    ? subscriptionDate ? `Ending · ${subscriptionDate}` : "Ending"
+    ? subscriptionDate ? t("statusEndingOn", { date: subscriptionDate }) : t("statusEnding")
     : subscription?.status === "completed" && subscription.billingType === "one_time"
-      ? "Lifetime"
-      : subscription ? subscriptionDate ? `Active · Renews ${subscriptionDate}` : "Active" : subscribed ? "Active" : reviewing ? "Under review" : "Inactive";
+      ? t("statusLifetime")
+      : subscription ? subscriptionDate ? t("statusActiveRenews", { date: subscriptionDate }) : t("statusActive") : subscribed ? t("statusActive") : reviewing ? t("statusUnderReview") : t("statusInactive");
   const subscriptionStatusTone = !subscription
     ? subscribed ? "bg-emerald-100 text-emerald-700" : reviewing ? "bg-amber-100 text-amber-800" : "bg-black/[0.06] text-black/55"
     : subscription.cancelAtPeriodEnd
@@ -3465,10 +3509,10 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
 
   // Without a paid plan: what the Instagram request is waiting for, if there is one.
   const subscriptionNote = reviewing
-    ? subscribed ? `Checking your renewal for @${instagram.username}` : `Checking @${instagram.username}, usually a few hours`
+    ? subscribed ? t("noteCheckingRenewal", { username: instagram.username }) : t("noteChecking", { username: instagram.username })
     : subscribed
-      ? instagram?.status === "approved" ? `Instagram · @${instagram.username}` : "Every craft is unlocked"
-      : instagram?.status === "rejected" ? "We couldn’t confirm your Instagram. Tap to try again" : "Choose a plan to unlock all templates";
+      ? instagram?.status === "approved" ? `Instagram · @${instagram.username}` : t("noteEveryCraftUnlocked")
+      : instagram?.status === "rejected" ? t("noteInstagramRejected") : t("noteChoosePlan");
   const subscriptionHref = !subscribed && (reviewing || instagram?.status === "rejected") ? "/subscription/instagram" : subscribed ? "/subscription/manage" : "/subscription";
 
   const signOut = async () => {
@@ -3483,7 +3527,7 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     <section className="flex h-full w-full flex-col bg-white text-black">
       {/* No top bar here. Desktop has no bottom bar either, so it gets a way back home. */}
       <div className="hidden shrink-0 px-5 pt-3 min-[1033px]:block">
-        <BackButton label="Back to home" onClick={() => (onTabChange ? onTabChange("templates") : router.push("/"))} />
+        <BackButton label={t("backToHome")} onClick={() => (onTabChange ? onTabChange("templates") : router.push("/"))} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-[calc(8px+env(safe-area-inset-top))]">
       <div className="mx-auto mt-4 w-full max-w-none whitespace-nowrap min-[1033px]:max-w-3xl">
@@ -3491,7 +3535,7 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         <div className="relative shrink-0">
           <UserAvatar className="h-[72px] w-[72px]" />
           {subscribed ? (
-            <button type="button" aria-label="Manage subscription" onClick={() => router.push("/subscription/manage")} className="absolute -right-1 -top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#f2f2f2] text-black transition active:scale-90">
+            <button type="button" aria-label={t("manageSubscription")} onClick={() => router.push("/subscription/manage")} className="absolute -right-1 -top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#f2f2f2] text-black transition active:scale-90">
               <CrownIcon className="h-4 w-4" />
             </button>
           ) : null}
@@ -3508,13 +3552,13 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
       {subscribed ? null : (
         <div className="mt-6 space-y-2">
           <FreeDownloadsLeft />
-        {reviewing ? null : <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress("/subscription")} className="flex items-center gap-3 whitespace-normal rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98]">
+        {reviewing ? null : <Link prefetch={false} href="/subscription" onClick={() => startNavigationProgress(browserHref("/subscription"))} className="flex items-center gap-3 whitespace-normal rounded-2xl bg-brand p-4 text-white transition active:scale-[0.98]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><CrownIcon className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
-            <span className="block text-base font-semibold leading-tight">Unlock every craft</span>
-            <span className="mt-0.5 block text-xs text-white/90">Download and print every premium craft.</span>
+            <span className="block text-base font-semibold leading-tight">{t("unlockEveryCraft")}</span>
+            <span className="mt-0.5 block text-xs text-white/90">{t("unlockEveryCraftBody")}</span>
           </span>
-          <span className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-brand">See plans</span>
+          <span className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-brand">{t("seePlans")}</span>
         </Link>}
         </div>
       )}
@@ -3522,8 +3566,8 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         <button type="button" onClick={() => router.push(subscriptionHref)} className="flex w-full items-start gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><CrownIcon className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1 pt-0.5">
-            <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold">{subscriptionPlan ? `${subscriptionPlan.name} plan` : "Subscription"}</span><span className={`rounded-md px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${subscriptionStatusTone}`}>{subscriptionStatus}</span></span>
-            {subscription ? <span className="mt-1 block text-xs font-medium text-black/60">{subscriptionAmount} · {subscriptionPlan?.period}</span> : <span className="mt-1 block whitespace-normal text-xs text-black/55">{subscriptionNote}</span>}
+            <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold">{subscription ? t(`planNames.${subscription.planId}`) : t("subscription")}</span><span className={`rounded-md px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${subscriptionStatusTone}`}>{subscriptionStatus}</span></span>
+            {subscription ? <span className="mt-1 block text-xs font-medium text-black/60">{subscriptionAmount} · {t(`planPeriods.${subscription.planId}`)}</span> : <span className="mt-1 block whitespace-normal text-xs text-black/55">{subscriptionNote}</span>}
           </span>
           <ChevronRight className="mt-3.5 h-4 w-4 shrink-0 text-black/30" />
         </button>
@@ -3531,18 +3575,18 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         {/* <InviteFriendRow subscribed={subscribed} /> */}
         <button type="button" onClick={() => router.push("/kids")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
           {profileKids.length ? <span className="flex shrink-0 -space-x-2">{profileKids.slice(0, 3).map((kid) => <span key={kid.id} className="rounded-full border-2 border-[#f2f2f2] bg-white"><KidAvatar avatar={kid.avatar} size={36} /></span>)}{profileKids.length > 3 ? <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#f2f2f2] bg-black text-[10px] font-semibold text-white">+{profileKids.length - 3}</span> : null}</span> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><UserRound className="h-5 w-5" /></span>}
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Manage kids</span><span className="mt-1 block truncate text-xs text-black/55">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : "No kids added"}</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t("manageKids")}</span><span className="mt-1 block truncate text-xs text-black/55">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : t("noKidsAdded")}</span></span>
           <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
         </button>
         {profileKids.length ? (
-          <Link prefetch={false} href="/made" onClick={() => startNavigationProgress("/made")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2eee8] p-4 text-left transition active:scale-[0.98]">
+          <Link prefetch={false} href="/made" onClick={() => startNavigationProgress(browserHref("/made"))} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2eee8] p-4 text-left transition active:scale-[0.98]">
             <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl">⭐</span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Sticker book</span><span className="mt-1 block truncate text-xs text-black/55">Stickers and photos of what you made</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t("stickerBook")}</span><span className="mt-1 block truncate text-xs text-black/55">{t("stickerBookBody")}</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
           </Link>
         ) : null}
         {canAddTemplates ? (
-          <Link prefetch={false} href={isAdmin ? "/admin" : "/admin/templates"} onClick={() => startNavigationProgress(isAdmin ? "/admin" : "/admin/templates")} className="flex w-full items-center gap-3 rounded-2xl bg-black p-4 text-left text-white transition active:scale-[0.98]">
+          <Link prefetch={false} href={isAdmin ? "/admin" : "/admin/templates"} onClick={() => startNavigationProgress(browserHref(isAdmin ? "/admin" : "/admin/templates"))} className="flex w-full items-center gap-3 rounded-2xl bg-black p-4 text-left text-white transition active:scale-[0.98]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><LayoutGrid className="h-5 w-5" /></span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Admin dashboard</span><span className="mt-1 block truncate text-xs text-white/70">{isAdmin ? "Revenue, subscriptions, templates and more" : "Your templates and categories"}</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
@@ -3552,20 +3596,20 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
       </div>
 
       {/* Collections and liked crafts have a page of their own. */}
-      <Link prefetch={false} href="/saved" onClick={() => startNavigationProgress("/saved")} className="mt-5 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+      <Link prefetch={false} href="/saved" onClick={() => startNavigationProgress(browserHref("/saved"))} className="mt-5 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Bookmark className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">Saved and liked</span>
-          <span className="mt-1 block truncate text-xs text-black/55">{collectionCount} {collectionCount === 1 ? "collection" : "collections"} · {interactions.liked.size} liked</span>
+          <span className="block text-sm font-semibold">{t("savedAndLiked")}</span>
+          <span className="mt-1 block truncate text-xs text-black/55">{t("savedSummary", { collections: collectionCount, liked: interactions.liked.size })}</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
       </Link>
 
-      <Link prefetch={false} href="/saved?tab=downloads" onClick={() => startNavigationProgress("/saved?tab=downloads")} className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
+      <Link prefetch={false} href="/saved?tab=downloads" onClick={() => startNavigationProgress(browserHref("/saved?tab=downloads"))} className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Download className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">Downloads</span>
-          <span className="mt-1 block truncate text-xs text-black/55">Crafts you downloaded, to get or print again</span>
+          <span className="block text-sm font-semibold">{t("downloads")}</span>
+          <span className="mt-1 block truncate text-xs text-black/55">{t("downloadsBody")}</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
       </Link>
@@ -3573,18 +3617,27 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
       <div className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Printer className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">Paper size</span>
-          <span className="mt-1 block text-xs text-black/55">Crafts download and print in this size</span>
+          <span className="block text-sm font-semibold">{t("paperSize")}</span>
+          <span className="mt-1 block text-xs text-black/55">{t("paperSizeBody")}</span>
         </span>
         <PaperSizeSelect className="bg-white" />
+      </div>
+
+      <div className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Languages className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">{t("language")}</span>
+          <span className="mt-1 block whitespace-normal text-xs text-black/55">{t("languageBody")}</span>
+        </span>
+        <LanguageSwitcher className="bg-white" />
       </div>
 
       <NotificationsSetting />
 
       <div className="mt-10 space-y-2">
-        <Link prefetch={false} href="/invoices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">Invoices</Link>
-        <Link prefetch={false} href="/devices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">Your devices</Link>
-        <button type="button" onClick={signOut} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#f2f2f2] text-sm font-semibold text-red-600 transition active:scale-[0.98]"><LogOut className="h-4 w-4" /> Sign out</button>
+        <Link prefetch={false} href="/invoices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">{t("invoices")}</Link>
+        <Link prefetch={false} href="/devices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">{t("yourDevices")}</Link>
+        <button type="button" onClick={signOut} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#f2f2f2] text-sm font-semibold text-red-600 transition active:scale-[0.98]"><LogOut className="h-4 w-4" /> {t("signOut")}</button>
       </div>
       </div>
       </div>
@@ -3599,6 +3652,7 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
  * level for next time.
  */
 function VolumeControl({ muted, volume, onMutedChange, onVolumeChange }: { muted: boolean; volume: number; onMutedChange: (muted: boolean) => void; onVolumeChange: (volume: number) => void }) {
+  const t = useTranslations("craftProfile");
   const level = muted ? 0 : volume;
   const Icon = level === 0 ? VolumeX : level < 0.5 ? Volume1 : Volume2;
 
@@ -3620,7 +3674,7 @@ function VolumeControl({ muted, volume, onMutedChange, onVolumeChange }: { muted
     <div className="video-icon group absolute bottom-4 right-3 z-10 flex h-14 items-center rounded-2xl bg-black/20 text-white backdrop-blur-xl transition-colors hover:bg-black/30 min-[900px]:right-4">
       <button
         type="button"
-        aria-label={muted ? "Unmute video" : "Mute video"}
+        aria-label={muted ? t("unmuteVideo") : t("muteVideo")}
         onClick={toggle}
         className="flex h-14 w-14 shrink-0 touch-manipulation items-center justify-center transition active:scale-95"
       >
@@ -3630,7 +3684,7 @@ function VolumeControl({ muted, volume, onMutedChange, onVolumeChange }: { muted
       <div className="flex h-full w-0 items-center overflow-hidden transition-[width] duration-200 ease-out has-[:focus-visible]:w-28 motion-reduce:transition-none [@media(hover:hover)]:group-hover:w-28">
         <input
           type="range"
-          aria-label="Volume"
+          aria-label={t("volume")}
           aria-valuetext={`${Math.round(level * 100)}%`}
           min={0}
           max={1}
@@ -3645,6 +3699,7 @@ function VolumeControl({ muted, volume, onMutedChange, onVolumeChange }: { muted
 }
 
 function DetailVideoPlayer({ template, active }: { template: Template; active: boolean }) {
+  const t = useTranslations("craftMedia");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const youtubeContainerRef = useRef<HTMLDivElement | null>(null);
   const speedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -3892,8 +3947,8 @@ function DetailVideoPlayer({ template, active }: { template: Template; active: b
           <div className="absolute inset-x-0 bottom-0 z-[9] h-10">
             <input
               type="range"
-              aria-label={`Seek ${template.name}`}
-              aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+              aria-label={t("seekLabel", { name: template.name })}
+              aria-valuetext={t("seekValue", { current: formatTime(currentTime), total: formatTime(duration) })}
               min={0}
               max={duration || 0}
               step="0.01"
@@ -4177,10 +4232,10 @@ function CategoryIcon({ name, icon, className = "h-5 w-5 shrink-0" }: { name?: s
 }
 
 /** "2h 15m" until the next day's free downloads arrive. */
-function timeUntil(iso: string) {
+function timeUntil(iso: string, t: ReturnType<typeof useTranslations<"craftMedia">>) {
   const minutes = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60_000));
   const hours = Math.floor(minutes / 60);
-  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+  return hours ? t("timeHoursMinutes", { hours, minutes: minutes % 60 }) : t("timeMinutes", { minutes });
 }
 
 /**
@@ -4194,6 +4249,8 @@ function timeUntil(iso: string) {
  * the profile, so keyboards and screen readers skip the panel, which only repeats it.
  */
 function ProfilePeek({ children }: { children: ReactNode }) {
+  const t = useTranslations("craftMedia");
+  const locale = useLocale();
   const shell = useContext(AppShellContext);
   const subscribed = shell?.subscribed ?? false;
   const [open, setOpen] = useState(false);
@@ -4210,22 +4267,24 @@ function ProfilePeek({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setOpen(next), next ? 120 : 180);
   };
-  const go = (href: string) => { window.clearTimeout(timer.current); setOpen(false); startNavigationProgress(href); };
+  const go = (href: string) => { window.clearTimeout(timer.current); setOpen(false); startNavigationProgress(browserHref(href)); };
 
   // Outside the app shell (a few inner pages) there is nothing to show beyond the link itself.
   if (!shell) return <>{children}</>;
   const { parentName, profileKids: kids, subscription, instagram } = shell;
   const underReview = !subscribed && instagram?.status === "pending";
   const plan = subscription ? PLAN_DETAILS[subscription.planId] : null;
-  const renews = subscription?.currentPeriodEnd ? new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.currentPeriodEnd)) : null;
-  const planLine = !subscribed ? "Free account"
-    : !plan ? "Pro member"
-    : subscription?.billingType === "one_time" ? `Pro · ${plan.name}`
-    : `Pro · ${plan.name}${renews ? ` · ${subscription?.cancelAtPeriodEnd ? "ends" : "renews"} ${renews}` : ""}`;
+  const renews = subscription?.currentPeriodEnd ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.currentPeriodEnd)) : null;
+  const planName = plan && subscription ? t(`planNames.${subscription.planId}`) : "";
+  const planLine = !subscribed ? t("freeAccount")
+    : !plan ? t("proMember")
+    : subscription?.billingType === "one_time" || !renews ? t("planLine", { plan: planName })
+    : subscription?.cancelAtPeriodEnd ? t("planEnds", { plan: planName, date: renews })
+    : t("planRenews", { plan: planName, date: renews });
   const links = [
-    { label: "Profile", href: "/profile" },
-    { label: "Saved", href: "/saved" },
-    { label: "Downloads", href: "/saved?tab=downloads" },
+    { label: t("linkProfile"), href: "/profile" },
+    { label: t("linkSaved"), href: "/saved" },
+    { label: t("linkDownloads"), href: "/saved?tab=downloads" },
   ];
 
   return (
@@ -4238,9 +4297,9 @@ function ProfilePeek({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-3">
               <UserAvatar className="h-12 w-12 shrink-0" />
               <div className="min-w-0">
-                <p className="truncate text-base font-semibold leading-tight">{parentName.trim() || "Your account"}</p>
+                <p className="truncate text-base font-semibold leading-tight">{parentName.trim() || t("yourAccount")}</p>
                 {underReview
-                  ? <Link prefetch={false} tabIndex={-1} href="/subscription/instagram" onClick={() => go("/subscription/instagram")} className="mt-1 block truncate text-[13px] font-medium leading-tight text-amber-700 hover:underline">Subscription under review</Link>
+                  ? <Link prefetch={false} tabIndex={-1} href="/subscription/instagram" onClick={() => go("/subscription/instagram")} className="mt-1 block truncate text-[13px] font-medium leading-tight text-amber-700 hover:underline">{t("underReview")}</Link>
                   : <p className={`mt-1 truncate text-[13px] leading-tight ${subscribed ? "font-medium text-brand" : "text-black/55"}`}>{planLine}</p>}
               </div>
             </div>
@@ -4252,7 +4311,7 @@ function ProfilePeek({ children }: { children: ReactNode }) {
                 <p className="min-w-0 truncate text-[13px] text-black/70">{kids.map((kid) => kid.name.trim()).filter(Boolean).join(", ")}</p>
               </div>
             ) : (
-              <Link prefetch={false} tabIndex={-1} href="/kids/new" onClick={() => go("/kids/new")} className="mt-4 block rounded-xl bg-[#f2f2f2] px-3 py-2.5 text-[13px] font-medium transition hover:bg-[#e9e9e9]">Add your child to see crafts for their age</Link>
+              <Link prefetch={false} tabIndex={-1} href="/kids/new" onClick={() => go("/kids/new")} className="mt-4 block rounded-xl bg-[#f2f2f2] px-3 py-2.5 text-[13px] font-medium transition hover:bg-[#e9e9e9]">{t("addChild")}</Link>
             )}
 
             <div className="mt-4 grid grid-cols-3 gap-2">
@@ -4271,6 +4330,7 @@ function ProfilePeek({ children }: { children: ReactNode }) {
  * button, which goes to the same page, so it is left out for keyboards and screen readers.
  */
 function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** Its display, so a page can leave it out on some screens. */ className?: string }) {
+  const t = useTranslations("craftMedia");
   // Rupees in India, dollars everywhere else.
   const { price } = (useCurrencyHint() === "INR" ? RAZORPAY_PLAN_DETAILS : PLAN_DETAILS).monthly;
   const [open, setOpen] = useState(false);
@@ -4293,15 +4353,15 @@ function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** 
         .catch(() => {});
     }
   };
-  const go = () => { window.clearTimeout(timer.current); setOpen(false); startNavigationProgress("/subscription"); };
+  const go = () => { window.clearTimeout(timer.current); setOpen(false); startNavigationProgress(browserHref("/subscription")); };
   return (
     <div className={`${className} relative z-[60] shrink-0`} onPointerEnter={(event) => { if (event.pointerType === "mouse") hover(true); }} onPointerLeave={() => hover(false)}>
-      <Link prefetch={false} href="/subscription" aria-label={`Subscribe, ${price} a month`} onClick={go} className={`flex h-14 items-center justify-center gap-1.5 rounded-[18px] px-5 text-xs font-medium transition active:scale-95 min-[1033px]:gap-2.5 min-[1033px]:pl-2 min-[1033px]:pr-5 ${dark ? "bg-white text-black" : "bg-brand text-white hover:bg-[#8721d9]"}`}>
+      <Link prefetch={false} href="/subscription" aria-label={t("subscribeAria", { price })} onClick={go} className={`flex h-14 items-center justify-center gap-1.5 rounded-[18px] px-5 text-xs font-medium transition active:scale-95 min-[1033px]:gap-2.5 min-[1033px]:pl-2 min-[1033px]:pr-5 ${dark ? "bg-white text-black" : "bg-brand text-white hover:bg-[#8721d9]"}`}>
         {/* On wide screens the crown sits on a tile of its own, filled in, and the words are larger. */}
         <span className={`flex shrink-0 items-center justify-center min-[1033px]:h-10 min-[1033px]:w-10 min-[1033px]:rounded-xl ${dark ? "min-[1033px]:bg-black min-[1033px]:text-white" : "min-[1033px]:bg-white min-[1033px]:text-brand"}`}><CrownIcon className="h-5 w-5 min-[1033px]:h-[22px] min-[1033px]:w-[22px] min-[1033px]:fill-current" /></span>
         <span className="flex flex-col items-start whitespace-nowrap leading-tight">
-          <span className="min-[1033px]:text-[15px] min-[1033px]:font-semibold">Subscribe</span>
-          <span className={`text-[11px] tabular-nums min-[1033px]:text-[13px] ${dark ? "text-black/60" : "text-white/90"}`}>{price}/mo</span>
+          <span className="min-[1033px]:text-[15px] min-[1033px]:font-semibold">{t("subscribe")}</span>
+          <span className={`text-[11px] tabular-nums min-[1033px]:text-[13px] ${dark ? "text-black/60" : "text-white/90"}`}>{t("perMonth", { price })}</span>
         </span>
       </Link>
       {open ? (
@@ -4310,11 +4370,11 @@ function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** 
             <div className="grid grid-cols-3 gap-2">
               {[0, 1, 2].map((index) => <span key={index} className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#f2f2f2]">{pictures?.[index] ? <Image src={pictures[index]} alt="" fill sizes="100px" className="object-cover" /> : null}</span>)}
             </div>
-            <p className="mt-4 text-lg font-semibold leading-tight tracking-tight">Unlock every craft</p>
+            <p className="mt-4 text-lg font-semibold leading-tight tracking-tight">{t("unlockEveryCraft")}</p>
             <ul className="mt-3 space-y-2 text-sm text-black/75">
-              {PANEL_BENEFITS.map((point) => <li key={point.icon} className="flex items-center gap-2.5"><BenefitGlyph icon={point.icon} />{point.text}</li>)}
+              {PANEL_BENEFITS.map((point) => <li key={point.icon} className="flex items-center gap-2.5"><BenefitGlyph icon={point.icon} />{t(`benefits.${point.icon}`)}</li>)}
             </ul>
-            <Link prefetch={false} tabIndex={-1} href="/subscription" onClick={go} className="mt-4 flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#8721d9]">See plans from {price}/mo</Link>
+            <Link prefetch={false} tabIndex={-1} href="/subscription" onClick={go} className="mt-4 flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#8721d9]">{t("seePlans", { price })}</Link>
           </div>
         </div>
       ) : null}
@@ -4324,6 +4384,7 @@ function PlanButton({ dark = false, className = "flex" }: { dark?: boolean; /** 
 
 /** On the profile, for signed-in people without a plan: how many of today's free downloads are left, and when more come. */
 function FreeDownloadsLeft() {
+  const t = useTranslations("craftMedia");
   const signedIn = useSignedInHint();
   const quota = useDownloadQuota(signedIn);
   if (!signedIn || !quota) return null;
@@ -4334,8 +4395,8 @@ function FreeDownloadsLeft() {
     <div className={`flex items-center gap-3 rounded-2xl p-4 ${empty ? "bg-[#fff1e0] text-[#7c3d06]" : "bg-[#f2f2f2] text-black"}`}>
       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold ${empty ? "text-[#b45309]" : "text-brand"}`}>{left}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold leading-tight">{empty ? "No free downloads left today" : `Free download${left === 1 ? "" : "s"} left${bonus ? "" : " today"}`}</span>
-        <span className="mt-1 block text-xs opacity-70">{empty ? `${limit} more in ${timeUntil(quota.resetsAt)}` : bonus ? `${today} today + ${bonus} extra that don’t expire` : `${limit} every day · resets in ${timeUntil(quota.resetsAt)}`}</span>
+        <span className="block text-sm font-semibold leading-tight">{empty ? t("noFreeLeft") : bonus ? t("freeLeft", { count: left }) : t("freeLeftToday", { count: left })}</span>
+        <span className="mt-1 block text-xs opacity-70">{empty ? t("moreIn", { limit, time: timeUntil(quota.resetsAt, t) }) : bonus ? t("todayPlusExtra", { today, bonus }) : t("everyDay", { limit, time: timeUntil(quota.resetsAt, t) })}</span>
       </span>
       <span aria-hidden="true" className="flex shrink-0 gap-1">
         {Array.from({ length: limit }, (_, index) => <span key={index} className={`h-2 w-2 rounded-full ${index < today ? "bg-brand" : empty ? "bg-[#b45309]/25" : "bg-black/12"}`} />)}

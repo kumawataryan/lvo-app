@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Invoices",
+  "invoiceMetaTitle": "Invoice",
+  "backToProfile": "Back to profile",
+  "backToInvoices": "Back to invoices",
+  "title": "Invoices",
+  "intro": "One for every payment. Open one to download it as a PDF.",
+  "unavailable": "Invoices aren't available just yet. Please check back soon.",
+  "empty": "No invoices yet. When you buy a plan, its invoice appears here.",
+  "listMeta": "{number}, {date}",
+  "ownedBy": "Owned by {owner}",
+  "heading": "Invoice",
+  "paid": "Paid",
+  "billedTo": "Billed to",
+  "customerFallback": "Lovely customer",
+  "invoiceDate": "Invoice date",
+  "paidOn": "Paid on",
+  "description": "Description",
+  "amount": "Amount",
+  "totalPaid": "Total paid",
+  "paidInFull": "Paid in full with {gateway} on {date}.",
+  "paymentReference": "Payment reference <ref>{id}</ref>.",
+  "thanks": "Thank you for making things with Lovely. Questions about this invoice? Write to {email}.",
+  "lineTitle": {
+    "monthly": "Lovely Monthly plan",
+    "yearly": "Lovely Yearly plan",
+    "lifetime": "Lovely Lifetime plan"
+  },
+  "lineLifetime": "Lifetime access to every premium template",
+  "lineSubscription": "Subscription, {start} to {end}",
+  "lineRenewal": "Renewal, {start} to {end}"
+}

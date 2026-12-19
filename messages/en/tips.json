@@ -1,0 +1,99 @@
+{
+  "button": "Tips",
+  "title": "Tips",
+  "description": "Short guides to what you can do here.",
+  "allTips": "All tips",
+  "position": "{current} of {total}",
+  "nextTip": "Next tip",
+  "done": "Done",
+  "print": {
+    "title": "{device, select, mouse {Drag a craft to print it} other {Hold a craft to print it}}",
+    "short": "The quickest way to print",
+    "step1": "{device, select, mouse {Press a craft and drag it. A printer appears at the bottom of the screen.} other {Press and hold a craft until a printer appears at the bottom.}}",
+    "step2": "{device, select, mouse {Drop the craft on the printer.} other {Slide the craft onto the printer. Or just let go, then tap Print.}}",
+    "step3": "{device, select, mouse {Your print window opens. Choose your printer and press Print.} other {Choose your printer on the next screen.}}",
+    "note": "You can also open a craft and press its print button.",
+    "go": "Try it on a craft"
+  },
+  "pages": {
+    "title": "Print only the pages you want",
+    "short": "Save paper and ink",
+    "step1": "Print a craft as usual. If it lets you choose, its pages appear.",
+    "step2": "{device, select, mouse {Click} other {Tap}} a page to leave it out, or to put it back.",
+    "step3": "Press Print, or save just those pages.",
+    "note": "Only some crafts ask this. The others print all their pages."
+  },
+  "child": {
+    "title": "See crafts for your child’s age",
+    "short": "Add your child once",
+    "step1": "Add your child’s first name and birth year.",
+    "step2": "Their picture appears at the top of the home page.",
+    "step3": "{device, select, mouse {Click} other {Tap}} it to see only crafts that suit them. Do it again to see everything.",
+    "go": "Add your child"
+  },
+  "find": {
+    "title": "Find the right craft",
+    "short": "Filter by age, type and difficulty",
+    "step1": "On the home page, use the row of buttons above the crafts.",
+    "step2": "Pick an age, a category or a difficulty. You can use several together.",
+    "step3": "Press the ✕ at the start of the row to clear them.",
+    "go": "See crafts"
+  },
+  "save": {
+    "title": "Save crafts for later",
+    "short": "Keep them in collections",
+    "step1": "{device, select, mouse {Point at a craft, or open it, and press the bookmark.} other {Open a craft and tap the bookmark.}}",
+    "step2": "Choose a collection, or make a new one, such as “Rainy days”.",
+    "step3": "Find them all on your Saved page.",
+    "go": "Open Saved"
+  },
+  "share": {
+    "title": "Share a collection",
+    "short": "Send one link to friends or parents",
+    "step1": "Open one of your collections and press the share button.",
+    "step2": "Press Create link, then send it.",
+    "step3": "To end it, open the same screen and press Stop sharing.",
+    "note": "Friends see the crafts, never your name or your children’s details.",
+    "go": "My collections"
+  },
+  "sets": {
+    "title": "Print a whole set",
+    "short": "Crafts that go together",
+    "step1": "Open a set.",
+    "step2": "Untick any crafts you don’t want.",
+    "step3": "Press Download or Print. They come one by one.",
+    "note": "On a free account, each craft uses one of your {count} free downloads a day.",
+    "go": "See the sets"
+  },
+  "again": {
+    "title": "Get a craft again",
+    "short": "Without using a free download",
+    "step1": "Open your Saved page and choose Downloads.",
+    "step2": "Find the craft you had before.",
+    "step3": "Download or print it again.",
+    "go": "Open Downloads"
+  },
+  "install": {
+    "title": "Put Lovely on your phone",
+    "short": "Open it like an app",
+    "step1": "{system, select, ios {Tap the Share button in your browser.} other {Open your browser’s menu (the three dots).}}",
+    "step2": "{system, select, ios {Choose Add to Home Screen.} other {Choose Add to Home screen, or Install app.}}",
+    "step3": "{system, select, ios {Tap Add. Lovely now sits with your apps.} other {Lovely now sits with your apps.}}"
+  },
+  "instagram": {
+    "label": "Subscribe to @{handle} on Instagram, send us your code by direct message, we review it within a few hours, and every craft is unlocked.",
+    "following": "Following",
+    "message": "Message",
+    "subscribe": "Subscribe",
+    "subscribed": "Subscribed",
+    "sent": "Sent",
+    "reviewTitle": "We review your request",
+    "reviewSub": "Usually within a few hours",
+    "checkSubscription": "Subscription",
+    "checkCode": "Code",
+    "caption1": "Subscribe",
+    "caption2": "DM code",
+    "caption3": "We review",
+    "caption4": "Unlocked"
+  }
+}

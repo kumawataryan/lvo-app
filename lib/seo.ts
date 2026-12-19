@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
+import { OG_LOCALES, defaultLocale, localizeHref, locales, type Locale } from "@/i18n/config";
+
 export const SITE_NAME = "Lovely";
 export const SITE_SHORT_NAME = "Lovely";
 export const SITE_DESCRIPTION = "Premium art and craft templates for calm, easy making.";
+const SITE_DESCRIPTIONS: Record<Locale, string> = { en: SITE_DESCRIPTION, es: "Plantillas premium de arte y manualidades para crear con calma y sin complicaciones." };
 // The public address of the site. Canonical links and share cards always point here, also from preview
 // deployments and localhost, so a shared preview link never becomes the address search engines remember.
 // NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging domain).
@@ -30,18 +33,24 @@ type PageMeta = {
   /** Full address of a picture for the share card. */
   image?: string | null;
   type?: "website" | "article";
+  /** The language of the page: `await getLocale()`. Gives the address in that language and links to the other ones. */
+  locale?: Locale;
 };
 
 /** Title, description, canonical link, Open Graph and Twitter tags for one page, so every page shares the same shape. */
-export function pageMeta({ title, absoluteTitle, description = SITE_DESCRIPTION, path, image, type = "website" }: PageMeta = {}): Metadata {
+export function pageMeta({ title, absoluteTitle, description, path, image, type = "website", locale = defaultLocale }: PageMeta = {}): Metadata {
+  description ??= SITE_DESCRIPTIONS[locale];
   const fullTitle = absoluteTitle ?? (title ? `${title} | ${SITE_SHORT_NAME}` : SITE_NAME);
   const images = [image?.startsWith("http") ? { url: image, alt: absoluteTitle ?? title ?? SITE_NAME } : DEFAULT_IMAGE];
-  const url = path ? `${SITE_URL}${path === "/" ? "" : path}` : undefined;
+  const address = (language: Locale) => { const local = localizeHref(path ?? "/", language); return `${SITE_URL}${local === "/" ? "" : local}`; };
+  const url = path ? address(locale) : undefined;
+  // The same page in each language, so search engines show the right one.
+  const languages = path ? { ...Object.fromEntries(locales.map((language) => [language, address(language)])), "x-default": address(defaultLocale) } : undefined;
   return {
     ...(absoluteTitle ? { title: { absolute: absoluteTitle } } : title ? { title } : {}),
     description,
-    alternates: url ? { canonical: url } : undefined,
-    openGraph: { type, siteName: SITE_NAME, locale: "en_US", title: fullTitle, description, url, images },
+    alternates: url ? { canonical: url, languages } : undefined,
+    openGraph: { type, siteName: SITE_NAME, locale: OG_LOCALES[locale], title: fullTitle, description, url, images },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: images.map((item) => item.url) },
   };
 }

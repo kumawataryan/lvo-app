@@ -1,0 +1,25 @@
+{
+  "title": "Buscar plantillas",
+  "description": "Escribe para ver las plantillas que coinciden. Usa las flechas y Enter para abrir una.",
+  "placeholder": "Busca manualidades, dibujos, fichas…",
+  "clear": "Borrar búsqueda",
+  "startTyping": "Empieza a escribir para encontrar una plantilla.",
+  "failed": "La búsqueda no funciona en este momento. Inténtalo de nuevo.",
+  "noMatches": "Ninguna plantilla coincide con “{term}”.",
+  "results": "Resultados de búsqueda",
+  "minutes": "{count} min",
+  "free": "Gratis",
+  "seeAllFor": "Ver todos los resultados de “{term}”",
+  "recent": "Búsquedas recientes",
+  "removeRecent": "Quitar \"{term}\" de las búsquedas recientes",
+  "alerts": {
+    "onNote": "Las alertas de búsqueda están activadas. Te avisaremos cuando haya algo nuevo que coincida.",
+    "notifyAbout": "Avísame sobre “{term}”",
+    "settingOn": "Alertas de búsqueda: activadas",
+    "settingOff": "Alertas de búsqueda: desactivadas",
+    "blocked": "Las notificaciones están bloqueadas. Permítelas en los ajustes de tu navegador.",
+    "failed": "No funcionó. Inténtalo de nuevo.",
+    "turnOff": "Toca para desactivarlas y borrar las búsquedas guardadas en este dispositivo.",
+    "explain": "Guardaremos lo que busques en este dispositivo y te avisaremos cuando añadamos algo que coincida. Puedes desactivarlo cuando quieras en Perfil."
+  }
+}

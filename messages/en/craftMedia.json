@@ -1,0 +1,42 @@
+{
+  "seekLabel": "Seek {name}",
+  "seekValue": "{current} of {total}",
+  "timeHoursMinutes": "{hours}h {minutes}m",
+  "timeMinutes": "{minutes}m",
+  "yourAccount": "Your account",
+  "freeAccount": "Free account",
+  "proMember": "Pro member",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · renews {date}",
+  "planEnds": "Pro · {plan} · ends {date}",
+  "planNames": {
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "lifetime": "Lifetime"
+  },
+  "underReview": "Subscription under review",
+  "addChild": "Add your child to see crafts for their age",
+  "linkProfile": "Profile",
+  "linkSaved": "Saved",
+  "linkDownloads": "Downloads",
+  "subscribeAria": "Subscribe, {price} a month",
+  "subscribe": "Subscribe",
+  "perMonth": "{price}/mo",
+  "unlockEveryCraft": "Unlock every craft",
+  "benefits": {
+    "tag": "Etsy & TPT: $2.50 for just one activity",
+    "unlimited": "Unlimited crafts, every day",
+    "fresh": "50+ new crafts every month",
+    "file": "Real files, not just images",
+    "ruler": "Tested in Illustrator, sized by our designer",
+    "print": "Easy to download, print, and manage",
+    "video": "Video tutorial for every craft"
+  },
+  "seePlans": "See plans from {price}/mo",
+  "noFreeLeft": "No free downloads left today",
+  "freeLeft": "{count, plural, one {Free download left} other {Free downloads left}}",
+  "freeLeftToday": "{count, plural, one {Free download left today} other {Free downloads left today}}",
+  "moreIn": "{limit} more in {time}",
+  "todayPlusExtra": "{today} today + {bonus} extra that don’t expire",
+  "everyDay": "{limit} every day · resets in {time}"
+}

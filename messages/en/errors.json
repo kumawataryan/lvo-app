@@ -1,0 +1,8 @@
+{
+  "notFoundTitle": "This page doesn't exist",
+  "notFoundBody": "The link may be old, or the page was removed.",
+  "notFoundMeta": "Page not found",
+  "goHome": "Go to home",
+  "loadFailedTitle": "This page didn't load",
+  "loadFailedBody": "It's usually temporary. Please try again."
+}
