@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 import { INSTAGRAM_HANDLE } from "@/lib/instagram/config";
 import { INVITE_BONUS } from "@/lib/invites/shared";
@@ -177,8 +178,9 @@ const GREY = "#efefef";
  * app/globals.css; standing still it shows the profile with its Subscribe button.
  */
 export function InstagramScene({ className = "" }: { className?: string }) {
+  const t = useTranslations("tips.instagram");
   return (
-    <svg role="img" aria-label={`Subscribe to @${INSTAGRAM_HANDLE} on Instagram, send us your code by direct message, we review it within a few hours, and every craft is unlocked.`} viewBox="0 0 320 190" className={`block w-full rounded-[22px] bg-[#f2eee8] ${className}`}>
+    <svg role="img" aria-label={t("label", { handle: INSTAGRAM_HANDLE })} viewBox="0 0 320 190" className={`block w-full rounded-[22px] bg-[#f2eee8] ${className}`}>
       <defs><clipPath id="ig-screen"><rect x="6" y="6" width="308" height="168" rx="17" /></clipPath></defs>
       {/* The screen sits in the middle, a little narrower than the section around it. */}
       <g transform="translate(160 13) scale(0.86) translate(-160 -6)">
@@ -189,16 +191,16 @@ export function InstagramScene({ className = "" }: { className?: string }) {
           <Avatar x={43} y={40} r={20} id="ig-profile" />
           <text x="80" y="32" fontSize="13" fontWeight="700" fill={INK}>{INSTAGRAM_HANDLE}</text>
           {[0, 1, 2].map((index) => <g key={index}><rect x={80 + index * 76} y="41" width="24" height="6.5" rx="3.25" fill={INK} opacity="0.75" /><rect x={80 + index * 76} y="52" width="46" height="5" rx="2.5" fill={INK} opacity="0.18" /></g>)}
-          <rect x="18" y="74" width="88" height="27" rx="8" fill={GREY} /><text x="62" y="91" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={INK}>Following</text>
-          <rect x="111" y="74" width="88" height="27" rx="8" fill={GREY} /><text x="155" y="91" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={INK}>Message</text>
+          <rect x="18" y="74" width="88" height="27" rx="8" fill={GREY} /><text x="62" y="91" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={INK}>{t("following")}</text>
+          <rect x="111" y="74" width="88" height="27" rx="8" fill={GREY} /><text x="155" y="91" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={INK}>{t("message")}</text>
           <g className="ig-press">
             <g className="ig-before">
               <rect x="204" y="74" width="98" height="27" rx="8" fill={IG_BLUE} />
-              <path d="M218 91.5 l-1.6 -8 l4.1 2.8 l2.5 -4.3 l2.5 4.3 l4.1 -2.8 l-1.6 8 z" fill="#fff" /><text x="235" y="91" fontSize="10.5" fontWeight="700" fill="#fff">Subscribe</text>
+              <path d="M218 91.5 l-1.6 -8 l4.1 2.8 l2.5 -4.3 l2.5 4.3 l4.1 -2.8 l-1.6 8 z" fill="#fff" /><text x="235" y="91" fontSize="10.5" fontWeight="700" fill="#fff">{t("subscribe")}</text>
             </g>
             <g className="ig-subscribed" opacity="0">
               <rect x="204" y="74" width="98" height="27" rx="8" fill={GREY} />
-              <path d="M215 87.5 l3 3 l5.5 -6" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><text x="229" y="91" fontSize="10.5" fontWeight="700" fill={INK}>Subscribed</text>
+              <path d="M215 87.5 l3 3 l5.5 -6" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><text x="229" y="91" fontSize="10.5" fontWeight="700" fill={INK}>{t("subscribed")}</text>
             </g>
           </g>
           {[0, 1, 2].map((index) => <Post key={index} x={6 + index * 103.33} y={112} w={101.33} h={62} index={index} />)}
@@ -211,17 +213,17 @@ export function InstagramScene({ className = "" }: { className?: string }) {
           <text x="54" y="34" fontSize="12" fontWeight="700" fill={INK}>{INSTAGRAM_HANDLE}</text>
           <rect x="6" y="50" width="308" height="1" fill={INK} opacity="0.08" />
           <g className="ig-code"><rect x="180" y="68" width="122" height="36" rx="18" fill={IG_BLUE} /><text x="241" y="91" textAnchor="middle" fontSize="14.5" fontWeight="700" fill="#fff">LVO-7K2P9D</text></g>
-          <text x="297" y="118" textAnchor="end" fontSize="9.5" fontWeight="500" fill={INK} fillOpacity="0.5" className="ig-sent">Sent</text>
+          <text x="297" y="118" textAnchor="end" fontSize="9.5" fontWeight="500" fill={INK} fillOpacity="0.5" className="ig-sent">{t("sent")}</text>
           <rect x="18" y="134" width="284" height="29" rx="14.5" fill={GREY} /><rect x="33" y="145" width="62" height="7" rx="3.5" fill={INK} opacity="0.18" />
         </g>
 
         {/* 3. The wait, explained: a person checks both things, usually within a few hours. */}
         <g className="ig-scene-3" opacity="0">
-          <text x="160" y="42" textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>We review your request</text>
-          <text x="160" y="60" textAnchor="middle" fontSize="11.5" fontWeight="500" fill={INK} fillOpacity="0.6">Usually within a few hours</text>
-          {["Subscription", "Code"].map((text, index) => (
-            <g key={text}>
-              <rect x="50" y={76 + index * 41} width="220" height="34" rx="11" fill={GREY} /><text x="66" y={97 + index * 41} fontSize="12" fontWeight="600" fill={INK}>{text}</text>
+          <text x="160" y="42" textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>{t("reviewTitle")}</text>
+          <text x="160" y="60" textAnchor="middle" fontSize="11.5" fontWeight="500" fill={INK} fillOpacity="0.6">{t("reviewSub")}</text>
+          {(["checkSubscription", "checkCode"] as const).map((check, index) => (
+            <g key={check}>
+              <rect x="50" y={76 + index * 41} width="220" height="34" rx="11" fill={GREY} /><text x="66" y={97 + index * 41} fontSize="12" fontWeight="600" fill={INK}>{t(check)}</text>
               <circle cx="250" cy={93 + index * 41} r="8" fill="none" stroke={INK} strokeOpacity="0.2" strokeWidth="2" />
               <g className={`ig-check-${index + 1}`}><Tick x={250} y={93 + index * 41} r={9} /></g>
             </g>
@@ -246,10 +248,10 @@ export function InstagramScene({ className = "" }: { className?: string }) {
       </g>
       </g>
 
-      {["Subscribe", "DM code", "We review", "Unlocked"].map((text, index) => (
-        <g key={text} className={`ig-caption-${index + 1}`}>
+      {(["caption1", "caption2", "caption3", "caption4"] as const).map((caption, index) => (
+        <g key={caption} className={`ig-caption-${index + 1}`}>
           <circle cx={[21, 100, 172, 251][index]} cy="174" r="7" fill={INK} /><text x={[21, 100, 172, 251][index]} y="177.4" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fff">{index + 1}</text>
-          <text x={[31, 110, 182, 261][index]} y="178" fontSize="10.5" fontWeight="600" fill={INK}>{text}</text>
+          <text x={[31, 110, 182, 261][index]} y="178" fontSize="10.5" fontWeight="600" fill={INK}>{t(caption)}</text>
         </g>
       ))}
     </svg>

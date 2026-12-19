@@ -1,0 +1,16 @@
+{
+  "craftText": "Bastle {name} mit Lovely Vibes Only.",
+  "linkCopied": "Link kopiert",
+  "copyLink": "Link kopieren",
+  "more": "Mehr",
+  "shareOn": "Auf {app} teilen",
+  "shareByEmail": "Per E-Mail teilen",
+  "email": "E-Mail",
+  "collectionTitle": "Diese Sammlung teilen",
+  "collectionBody": "Alle mit dem Link können die Bastelideen darin sehen, auch solche, die du später hinzufügst. Andere sehen sie als „{name}“. Dein Name und die Angaben zu deinen Kindern werden nicht angezeigt.",
+  "collectionText": "{name}: Bastelideen zum gemeinsamen Basteln, auf Lovely.",
+  "privateName": "Unsere Lieblings-Bastelideen",
+  "failed": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
+  "stopSharing": "Teilen beenden",
+  "createLink": "Link erstellen"
+}

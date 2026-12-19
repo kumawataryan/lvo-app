@@ -10,10 +10,10 @@ import { getCardsByIds } from "@/lib/templates/cached";
 const PRIVATE_NAME = "Crafts we love";
 
 /** A collection's public link, and the name friends see on it. */
-export type CollectionShare = { slug: string; name: string };
+export type CollectionShare = { slug: string; name: string; /** True when `name` is the standard one: pages show it in the visitor's language (sharing.privateName). */ hidden: boolean };
 type ShareRow = { slug: string; hide_name: boolean };
 
-const shareOf = (row: ShareRow, name: string, isChilds: boolean): CollectionShare => ({ slug: row.slug, name: row.hide_name || isChilds ? PRIVATE_NAME : name });
+const shareOf = (row: ShareRow, name: string, isChilds: boolean): CollectionShare => ({ slug: row.slug, name: row.hide_name || isChilds ? PRIVATE_NAME : name, hidden: row.hide_name || isChilds });
 
 /** The public name a collection would get, shown to the owner before they make the link. */
 export const publicCollectionName = (name: string, isChilds: boolean) => (isChilds ? PRIVATE_NAME : name);

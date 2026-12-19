@@ -1,0 +1,14 @@
+{
+  "title": "カテゴリー",
+  "description": "開きたいカテゴリーを選んでください。",
+  "backToAll": "すべてのカテゴリーに戻る",
+  "allOf": "{name}をすべて見る",
+  "itemCount": "{count, plural, one {件} other {件}}",
+  "craftCount": "{count, plural, one {工作#件} other {工作#件}}",
+  "loadFailed": "カテゴリーを読み込めませんでした。",
+  "loading": "カテゴリーを読み込み中",
+  "tapOutside": "外側をタップして閉じる",
+  "craftClasses": "工作教室",
+  "stories": "おはなし",
+  "games": "ゲーム"
+}

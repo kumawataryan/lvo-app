@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -9,6 +10,7 @@ type InstallPromptEvent = Event & {
 
 // A homepage grid tile that offers to install the app. It shows nothing unless installing is possible.
 export function InstallTile() {
+  const t = useTranslations("install");
   const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null);
   const [iosHint, setIosHint] = useState(false);
   const [hidden, setHidden] = useState(true);
@@ -50,9 +52,9 @@ export function InstallTile() {
       </div>
       <div className="px-4 pb-4">
         {iosHint ? (
-          <p className="text-center text-xs text-black/60">Tap Share, then Add to Home Screen.</p>
+          <p className="text-center text-xs text-black/60">{t("iosHint")}</p>
         ) : (
-          <button type="button" onClick={install} className="h-10 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98]">Install Lovely.diy App</button>
+          <button type="button" onClick={install} className="h-10 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98]">{t("install")}</button>
         )}
       </div>
     </div>

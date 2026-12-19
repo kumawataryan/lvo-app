@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import dynamic from "next/dynamic";
 import { ChevronRight, Layers } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { fetchSetForTemplate } from "@/lib/sets/client";
 import { isPageSettled, subscribeToPageSettled } from "@/lib/navigation/page-settled";
@@ -37,11 +38,12 @@ const SET_CARD_SIZES = "(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-w
  */
 export function SetCard({ set, subscribed = false, eager = false, startOpen = false }: { set: TemplateSetSummary; subscribed?: boolean; eager?: boolean; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
+  const t = useTranslations("sets");
   if (!set.firstSlug) return null;
   return (
     <>
-    <button type="button" aria-haspopup="dialog" aria-label={`${set.name}, set of ${set.count} crafts`} onClick={() => setOpen(true)} className={PHOTO_STACK_TILE}>
-      <CraftPile covers={set.covers} name={set.name} caption={`Set · ${set.count} crafts`} eager={eager} />
+    <button type="button" aria-haspopup="dialog" aria-label={t("cardLabel", { name: set.name, count: set.count })} onClick={() => setOpen(true)} className={PHOTO_STACK_TILE}>
+      <CraftPile covers={set.covers} name={set.name} caption={t("cardCaption", { count: set.count })} eager={eager} />
     </button>
     {open ? <SetSheet slug={set.slug} name={set.name} count={set.count} subscribed={subscribed} onClose={() => setOpen(false)} /> : null}
     </>
@@ -101,6 +103,7 @@ export function useTemplateSet(templateSlug: string, setSlug: string | null) {
 /** On a craft's page: the set it belongs to as one row to scroll sideways, with this craft marked. Tapping another one opens it. */
 export function SetStrip({ set, currentSlug, subscribed = false }: { set: TemplateSetDetail; currentSlug: string; subscribed?: boolean }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("sets");
   const row = useRef<HTMLDivElement>(null);
   const position = set.items.findIndex((item) => item.slug === currentSlug);
   // The craft being looked at is brought to the middle of the row.
@@ -111,21 +114,21 @@ export function SetStrip({ set, currentSlug, subscribed = false }: { set: Templa
   }, [currentSlug, set.slug]);
 
   return (
-    <section aria-label={`${set.name} set`} className="rounded-2xl bg-[#f2f2f2] p-3">
+    <section aria-label={t("stripLabel", { name: set.name })} className="rounded-2xl bg-[#f2f2f2] p-3">
       <div className="flex items-center gap-2">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-black text-white"><Layers className="h-4 w-4" aria-hidden="true" /></span>
         <p className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-sm font-semibold">{set.name}</span>
-          <span className="text-[11px] text-black/60">{position >= 0 ? `${position + 1} of ${set.count} in this set` : `Set of ${set.count} crafts`}</span>
+          <span className="text-[11px] text-black/60">{position >= 0 ? t("positionInSet", { position: position + 1, count: set.count }) : t("setOfCrafts", { count: set.count })}</span>
         </p>
-        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex h-8 shrink-0 items-center gap-0.5 rounded-lg bg-white pl-3 pr-2 text-xs font-semibold transition active:scale-95">See all<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></button>
+        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex h-8 shrink-0 items-center gap-0.5 rounded-lg bg-white pl-3 pr-2 text-xs font-semibold transition active:scale-95">{t("seeAll")}<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></button>
       </div>
       <div ref={row} className="-mx-3 mt-1.5 flex snap-x gap-2 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {set.items.map((item, index) => {
           const current = item.slug === currentSlug;
           const cover = setCover(item);
           return (
-            <Link key={item.id} prefetch={false} replace href={setItemHref(item.slug, set.slug)} aria-current={current ? "true" : undefined} aria-label={`${index + 1}. ${item.title}`} className={`relative block h-24 w-[4.5rem] shrink-0 snap-start overflow-hidden rounded-xl bg-[#e2dfda] transition active:scale-95 ${current ? "ring-2 ring-brand ring-offset-2 ring-offset-[#f2f2f2]" : "opacity-80 hover:opacity-100"}`}>
+            <Link key={item.id} prefetch={false} replace href={setItemHref(item.slug, set.slug)} aria-current={current ? "true" : undefined} aria-label={t("itemLabel", { position: index + 1, title: item.title })} className={`relative block h-24 w-[4.5rem] shrink-0 snap-start overflow-hidden rounded-xl bg-[#e2dfda] transition active:scale-95 ${current ? "ring-2 ring-brand ring-offset-2 ring-offset-[#f2f2f2]" : "opacity-80 hover:opacity-100"}`}>
               {cover ? <Image src={cover} alt="" fill sizes="72px" className="object-cover" /> : null}
               <span className={`absolute left-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold ${current ? "bg-brand text-white" : "bg-black/65 text-white"}`}>{index + 1}</span>
             </Link>

@@ -20,5 +20,6 @@ export async function saveLetterPath(templateId: string, path: string | null) {
   if (!error) return;
   console.error("Unable to save the US Letter file", error.message);
   // A craft without the file is what a database without the column has anyway, so only adding one can fail.
-  if (path) throw new Error("Couldn’t save the US Letter file. Remove it to save the rest, and try again later.");
+  // messageKey: the same text in messages/<lang>/paper.json, for the API route to show in the visitor's language.
+  if (path) throw Object.assign(new Error("Couldn’t save the US Letter file. Remove it to save the rest, and try again later."), { messageNamespace: "paper" as const, messageKey: "letterSaveFailed" as const });
 }

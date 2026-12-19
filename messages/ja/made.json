@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count}人が作ったよ！",
+  "youAndMadeIt": "あなた＋{count}人が作ったよ！",
+  "madeItAsk": "作った？",
+  "sheetTitle": "作ったよ！🎉",
+  "whoMadeIt": "だれが作りましたか？",
+  "saveAndCollect": "保存してシールをもらう",
+  "saveFailed": "保存できませんでした。もう一度お試しください。",
+  "signInAgain": "もう一度ログインしてください。",
+  "chooseWho": "作った人を選んでください。",
+  "photoUploadFailed": "写真をアップロードできませんでした。接続を確認して、もう一度お試しください。",
+  "photoNotPrepared": "このブラウザでは写真を準備できません。",
+  "photoTooLarge": "写真のサイズが大きすぎます。",
+  "addChildFirstTitle": "まずお子さまを追加しましょう",
+  "addChildFirstBody": "お子さま一人ひとりにシール帳があります。追加してから、もう一度「作ったよ！」をタップしてください。",
+  "addChild": "お子さまを追加",
+  "notNow": "あとで",
+  "newStickers": "{count, plural, one {新しいシール！} other {新しいシール！}}",
+  "lovelyWork": "すてきな作品！",
+  "intoBook": "シール帳に貼りました。",
+  "savedToBook": "シール帳に保存しました。",
+  "youAndOthers": "ほかに{count}家族がこの工作を作りました💜",
+  "oneOfFirst": "この工作を最初に作った家族のひとつです✨",
+  "kidEarned": "{count, plural, one {{name}がシールをゲット！} other {{name}がシールを#枚ゲット！}}",
+  "niceOne": "{name}、やったね！",
+  "craftsMade": "{count, plural, one {作った工作#点} other {作った工作#点}}",
+  "goalLeft": "{sticker}まで{left, plural, one {あと工作#点} other {あと工作#点}}",
+  "pushOffer": "毎週金曜日に、{name}にぴったりの週末工作をお届けしましょうか？",
+  "yesPlease": "お願いします",
+  "stickerBook": "シール帳",
+  "stickerEarned": "{name}（獲得済み）",
+  "stickerNotEarned": "{name}（未獲得）：{how}",
+  "emptyBookTitle": "お子さま一人ひとりにシール帳を",
+  "emptyBookBody": "お子さまを追加して一緒に工作を作ったら、工作のページで「作ったよ！」をタップしてください。",
+  "chooseChild": "お子さまを選択",
+  "kidsStickers": "{name}のシール",
+  "bookSummary": "{crafts, plural, one {作った工作#点} other {作った工作#点}} · シール{earned}/{total}枚",
+  "stickersLabel": "シール",
+  "craftsKidMade": "{name}が作った工作",
+  "ourPhoto": "📸 わが家の写真",
+  "aCraft": "工作",
+  "nothingYetTitle": "まだ何もありません",
+  "nothingYetBody": "{name}と一緒に工作を作ったら、工作のページで「作ったよ！」をタップして最初のシールをもらいましょう。",
+  "findCraft": "工作を探す",
+  "stickers": {
+    "first": {
+      "name": "はじめての工作",
+      "how": "はじめての工作を作る"
+    },
+    "photo": {
+      "name": "はい、チーズ",
+      "how": "工作の写真を追加する"
+    },
+    "weekend": {
+      "name": "週末クリエイター",
+      "how": "週末に工作を作る"
+    },
+    "five": {
+      "name": "ハイタッチ",
+      "how": "工作を5点作る"
+    },
+    "busy-week": {
+      "name": "はたらきバチ",
+      "how": "1週間に工作を3点作る"
+    },
+    "ten": {
+      "name": "工作スター",
+      "how": "工作を10点作る"
+    },
+    "three-weeks": {
+      "name": "絶好調",
+      "how": "3週連続で工作を作る"
+    },
+    "twenty-five": {
+      "name": "スーパー工作名人",
+      "how": "工作を25点作る"
+    },
+    "fifty": {
+      "name": "工作レジェンド",
+      "how": "工作を50点作る"
+    }
+  }
+}

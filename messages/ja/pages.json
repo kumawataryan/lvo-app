@@ -1,0 +1,16 @@
+{
+  "browseTitle": "カテゴリー",
+  "browseDescription": "工作テンプレートをカテゴリーから探せます。",
+  "searchTitle": "検索",
+  "searchDescription": "Lovelyのすべての工作テンプレートを検索できます。",
+  "profileTitle": "プロフィール",
+  "tagTitle": "{name}の工作",
+  "tagDescription": "「{name}」タグの付いた工作テンプレート。",
+  "tagEmpty": "このタグのテンプレートはまだありません。",
+  "tagPages": "タグのテンプレートページ",
+  "previous": "前へ",
+  "pageOf": "{page} / {total}",
+  "templateDescription": "{title}：わかりやすく簡単な手順付きの{category}テンプレート。",
+  "homeLabel": "Lovelyホーム",
+  "tagline": "どんな日にも、<br></br>すぐ印刷できる工作を。"
+}

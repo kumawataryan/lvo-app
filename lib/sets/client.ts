@@ -1,14 +1,16 @@
+import { translator } from "@/i18n/outside-react";
+import { withContentLang } from "@/lib/content/lang-param";
 import type { TemplateSetDetail, TemplateSetSummary } from "@/lib/sets/types";
 
 export async function fetchSets(signal?: AbortSignal): Promise<TemplateSetSummary[]> {
-  const response = await fetch("/api/sets", { signal });
+  const response = await fetch(withContentLang("/api/sets"), { signal });
   if (!response.ok) return [];
   return ((await response.json()) as { sets?: TemplateSetSummary[] }).sets ?? [];
 }
 
 /** One set with all of its crafts, or null when it is gone. */
 export async function fetchSet(slug: string, signal?: AbortSignal): Promise<TemplateSetDetail | null> {
-  const response = await fetch(`/api/sets?slug=${encodeURIComponent(slug)}`, { signal });
+  const response = await fetch(withContentLang(`/api/sets?slug=${encodeURIComponent(slug)}`), { signal });
   if (!response.ok) return null;
   return ((await response.json()) as { set?: TemplateSetDetail | null }).set ?? null;
 }
@@ -17,7 +19,7 @@ export async function fetchSet(slug: string, signal?: AbortSignal): Promise<Temp
 export async function fetchSetForTemplate(templateSlug: string, setSlug: string | null, signal?: AbortSignal): Promise<TemplateSetDetail | null> {
   const params = new URLSearchParams({ template: templateSlug });
   if (setSlug) params.set("set", setSlug);
-  const response = await fetch(`/api/sets?${params}`, { signal });
+  const response = await fetch(withContentLang(`/api/sets?${params}`), { signal });
   if (!response.ok) return null;
   return ((await response.json()) as { set?: TemplateSetDetail | null }).set ?? null;
 }
@@ -60,10 +62,10 @@ export async function printSet(slug: string): Promise<{ result: SetFileResult; m
   try {
     const loaded = await loadSetFile(slug);
     if (!loaded.file) return loaded;
-    if (loaded.file.type !== "application/pdf" && !loaded.filename?.endsWith(".pdf")) return { result: "failed", message: "This set’s file can’t be printed directly. Download it instead." };
+    if (loaded.file.type !== "application/pdf" && !loaded.filename?.endsWith(".pdf")) return { result: "failed", message: translator("sets")("cantPrintDirectly") };
     const objectUrl = URL.createObjectURL(new Blob([loaded.file], { type: "application/pdf" }));
     const frame = document.createElement("iframe");
-    frame.title = "Print the full set";
+    frame.title = translator("sets")("printFrameTitle");
     frame.style.cssText = "position:fixed;width:1px;height:1px;right:0;bottom:0;opacity:0";
     document.body.appendChild(frame);
     await new Promise<void>((resolve, reject) => {

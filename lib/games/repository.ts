@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Game } from "@/lib/games";
+import { readTranslations } from "@/lib/content/localize";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type GameRow = {
@@ -12,9 +13,10 @@ type GameRow = {
   maximum_age: number | null;
   html_path: string;
   featured_image_path: string | null;
+  translations?: unknown;
 };
 
-const gameSelection = "slug, title, description, tags, minimum_age, maximum_age, html_path, featured_image_path";
+const gameSelection = "slug, title, description, tags, minimum_age, maximum_age, html_path, featured_image_path, translations";
 
 function publicGameUrl(path: string) {
   return createSupabaseServerClient().storage.from("games").getPublicUrl(path).data.publicUrl;
@@ -23,6 +25,7 @@ function publicGameUrl(path: string) {
 function mapGame(row: GameRow): Game {
   return {
     id: row.slug,
+    i18n: readTranslations(row.translations),
     title: row.title,
     description: row.description,
     tags: row.tags,

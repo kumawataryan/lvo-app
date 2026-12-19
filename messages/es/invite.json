@@ -1,0 +1,21 @@
+{
+  "loadFailed": "No se pudo cargar tu enlace de invitación. Inténtalo de nuevo.",
+  "shareName": "Únete a Lovely conmigo",
+  "shareText": "Únete a Lovely conmigo y descubre manualidades imprimibles. Tendrás {bonus} descargas gratis extra.",
+  "joinedSummary": "{joined, plural, one {Se unió # persona.} other {Se unieron # personas.}} Ganaste {earned} descargas extra.",
+  "maxReached": "Es el máximo que puedes ganar, pero tus amigos siguen recibiendo las suyas.",
+  "title": "Invita a alguien",
+  "sheetBodySubscribed": "Cuando se una, recibirá {bonus} descargas extra de manualidades gratis.",
+  "sheetBody": "Cuando se una, cada uno recibirá {bonus} descargas extra de manualidades gratis. No caducan.",
+  "cardBodySubscribed": "Recibirá {bonus} descargas gratis extra cuando se una.",
+  "cardBody": "Cada uno recibirá {bonus} descargas gratis extra cuando se una.",
+  "inviteButton": "Invitar",
+  "rowBodySubscribed": "Recibirá {bonus} descargas gratis extra",
+  "rowBody": "Cada uno recibirá {bonus} descargas extra",
+  "metaTitle": "Tienes una invitación",
+  "metaDescription": "Únete a Lovely y descubre manualidades imprimibles con videos. Tendrás {bonus} descargas gratis extra.",
+  "pageTitle": "Te invitaron a Lovely",
+  "pageBody": "Manualidades imprimibles con videos, para casa y para clase. Únete gratis y tú y quien te invitó recibirán {bonus} descargas extra cada uno.",
+  "joinFree": "Únete gratis",
+  "lookAround": "Echar un vistazo primero"
+}

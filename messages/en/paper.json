@@ -1,0 +1,10 @@
+{
+  "sizeLabel": "Paper size",
+  "sizes": { "a4": "A4", "letter": "US Letter" },
+  "measures": { "a4": "210 × 297 mm", "letter": "8.5 × 11 in" },
+  "where": { "a4": "India, UK, Europe, Australia and most countries", "letter": "United States, Canada and Mexico" },
+  "promptTitle": "Which paper do you print on?",
+  "promptBody": "Every craft will download and print in this size. You can change it anytime in Profile.",
+  "suggested": "Suggested",
+  "letterSaveFailed": "Couldn’t save the US Letter file. Remove it to save the rest, and try again later."
+}

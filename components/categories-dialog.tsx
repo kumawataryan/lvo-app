@@ -1,7 +1,9 @@
 "use client";
 
+import { withContentLang } from "@/lib/content/lang-param";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { ArrowLeft, BookOpen, ChevronRight, CirclePlay, Puzzle } from "lucide-react";
 
 import { useStoryPlayer } from "@/components/story-player";
@@ -12,10 +14,10 @@ import { categoryPath } from "@/lib/templates/category-path";
 import type { TemplateCategory } from "@/lib/templates/types";
 
 const SPECIAL = [
-  { href: "/craft-classes", label: "Craft Classes", Icon: CirclePlay },
-  { href: "/stories", label: "Stories", Icon: BookOpen },
-  { href: "/games", label: "Games", Icon: Puzzle },
-];
+  { href: "/craft-classes", label: "craftClasses", Icon: CirclePlay },
+  { href: "/stories", label: "stories", Icon: BookOpen },
+  { href: "/games", label: "games", Icon: Puzzle },
+] as const;
 
 // Same back button as the category page and filters.
 const ACTION_CLASS = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-2xl";
@@ -35,6 +37,8 @@ export function CategoriesDialog({ open, onOpenChange }: { open: boolean; onOpen
 }
 
 function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("categories");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const pathname = usePathname();
   const player = useStoryPlayer();
@@ -45,7 +49,7 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/categories", { signal: controller.signal })
+    fetch(withContentLang("/api/categories"), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Categories failed to load");
         lastLoaded = ((await response.json()) as { data: TemplateCategory[] }).data;
@@ -71,7 +75,7 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
   const tile = (key: string, name: string, templateCount: number | undefined, selected: boolean, onClick: () => void, hasTypes = false) => (
     <button key={key} type="button" aria-current={selected ? "page" : undefined} onClick={onClick} className={`flex h-14 min-w-0 items-center gap-2 rounded-2xl px-4 text-left text-[15px] font-medium transition active:scale-[0.98] ${selected ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}>
       <span className="min-w-0 flex-1 truncate">{name}</span>
-      {templateCount ? <span className={`shrink-0 text-sm font-normal tabular-nums ${selected ? "text-white/90" : "text-black/55"}`}>{templateCount}<span className="sr-only"> {templateCount === 1 ? "item" : "items"}</span></span> : null}
+      {templateCount ? <span className={`shrink-0 text-sm font-normal tabular-nums ${selected ? "text-white/90" : "text-black/55"}`}>{templateCount}<span className="sr-only"> {t("itemCount", { count: templateCount })}</span></span> : null}
       {hasTypes ? <ChevronRight aria-hidden="true" className={`-mr-1 h-4 w-4 shrink-0 ${selected ? "text-white/70" : "text-black/30"}`} strokeWidth={2.2} /> : null}
     </button>
   );
@@ -81,15 +85,15 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
       <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-black/15 md:hidden" />
       {openGroup ? (
         <div className="flex min-w-0 items-center gap-3">
-          <button type="button" aria-label="Back to all categories" onClick={() => setOpenGroupId(null)} className={ACTION_CLASS}><ArrowLeft className="h-5 w-5" /></button>
+          <button type="button" aria-label={t("backToAll")} onClick={() => setOpenGroupId(null)} className={ACTION_CLASS}><ArrowLeft className="h-5 w-5" /></button>
           <DrawerTitle className="truncate text-lg font-semibold tracking-tight">{openGroup.name}</DrawerTitle>
         </div>
-      ) : <DrawerTitle className="sr-only">Categories</DrawerTitle>}
-      <DrawerDescription className="sr-only">Choose a category to open.</DrawerDescription>
+      ) : <DrawerTitle className="sr-only">{t("title")}</DrawerTitle>}
+      <DrawerDescription className="sr-only">{t("description")}</DrawerDescription>
 
       {openGroup ? (
         <div className="mt-3 grid grid-cols-2 gap-2">
-          {tile("all", `All ${openGroup.name}`, openGroup.templateCount, pathname === categoryPath(openGroup.slug), () => go(categoryPath(openGroup.slug)))}
+          {tile("all", t("allOf", { name: openGroup.name }), openGroup.templateCount, pathname === categoryPath(openGroup.slug), () => go(categoryPath(openGroup.slug)))}
           {typesOf(openGroup.id).map((type) => tile(type.id, type.name, type.templateCount, pathname === categoryPath(openGroup.slug, type.slug), () => go(categoryPath(openGroup.slug, type.slug))))}
         </div>
       ) : categories ? (
@@ -101,11 +105,11 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
         </div>
       ) : failed ? (
         <div className="mt-3 rounded-2xl bg-[#f2f2f2] px-4 py-6 text-center text-sm text-black/55">
-          Categories couldn&apos;t load.
-          <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }} className="ml-2 font-semibold text-black underline">Try again</button>
+          {t("loadFailed")}
+          <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }} className="ml-2 font-semibold text-black underline">{tCommon("tryAgain")}</button>
         </div>
       ) : (
-        <div aria-label="Loading categories" className="grid animate-pulse grid-cols-2 gap-2">
+        <div aria-label={t("loading")} className="grid animate-pulse grid-cols-2 gap-2">
           {Array.from({ length: 4 }, (_, index) => <div key={index} className="h-14 rounded-2xl bg-[#f2f2f2]" />)}
         </div>
       )}
@@ -114,11 +118,11 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
         {SPECIAL.map(({ href, label, Icon }) => (
           <button key={href} type="button" aria-current={pathname === href ? "page" : undefined} onClick={() => go(href)} className={`flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium transition active:scale-[0.98] ${pathname === href ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`}>
             <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>}
-      <p className="mt-3 text-left text-xs leading-none text-black/55">Tap outside to close</p>
+      <p className="mt-3 text-left text-xs leading-none text-black/55">{t("tapOutside")}</p>
     </>
   );
 }

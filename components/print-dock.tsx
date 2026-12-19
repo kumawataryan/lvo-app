@@ -2,7 +2,8 @@
 
 import { useEffect, type ReactNode } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { Check, LoaderCircle, Lock, LogIn, Printer, PrinterX, X } from "lucide-react";
 
 import { announceDownload, downloadTemplate } from "@/components/craft-app";
@@ -17,14 +18,14 @@ import { closePrintDock, closePrintSignIn, dismissPrintNote, dismissPrintTip, of
 const picture = (payload: PrintPayload) => payload.template.thumbnailUrl ?? payload.template.galleryImages[0];
 
 /** What the dock says for each thing a drop can do: [title, title while the card is over it, line under it, title as a button]. */
-function dockWords({ verdict, payload, spends, armed }: Dock): { title: string; armed: string; sub: string; button: string } {
+function dockWords({ verdict, payload, spends, armed }: Dock, t: ReturnType<typeof useTranslations<"printing.dock">>): { title: string; armed: string; sub: string; button: string } {
   const { name } = payload.template;
-  if (verdict === "signin") return { title: "Sign in to print", armed: "Release to sign in", sub: armed ? "You’ll come straight back here" : "Free to join, takes a moment", button: "Sign in to print" };
-  if (verdict === "paid") return { title: "Printing this needs a plan", armed: "Release to see plans", sub: name, button: "See plans" };
-  if (verdict === "limit") return { title: "Today’s free downloads are used", armed: "Release to see plans", sub: "Back tomorrow, or get more with a plan", button: "See plans" };
-  if (verdict === "cannot") return { title: "This craft can’t be printed", armed: "", sub: "Open it to download the files", button: "" };
+  if (verdict === "signin") return { title: t("signInTitle"), armed: t("signInArmed"), sub: armed ? t("signInSubArmed") : t("signInSub"), button: t("signInTitle") };
+  if (verdict === "paid") return { title: t("paidTitle"), armed: t("plansArmed"), sub: name, button: t("seePlans") };
+  if (verdict === "limit") return { title: t("limitTitle"), armed: t("plansArmed"), sub: t("limitSub"), button: t("seePlans") };
+  if (verdict === "cannot") return { title: t("cannotTitle"), armed: "", sub: t("cannotSub"), button: "" };
   // People without a plan see what the drop costs before they let go.
-  return { title: "Drop here to print", armed: "Release to print", sub: spends !== null && spends > 0 ? `Uses 1 of ${spends} free ${spends === 1 ? "download" : "downloads"} left today` : name, button: "Print" };
+  return { title: t("printTitle"), armed: t("printArmed"), sub: spends !== null && spends > 0 ? t("printSpends", { left: spends }) : name, button: t("print") };
 }
 
 /**
@@ -35,7 +36,8 @@ function dockWords({ verdict, payload, spends, armed }: Dock): { title: string; 
  */
 function DockPanel({ dock }: { dock: Dock }) {
   const { verdict, payload, armed, pinned } = dock;
-  const words = dockWords(dock);
+  const t = useTranslations("printing.dock");
+  const words = dockWords(dock, t);
   const cannot = verdict === "cannot";
   // Left as a button after a hold: ready to be tapped.
   const button = pinned && !cannot;
@@ -64,11 +66,11 @@ function DockPanel({ dock }: { dock: Dock }) {
   if (!button) return <div className={look}>{body}</div>;
   return (
     <div className="flex h-full items-stretch gap-2">
-      <button type="button" aria-label={`${words.button}: ${payload.template.name}`} onClick={() => { closePrintDock(); requestPrint(payload); }} className={`${look} min-w-0 flex-1 touch-manipulation active:scale-[0.98]`}>
+      <button type="button" aria-label={t("buttonLabel", { action: words.button, name: payload.template.name })} onClick={() => { closePrintDock(); requestPrint(payload); }} className={`${look} min-w-0 flex-1 touch-manipulation active:scale-[0.98]`}>
         {body}
         {image ? <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg ring-2 ring-white/25"><Image src={image} alt="" fill sizes="40px" className="object-cover" /></span> : null}
       </button>
-      <button type="button" aria-label="Close" onClick={closePrintDock} className="flex w-14 shrink-0 touch-manipulation items-center justify-center rounded-[22px] bg-[#111] text-white shadow-[0_18px_50px_-12px_rgba(0,0,0,0.6)] ring-1 ring-inset ring-white/10 transition active:scale-95"><X className="h-5 w-5" strokeWidth={2.2} /></button>
+      <button type="button" aria-label={t("close")} onClick={closePrintDock} className="flex w-14 shrink-0 touch-manipulation items-center justify-center rounded-[22px] bg-[#111] text-white shadow-[0_18px_50px_-12px_rgba(0,0,0,0.6)] ring-1 ring-inset ring-white/10 transition active:scale-95"><X className="h-5 w-5" strokeWidth={2.2} /></button>
     </div>
   );
 }
@@ -91,7 +93,11 @@ function Pill({ image, icon, title, sub, children }: { image?: string | null; ic
   );
 }
 
-const closeNote = <button type="button" aria-label="Close" onClick={dismissPrintNote} className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl text-white/80 transition active:scale-90"><X className="h-5 w-5" /></button>;
+function CloseNote() {
+  const t = useTranslations("printing.dock");
+  return <button type="button" aria-label={t("close")} onClick={dismissPrintNote} className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl text-white/80 transition active:scale-90"><X className="h-5 w-5" /></button>;
+}
+const closeNote = <CloseNote />;
 
 function downloadInstead({ template, subscribed }: PrintPayload) {
   dismissPrintNote();
@@ -99,6 +105,7 @@ function downloadInstead({ template, subscribed }: PrintPayload) {
 }
 
 function StatusPill() {
+  const t = useTranslations("printing.status");
   const { jobs, note, tip, dock } = usePrintDragState();
   // The show over the page (components/making-show.tsx) already says these.
   const making = useMaking() !== null;
@@ -107,20 +114,20 @@ function StatusPill() {
     const { payload } = note;
     const name = payload?.template.name ?? "";
     const image = payload ? picture(payload) : null;
-    if (note.kind === "printed") return <Pill image={image} icon={<Check key={name} className="animate-icon-pop h-5 w-5 text-emerald-400" strokeWidth={2.6} />} title="Opened for printing" sub={name} />;
-    if (note.kind === "busy") return <Pill icon={<Printer className="h-5 w-5" />} title="Printing these first" sub="Drop it again in a moment" />;
-    if (note.kind === "none") return <Pill image={image} title="This browser can’t print files">{payload ? <button type="button" onClick={() => downloadInstead(payload)} className={pillButton}>Download instead</button> : null}{closeNote}</Pill>;
-    if (note.kind === "load-failed") return <Pill image={image} title={`Couldn’t get ${name}`}>{payload ? <button type="button" onClick={() => { dismissPrintNote(); requestPrint(payload, { first: true }); }} className={pillButton}>Try again</button> : null}{closeNote}</Pill>;
-    return <Pill image={image} title={`Couldn’t print ${name}`}>{payload ? <button type="button" onClick={() => downloadInstead(payload)} className={pillButton}>Download instead</button> : null}{closeNote}</Pill>;
+    if (note.kind === "printed") return <Pill image={image} icon={<Check key={name} className="animate-icon-pop h-5 w-5 text-emerald-400" strokeWidth={2.6} />} title={t("printed")} sub={name} />;
+    if (note.kind === "busy") return <Pill icon={<Printer className="h-5 w-5" />} title={t("busy")} sub={t("busySub")} />;
+    if (note.kind === "none") return <Pill image={image} title={t("cannotPrintFiles")}>{payload ? <button type="button" onClick={() => downloadInstead(payload)} className={pillButton}>{t("downloadInstead")}</button> : null}{closeNote}</Pill>;
+    if (note.kind === "load-failed") return <Pill image={image} title={t("couldNotGet", { name })}>{payload ? <button type="button" onClick={() => { dismissPrintNote(); requestPrint(payload, { first: true }); }} className={pillButton}>{t("tryAgain")}</button> : null}{closeNote}</Pill>;
+    return <Pill image={image} title={t("couldNotPrint", { name })}>{payload ? <button type="button" onClick={() => downloadInstead(payload)} className={pillButton}>{t("downloadInstead")}</button> : null}{closeNote}</Pill>;
   }
   if (jobs.length) {
     const waiting = jobs.length - 1;
-    return <Pill image={picture(jobs[0])} icon={<LoaderCircle className="h-5 w-5 animate-spin motion-reduce:animate-none" />} title={`Getting ${jobs[0].template.name} ready…`} sub={waiting ? `${waiting} more waiting` : undefined} />;
+    return <Pill image={picture(jobs[0])} icon={<LoaderCircle className="h-5 w-5 animate-spin motion-reduce:animate-none" />} title={t("gettingReady", { name: jobs[0].template.name })} sub={waiting ? t("moreWaiting", { count: waiting }) : undefined} />;
   }
   if (tip && !dock?.open) {
     return (
-      <Pill icon={<Printer className="h-5 w-5" />} title={tip === "touch" ? "Tip: press and hold a craft to print it" : "Tip: drag any craft to the bottom to print it"}>
-        <button type="button" onClick={dismissPrintTip} className={pillButton}>Got it</button>
+      <Pill icon={<Printer className="h-5 w-5" />} title={tip === "touch" ? t("tipTouch") : t("tipMouse")}>
+        <button type="button" onClick={dismissPrintTip} className={pillButton}>{t("gotIt")}</button>
       </Pill>
     );
   }

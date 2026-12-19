@@ -1,0 +1,6 @@
+{
+  "label": "{name} gallery",
+  "close": "Close gallery",
+  "imageAlt": "{name} image {number}",
+  "goToImage": "Go to image {number}"
+}

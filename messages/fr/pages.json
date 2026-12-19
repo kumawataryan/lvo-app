@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Catégories",
+  "browseDescription": "Parcourez les modèles d'activités manuelles par catégorie.",
+  "searchTitle": "Recherche",
+  "searchDescription": "Recherchez parmi tous les modèles d'activités manuelles de Lovely.",
+  "profileTitle": "Profil",
+  "tagTitle": "Activités manuelles {name}",
+  "tagDescription": "Modèles d'activités manuelles avec le tag {name}.",
+  "tagEmpty": "Aucun modèle n'utilise encore ce tag.",
+  "tagPages": "Pages de modèles du tag",
+  "previous": "Précédent",
+  "pageOf": "{page} sur {total}",
+  "templateDescription": "{title} : un modèle {category} aux étapes claires et faciles.",
+  "homeLabel": "Accueil Lovely",
+  "tagline": "Des activités prêtes à imprimer<br></br>pour tous les jours."
+}

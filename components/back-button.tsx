@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+import { Link } from "@/i18n/navigation";
 import { ArrowLeft, X } from "lucide-react";
 
 const SHAPE = "flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] transition active:scale-95 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -22,7 +24,9 @@ type Props = {
   className?: string;
 };
 
-export function BackButton({ label = "Back", href, onClick, tone = "solid", close = false, disabled, className = "" }: Props) {
+export function BackButton({ label: given, href, onClick, tone = "solid", close = false, disabled, className = "" }: Props) {
+  const t = useTranslations("common");
+  const label = given ?? t("back");
   const Icon = close ? X : ArrowLeft;
   const classes = `${backButtonClass[tone]} ${className}`;
   const icon = <Icon aria-hidden="true" className={tone === "overlay" ? "h-6 w-6" : "h-5 w-5"} />;

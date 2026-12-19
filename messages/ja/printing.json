@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "ログインして印刷",
+    "signInArmed": "離すとログイン",
+    "signInSubArmed": "ログイン後、すぐここに戻ります",
+    "signInSub": "登録は無料、すぐに完了します",
+    "paidTitle": "印刷にはプランが必要です",
+    "limitTitle": "今日の無料ダウンロードを使い切りました",
+    "limitSub": "明日また使えます。プランならもっと使えます",
+    "plansArmed": "離すとプランを表示",
+    "seePlans": "プランを見る",
+    "cannotTitle": "この工作は印刷できません",
+    "cannotSub": "開いてファイルをダウンロードしてください",
+    "printTitle": "ここにドロップして印刷",
+    "printArmed": "離すと印刷",
+    "printSpends": "{left, plural, one {今日の無料ダウンロード残り#回のうち1回を使います} other {今日の無料ダウンロード残り#回のうち1回を使います}}",
+    "print": "印刷",
+    "buttonLabel": "{action}：{name}",
+    "close": "閉じる"
+  },
+  "status": {
+    "printed": "印刷画面を開きました",
+    "busy": "先にこちらを印刷しています",
+    "busySub": "少ししてからもう一度ドロップしてください",
+    "cannotPrintFiles": "このブラウザではファイルを印刷できません",
+    "downloadInstead": "ダウンロードする",
+    "couldNotGet": "{name}を取得できませんでした",
+    "couldNotPrint": "{name}を印刷できませんでした",
+    "tryAgain": "もう一度試す",
+    "gettingReady": "{name}を準備しています…",
+    "moreWaiting": "{count, plural, one {ほか#件が待機中} other {ほか#件が待機中}}",
+    "tipTouch": "ヒント：工作を長押しすると印刷できます",
+    "tipMouse": "ヒント：工作を画面の下までドラッグすると印刷できます",
+    "gotIt": "OK"
+  },
+  "say": {
+    "cannot": "この工作は印刷できません",
+    "signIn": "ログイン画面に移動します",
+    "busy": "先にこちらを印刷しています",
+    "gettingReady": "{name}の印刷を準備しています",
+    "printed": "{name}の印刷画面を開きました",
+    "cannotPrintFiles": "このブラウザではファイルを印刷できません",
+    "couldNotPrint": "{name}を印刷できませんでした"
+  },
+  "sheet": {
+    "title": "印刷の準備ができました",
+    "bodySheet": "「{name}」の準備ができました。「印刷」をタップして、開いたリストから「プリント」またはプリンターを選んでください。",
+    "bodyOpen": "「{name}」の準備ができました。新しいタブで開くので、そこから印刷できます。",
+    "print": "印刷",
+    "openToPrint": "開いて印刷",
+    "cancel": "キャンセル"
+  },
+  "picker": {
+    "title": "印刷するページを選ぶ",
+    "selected": "{count}ページ中{picked}ページを選択",
+    "clear": "クリア",
+    "selectAll": "すべて選択",
+    "page": "{number}ページ",
+    "nextStep": {
+      "dialog": "次に印刷ウィンドウが開きます。プリンターを選んで「印刷」を押してください。",
+      "page": "次に印刷画面が開きます。上部でプリンターを選び、印刷ボタンをタップしてください。",
+      "sheet": "次にリストが開きます。「プリント」を選んでから、プリンターを選んでください。",
+      "open": "次にページが新しいタブで開きます。そこで印刷ボタンを押してください。",
+      "none": "このブラウザでは印刷できません。ページを保存してファイルから印刷するか、プリントショップに送ってください。"
+    },
+    "printPages": "{count, plural, =0 {印刷} one {#ページを印刷} other {#ページを印刷}}",
+    "savePages": "{count, plural, one {このページを保存} other {これらのページを保存}}",
+    "saved": "{count, plural, one {#ページを保存しました} other {#ページを保存しました}}",
+    "prepareFailed": "ページを準備できませんでした。もう一度試すか、すべてのページを選んでください。",
+    "opening": "ページを開いています…"
+  },
+  "cannotPrintHere": "このブラウザではファイルを印刷できません。ファイルをダウンロードして印刷するか、このページを Chrome または Safari で開いてください。",
+  "downloadPdf": "PDF をダウンロード",
+  "unlockSheets": "{count, plural, one {このシートをロック解除} other {全#枚のシートをロック解除}}",
+  "previews": {
+    "label": "ページのプレビュー",
+    "making": "プレビューを作成中：{at} / {total}",
+    "missing": "{count, plural, one {ページのプレビューがない工作：#件} other {ページのプレビューがない工作：#件}}",
+    "allDone": "すべての工作にページが表示されています",
+    "keepOpen": "完了するまで、このページを開いたままにしてください。",
+    "what": "各工作に、透かし入りの小さなページを表示します。",
+    "updated": "{count, plural, one {#件の工作を更新しました。} other {#件の工作を更新しました。}}",
+    "stop": "停止",
+    "tryAgain": "もう一度試す",
+    "make": "プレビューを作成",
+    "failed": "作成できませんでした：{names}"
+  },
+  "pagePickerSaveFailed": "「印刷するページを選ぶ」をオンにできませんでした。オフにしてほかの設定を保存し、あとでもう一度お試しください。"
+}

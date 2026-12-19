@@ -1,0 +1,11 @@
+{
+  "on": "Notifications are on",
+  "blocked": "Notifications are blocked",
+  "blockedNote": "Allow them for this site in your browser settings, then try again.",
+  "failed": "Couldn’t turn on notifications. Try again",
+  "offerTitle": "Get a heads-up from Lovely?",
+  "offerNote": "A weekend craft for your kids on Fridays, and plan reminders.",
+  "turnOn": "Turn on",
+  "title": "Notifications",
+  "description": "Weekend craft picks, holidays and plan reminders"
+}

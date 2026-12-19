@@ -1,0 +1,10 @@
+{
+  "printWorking": "Deine Seiten werden vorbereitet",
+  "printReady": "Deine Seiten sind fertig",
+  "printDone": "Zum Drucken geöffnet",
+  "downloadWorking": "Deine Datei wird vorbereitet",
+  "downloadDone": "Download gestartet",
+  "downloadDoneHint": "Du findest sie in deinem Download-Ordner",
+  "hide": "Ausblenden",
+  "goBack": "Zurück"
+}

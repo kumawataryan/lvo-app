@@ -1,0 +1,53 @@
+{
+  "metaTitle": "子ども",
+  "childMetaTitle": "お子さま",
+  "title": "子ども",
+  "intro": "お子さまは5人まで登録できます。開くと情報を変更できます。",
+  "backToProfile": "プロフィールに戻る",
+  "backToKids": "子ども一覧に戻る",
+  "ageUnderOne": "1歳未満",
+  "ageYears": "{years, plural, one {#歳} other {#歳}}",
+  "addChild": "お子さまを追加",
+  "editor": {
+    "removeNamed": "{name}を削除しますか？",
+    "removeUnnamed": "このお子さまを削除しますか？",
+    "removeNote": "保存した工作はコレクションに残ります。",
+    "removeChild": "お子さまを削除",
+    "editNamed": "{name}を編集",
+    "editUnnamed": "お子さまを編集",
+    "chooseAvatar": "アバターを選ぶ",
+    "yourChild": "お子さま",
+    "born": "{year}年生まれ",
+    "addNameAndYear": "名前と生まれた年を追加"
+  },
+  "fields": {
+    "boy": "男の子",
+    "girl": "女の子",
+    "boyOrGirl": "男の子・女の子",
+    "defaultName": "お子さま{number}",
+    "avatar": "アバター",
+    "avatarNumber": "アバター{number}",
+    "childName": "お子さまの名前",
+    "firstName": "名前",
+    "birthYear": "生まれた年",
+    "choose": "選択",
+    "chooseBirthYear": "生まれた年を選ぶ",
+    "moreRecentYears": "もっと最近の年",
+    "earlier": "もっと前",
+    "saveFailed": "情報を保存できませんでした。",
+    "saveFailedOffline": "情報を保存できませんでした。接続を確認して、もう一度お試しください。"
+  },
+  "chip": {
+    "sheetTitle": "お子さまにぴったりの工作",
+    "sheetBody": "お子さまの名前と生まれた年を追加してください。このページの上部にお子さまのアイコンが表示され、ワンタップで年齢に合った工作が見られます。",
+    "addYourChild": "お子さまを追加",
+    "accountFirst": "先に無料アカウントを作成します。"
+  },
+  "ageRange": {
+    "selectedLabel": "選択中の対象年齢：{min}〜{max}歳",
+    "noneLabel": "対象年齢は未選択です",
+    "selected": "選択中：{min}〜{max}歳",
+    "anyAge": "全年齢",
+    "clear": "クリア"
+  }
+}

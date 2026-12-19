@@ -1,0 +1,289 @@
+{
+  "address": "Anchal Kharbanda<br></br>Lovely Vibes Only (lovely.diy)<br></br>Jaipur, Rajasthan, India<br></br>Email: <mail></mail>",
+  "privacy": {
+    "metaTitle": "Privacy Policy",
+    "metaDescription": "How Lovely collects, uses and protects your information.",
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 17, 2026",
+    "intro1": "Lovely Vibes Only, operating the website lovely.diy (the “Service,” “we,” “us,” or “our”), is owned and operated by Anchal Kharbanda, an individual proprietor based in Jaipur, Rajasthan, India. This Privacy Policy explains how we collect, use, share, keep, and protect personal information when you use the Service. It applies to everyone who uses lovely.diy, including visitors who are not signed in, and to information a parent or guardian provides about a child through a Kids Profile.",
+    "intro2": "This Policy describes our practices. Using the Service does not, by itself, mean you have agreed to every activity described here. Where we rely on your consent (for example, for Kids Profiles or for promotional emails), that consent is specific to that purpose and you can withdraw it at any time. Questions? Email <mail></mail>.",
+    "sections": {
+      "collect": {
+        "title": "1. Information We Collect",
+        "account": "<label>a. Account information.</label> When you create an account, we collect your email address and, if you use one, a password. Passwords are hashed by our authentication provider, Supabase, before they are stored; we never see your plain-text password. If you sign in with Google, we receive the details Google shares through that sign-in, which may include your name, email address, and profile picture.",
+        "onboarding": "<label>b. Onboarding and profile.</label> During onboarding we ask which best describes you (parent, teacher, school, or other) and, optionally, a display name (up to 60 characters). We also save how far you got through onboarding, so you can continue on another device.",
+        "kids": "<label>c. Kids Profiles.</label> You may create up to 5 child profiles to organize templates for your children. For each one we store only: a first name you provide (up to 40 characters), a birth year (not a full date of birth), a gender (boy or girl), and an avatar you pick from a fixed set of illustrated characters. Avatars are drawings we provide; you cannot upload a photo. We do not collect a child’s last name, exact birthdate, photograph, school, address, or any other identifying detail. This information is entered only by you, the adult account holder. See Section 4 (“Children’s Privacy”).",
+        "activity": "<label>d. Likes, saves, collections, and downloads.</label> We store the templates you like or save, the collections you create (including one created for each Kids Profile), and which templates you have downloaded. We use download records to apply daily download limits (for free accounts, and for subscribers, see our Terms & Conditions), to decide whether you qualify for a free trial, and to manage your subscription.",
+        "trials": "<label>e. Free trials, invites, and extra downloads.</label> If you start a free trial, we store its start and end dates. If you share an invite link and someone joins through it, we store that the two accounts are connected, what kind of link was used, and how many extra downloads each of you has left. You see only how many people joined, not who they are.",
+        "shared": "<label>f. Shared collections.</label> If you choose to share a collection, we create a link that lets anyone who has it see the templates in that collection and its name. We do not show your name, and we replace the name of a Kids Profile’s collection with a general one. You can stop sharing at any time, which ends the link.",
+        "instagram": "<label>g. Instagram subscription access.</label> If you unlock the Service through a paid subscription to our Instagram account, we collect your Instagram username and a short code that you send us by direct message. We check by hand, on Instagram, that the account is subscribed and that the code arrived from it. We store the request status, the dates your access runs, and, if we decline a request, the reason. We do not receive your Instagram password or any data from Instagram through an API; Instagram bills you directly.",
+        "emailOnly": "<label>h. Email address only (free printables).</label> If you enter your email to download a free printable without an account, we store that email address, where on the site you entered it, and whether you have unsubscribed. We then email you a small pack of free printables and add your address to our mailing list with our email provider, Brevo (see Section 13).",
+        "contactForm": "<label>i. Contact form.</label> If you use our contact form, we collect your name, email address, and message, and deliver them to our inbox through Brevo so we can reply.",
+        "publicCounts": "<label>j. Public counts.</label> Each template shows how many people liked, shared, saved, downloaded, and printed it. These are totals only and never show who. To count each person once, we store a scrambled code made from your account or, if you are signed out, from your IP address when you share a template.",
+        "searches": "<label>k. Searches.</label> We count the terms searched on the Service. These counts are not linked to your account, device, or IP address. Your own recent searches are kept only in your browser. Search counts are deleted after about 180 days.",
+        "searchesWithAlerts": "<label>k. Searches.</label> We count the terms searched on the Service. These counts are not linked to your account, device, or IP address. Your own recent searches are kept only in your browser. If you turn on search alerts, we also store your browser’s push subscription and the terms you search on that device (up to the 30 most recent), linked to your account if you are signed in, so we can notify you when we publish a matching template. You can turn alerts off in your Profile, which deletes that device’s subscription and its saved terms. Search counts and saved terms are deleted after about 180 days.",
+        "payment": "<label>l. Payment information.</label> Payments are handled directly by our payment processors: Razorpay (in India, and for card payments everywhere), PayPal (outside India), and Stripe for subscriptions started through it. We never see or store your full card number, CVV, expiry date, UPI PIN, or bank login. We store only the plan you bought, the amount and currency, your subscription status and dates, and the order, subscription, customer, and payment IDs the processor gives us. Older purchases made through Etsy are kept as records only.",
+        "devices": "<label>m. Signed-in devices.</label> An account can be in use on 2 devices at a time. To enforce this and to let you see and sign out your devices on the Devices page, our authentication provider records each sign-in session, including when it started, the browser and device type, and the IP address it came from.",
+        "location": "<label>n. Approximate location.</label> Our hosting provider, Vercel, tells us the country your connection comes from, based on your IP address. We use it only to show prices in the right currency and offer the right payment method. We do not save it to your account, and we do not collect precise location.",
+        "logs": "<label>o. Technical and log data.</label> Our hosting and authentication providers automatically record standard technical information such as IP address, browser and device type, and access times, to run, secure, and troubleshoot the Service.",
+        "analytics": "<label>p. Analytics (only if you accept).</label> If you accept analytics cookies, Google Analytics collects information about how you use the Service: the pages you visit and their addresses (which can include search terms), how you reached us, actions such as scrolling, clicking links to other sites, downloading files, playing videos, and using forms, your browser and device type, and your approximate location. It uses a random ID stored in a cookie to recognize your browser. If you accept, we also note how you first found Lovely (for example, a link from Instagram or a Google search, and the page you first opened) and, if you then create an account, keep it with your account so we can see which ways of finding us are most useful."
+      },
+      "cookies": {
+        "title": "2. Cookies and Browser Storage",
+        "intro": "We do not use advertising cookies. We use analytics cookies only if you accept them. We use:",
+        "signIn": "<label>Sign-in cookies</label> set by Supabase, to keep you signed in.",
+        "deviceCheck": "<label>A device-check cookie</label> that remembers for about a minute that your device is within the 2-device limit, so we do not have to check on every page.",
+        "invite": "<label>An invite cookie</label> that remembers a shared link you opened for up to 30 days, so you and the person who shared it get your extra downloads if you join. It is removed once you have joined.",
+        "storage": "<label>Browser storage</label> (on your device only, never sent to us) for preferences such as your paper size, recent searches, the sign-in method you last used, tips you have already seen, your answer about analytics cookies, and your progress through the Instagram access steps.",
+        "analytics": "<label>Analytics cookies, only if you accept.</label> Google Analytics sets cookies whose names start with “_ga”, which last up to 2 years. We load it through Google Tag Manager, and neither is loaded unless you accept. We also set our own “lv_src” cookie, for up to 90 days, which remembers how you first found Lovely until you create an account. The Service works the same if you decline, and declining removes it.",
+        "payment": "<label>A payment cookie</label> that lasts up to 5 minutes after you pay with PayPal, so the next page can report the purchase to Google Analytics if you accepted analytics cookies. Otherwise it is ignored and expires on its own.",
+        "choice": "<label>Changing your choice.</label> <choice></choice> Turning them off stops Google Analytics in this browser and removes its cookies.",
+        "embedded": "Embedded videos and the shops we link to may set their own cookies; see Section 12."
+      },
+      "use": {
+        "title": "3. How We Use Your Information",
+        "account": "To create and maintain your account and sign you in.",
+        "kids": "To let you organize templates for yourself and each of your children through Kids Profiles and collections.",
+        "payments": "To process payments, run your subscription, free trial, or Instagram access, and apply download limits and extra downloads.",
+        "devices": "To enforce the 2-device limit and let you manage your signed-in devices.",
+        "emails": "To send emails about your account and subscription, and, where allowed, promotional emails (see Section 13).",
+        "searches": "To understand what people search for.",
+        "searchesWithAlerts": "To understand what people search for and, if you turn on search alerts, to notify you about new templates matching your searches.",
+        "analytics": "If you accept analytics cookies, to understand how people use the Service and improve it.",
+        "totals": "To show public totals of likes, saves, shares, downloads, and prints.",
+        "messages": "To answer messages you send us.",
+        "security": "To keep the Service secure, prevent fraud and abuse, and enforce our Terms & Conditions.",
+        "legal": "To meet legal, tax, and accounting obligations.",
+        "noSale": "We do not sell your information, show you ads, or build advertising profiles."
+      },
+      "children": {
+        "title": "4. Children's Privacy",
+        "noDirectUse": "<label>a. No direct use by children.</label> The Service is for adults. Children do not create accounts, do not have login credentials, and cannot use the Service on their own. We do not knowingly collect personal information directly from a child.",
+        "enteredByParent": "<label>b. Kids Profiles are entered by a parent or guardian.</label> A parent or lawful guardian may create up to 5 Kids Profiles containing only a first name, birth year, gender (boy or girl), and an illustrated avatar, to organize templates by child. No other information about a child is collected.",
+        "howUsed": "<label>c. How a child’s details are used.</label> We use a child’s details only to organize templates for that child and to personalize the Service and the emails we send to you, the parent (for example, mentioning your child’s first name). Because those emails are delivered by our email provider, Brevo, a child’s first name passes through Brevo as part of the email. We never contact a child, never show a child’s name to other users, and never use a child’s details for advertising, tracking, or behavioural monitoring.",
+        "authorization": "<label>d. Parental representation and authorization.</label> By creating a Kids Profile, you confirm that you are the child’s parent or lawful guardian and you authorize us to process the limited information you provide for the purposes in paragraph (c). You can withdraw this by removing the Kids Profile.",
+        "india": "<label>e. India — Digital Personal Data Protection Act, 2023.</label> Where the DPDP Act applies, we process a child’s personal data only with the consent of the child’s parent or lawful guardian, as described above, and we do not track, behaviourally monitor, or target advertising at children. The Digital Personal Data Protection Rules, 2025 set out further requirements for verifiable parental consent that come into force in phases; we will update our sign-up and Kids Profile flows, and this Policy, to meet them as they take effect.",
+        "otherJurisdictions": "<label>f. Other jurisdictions.</label> Where other children’s privacy laws apply, such as COPPA in the United States or the GDPR/UK GDPR, we follow the same principle: information about a child is provided only by, and used only with the authorization of, the child’s parent or guardian.",
+        "directContact": "<label>g. If a child contacts us directly.</label> If we learn that we have received information directly from a child, we will delete it promptly. Contact <mail></mail> if you believe this has happened.",
+        "managing": "<label>h. Managing or deleting Kids Profile data.</label> You can review, edit, or remove any Kids Profile at any time. Removing one deletes that child’s name, birth year, gender, and avatar but keeps the related collection so you do not lose saved crafts. You can ask us to delete that collection too by emailing <mail></mail>."
+      },
+      "legalBasis": {
+        "title": "5. Our Legal Basis for Processing Your Information",
+        "intro": "We operate from India and serve people in many countries, so the rules that apply depend on where you are.",
+        "india": "<label>If you are in India (DPDP Act, 2023):</label> we process your personal data with your consent (for example, when you create an account, a Kids Profile, join our mailing list, or accept analytics cookies) and for other legitimate uses the Act allows, such as handling a request you made or meeting a legal obligation. You can withdraw consent at any time by emailing <mail></mail>; this does not affect processing already done.",
+        "europe": "<label>If you are in the European Economic Area, the United Kingdom, or a similar jurisdiction (GDPR/UK GDPR):</label> we rely on performance of a contract (your account, subscription, trial, and downloads), consent (Kids Profiles, promotional emails, and analytics cookies), legitimate interests (security, fraud prevention, the device limit, public counts, and service emails such as reminders before your access ends), and legal obligation (tax and accounting records)."
+      },
+      "sharing": {
+        "title": "6. Who We Share Your Information With",
+        "intro": "We do not sell your personal information or share it with data brokers or advertisers. We share it only with these service providers, and only as needed to run the Service:",
+        "supabase": "<label>Supabase</label> — sign-in, database, and file storage.",
+        "vercel": "<label>Vercel</label> — website hosting, and your approximate country for pricing.",
+        "brevo": "<label>Brevo</label> — sending emails and keeping our mailing list.",
+        "payments": "<label>Razorpay, PayPal, and Stripe</label> — payment processing.",
+        "dropbox": "<label>Dropbox</label> — storing and delivering template files.",
+        "google": "<label>Google</label> — if you choose to sign in with Google, and, if you accept analytics cookies, Google Analytics and Google Tag Manager.",
+        "instagram": "<label>Instagram (Meta)</label> — only if you choose to unlock access through an Instagram subscription; you share your username and code with us through Instagram.",
+        "video": "<label>Vimeo and YouTube</label> — embedded craft videos (see Section 12).",
+        "push": "<label>Your browser’s push service</label> (such as Google, Apple, Mozilla, or Microsoft) — delivering search alerts, if you turn them on.",
+        "outro": "Each provider handles information under its own privacy policy and only to provide its service to us. We may also disclose information if required by law or a valid legal request, or to protect the rights, property, or safety of lovely.diy, our users, or others. If our business is sold, merged, or transferred, your information may be transferred as part of it, subject to this Policy."
+      },
+      "transfers": {
+        "title": "7. International Data Transfers",
+        "body": "We and our service providers operate in several countries, including India, the United States, and the European Union, so your information may be processed or stored outside the country you live in. Where this happens, we rely on our providers’ contractual and security commitments to protect it consistently with this Policy and applicable law."
+      },
+      "retention": {
+        "title": "8. How Long We Keep Information",
+        "active": "<label>Active accounts.</label> Account details, Kids Profiles, collections, and purchase records are kept while your account is active.",
+        "cancelling": "<label>Cancelling a subscription</label> does not delete your account or its data; only your access changes.",
+        "downloads": "<label>Daily download records</label> are used for that day’s limit; we may keep them for a limited time to prevent abuse.",
+        "mailingList": "<label>Mailing list.</label> If you unsubscribe, we keep your email address marked as unsubscribed so we do not email you again. Ask us if you want it removed entirely.",
+        "contact": "<label>Contact messages</label> stay in our inbox for as long as needed to help you and keep a record of the conversation.",
+        "searches": "<label>Searches.</label> Search counts are deleted after about 180 days.",
+        "searchesWithAlerts": "<label>Searches.</label> Search counts and saved alert terms are deleted after about 180 days.",
+        "source": "<label>How you found us.</label> Kept with your account while it is active, and deleted with it.",
+        "analytics": "<label>Analytics.</label> Google Analytics keeps information linked to your browser’s random ID for up to 14 months. Totals that do not identify anyone may be kept longer.",
+        "deletion": "<label>Account deletion.</label> If you ask us to delete your account (Section 9), we start once we have verified the request and aim to finish within 30 days.",
+        "tax": "<label>Transaction and tax records</label> are kept for as long as the law requires, even after your account is deleted.",
+        "backups": "<label>Backups.</label> Deleted information may remain in backups for a limited time until they are replaced.",
+        "fraud": "<label>Fraud and security records</label> may be kept as long as reasonably needed to investigate or prevent abuse."
+      },
+      "deletion": {
+        "title": "9. Account Deletion",
+        "how": "We do not yet offer a “delete my account” button. To delete your account, Kids Profiles, collections, and related personal data, email <mail></mail> from your registered email address. We will verify the request and handle it as described in Section 8.",
+        "after": "Once your account is deleted, you lose access to it, its collections, Kids Profiles, extra downloads, and any subscription, trial, or Instagram access tied to it. Deletion does not entitle you to a refund and does not affect records we must keep by law. If you have an active subscription, cancel it first so you are not charged again."
+      },
+      "rights": {
+        "title": "10. Your Privacy Rights",
+        "intro": "Depending on where you live, you may have the rights below. To use any of them, email <mail></mail>. We respond within the time the law requires, and otherwise aim to respond within 30 days. We may need to confirm your identity first.",
+        "india": "<label>If you are in India (DPDP Act, 2023):</label> you can ask for a summary of your personal data and how we process it; ask us to correct, complete, update, or erase it; withdraw consent; have your grievance addressed; and nominate someone to exercise these rights if you die or become unable to. If we do not resolve your grievance, you may complain to the Data Protection Board of India.",
+        "europe": "<label>If you are in the European Economic Area or the United Kingdom (GDPR/UK GDPR):</label> you can access, correct, or erase your personal data; restrict or object to our processing; receive a copy in a portable format; withdraw consent at any time; and complain to your local data protection authority.",
+        "california": "<label>If you are a California resident:</label> to the extent the CCPA/CPRA applies, you can ask what personal information we collect and how we use it, ask us to delete or correct it, and not be treated differently for doing so. We do not sell or share personal information for cross-context behavioural advertising."
+      },
+      "security": {
+        "title": "11. Data Security",
+        "body": "We use encrypted connections (HTTPS), password hashing by Supabase, server-only access to sensitive records, and short-lived download links to protect your information. No system is completely secure, and we cannot guarantee absolute security, but we take reasonable steps to protect your information. If a breach affects your personal data, we will notify you and the relevant authorities where the law requires."
+      },
+      "embeds": {
+        "title": "12. Embedded Videos and Links to Other Sites",
+        "videos": "<label>Videos.</label> Template and craft-class pages embed videos from Vimeo and YouTube. Loading or playing a video connects your browser directly to those services, which may set cookies or collect information under their own privacy policies, outside our control.",
+        "shopping": "<label>Shopping links.</label> Some template pages suggest craft supplies with links to other shops. Some of these are affiliate links: if you buy something, we may earn a small commission at no extra cost to you. We do not share your information with these shops, but once you click through, the shop’s own privacy policy and cookies apply."
+      },
+      "emails": {
+        "title": "13. Emails We Send",
+        "account": "<label>Account emails.</label> We send emails you need to use your account, such as email confirmation, sign-in links, and password resets. You cannot opt out of these while you have an account.",
+        "service": "<label>Service emails.</label> We send emails about your account and access, such as a welcome email, the start and end of a free trial, reminders before your subscription or Instagram access ends, and notices when a payment fails.",
+        "promotional": "<label>Promotional emails.</label> We may email you about new templates, for example after a free trial or subscription ends, or because you joined our mailing list to get a free printable. Emails from our mailing list include an unsubscribe link. To stop any other email that is not an account email, reply to it or email <mail></mail> and we will stop sending it.",
+        "through": "Emails are sent through Supabase and Brevo. They may mention your children’s first names to personalize them (Section 4c)."
+      },
+      "changes": {
+        "title": "14. Changes to This Privacy Policy",
+        "body": "We may update this Policy to reflect changes in our practices or the law. We will post the updated Policy here with a new “Last updated” date. If a change is significant, we will also tell you by email or with a notice on the website before it takes effect."
+      },
+      "contact": {
+        "title": "15. Contact and Grievances",
+        "intro": "For questions, requests, or complaints about this Policy or your personal information, including grievances under India’s DPDP Act, contact:"
+      }
+    }
+  },
+  "terms": {
+    "metaTitle": "Terms and Conditions",
+    "metaDescription": "The terms for using Lovely and its craft templates.",
+    "title": "Terms & Conditions",
+    "updated": "Last updated: December 15, 2026",
+    "intro": "These Terms & Conditions (“Terms”) govern your use of lovely.diy (the “Service”), operated by Anchal Kharbanda, an individual proprietor doing business as “Lovely Vibes Only,” based in Jaipur, Rajasthan, India (“we,” “us,” or “our”). By creating an account, downloading templates, or buying a plan, you agree to these Terms and to our <privacy>Privacy Policy</privacy>. If you do not agree, please do not use the Service.",
+    "sections": {
+      "eligibility": {
+        "title": "1. Eligibility and Accounts",
+        "age": "You must be at least 18 years old, or the age of majority where you live, to create an account or buy a plan. The Service is for adults, such as parents, guardians, and teachers. Children do not create accounts, sign in, or use the Service on their own.",
+        "accuracy": "Give accurate information when you sign up and keep your login details private. You are responsible for everything that happens under your account, whether you sign in by email or with Google. Tell us right away at <mail></mail> if you think someone else has used your account.",
+        "deviceLimit": "<label>Device limit.</label> An account can be in use on 2 devices at a time. If you sign in on a third device, it cannot be used until you sign out of one of the others, which you can do from the Devices page."
+      },
+      "kidsProfiles": {
+        "title": "2. Kids Profiles",
+        "limit": "Your account may include up to 5 Kids Profiles to organize templates for your children. Each one holds only a first name, birth year, gender (boy or girl), and an illustrated avatar you choose. Kids Profiles are not separate accounts and do not let a child sign in.",
+        "confirm": "By creating a Kids Profile, you confirm that you are the child’s parent or lawful guardian and that you may provide this information. You are responsible for its accuracy and for adding, editing, or removing Kids Profiles. See Section 4 of our Privacy Policy for how this information is handled."
+      },
+      "freeAccess": {
+        "title": "3. Free Access",
+        "templates": "<label>Free templates.</label> Some templates are marked free. A free account can download up to {freeDaily} free templates a day; the count resets daily at midnight India time (IST). Downloading the same template again on the same day does not use another download. Visitors without an account may download a free template by giving their email address, which adds them to our mailing list (they can unsubscribe at any time).",
+        "invites": "<label>Invites and extra downloads.</label> If someone new joins through your invite or shared link and finishes setting up their account, you each get {inviteBonus} extra downloads, up to {inviteMax} rewards for the person who invited. Extra downloads are used after the day’s free downloads, do not expire, have no cash value, and cannot be transferred. Inviting yourself, using fake or duplicate accounts, or otherwise gaming the program is not allowed, and we may remove extra downloads earned that way. We may change or end the invite program at any time; extra downloads you already have will stay usable while the Service offers free downloads.",
+        "trial": "<label>Free trial.</label> We may offer eligible accounts a one-time free month of full access. Eligibility is decided by us (for example, based on how many free templates you have downloaded and whether you have paid or had a trial before), and each account can have only one trial. A trial needs no payment details, is never charged, and simply ends after 30 days unless you buy a plan."
+      },
+      "billing": {
+        "title": "4. Plans, Prices, and Billing",
+        "plans": "We offer Monthly and Yearly plans, which renew automatically, and a Lifetime plan, which is a single payment and does not renew. In India, prices are in Indian rupees and paid through Razorpay. Elsewhere, prices are in US dollars and paid by card through Razorpay or through PayPal. We decide which applies from the country your connection appears to come from. Stripe is used for some existing subscriptions. Prices may include or exclude taxes as shown at checkout, and your bank may add currency-conversion or foreign-transaction fees.",
+        "renewal": "<label>Automatic renewal.</label> By buying a Monthly or Yearly plan, you authorize us and our payment processor to charge your payment method at the start of each renewal period at the then-current price until you cancel. Recurring payments may need extra approval or authentication from your bank, payment provider, or card network, or under applicable law (including the Reserve Bank of India’s rules on recurring payments), and you may need to complete these steps to keep your plan active.",
+        "priceChanges": "<label>Price changes.</label> If your plan’s price goes up, we will tell you before the renewal at which the new price applies, where required by law or the payment provider’s rules.",
+        "lifetime": "<label>Lifetime plan.</label> “Lifetime” means access for as long as we operate the Service and your account remains in good standing. It is not tied to your own lifetime, and it cannot be transferred to another account.",
+        "limits": "<label>Daily download limits on plans.</label> To prevent bulk downloading and account sharing, each plan, including Lifetime and free trials, allows up to {planDaily} premium templates and, counted separately, {planDaily} free templates a day. These limits reset daily at midnight India time (IST). Templates you have downloaded before can be downloaded again at any time and do not count toward the limit. Within these limits, you have access to every template in the library.",
+        "failed": "<label>Failed payments.</label> If a renewal payment fails, we will email you. Your access may stop until the payment goes through or you update your payment details."
+      },
+      "instagram": {
+        "title": "5. Instagram Subscription Access",
+        "unlock": "You may also unlock the Service by subscribing to our Instagram account, @{handle}, through Instagram’s paid subscription feature. That subscription is sold, billed, renewed, cancelled, and refunded by Instagram (Meta) under Instagram’s own terms, not by us.",
+        "link": "To link it, you give us your Instagram username and send us the code we show you by direct message from that account. We check each request by hand, which may take some time. We may decline a request if we cannot confirm an active subscription, we did not receive the code, or the username does not match. Each approval gives access for 35 days, which we renew while your Instagram subscription stays active. One Instagram account can unlock only one lovely.diy account. If your Instagram subscription ends, your access here ends when the current period runs out."
+      },
+      "cancellation": {
+        "title": "6. Cancellation",
+        "intro": "You can cancel a Monthly or Yearly plan at any time from the Manage Subscription screen in your account. Cancelling stops future charges and does not refund amounts already paid (see Section 7). When your access ends depends on how you paid:",
+        "razorpay": "<label>Razorpay or Stripe:</label> access continues until the end of the period you have already paid for.",
+        "paypal": "<label>PayPal:</label> PayPal ends the subscription right away, so access ends when you cancel.",
+        "outro": "We show you which applies before you confirm. Instagram subscriptions are cancelled on Instagram (Section 5). Cancelling does not delete your account; see Section 18 to delete it."
+      },
+      "refunds": {
+        "title": "7. Refunds",
+        "body": "Because templates are digital content available to download as soon as you pay, all purchases, including Monthly and Yearly charges and the Lifetime plan, are final and non-refundable, except where the law requires a refund and that right cannot be waived, including under Indian consumer protection law. If you believe you were charged in error, charged twice, or could not access what you paid for, email <mail></mail> within 30 days of the charge and we will look into it and put it right where appropriate. Please contact us before disputing a charge with your bank."
+      },
+      "downloading": {
+        "title": "8. Downloading and Printing",
+        "files": "Templates are digital files. Your access depends on a free template, an active plan or trial, approved Instagram access, or extra downloads. Files are delivered through short-lived download links; if one expires, request it again from the Service.",
+        "kept": "Files you have downloaded may stay on your device after your plan ends or your account is deleted, but your right to use them is still limited by Section 9 and does not grow beyond it."
+      },
+      "license": {
+        "title": "9. License to Use Templates",
+        "grant": "As long as you follow these Terms, we give you a limited, non-exclusive, non-transferable, revocable license to download and print templates for your own personal, non-commercial use within your Household. “Household” means the people who usually live with you at your home, including your children.",
+        "restrictions": "You may not, and may not let anyone else: sell, redistribute, sublicense, or share template files (digital or printed) with anyone outside your Household; upload templates to other websites, marketplaces, or file-sharing services; use templates in any commercial product or service; claim you made a template; or remove or change any branding or credit on a template. Sharing a link to a template or collection through the Service’s own share features is allowed."
+      },
+      "intellectualProperty": {
+        "title": "10. Intellectual Property",
+        "body": "All templates, designs, videos, text, graphics, software, and the “Lovely” and “Lovely Vibes Only” names and logos are owned by us or our contributors and licensors and are protected by copyright, trademark, and other laws. Apart from the license in Section 9, these Terms do not give you any ownership or intellectual property rights."
+      },
+      "contributors": {
+        "title": "11. Contributor Content",
+        "agreement": "Some templates are made by authorized contributors under a separate agreement with us (a “Contributor Agreement”), which covers ownership, the license granted to us, originality, use of third-party or AI-generated material, indemnities, and any payment. These Terms do not grant contributor rights or set contributor pay. Template descriptions and other text may be drafted with the help of AI tools and are reviewed by us before publishing.",
+        "confirm": "By submitting a template, a contributor confirms that they own or have the rights to it and that it does not infringe anyone else’s rights. We may remove, edit, or decline any content that we believe infringes someone’s rights or breaks these Terms or a Contributor Agreement."
+      },
+      "copyright": {
+        "title": "12. Copyright Complaints",
+        "body": "If you believe something on the Service infringes your copyright or other rights, email <mail></mail> with a description of your work, where the content appears on the Service, and your contact details. We will investigate and, where appropriate, remove or disable access to it."
+      },
+      "acceptableUse": {
+        "title": "13. Acceptable Use",
+        "body": "You agree not to: scrape, bulk-download, or use automated tools to access templates or data; share your login with anyone outside your Household; get around download limits, the device limit, subscription checks, or download links; create multiple accounts to get extra free downloads, trials, or invite rewards; reverse-engineer or interfere with the Service’s security or systems; upload malicious code; misuse search, likes, shares, collections, or the contact form; or pretend to be someone else, including on Instagram when requesting access."
+      },
+      "safety": {
+        "title": "14. Craft Activity and Safety",
+        "activity": "Templates are meant to be printed and used for crafts such as cutting, folding, gluing, and colouring. These may involve scissors, small parts, or other materials that can cause choking or injury, especially for young children. Crafts should be done by, or under the close supervision of, a responsible adult, and are not suitable for children under 3 unless a template says otherwise. Suggested ages, difficulty, times, and supply lists are guides only; use your own judgment for your child.",
+        "liability": "To the extent the law allows, we are not responsible for injury, loss, or damage from using templates or materials obtained through the Service, except where caused by our negligence or wilful misconduct, or where liability cannot legally be excluded."
+      },
+      "shopping": {
+        "title": "15. Shopping Links",
+        "body": "Some template pages suggest craft supplies with links to other shops. Some are affiliate links, which means we may earn a small commission if you buy something, at no extra cost to you. We do not sell these products and are not responsible for them, their prices, delivery, or the shops’ terms. Comparisons we make with other marketplaces describe typical prices and are for general information."
+      },
+      "serviceChanges": {
+        "title": "16. Changes to the Service",
+        "body": "We may add, change, suspend, or remove parts of the Service, including templates, features, categories, download limits, offers, and payment methods, subject to applicable law. We will try not to disrupt active paid plans, and if we make a change that significantly reduces what a paid plan includes, we will tell you in advance. We do not guarantee that any particular template or feature will always be available."
+      },
+      "thirdParty": {
+        "title": "17. Third-Party Services",
+        "body": "The Service relies on other providers, including Supabase (accounts, database, and storage), Vercel (hosting), Brevo (email), Razorpay, PayPal, and Stripe (payments), Dropbox (file delivery), Google (optional sign-in), Instagram (optional subscription access), and Vimeo and YouTube (videos). Using features that involve them is also subject to their terms. We are not responsible for their acts, failures, or availability."
+      },
+      "termination": {
+        "title": "18. Suspension, Termination, and Account Deletion",
+        "suspend": "We may suspend or close your account, without refunding amounts already paid, if you break these Terms, commit fraud or abuse chargebacks, or misuse the Service. Where reasonable, we will tell you why and give you a chance to respond. You may stop using the Service and cancel your plan at any time (Section 6).",
+        "deletion": "You can ask us to delete your account at any time by emailing <mail></mail>, as described in our Privacy Policy. Once deleted, you lose access to your account, collections, Kids Profiles, extra downloads, and any plan, trial, or Instagram access tied to it. Deletion does not entitle you to a refund. Cancel any active subscription first so you are not charged again."
+      },
+      "warranties": {
+        "title": "19. Disclaimer of Warranties",
+        "body": "Except as the law requires, the Service and all templates are provided “as is” and “as available,” without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, and non-infringement. We do not promise that the Service will always be available or error-free, or that templates will print the same on every printer or paper size."
+      },
+      "liability": {
+        "title": "20. Limitation of Liability",
+        "limit": "To the extent the law allows, we are not liable for indirect, incidental, special, consequential, or punitive damages arising from your use of the Service. Our total liability for any claim relating to these Terms or the Service is limited to the amount you paid us in the 12 months before the event that gave rise to the claim.",
+        "exceptions": "Nothing in these Terms limits liability that cannot legally be limited, including for fraud, wilful misconduct, death or personal injury caused by our negligence, or your statutory consumer rights."
+      },
+      "indemnification": {
+        "title": "21. Indemnification",
+        "body": "You agree to cover our losses, damages, and reasonable legal costs arising from your breach of these Terms, your misuse of the Service, or your violation of someone else’s rights."
+      },
+      "communications": {
+        "title": "22. Electronic Communications",
+        "body": "You agree that we may communicate with you electronically about your account, purchases, plans, security, and the Service, by email or within the Service, and that these communications meet any legal requirement for communications in writing. You can opt out of promotional emails as described in our Privacy Policy."
+      },
+      "forceMajeure": {
+        "title": "23. Events Beyond Our Control",
+        "body": "We are not responsible for delays or failures caused by events beyond our reasonable control, such as internet or hosting outages, payment-provider failures, natural disasters, or government action."
+      },
+      "assignment": {
+        "title": "24. Assignment",
+        "body": "You may not transfer your rights or obligations under these Terms without our written consent. We may transfer these Terms as part of a sale, merger, restructuring, or transfer of the Service or its assets."
+      },
+      "law": {
+        "title": "25. Governing Law and Disputes",
+        "body": "These Terms are governed by the laws of India. Please contact us first at <mail></mail> so we can try to resolve any problem informally. Subject to any consumer protection rights you have under the law where you live, the courts in Jaipur, Rajasthan, India have exclusive jurisdiction over disputes about these Terms or the Service."
+      },
+      "termsChanges": {
+        "title": "26. Changes to These Terms",
+        "body": "We may update these Terms from time to time and will post the new version here with a new “Last updated” date. If a change is significant, we will tell you by email or with a notice on the website before it takes effect. If you keep using the Service after the change takes effect, you accept the updated Terms. If you do not agree, you can stop using the Service and cancel your plan."
+      },
+      "general": {
+        "title": "27. General",
+        "body": "If any part of these Terms is found unenforceable, the rest stays in effect. If we do not enforce a provision, we have not waived it. These Terms and our Privacy Policy are the entire agreement between you and us about the Service."
+      },
+      "contact": {
+        "title": "28. Contact Us",
+        "intro": "Questions about these Terms can be sent to:"
+      }
+    }
+  }
+}

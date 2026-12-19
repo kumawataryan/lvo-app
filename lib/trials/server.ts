@@ -38,16 +38,17 @@ export async function isTrialOfferEligible(userId: string) {
 }
 
 // Starts a 30-day trial. Re-checks eligibility on the server so the client can't claim it directly.
+// `error` is a key in messages/*/apiAccount.json, translated by the API route.
 export async function claimTrial(userId: string) {
-  if (!(await isTrialOfferEligible(userId))) return { ok: false as const, error: "This offer isn't available for your account." };
+  if (!(await isTrialOfferEligible(userId))) return { ok: false as const, error: "trialUnavailable" as const };
 
   const supabase = createSupabaseServiceRoleClient();
   const endsAt = new Date(Date.now() + TRIAL_LENGTH_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const { error } = await supabase.from("free_trials").insert({ user_id: userId, ends_at: endsAt });
   if (error) {
-    if (error.code === "23505") return { ok: false as const, error: "You've already started your free month." };
+    if (error.code === "23505") return { ok: false as const, error: "trialAlreadyStarted" as const };
     console.error("Unable to start trial", error);
-    return { ok: false as const, error: "Could not start your free month. Please try again." };
+    return { ok: false as const, error: "trialStartFailed" as const };
   }
   // Welcome email. Failures are logged inside sendTrialEmail and never block the trial.
   await sendTrialEmail(userId, endsAt, "trial_started").catch((emailError) => console.error("Trial welcome email failed", emailError));

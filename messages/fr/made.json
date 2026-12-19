@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} l'ont fait",
+  "youAndMadeIt": "Vous + {count} l'ont fait",
+  "madeItAsk": "C'est fait ?",
+  "sheetTitle": "C'est fait ! 🎉",
+  "whoMadeIt": "Qui l'a fait ?",
+  "saveAndCollect": "Enregistrer et gagner l'autocollant",
+  "saveFailed": "Enregistrement impossible. Réessayez.",
+  "signInAgain": "Veuillez vous reconnecter.",
+  "chooseWho": "Choisissez qui l'a fait.",
+  "photoUploadFailed": "La photo n'a pas été envoyée. Vérifiez votre connexion et réessayez.",
+  "photoNotPrepared": "Ce navigateur ne peut pas préparer les photos.",
+  "photoTooLarge": "Cette photo est trop volumineuse.",
+  "addChildFirstTitle": "Ajoutez d'abord votre enfant",
+  "addChildFirstBody": "Chaque enfant a son propre album d'autocollants. Ajoutez votre enfant, puis touchez à nouveau « C'est fait ! ».",
+  "addChild": "Ajouter un enfant",
+  "notNow": "Pas maintenant",
+  "newStickers": "{count, plural, one {Nouvel autocollant !} other {Nouveaux autocollants !}}",
+  "lovelyWork": "Beau travail !",
+  "intoBook": "Direction l'album d'autocollants.",
+  "savedToBook": "Enregistré dans l'album d'autocollants.",
+  "youAndOthers": "Vous et {count} autres familles avez réalisé cette activité 💜",
+  "oneOfFirst": "Vous êtes parmi les premières familles à réaliser cette activité ✨",
+  "kidEarned": "{count, plural, one {{name} a gagné un autocollant !} other {{name} a gagné # autocollants !}}",
+  "niceOne": "Bravo, {name} !",
+  "craftsMade": "{count, plural, one {# activité réalisée} other {# activités réalisées}}",
+  "goalLeft": "Encore {left, plural, one {# activité} other {# activités}} pour {sticker}",
+  "pushOffer": "Recevoir chaque vendredi une activité du week-end choisie pour {name} ?",
+  "yesPlease": "Oui, volontiers",
+  "stickerBook": "Album d'autocollants",
+  "stickerEarned": "{name}, obtenu",
+  "stickerNotEarned": "{name}, pas encore obtenu : {how}",
+  "emptyBookTitle": "Chaque enfant a son album d'autocollants",
+  "emptyBookBody": "Ajoutez votre enfant, réalisez une activité ensemble, puis touchez « C'est fait ! » sur sa page.",
+  "chooseChild": "Choisir un enfant",
+  "kidsStickers": "Autocollants de {name}",
+  "bookSummary": "{crafts, plural, one {# activité réalisée} other {# activités réalisées}} · {earned} autocollants sur {total}",
+  "stickersLabel": "Autocollants",
+  "craftsKidMade": "Activités réalisées par {name}",
+  "ourPhoto": "📸 Notre photo",
+  "aCraft": "Une activité",
+  "nothingYetTitle": "Rien ici pour l'instant",
+  "nothingYetBody": "Réalisez une activité avec {name}, puis touchez « C'est fait ! » sur sa page pour gagner le premier autocollant.",
+  "findCraft": "Trouver une activité",
+  "stickers": {
+    "first": {
+      "name": "Première activité",
+      "how": "Réalisez votre première activité"
+    },
+    "photo": {
+      "name": "Ouistiti !",
+      "how": "Ajoutez la photo d'une activité"
+    },
+    "weekend": {
+      "name": "Artiste du week-end",
+      "how": "Réalisez une activité le week-end"
+    },
+    "five": {
+      "name": "Tope là !",
+      "how": "Réalisez 5 activités"
+    },
+    "busy-week": {
+      "name": "Petite abeille",
+      "how": "Réalisez 3 activités en une semaine"
+    },
+    "ten": {
+      "name": "Étoile des activités",
+      "how": "Réalisez 10 activités"
+    },
+    "three-weeks": {
+      "name": "Sur sa lancée",
+      "how": "Réalisez une activité 3 semaines de suite"
+    },
+    "twenty-five": {
+      "name": "Super artiste",
+      "how": "Réalisez 25 activités"
+    },
+    "fifty": {
+      "name": "Légende des activités",
+      "how": "Réalisez 50 activités"
+    }
+  }
+}

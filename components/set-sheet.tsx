@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, Download, LoaderCircle, Lock, Printer, Share2, X } from "lucide-react";
 
 import { downloadTemplate, loadPrintableFile, mapPublishedTemplate, type Template } from "@/components/craft-app";
 import { ShareLinkGrid } from "@/components/share-options";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import { localizeHref, type Locale } from "@/i18n/config";
 import { fetchInvite } from "@/lib/invites/client";
 import { hasSession } from "@/lib/supabase/lazy";
 import { closeDownloadLimit, openDownloadLimit, useDownloadQuota } from "@/lib/downloads/quota-client";
@@ -27,6 +29,8 @@ const wait = (milliseconds: number) => new Promise<void>((resolve) => window.set
  * downloaded or printed one after the other, so the browser never has to deal with a pile of files at once.
  */
 export function SetSheet({ slug, name, count, subscribed, onClose }: { slug: string; name: string; count: number; subscribed: boolean; onClose: () => void }) {
+  const t = useTranslations("sets");
+  const locale = useLocale() as Locale;
   const [set, setSet] = useState<TemplateSetDetail | null | undefined>(undefined);
   useEffect(() => {
     const controller = new AbortController();
@@ -42,7 +46,7 @@ export function SetSheet({ slug, name, count, subscribed, onClose }: { slug: str
     // A signed-in person's link carries their invite code, so friends who join from it count. It works without one too.
     const code = hasSession() ? await fetchInvite().then((invite) => invite.code).catch(() => null) : null;
     setPreparing(false);
-    setShareUrl(`${window.location.origin}/sets/${slug}${code ? `?ref=${code}` : ""}`);
+    setShareUrl(`${window.location.origin}${localizeHref(`/sets/${slug}`, locale)}${code ? `?ref=${code}` : ""}`);
   };
 
   return (
@@ -51,15 +55,15 @@ export function SetSheet({ slug, name, count, subscribed, onClose }: { slug: str
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <DrawerTitle className="text-xl font-semibold tracking-tight">{name}</DrawerTitle>
-            <DrawerDescription className="mt-1 text-sm text-black/60">{shareUrl ? "Share this set" : "Tick the crafts you want. They are downloaded or printed one by one."}</DrawerDescription>
+            <DrawerDescription className="mt-1 text-sm text-black/60">{shareUrl ? t("shareThisSet") : t("sheetHint")}</DrawerDescription>
           </div>
           {shareUrl
-            ? <button type="button" onClick={() => setShareUrl(null)} className="h-11 shrink-0 rounded-xl bg-[#f2f2f2] px-4 text-sm font-semibold transition active:scale-95">Back</button>
-            : <button type="button" aria-label={`Share ${name}`} title="Share" disabled={preparing} onClick={() => void share()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-95">{preparing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}</button>}
+            ? <button type="button" onClick={() => setShareUrl(null)} className="h-11 shrink-0 rounded-xl bg-[#f2f2f2] px-4 text-sm font-semibold transition active:scale-95">{t("back")}</button>
+            : <button type="button" aria-label={t("shareSet", { name })} title={t("share")} disabled={preparing} onClick={() => void share()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] transition active:scale-95">{preparing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}</button>}
         </div>
-        {shareUrl ? <div className="mt-5"><ShareLinkGrid variant="sheet" onClose={() => setShareUrl(null)} link={{ url: shareUrl, name, title: `${name}: a set of ${count} printable crafts, on Lovely.`, image: set?.covers[0] }} /></div> : null}
+        {shareUrl ? <div className="mt-5"><ShareLinkGrid variant="sheet" onClose={() => setShareUrl(null)} link={{ url: shareUrl, name, title: t("shareTitle", { name, count }), image: set?.covers[0] }} /></div> : null}
         <div className={shareUrl ? "hidden" : undefined}>
-        {set === undefined ? <SheetSkeleton count={count} /> : set ? <SheetBody set={set} subscribed={subscribed} onClose={onClose} /> : <p className="py-10 text-center text-sm text-black/60">This set could not be opened. Please try again.</p>}
+        {set === undefined ? <SheetSkeleton count={count} /> : set ? <SheetBody set={set} subscribed={subscribed} onClose={onClose} /> : <p className="py-10 text-center text-sm text-black/60">{t("openFailed")}</p>}
         </div>
       </DrawerContent>
     </Drawer>
@@ -75,6 +79,7 @@ function SheetSkeleton({ count }: { count: number }) {
 }
 
 function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subscribed: boolean; onClose: () => void }) {
+  const t = useTranslations("sets");
   const crafts = useMemo(() => set.items.map(mapPublishedTemplate), [set]);
   const quota = useDownloadQuota(!subscribed);
 
@@ -84,7 +89,7 @@ function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subsc
   const [picked, setPicked] = useState<Set<string>>(() => new Set(crafts.filter(pickable).map((craft) => craft.id)));
   const [steps, setSteps] = useState<Record<string, Step>>({});
   const [running, setRunning] = useState<Mode | null>(null);
-  const [summary, setSummary] = useState<string | null>(null);
+  const [summary, setSummary] = useState<{ text: string; failed: boolean } | null>(null);
   const stopRef = useRef(false);
   // Where printing has to start from a tap (the system's sheet on phones, a new tab in some computer browsers),
   // the loaded file waits here for it.
@@ -155,13 +160,12 @@ function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subsc
     setRunning(null);
     setReady(null);
     const failed = queue.length - finished - skippedRef.current;
-    const verb = mode === "download" ? "downloaded" : "sent to print";
     if (finished) {
-      setSummary(`${finished} ${finished === 1 ? "craft" : "crafts"} ${verb}.`);
-      if (mode === "download") toast.add({ title: `${finished} ${finished === 1 ? "download" : "downloads"} finished`, data: { image: crafts[0]?.thumbnailUrl ?? undefined } });
+      setSummary({ text: t(mode === "download" ? "downloaded" : "sentToPrint", { count: finished }), failed: false });
+      if (mode === "download") toast.add({ title: t("downloadsFinished", { count: finished }), data: { image: crafts[0]?.thumbnailUrl ?? undefined } });
     }
-    else if (unsupported) setSummary("This browser can’t print files. Download them and print from the files, or open this page in Chrome or Safari.");
-    else if (failed && !limit && !stopRef.current) setSummary(mode === "print" ? "These could not be opened for printing. Download them and print from the file." : "The files could not be downloaded. Please try again.");
+    else if (unsupported) setSummary({ text: t("browserCantPrint"), failed: true });
+    else if (failed && !limit && !stopRef.current) setSummary({ text: t(mode === "print" ? "printFailed" : "downloadFailed"), failed: true });
     if (limit) { closeDownloadLimit(); openDownloadLimit("limit"); }
   };
 
@@ -172,9 +176,9 @@ function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subsc
   return (
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <p aria-live="polite" className="text-sm font-medium text-black/70">{selectable.length ? `${picked.size} of ${selectable.length} selected` : "Crafts in this set"}</p>
+        <p aria-live="polite" className="text-sm font-medium text-black/70">{selectable.length ? t("selected", { picked: picked.size, total: selectable.length }) : t("craftsInSet")}</p>
         <button type="button" disabled={Boolean(running) || !selectable.length} onClick={() => setPicked(allPicked ? new Set() : new Set(selectable.map((craft) => craft.id)))} className="h-9 rounded-lg px-3 text-sm font-semibold text-brand transition active:scale-95 disabled:opacity-50">
-          {allPicked ? "Clear" : "Select all"}
+          {allPicked ? t("clear") : t("selectAll")}
         </button>
       </div>
 
@@ -189,7 +193,7 @@ function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subsc
               <button
                 type="button"
                 aria-pressed={isLocked || !craft.hasPrintable ? undefined : on}
-                aria-label={`${craft.name}${isLocked ? ", for subscribers" : !craft.hasPrintable ? ", file not ready yet" : ""}`}
+                aria-label={isLocked ? t("craftForSubscribers", { name: craft.name }) : !craft.hasPrintable ? t("craftNotReady", { name: craft.name }) : craft.name}
                 onClick={() => toggle(craft)}
                 className={`relative block aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#f2eee8] transition active:scale-95 ${!craft.hasPrintable ? "opacity-40" : ""}`}
               >
@@ -201,10 +205,10 @@ function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subsc
                 </span>
                 {step ? (
                   <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-black/45 text-white">
-                    {step === "working" ? <LoaderCircle className="h-6 w-6 animate-spin" /> : step === "done" ? <Check className="h-7 w-7 text-emerald-300" strokeWidth={3} /> : step === "failed" ? <X className="h-6 w-6 text-red-300" strokeWidth={3} /> : <span className="text-xs font-semibold">Next</span>}
+                    {step === "working" ? <LoaderCircle className="h-6 w-6 animate-spin" /> : step === "done" ? <Check className="h-7 w-7 text-emerald-300" strokeWidth={3} /> : step === "failed" ? <X className="h-6 w-6 text-red-300" strokeWidth={3} /> : <span className="text-xs font-semibold">{t("stepNext")}</span>}
                   </span>
                 ) : null}
-                {step ? <span className="sr-only">{step === "working" ? "In progress" : step === "done" ? "Done" : step === "failed" ? "Could not be finished" : "Waiting"}</span> : null}
+                {step ? <span className="sr-only">{t(step === "working" ? "stepWorking" : step === "done" ? "stepDone" : step === "failed" ? "stepFailed" : "stepWaiting")}</span> : null}
               </button>
             </li>
           );
@@ -213,34 +217,34 @@ function SheetBody({ set, subscribed, onClose }: { set: TemplateSetDetail; subsc
 
       {!subscribed && quota ? (
         <p className="mt-3 text-xs text-black/60">
-          {quota.left > 0 ? `${quota.left} free download${quota.left === 1 ? "" : "s"} left today. ` : "No free downloads left today. "}
-          <Link prefetch={false} href="/subscription" onClick={onClose} className="font-semibold text-brand underline-offset-2 hover:underline">Get more with a plan</Link>
+          {t("freeLeft", { count: Math.max(quota.left, 0) })}{" "}
+          <Link prefetch={false} href="/subscription" onClick={onClose} className="font-semibold text-brand underline-offset-2 hover:underline">{t("getMore")}</Link>
         </p>
       ) : null}
 
       {running ? (
         <div className="mt-4 rounded-2xl bg-[#f2f2f2] p-3">
-          <p aria-live="polite" className="text-sm font-semibold">{running === "download" ? "Downloading" : "Printing"} {Math.min(doneCount + 1, total)} of {total}…</p>
+          <p aria-live="polite" className="text-sm font-semibold">{t("progress", { mode: running, current: Math.min(doneCount + 1, total), total })}</p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/10"><div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${(doneCount / Math.max(total, 1)) * 100}%` }} /></div>
           {ready ? (
             <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => { const { file, craft, way } = ready; void printFile(file, craft.name, way).then(answer); }} className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-white transition active:scale-[0.98]"><Printer className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">Print {ready.craft.name}</span></button>
-              <button type="button" onClick={() => { skippedRef.current += 1; answer(false); }} className="h-12 shrink-0 rounded-xl bg-white px-4 text-sm font-semibold transition active:scale-[0.98]">Skip</button>
+              <button type="button" onClick={() => { const { file, craft, way } = ready; void printFile(file, craft.name, way).then(answer); }} className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-white transition active:scale-[0.98]"><Printer className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">{t("printCraft", { name: ready.craft.name })}</span></button>
+              <button type="button" onClick={() => { skippedRef.current += 1; answer(false); }} className="h-12 shrink-0 rounded-xl bg-white px-4 text-sm font-semibold transition active:scale-[0.98]">{t("skip")}</button>
             </div>
           ) : null}
-          <button type="button" onClick={() => { stopRef.current = true; answer(false); }} className="mt-3 h-10 w-full rounded-xl bg-white text-sm font-semibold transition active:scale-[0.98]">{ready ? "Stop" : "Stop after this one"}</button>
+          <button type="button" onClick={() => { stopRef.current = true; answer(false); }} className="mt-3 h-10 w-full rounded-xl bg-white text-sm font-semibold transition active:scale-[0.98]">{ready ? t("stop") : t("stopAfterThis")}</button>
         </div>
       ) : !subscribed && !selectable.length ? (
-        <Link prefetch={false} href="/subscription" onClick={onClose} className={`${buttonClass} mt-4 w-full bg-brand text-white`}>Subscribe to download this set</Link>
+        <Link prefetch={false} href="/subscription" onClick={onClose} className={`${buttonClass} mt-4 w-full bg-brand text-white`}>{t("subscribeToDownload")}</Link>
       ) : (
         <div className="mt-4">
-          {summary ? <p aria-live="polite" className={`mb-2 text-center text-sm font-medium ${/could not|can’t/.test(summary) ? "text-red-700" : "text-emerald-700"}`}>{summary}</p> : null}
+          {summary ? <p aria-live="polite" className={`mb-2 text-center text-sm font-medium ${summary.failed ? "text-red-700" : "text-emerald-700"}`}>{summary.text}</p> : null}
           <div className="flex gap-2">
             <button type="button" disabled={!chosen.length} onClick={() => void run("download")} className={`${buttonClass} bg-brand text-white`}>
-              <Download className="h-5 w-5" aria-hidden="true" />Download{chosen.length ? ` (${chosen.length})` : ""}
+              <Download className="h-5 w-5" aria-hidden="true" />{t("download", { count: chosen.length })}
             </button>
             <button type="button" disabled={!chosen.some((craft) => craft.canPrint)} onClick={() => void run("print")} className={`${buttonClass} bg-[#f2f2f2] text-black`}>
-              <Printer className="h-5 w-5" aria-hidden="true" />Print{chosen.length ? ` (${chosen.filter((craft) => craft.canPrint).length})` : ""}
+              <Printer className="h-5 w-5" aria-hidden="true" />{t("print", { count: chosen.filter((craft) => craft.canPrint).length })}
             </button>
           </div>
         </div>

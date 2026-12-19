@@ -1,0 +1,10 @@
+{
+  "label": "Elección de cookies",
+  "title": "Usamos cookies",
+  "body": "Algunas mantienen Lovely en funcionamiento. Otras nos ayudan a entender cómo se usa para mejorarlo, y esas siguen desactivadas a menos que aceptes. <link>Política de privacidad</link>",
+  "decline": "Rechazar",
+  "accept": "Aceptar",
+  "status": "Las cookies de analítica están <b>{state, select, on {activadas} other {desactivadas}}</b> en este navegador.",
+  "turnOff": "Desactivarlas",
+  "turnOn": "Activarlas"
+}

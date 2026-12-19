@@ -1,0 +1,14 @@
+{
+  "metaTitle": "Activités enregistrées et aimées",
+  "openNamed": "Ouvrir {name}",
+  "downloadedOn": "Téléchargé le {date}",
+  "tabsLabel": "Enregistrements, j'aime ou téléchargements",
+  "tabSaved": "Enregistrements",
+  "tabLiked": "J'aime",
+  "tabDownloads": "Téléchargements",
+  "introSaved": "Les activités que vous avez enregistrées, classées par collection.",
+  "noDownloadsTitle": "Aucun téléchargement pour l'instant",
+  "noDownloadsBody": "Chaque activité téléchargée reste ici, pour la récupérer ou la réimprimer.",
+  "noLikedTitle": "Aucun j'aime pour l'instant",
+  "noLikedBody": "Touchez le cœur d'une activité pour la garder ici."
+}

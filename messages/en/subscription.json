@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Subscribe",
+    "description": "Unlock every craft template with a Lovely subscription."
+  },
+  "manage": {
+    "metaTitle": "Your subscription",
+    "title": "Subscription",
+    "currentPlan": "Current plan",
+    "statusEnding": "Ending",
+    "statusLifetime": "Lifetime",
+    "statusActive": "Active",
+    "noteLifetime": "Lifetime access. No recurring charges.",
+    "accessUntil": "Access available until {date}.",
+    "accessUntilPeriodEnd": "Access available until the end of the billing period.",
+    "renewsOn": "Renews on {date}.",
+    "renewsAuto": "Renews automatically.",
+    "detailsLabel": "Subscription details",
+    "planDetails": "Plan details",
+    "billingCycle": "Billing cycle",
+    "accessEnds": "Access ends",
+    "expires": "Expires",
+    "nextRenewal": "Next renewal",
+    "never": "Never",
+    "notAvailable": "Not available",
+    "memberSince": "Member since",
+    "paymentProvider": "Payment provider",
+    "legacy": "This legacy plan was activated manually. Contact us to change or cancel it.",
+    "endingNote": "Your access stays active until {date}. After that, you can choose a new plan.",
+    "endingNotePeriodEnd": "Your access stays active until the end of the billing period. After that, you can choose a new plan.",
+    "cancelImmediate": "Cancel your {plan, select, monthly {monthly} yearly {yearly} other {lifetime}} plan? Access ends immediately — this can't be undone.",
+    "cancelAtDate": "Cancel your {plan, select, monthly {monthly} yearly {yearly} other {lifetime}} plan? You'll keep access until {date}, then it won't renew.",
+    "cancelAtPeriodEnd": "Cancel your {plan, select, monthly {monthly} yearly {yearly} other {lifetime}} plan? You'll keep access until the end of your current period, then it won't renew.",
+    "keep": "Keep subscription",
+    "confirmCancel": "Confirm cancel",
+    "cancel": "Cancel subscription"
+  },
+  "paywall": {
+    "reviewTitle": "Subscription under review",
+    "reviewBody": "We’re checking your Instagram, usually within a few hours. Then every craft unlocks.",
+    "reviewBodyLimit": "You’ve used today’s free downloads. We’re checking your Instagram, usually within a few hours. Then every craft unlocks.",
+    "viewStatus": "View status",
+    "keepBrowsing": "Keep browsing",
+    "setTitle": "Full sets are for subscribers",
+    "setBody": "Subscribe to download or print a whole set in one go, and unlock every craft.",
+    "paidTitle": "This craft is for subscribers",
+    "paidBody": "Subscribe to unlock every craft. Free crafts stay free, {limit} a day.",
+    "limitTitle": "You’ve used today’s {limit} free downloads",
+    "limitBodyTomorrow": "Your next {limit} arrive tomorrow. Subscribe to unlock every craft now.",
+    "limitBodyIn": "Your next {limit} arrive in {duration}. Subscribe to unlock every craft now.",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "alreadyHavePlan": "Already have a plan?",
+    "backToPlans": "Back to plans",
+    "inviteFriend": "Or invite a friend: you both get {count} extra downloads"
+  },
+  "planLimit": {
+    "title": "That’s all for today",
+    "moreTomorrow": "You can download more {kind, select, free {free} other {premium}} crafts tomorrow.",
+    "stillToday": "You can still get {kind, select, free {free} other {premium}} crafts today.",
+    "again": "Crafts you already have can be downloaded and printed again at any time."
+  }
+}

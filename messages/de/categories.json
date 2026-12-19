@@ -1,0 +1,14 @@
+{
+  "title": "Kategorien",
+  "description": "Wähle eine Kategorie aus.",
+  "backToAll": "Zurück zu allen Kategorien",
+  "allOf": "Alles in {name}",
+  "itemCount": "{count, plural, one {Eintrag} other {Einträge}}",
+  "craftCount": "{count, plural, one {# Bastelidee} other {# Bastelideen}}",
+  "loadFailed": "Die Kategorien konnten nicht geladen werden.",
+  "loading": "Kategorien werden geladen",
+  "tapOutside": "Zum Schließen außerhalb tippen",
+  "craftClasses": "Bastelkurse",
+  "stories": "Geschichten",
+  "games": "Spiele"
+}

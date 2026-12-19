@@ -1,0 +1,21 @@
+{
+  "loadFailed": "Impossible de charger votre lien d'invitation. Veuillez réessayer.",
+  "shareName": "Rejoignez-moi sur Lovely",
+  "shareText": "Rejoignez-moi sur Lovely pour des activités manuelles à imprimer. Vous recevez {bonus} téléchargements gratuits en plus.",
+  "joinedSummary": "{joined, plural, one {# proche vous a rejoint.} other {# proches vous ont rejoint.}} Vous avez gagné {earned} téléchargements en plus.",
+  "maxReached": "C'est le maximum que vous pouvez gagner, mais vos proches reçoivent toujours les leurs.",
+  "title": "Inviter un proche",
+  "sheetBodySubscribed": "En s'inscrivant, vos proches reçoivent {bonus} téléchargements d'activités gratuites en plus.",
+  "sheetBody": "Dès son inscription, vous recevez chacun {bonus} téléchargements d'activités gratuites en plus. Ils n'expirent pas.",
+  "cardBodySubscribed": "Vos proches reçoivent {bonus} téléchargements gratuits en plus à l'inscription.",
+  "cardBody": "Vous recevez chacun {bonus} téléchargements gratuits en plus à son inscription.",
+  "inviteButton": "Inviter",
+  "rowBodySubscribed": "Vos proches reçoivent {bonus} téléchargements gratuits en plus",
+  "rowBody": "Vous recevez chacun {bonus} téléchargements en plus",
+  "metaTitle": "Vous avez une invitation",
+  "metaDescription": "Rejoignez Lovely pour des activités manuelles à imprimer avec vidéos, et recevez {bonus} téléchargements gratuits en plus.",
+  "pageTitle": "Un proche vous invite sur Lovely",
+  "pageBody": "Des activités manuelles à imprimer avec vidéos, pour la maison et la classe. Inscrivez-vous gratuitement et recevez chacun {bonus} téléchargements en plus.",
+  "joinFree": "Inscription gratuite",
+  "lookAround": "Jeter d'abord un œil"
+}

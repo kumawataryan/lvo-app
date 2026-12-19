@@ -1,0 +1,21 @@
+{
+  "loadFailed": "Your invite link could not be loaded. Please try again.",
+  "shareName": "Join me on Lovely",
+  "shareText": "Join me on Lovely for printable crafts. You get {bonus} extra free downloads.",
+  "joinedSummary": "{joined, plural, one {# friend has joined.} other {# friends have joined.}} You earned {earned} extra downloads.",
+  "maxReached": "That is the most you can earn, but your friends still get theirs.",
+  "title": "Invite a friend",
+  "sheetBodySubscribed": "When they join, they get {bonus} extra downloads of free crafts.",
+  "sheetBody": "When they join, you both get {bonus} extra downloads of free crafts. They don’t expire.",
+  "cardBodySubscribed": "They get {bonus} extra free downloads when they join.",
+  "cardBody": "You both get {bonus} extra free downloads when they join.",
+  "inviteButton": "Invite",
+  "rowBodySubscribed": "They get {bonus} extra free downloads",
+  "rowBody": "You both get {bonus} extra downloads",
+  "metaTitle": "You’re invited",
+  "metaDescription": "Join Lovely for printable crafts with videos, and get {bonus} extra free downloads.",
+  "pageTitle": "A friend invited you to Lovely",
+  "pageBody": "Printable crafts with videos, for home and class. Join free and you and your friend each get {bonus} extra downloads.",
+  "joinFree": "Join free",
+  "lookAround": "Look around first"
+}

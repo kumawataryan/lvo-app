@@ -1,0 +1,16 @@
+{
+  "craftText": "Haz {name} con Lovely Vibes Only.",
+  "linkCopied": "Enlace copiado",
+  "copyLink": "Copiar enlace",
+  "more": "Más",
+  "shareOn": "Compartir en {app}",
+  "shareByEmail": "Compartir por correo",
+  "email": "Correo",
+  "collectionTitle": "Compartir esta colección",
+  "collectionBody": "Cualquiera que tenga el enlace puede ver sus manualidades, también las que añadas después. Tus amigos la verán como «{name}». No se muestran tu nombre ni los datos de tus peques.",
+  "collectionText": "{name}: manualidades para hacer juntos, en Lovely.",
+  "privateName": "Manualidades que nos encantan",
+  "failed": "Algo salió mal. Inténtalo de nuevo.",
+  "stopSharing": "Dejar de compartir",
+  "createLink": "Crear enlace"
+}

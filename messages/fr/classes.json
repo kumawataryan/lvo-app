@@ -1,0 +1,21 @@
+{
+  "metaTitle": "Ateliers créatifs",
+  "searchPlaceholder": "Rechercher un atelier créatif",
+  "clearSearch": "Effacer la recherche",
+  "watch": "Regarder {title}",
+  "empty": "Aucun atelier pour l'instant",
+  "emptySearchHint": "Essayez une autre recherche.",
+  "emptyHint": "Revenez bientôt.",
+  "notFound": "Atelier introuvable",
+  "backToClasses": "Retour aux ateliers",
+  "playVideo": "Lire la vidéo",
+  "pauseVideo": "Mettre la vidéo en pause",
+  "play": "Lecture",
+  "pause": "Pause",
+  "progress": "Progression de la vidéo",
+  "mute": "Couper le son",
+  "unmute": "Réactiver le son",
+  "exitFullscreen": "Quitter le plein écran",
+  "viewHorizontally": "Afficher à l'horizontale",
+  "nowPlaying": "En cours de lecture"
+}

@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "登録する",
+    "description": "Lovelyのサブスクリプションで、すべての工作テンプレートが使い放題に。"
+  },
+  "manage": {
+    "metaTitle": "ご利用中のサブスクリプション",
+    "title": "サブスクリプション",
+    "currentPlan": "現在のプラン",
+    "statusEnding": "終了予定",
+    "statusLifetime": "買い切り",
+    "statusActive": "有効",
+    "noteLifetime": "ずっと使える買い切りプランです。継続課金はありません。",
+    "accessUntil": "{date}までご利用いただけます。",
+    "accessUntilPeriodEnd": "請求期間の終了までご利用いただけます。",
+    "renewsOn": "{date}に更新されます。",
+    "renewsAuto": "自動で更新されます。",
+    "detailsLabel": "サブスクリプションの詳細",
+    "planDetails": "プランの詳細",
+    "billingCycle": "請求サイクル",
+    "accessEnds": "利用終了日",
+    "expires": "有効期限",
+    "nextRenewal": "次回更新日",
+    "never": "なし",
+    "notAvailable": "情報なし",
+    "memberSince": "登録日",
+    "paymentProvider": "決済サービス",
+    "legacy": "この旧プランは手動で有効化されています。変更や解約をご希望の場合はお問い合わせください。",
+    "endingNote": "{date}まで引き続きご利用いただけます。その後、新しいプランを選べます。",
+    "endingNotePeriodEnd": "請求期間の終了まで引き続きご利用いただけます。その後、新しいプランを選べます。",
+    "cancelImmediate": "{plan, select, monthly {月額} yearly {年額} other {買い切り}}プランを解約しますか？すぐにご利用いただけなくなり、元に戻せません。",
+    "cancelAtDate": "{plan, select, monthly {月額} yearly {年額} other {買い切り}}プランを解約しますか？{date}までご利用いただけ、その後は更新されません。",
+    "cancelAtPeriodEnd": "{plan, select, monthly {月額} yearly {年額} other {買い切り}}プランを解約しますか？現在の期間の終了までご利用いただけ、その後は更新されません。",
+    "keep": "解約しない",
+    "confirmCancel": "解約を確定",
+    "cancel": "サブスクリプションを解約"
+  },
+  "paywall": {
+    "reviewTitle": "サブスクリプションを確認中",
+    "reviewBody": "Instagramを確認しています。通常は数時間以内に完了し、すべての工作が使えるようになります。",
+    "reviewBodyLimit": "今日の無料ダウンロードを使い切りました。Instagramを確認しています。通常は数時間以内に完了し、すべての工作が使えるようになります。",
+    "viewStatus": "状況を見る",
+    "keepBrowsing": "ほかの工作を見る",
+    "setTitle": "セットまるごとは登録者限定です",
+    "setBody": "登録すると、セットをまとめてダウンロード・印刷でき、すべての工作が使い放題になります。",
+    "paidTitle": "この工作は登録者限定です",
+    "paidBody": "登録すると、すべての工作が使い放題に。無料の工作は、これからも1日{limit}点まで無料です。",
+    "limitTitle": "今日の無料ダウンロード{limit}回分を使い切りました",
+    "limitBodyTomorrow": "次の{limit}回分は明日から使えます。登録すると、今すぐすべての工作が使い放題に。",
+    "limitBodyIn": "次の{limit}回分は{duration}後に使えます。登録すると、今すぐすべての工作が使い放題に。",
+    "hours": "{count, plural, one {#時間} other {#時間}}",
+    "minutes": "{count, plural, one {#分} other {#分}}",
+    "alreadyHavePlan": "すでにプランをお持ちですか？",
+    "backToPlans": "プランに戻る",
+    "inviteFriend": "または友だちを招待：お互いにダウンロードが{count}回分増えます"
+  },
+  "planLimit": {
+    "title": "今日はここまで",
+    "moreTomorrow": "{kind, select, free {無料} other {プレミアム}}の工作は、明日またダウンロードできます。",
+    "stillToday": "{kind, select, free {無料} other {プレミアム}}の工作は、今日もまだダウンロードできます。",
+    "again": "すでにお持ちの工作は、いつでも何度でもダウンロード・印刷できます。"
+  }
+}

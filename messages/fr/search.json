@@ -1,0 +1,25 @@
+{
+  "title": "Rechercher des modèles",
+  "description": "Saisissez du texte pour voir les modèles correspondants. Utilisez les flèches et Entrée pour en ouvrir un.",
+  "placeholder": "Activités, coloriages, fiches…",
+  "clear": "Effacer la recherche",
+  "startTyping": "Commencez à écrire pour trouver un modèle.",
+  "failed": "La recherche ne fonctionne pas pour le moment. Veuillez réessayer.",
+  "noMatches": "Aucun modèle ne correspond à « {term} ».",
+  "results": "Résultats de recherche",
+  "minutes": "{count} min",
+  "free": "Gratuit",
+  "seeAllFor": "Voir tous les résultats pour « {term} »",
+  "recent": "Recherches récentes",
+  "removeRecent": "Retirer « {term} » des recherches récentes",
+  "alerts": {
+    "onNote": "Les alertes de recherche sont activées. Nous vous préviendrons dès qu'une nouveauté correspond.",
+    "notifyAbout": "Me prévenir pour « {term} »",
+    "settingOn": "Alertes de recherche : activées",
+    "settingOff": "Alertes de recherche : désactivées",
+    "blocked": "Les notifications sont bloquées. Autorisez-les dans les réglages de votre navigateur.",
+    "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "turnOff": "Touchez pour désactiver et supprimer les recherches enregistrées sur cet appareil.",
+    "explain": "Nous enregistrons vos recherches sur cet appareil et vous prévenons dès qu'un modèle correspondant est ajouté. Désactivable à tout moment dans Profil."
+  }
+}

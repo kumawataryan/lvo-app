@@ -11,6 +11,7 @@ import {
   CreditCard,
   Layers,
   LayoutDashboard,
+  Languages,
   LayoutGrid,
   Mail,
   MailCheck,
@@ -117,6 +118,7 @@ const NAV: NavSection[] = [
     label: "Site",
     items: [
       { title: "Redirects", href: "/admin/redirects", icon: ArrowLeftRight, adminOnly: true },
+      { title: "Translations", href: "/admin/translations", icon: Languages, adminOnly: true },
       { title: "Affiliate products", href: "/admin/affiliate-products", icon: ShoppingBag, adminOnly: true },
     ],
   },

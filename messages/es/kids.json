@@ -1,0 +1,53 @@
+{
+  "metaTitle": "Peques",
+  "childMetaTitle": "Peque",
+  "title": "Peques",
+  "intro": "Tus peques, hasta 5. Abre uno para cambiar sus datos.",
+  "backToProfile": "Volver al perfil",
+  "backToKids": "Volver a peques",
+  "ageUnderOne": "Menos de 1 año",
+  "ageYears": "{years, plural, one {# año} other {# años}}",
+  "addChild": "Añadir peque",
+  "editor": {
+    "removeNamed": "¿Quitar a {name}?",
+    "removeUnnamed": "¿Quitar este perfil?",
+    "removeNote": "Sus manualidades guardadas siguen en tus colecciones.",
+    "removeChild": "Quitar peque",
+    "editNamed": "Editar a {name}",
+    "editUnnamed": "Editar peque",
+    "chooseAvatar": "Elige un avatar",
+    "yourChild": "Tu peque",
+    "born": "Nació en {year}",
+    "addNameAndYear": "Añade su nombre y su año de nacimiento"
+  },
+  "fields": {
+    "boy": "Niño",
+    "girl": "Niña",
+    "boyOrGirl": "Niño o niña",
+    "defaultName": "Peque {number}",
+    "avatar": "Avatar",
+    "avatarNumber": "Avatar {number}",
+    "childName": "Nombre del niño o la niña",
+    "firstName": "Nombre",
+    "birthYear": "Año de nacimiento",
+    "choose": "Elegir",
+    "chooseBirthYear": "Elige el año de nacimiento",
+    "moreRecentYears": "Años más recientes",
+    "earlier": "Anteriores",
+    "saveFailed": "No hemos podido guardar tus datos.",
+    "saveFailedOffline": "No hemos podido guardar tus datos. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "chip": {
+    "sheetTitle": "Manualidades elegidas para tu peque",
+    "sheetBody": "Añade el nombre y el año de nacimiento de tu peque. Su imagen aparecerá en la parte superior de esta página y, con un toque, verás las manualidades adecuadas para su edad.",
+    "addYourChild": "Añade a tu peque",
+    "accountFirst": "Primero crearás una cuenta gratis."
+  },
+  "ageRange": {
+    "selectedLabel": "Rango de edad seleccionado: de {min} a {max}",
+    "noneLabel": "Ningún rango de edad seleccionado",
+    "selected": "Seleccionado: {min}–{max} años",
+    "anyAge": "Cualquier edad",
+    "clear": "Borrar"
+  }
+}

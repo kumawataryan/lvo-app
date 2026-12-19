@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "Zum Drucken anmelden",
+    "signInArmed": "Loslassen zum Anmelden",
+    "signInSubArmed": "Danach landest du wieder hier",
+    "signInSub": "Kostenlos und in einem Moment erledigt",
+    "paidTitle": "Zum Drucken brauchst du einen Tarif",
+    "limitTitle": "Kostenlose Downloads für heute verbraucht",
+    "limitSub": "Morgen geht es weiter, oder mehr mit einem Tarif",
+    "plansArmed": "Loslassen für die Tarife",
+    "seePlans": "Tarife ansehen",
+    "cannotTitle": "Diese Bastelidee lässt sich nicht drucken",
+    "cannotSub": "Öffne sie, um die Dateien herunterzuladen",
+    "printTitle": "Zum Drucken hier ablegen",
+    "printArmed": "Loslassen zum Drucken",
+    "printSpends": "{left, plural, one {Verbraucht deinen letzten kostenlosen Download für heute} other {Verbraucht 1 von # kostenlosen Downloads für heute}}",
+    "print": "Drucken",
+    "buttonLabel": "{action}: {name}",
+    "close": "Schließen"
+  },
+  "status": {
+    "printed": "Zum Drucken geöffnet",
+    "busy": "Erst wird das hier gedruckt",
+    "busySub": "Leg es gleich noch einmal ab",
+    "cannotPrintFiles": "Dieser Browser kann keine Dateien drucken",
+    "downloadInstead": "Stattdessen herunterladen",
+    "couldNotGet": "{name} konnte nicht geladen werden",
+    "couldNotPrint": "{name} konnte nicht gedruckt werden",
+    "tryAgain": "Erneut versuchen",
+    "gettingReady": "{name} wird vorbereitet…",
+    "moreWaiting": "{count, plural, one {# weitere wartet} other {# weitere warten}}",
+    "tipTouch": "Tipp: Halte eine Bastelidee gedrückt, um sie zu drucken",
+    "tipMouse": "Tipp: Zieh eine Bastelidee nach unten, um sie zu drucken",
+    "gotIt": "Verstanden"
+  },
+  "say": {
+    "cannot": "Diese Bastelidee lässt sich nicht drucken",
+    "signIn": "Du wirst zur Anmeldung weitergeleitet",
+    "busy": "Erst wird das hier gedruckt",
+    "gettingReady": "{name} wird zum Drucken vorbereitet",
+    "printed": "{name} zum Drucken geöffnet",
+    "cannotPrintFiles": "Dieser Browser kann keine Dateien drucken",
+    "couldNotPrint": "{name} konnte nicht gedruckt werden"
+  },
+  "sheet": {
+    "title": "Bereit zum Drucken",
+    "bodySheet": "„{name}“ ist bereit. Tippe auf Drucken und wähle dann in der Liste „Drucken“ oder deinen Drucker.",
+    "bodyOpen": "„{name}“ ist bereit. Es öffnet sich in einem neuen Tab, dort kannst du es drucken.",
+    "print": "Drucken",
+    "openToPrint": "Zum Drucken öffnen",
+    "cancel": "Abbrechen"
+  },
+  "picker": {
+    "title": "Seiten zum Drucken auswählen",
+    "selected": "{picked} von {count} ausgewählt",
+    "clear": "Leeren",
+    "selectAll": "Alle auswählen",
+    "page": "Seite {number}",
+    "nextStep": {
+      "dialog": "Als Nächstes öffnet sich das Druckfenster. Wähle deinen Drucker und klicke auf Drucken.",
+      "page": "Als Nächstes öffnet sich die Druckansicht. Wähle oben deinen Drucker und tippe auf den Druckbutton.",
+      "sheet": "Als Nächstes öffnet sich eine Liste. Wähle „Drucken“ und dann deinen Drucker.",
+      "open": "Als Nächstes öffnen sich deine Seiten in einem neuen Tab. Drücke dort auf den Druckbutton.",
+      "none": "Dieser Browser kann nicht drucken. Speichere die Seiten und drucke sie aus deinen Dateien oder im Copyshop."
+    },
+    "printPages": "{count, plural, =0 {Drucken} one {# Seite drucken} other {# Seiten drucken}}",
+    "savePages": "{count, plural, one {Diese Seite speichern} other {Diese Seiten speichern}}",
+    "saved": "{count, plural, one {# Seite gespeichert} other {# Seiten gespeichert}}",
+    "prepareFailed": "Diese Seiten konnten nicht vorbereitet werden. Versuch es noch einmal oder wähle alle Seiten.",
+    "opening": "Seiten werden geöffnet…"
+  },
+  "cannotPrintHere": "Dieser Browser kann keine Dateien drucken. Lade die Datei herunter und drucke sie von dort, oder öffne diese Seite in Chrome oder Safari.",
+  "downloadPdf": "PDF herunterladen",
+  "unlockSheets": "{count, plural, one {Dieses Blatt freischalten} other {Alle # Blätter freischalten}}",
+  "previews": {
+    "label": "Seitenvorschauen",
+    "making": "Vorschauen werden erstellt: {at} von {total}",
+    "missing": "{count, plural, one {# Bastelidee ohne Seitenvorschau} other {# Bastelideen ohne Seitenvorschau}}",
+    "allDone": "Alle Bastelideen zeigen ihre Seiten",
+    "keepOpen": "Lass diese Seite geöffnet, bis alles fertig ist.",
+    "what": "Zeigt bei jeder Bastelidee kleine Seiten mit Wasserzeichen.",
+    "updated": "{count, plural, one {# Bastelidee aktualisiert.} other {# Bastelideen aktualisiert.}}",
+    "stop": "Stoppen",
+    "tryAgain": "Erneut versuchen",
+    "make": "Vorschauen erstellen",
+    "failed": "Nicht erstellt: {names}"
+  },
+  "pagePickerSaveFailed": "„Seiten zum Drucken auswählen“ ließ sich nicht einschalten. Schalte es aus, um den Rest zu speichern, und versuch es später noch einmal."
+}

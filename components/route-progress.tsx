@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { notePage } from "@/lib/go-back";
 import { getPendingNavigation, stopNavigationProgress, subscribeNavigationProgress } from "@/lib/navigation/progress";
 

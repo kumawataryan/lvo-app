@@ -1,7 +1,9 @@
 "use client";
 
+import { withContentLang } from "@/lib/content/lang-param";
 import { useEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { BackButton } from "@/components/back-button";
 
@@ -34,6 +36,34 @@ export function AuthButton({ loading, children, className = "", ...props }: Butt
   );
 }
 
+/** The fewest characters a password may have. */
+export const MIN_PASSWORD = 6;
+
+/**
+ * Turns a message from the sign-in service, which always arrives in English, into one in the visitor's language.
+ * The ones people actually hit have their own text; any other gets a general "try again" (English visitors keep the
+ * original, which says more). `login` adds the sign-in page's rule that anything about a password means "too weak".
+ */
+export function useAuthErrorText() {
+  const t = useTranslations("auth");
+  const locale = useLocale();
+  return (message: string, { login = false }: { login?: boolean } = {}) => {
+    const text = message.toLowerCase();
+    const tooMany = text.includes("rate limit") || text.includes("too many") || text.includes("only request this");
+    if (login) {
+      if (tooMany) return t("tooManyTries");
+      if (text.includes("password")) return t("weakPassword", { min: MIN_PASSWORD });
+    }
+    if (locale === "en") return message;
+    if (tooMany) return t("tooManyTries");
+    if (text.includes("different from the old")) return t("samePassword");
+    if (text.includes("password")) return t("weakPassword", { min: MIN_PASSWORD });
+    if (text.includes("invalid format") || text.includes("invalid email") || text.includes("is invalid")) return t("invalidEmail");
+    if (text.includes("fetch") || text.includes("network")) return t("network");
+    return t("genericError");
+  };
+}
+
 export function Notice({ tone = "error", children }: { tone?: "error" | "info"; children: ReactNode }) {
   return <p role={tone === "error" ? "alert" : "status"} className={`mt-5 rounded-xl px-4 py-3 text-sm duration-200 animate-in fade-in motion-reduce:animate-none ${tone === "error" ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"}`}>{children}</p>;
 }
@@ -51,7 +81,7 @@ export function AuthShell({ children, back, progress, footer }: { children: Reac
     if (desktop === null || loaded.current || (desktop && SIDE_PANEL !== "video")) return;
     loaded.current = true;
     const lists = Promise.all((["popular", "new"] as const).map((sort) => fetchTemplatePage(templateQueryString({ sort }), 0).then((page) => page.data.filter(craftImage)).catch(() => [] as PublishedTemplate[])));
-    const featured = Promise.all(FEATURED_VIDEOS.map((slug) => fetch(`/api/templates/${slug}`).then((response) => (response.ok ? response.json() : null)).then((body: { data?: PublishedTemplate } | null) => body?.data ?? null).catch(() => null)));
+    const featured = Promise.all(FEATURED_VIDEOS.map((slug) => fetch(withContentLang(`/api/templates/${slug}`)).then((response) => (response.ok ? response.json() : null)).then((body: { data?: PublishedTemplate } | null) => body?.data ?? null).catch(() => null)));
     Promise.all([lists, featured]).then(([[trending, fresh], picks]) => {
       // Trending and newest crafts, mixed together so the panel always feels current.
       const seen = new Set<string>();

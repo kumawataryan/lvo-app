@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Avatar from "boring-avatars";
 import { Plus } from "lucide-react";
 
@@ -36,6 +37,7 @@ function AddCircle({ className }: { className: string }) {
  * It opens a sheet that says what adding a child does before asking anyone to sign up.
  */
 export function AddChildChip({ signedIn }: { signedIn: boolean }) {
+  const t = useTranslations("kids");
   const [open, setOpen] = useState(false);
   // New people add their child during setup; those who already have an account go to the form after signing in.
   const href = signedIn ? "/kids/new" : `/login?next=${encodeURIComponent("/kids/new")}`;
@@ -44,7 +46,7 @@ export function AddChildChip({ signedIn }: { signedIn: boolean }) {
       {/* As tall as the filter chips beside it but narrower, and with a dashed edge: it is something to do, not a filter. */}
       <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border-[1.5px] border-dashed border-neutral-500 bg-[#f2f2f2] pl-3 pr-3.5 text-[15px] font-medium text-black transition hover:bg-[#e9e9e9] active:scale-95 min-[1033px]:h-14 min-[1033px]:rounded-[18px] min-[1033px]:pl-3.5 min-[1033px]:pr-4 min-[1033px]:text-sm">
         <Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" strokeWidth={2.25} />
-        Add child
+        {t("addChild")}
       </button>
       {open ? (
         <Drawer open onOpenChange={setOpen}>
@@ -53,10 +55,10 @@ export function AddChildChip({ signedIn }: { signedIn: boolean }) {
               {SAMPLE_AVATARS.map((avatar) => <KidAvatar key={avatar} avatar={avatar} size={56} className="ring-2 ring-white" />)}
               <AddCircle className="relative h-14 w-14 border-2 bg-white text-neutral-600 ring-2 ring-white" />
             </div>
-            <DrawerTitle className="mt-4 text-xl font-semibold tracking-tight">Crafts picked for your child</DrawerTitle>
-            <DrawerDescription className="mt-1 text-sm leading-6 text-black/60">Add your child’s first name and birth year. Their picture then sits at the top of this page, and one tap shows the crafts that suit their age.</DrawerDescription>
-            <Link prefetch={false} href={href} onClick={() => startNavigationProgress(href)} className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-black text-sm font-semibold text-white transition active:scale-[0.99]">Add your child</Link>
-            {signedIn ? null : <p className="mt-3 text-center text-xs text-black/55">You’ll create a free account first.</p>}
+            <DrawerTitle className="mt-4 text-xl font-semibold tracking-tight">{t("chip.sheetTitle")}</DrawerTitle>
+            <DrawerDescription className="mt-1 text-sm leading-6 text-black/60">{t("chip.sheetBody")}</DrawerDescription>
+            <Link prefetch={false} href={href} onClick={() => startNavigationProgress(href)} className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-black text-sm font-semibold text-white transition active:scale-[0.99]">{t("chip.addYourChild")}</Link>
+            {signedIn ? null : <p className="mt-3 text-center text-xs text-black/55">{t("chip.accountFirst")}</p>}
           </DrawerContent>
         </Drawer>
       ) : null}

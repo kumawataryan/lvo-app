@@ -1,0 +1,25 @@
+{
+  "title": "Vorlagen suchen",
+  "description": "Tippe, um passende Vorlagen zu sehen. Mit den Pfeiltasten und Enter öffnest du eine.",
+  "placeholder": "Bastelideen, Ausmalbilder, Arbeitsblätter …",
+  "clear": "Suche löschen",
+  "startTyping": "Tippe los, um eine Vorlage zu finden.",
+  "failed": "Die Suche funktioniert gerade nicht. Bitte versuch es noch einmal.",
+  "noMatches": "Keine Vorlagen passen zu „{term}“.",
+  "results": "Suchergebnisse",
+  "minutes": "{count} Min.",
+  "free": "Kostenlos",
+  "seeAllFor": "Alle Ergebnisse für „{term}“ ansehen",
+  "recent": "Letzte Suchen",
+  "removeRecent": "„{term}“ aus den letzten Suchen entfernen",
+  "alerts": {
+    "onNote": "Suchbenachrichtigungen sind an. Wir sagen dir Bescheid, wenn etwas Neues passt.",
+    "notifyAbout": "Bei „{term}“ benachrichtigen",
+    "settingOn": "Suchbenachrichtigungen: an",
+    "settingOff": "Suchbenachrichtigungen: aus",
+    "blocked": "Mitteilungen sind blockiert. Erlaube sie in deinen Browser-Einstellungen.",
+    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "turnOff": "Tippe, um sie auszuschalten und die gespeicherten Suchen dieses Geräts zu löschen.",
+    "explain": "Wir speichern deine Suchen auf diesem Gerät und benachrichtigen dich, wenn etwas Passendes dazukommt. Jederzeit im Profil abschaltbar."
+  }
+}

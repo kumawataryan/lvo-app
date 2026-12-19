@@ -1,0 +1,8 @@
+{
+  "notFoundTitle": "このページは存在しません",
+  "notFoundBody": "リンクが古いか、ページが削除された可能性があります。",
+  "notFoundMeta": "ページが見つかりません",
+  "goHome": "ホームへ",
+  "loadFailedTitle": "ページを読み込めませんでした",
+  "loadFailedBody": "一時的な問題のことがほとんどです。もう一度お試しください。"
+}

@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Categorías",
+  "browseDescription": "Explora las plantillas de manualidades por categoría.",
+  "searchTitle": "Buscar",
+  "searchDescription": "Busca entre todas las plantillas de manualidades de Lovely.",
+  "profileTitle": "Perfil",
+  "tagTitle": "Manualidades de {name}",
+  "tagDescription": "Plantillas de manualidades con la etiqueta {name}.",
+  "tagEmpty": "Aún no hay plantillas con esta etiqueta.",
+  "tagPages": "Páginas de plantillas de la etiqueta",
+  "previous": "Anterior",
+  "pageOf": "{page} de {total}",
+  "templateDescription": "{title}: una plantilla de {category} con pasos claros y sencillos.",
+  "homeLabel": "Inicio de Lovely",
+  "tagline": "Manualidades listas para imprimir<br></br>para cualquier día."
+}

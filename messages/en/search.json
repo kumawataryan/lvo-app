@@ -1,0 +1,25 @@
+{
+  "title": "Search templates",
+  "description": "Type to see matching templates. Use the arrow keys and Enter to open one.",
+  "placeholder": "Search crafts, coloring pages, worksheets…",
+  "clear": "Clear search",
+  "startTyping": "Start typing to find a template.",
+  "failed": "Search isn’t working right now. Please try again.",
+  "noMatches": "No templates match “{term}”.",
+  "results": "Search results",
+  "minutes": "{count} min",
+  "free": "Free",
+  "seeAllFor": "See all results for “{term}”",
+  "recent": "Recent searches",
+  "removeRecent": "Remove \"{term}\" from recent searches",
+  "alerts": {
+    "onNote": "Search alerts are on. We’ll tell you when something new matches.",
+    "notifyAbout": "Notify me about “{term}”",
+    "settingOn": "Search alerts: on",
+    "settingOff": "Search alerts: off",
+    "blocked": "Notifications are blocked. Allow them in your browser settings.",
+    "failed": "That didn’t work. Please try again.",
+    "turnOff": "Tap to turn off and delete this device’s saved searches.",
+    "explain": "We’ll save what you search on this device and notify you when we add a match. Turn off anytime in Profile."
+  }
+}

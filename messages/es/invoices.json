@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Facturas",
+  "invoiceMetaTitle": "Factura",
+  "backToProfile": "Volver al perfil",
+  "backToInvoices": "Volver a las facturas",
+  "title": "Facturas",
+  "intro": "Una por cada pago. Abre una para descargarla en PDF.",
+  "unavailable": "Las facturas todavía no están disponibles. Vuelve a revisar pronto.",
+  "empty": "Aún no hay facturas. Cuando compres un plan, su factura aparecerá aquí.",
+  "listMeta": "{number}, {date}",
+  "ownedBy": "Propiedad de {owner}",
+  "heading": "Factura",
+  "paid": "Pagada",
+  "billedTo": "Facturado a",
+  "customerFallback": "Cliente de Lovely",
+  "invoiceDate": "Fecha de la factura",
+  "paidOn": "Fecha de pago",
+  "description": "Descripción",
+  "amount": "Importe",
+  "totalPaid": "Total pagado",
+  "paidInFull": "Pagada en su totalidad con {gateway} el {date}.",
+  "paymentReference": "Referencia de pago: <ref>{id}</ref>.",
+  "thanks": "Gracias por crear con Lovely. ¿Dudas sobre esta factura? Escribe a {email}.",
+  "lineTitle": {
+    "monthly": "Plan mensual de Lovely",
+    "yearly": "Plan anual de Lovely",
+    "lifetime": "Plan de por vida de Lovely"
+  },
+  "lineLifetime": "Acceso de por vida a todas las plantillas premium",
+  "lineSubscription": "Suscripción, del {start} al {end}",
+  "lineRenewal": "Renovación, del {start} al {end}"
+}

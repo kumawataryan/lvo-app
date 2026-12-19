@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "Connectez-vous pour imprimer",
+    "signInArmed": "Relâchez pour vous connecter",
+    "signInSubArmed": "Vous reviendrez directement ici",
+    "signInSub": "Inscription gratuite, en un instant",
+    "paidTitle": "Une formule est nécessaire pour imprimer ceci",
+    "limitTitle": "Téléchargements gratuits du jour épuisés",
+    "limitSub": "Revenez demain, ou obtenez-en plus avec une formule",
+    "plansArmed": "Relâchez pour voir les formules",
+    "seePlans": "Voir les formules",
+    "cannotTitle": "Cette activité ne peut pas être imprimée",
+    "cannotSub": "Ouvrez-la pour télécharger les fichiers",
+    "printTitle": "Déposez ici pour imprimer",
+    "printArmed": "Relâchez pour imprimer",
+    "printSpends": "{left, plural, one {Utilise 1 téléchargement gratuit sur le # restant aujourd'hui} other {Utilise 1 des # téléchargements gratuits restants aujourd'hui}}",
+    "print": "Imprimer",
+    "buttonLabel": "{action} : {name}",
+    "close": "Fermer"
+  },
+  "status": {
+    "printed": "Ouvert pour impression",
+    "busy": "Ces activités s'impriment d'abord",
+    "busySub": "Déposez-la de nouveau dans un instant",
+    "cannotPrintFiles": "Ce navigateur ne peut pas imprimer de fichiers",
+    "downloadInstead": "Télécharger à la place",
+    "couldNotGet": "Impossible de récupérer {name}",
+    "couldNotPrint": "Impossible d'imprimer {name}",
+    "tryAgain": "Réessayer",
+    "gettingReady": "Préparation de {name}…",
+    "moreWaiting": "{count, plural, one {# autre en attente} other {# autres en attente}}",
+    "tipTouch": "Astuce : appuyez longuement sur une activité pour l'imprimer",
+    "tipMouse": "Astuce : faites glisser une activité vers le bas pour l'imprimer",
+    "gotIt": "Compris"
+  },
+  "say": {
+    "cannot": "Cette activité ne peut pas être imprimée",
+    "signIn": "Redirection vers la connexion",
+    "busy": "Ces activités s'impriment d'abord",
+    "gettingReady": "Préparation de {name} pour l'impression",
+    "printed": "{name} : ouvert pour impression",
+    "cannotPrintFiles": "Ce navigateur ne peut pas imprimer de fichiers",
+    "couldNotPrint": "Impossible d'imprimer {name}"
+  },
+  "sheet": {
+    "title": "Prêt à imprimer",
+    "bodySheet": "« {name} » est prêt. Touchez Imprimer, puis choisissez Imprimer ou votre imprimante dans la liste qui s'ouvre.",
+    "bodyOpen": "« {name} » est prêt. Il s'ouvre dans un nouvel onglet, d'où vous pouvez l'imprimer.",
+    "print": "Imprimer",
+    "openToPrint": "Ouvrir pour imprimer",
+    "cancel": "Annuler"
+  },
+  "picker": {
+    "title": "Choisissez les pages à imprimer",
+    "selected": "{picked} sur {count} sélectionnées",
+    "clear": "Effacer",
+    "selectAll": "Tout sélectionner",
+    "page": "Page {number}",
+    "nextStep": {
+      "dialog": "Ensuite, la fenêtre d'impression s'ouvre. Choisissez votre imprimante et cliquez sur Imprimer.",
+      "page": "Ensuite, l'écran d'impression s'ouvre. Choisissez votre imprimante en haut et touchez le bouton d'impression.",
+      "sheet": "Ensuite, une liste s'ouvre. Choisissez Imprimer, puis votre imprimante.",
+      "open": "Ensuite, vos pages s'ouvrent dans un nouvel onglet. Utilisez-y le bouton d'impression.",
+      "none": "Ce navigateur ne peut pas imprimer. Enregistrez les pages, puis imprimez-les depuis vos fichiers ou confiez-les à un service d'impression."
+    },
+    "printPages": "{count, plural, =0 {Imprimer} one {Imprimer # page} other {Imprimer # pages}}",
+    "savePages": "{count, plural, one {Enregistrer cette page} other {Enregistrer ces pages}}",
+    "saved": "{count, plural, one {# page enregistrée} other {# pages enregistrées}}",
+    "prepareFailed": "Impossible de préparer ces pages. Réessayez ou choisissez toutes les pages.",
+    "opening": "Ouverture des pages…"
+  },
+  "cannotPrintHere": "Ce navigateur ne peut pas imprimer de fichiers. Téléchargez le fichier pour l'imprimer, ou ouvrez cette page dans Chrome ou Safari.",
+  "downloadPdf": "Télécharger le PDF",
+  "unlockSheets": "{count, plural, one {Débloquer cette fiche} other {Débloquer les # fiches}}",
+  "previews": {
+    "label": "Aperçus des pages",
+    "making": "Création des aperçus : {at} sur {total}",
+    "missing": "{count, plural, one {# activité sans aperçu des pages} other {# activités sans aperçu des pages}}",
+    "allDone": "Toutes les activités affichent leurs pages",
+    "keepOpen": "Gardez cette page ouverte jusqu'à la fin.",
+    "what": "Affiche de petites pages avec filigrane sur chaque activité.",
+    "updated": "{count, plural, one {# activité mise à jour.} other {# activités mises à jour.}}",
+    "stop": "Arrêter",
+    "tryAgain": "Réessayer",
+    "make": "Créer les aperçus",
+    "failed": "Échec de la création : {names}"
+  },
+  "pagePickerSaveFailed": "Impossible d'activer « Choisir les pages à imprimer ». Désactivez l'option pour enregistrer le reste, puis réessayez plus tard."
+}

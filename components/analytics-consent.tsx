@@ -2,8 +2,9 @@
 
 import { forgetSource, rememberSource, reportPendingPurchase } from "@/lib/analytics/client";
 import { useEffect, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Script from "next/script";
+import { useTranslations } from "next-intl";
 
 const GTM_ID = "GTM-MHBK24TX";
 // The Google Analytics property inside that container. Needed here only to switch it off.
@@ -56,6 +57,7 @@ function clearAnalyticsCookies() {
 
 /** Sits in the layout: asks once, and loads Google Analytics (through Tag Manager) only after a yes. */
 export function AnalyticsConsent() {
+  const t = useTranslations("consent");
   // The server cannot know the answer, so the first HTML has neither the question nor the scripts.
   const answer = useSyncExternalStore(subscribe, readConsent, () => null);
 
@@ -92,14 +94,14 @@ export function AnalyticsConsent() {
   if (answer !== "unanswered") return null;
   const button = "h-11 flex-1 touch-manipulation rounded-full text-sm font-semibold";
   return (
-    <section aria-label="Cookie choice" className="cookie-banner rounded-3xl bg-white p-5 text-black shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_18px_50px_-12px_rgba(0,0,0,0.45)]">
-      <p className="text-base font-semibold">We use cookies</p>
+    <section aria-label={t("label")} className="cookie-banner rounded-3xl bg-white p-5 text-black shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_18px_50px_-12px_rgba(0,0,0,0.45)]">
+      <p className="text-base font-semibold">{t("title")}</p>
       <p className="mt-1 text-sm leading-6 text-black/70">
-        Some keep Lovely working. Others help us understand how it is used so we can improve it, and those stay off unless you accept. <Link prefetch={false} href="/privacy-policy" className="underline">Privacy Policy</Link>
+        {t.rich("body", { link: (chunks) => <Link prefetch={false} href="/privacy-policy" className="underline">{chunks}</Link> })}
       </p>
       <div className="mt-4 flex gap-2">
-        <button type="button" onClick={() => saveConsent("declined")} className={`${button} bg-black text-white`}>Decline</button>
-        <button type="button" onClick={() => saveConsent("accepted")} className={`${button} bg-black text-white`}>Accept</button>
+        <button type="button" onClick={() => saveConsent("declined")} className={`${button} bg-black text-white`}>{t("decline")}</button>
+        <button type="button" onClick={() => saveConsent("accepted")} className={`${button} bg-black text-white`}>{t("accept")}</button>
       </div>
     </section>
   );
@@ -107,12 +109,13 @@ export function AnalyticsConsent() {
 
 /** The current choice and a way to change it, for the Privacy Policy. */
 export function AnalyticsChoice() {
+  const t = useTranslations("consent");
   const answer = useSyncExternalStore(subscribe, readConsent, () => null);
   const accepted = answer === "accepted";
   return (
     <span role="status">
-      Analytics cookies are currently <span className="font-medium text-black">{accepted ? "on" : "off"}</span> in this browser.{" "}
-      <button type="button" onClick={() => saveConsent(accepted ? "declined" : "accepted")} className="underline">{accepted ? "Turn them off" : "Turn them on"}</button>
+      {t.rich("status", { state: accepted ? "on" : "off", b: (chunks) => <span className="font-medium text-black">{chunks}</span> })}{" "}
+      <button type="button" onClick={() => saveConsent(accepted ? "declined" : "accepted")} className="underline">{accepted ? t("turnOff") : t("turnOn")}</button>
     </span>
   );
 }

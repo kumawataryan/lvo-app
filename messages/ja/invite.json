@@ -1,0 +1,21 @@
+{
+  "loadFailed": "招待リンクを読み込めませんでした。もう一度お試しください。",
+  "shareName": "Lovelyをいっしょに使いませんか",
+  "shareText": "プリントして作れる工作がそろうLovelyを、いっしょに使いませんか？無料ダウンロードが{bonus}回分追加でもらえます。",
+  "joinedSummary": "{joined, plural, one {友だち#人が参加しました。} other {友だち#人が参加しました。}}追加ダウンロードを{earned}回分獲得しました。",
+  "maxReached": "獲得できる上限に達しましたが、友だちは引き続き特典を受け取れます。",
+  "title": "友だちを招待",
+  "sheetBodySubscribed": "友だちが参加すると、無料工作の追加ダウンロードが{bonus}回分、友だちに贈られます。",
+  "sheetBody": "友だちが参加すると、無料工作の追加ダウンロードが2人それぞれに{bonus}回分贈られます。有効期限はありません。",
+  "cardBodySubscribed": "友だちが参加すると、無料ダウンロードが{bonus}回分、友だちに追加されます。",
+  "cardBody": "友だちが参加すると、無料ダウンロードが2人それぞれに{bonus}回分追加されます。",
+  "inviteButton": "招待する",
+  "rowBodySubscribed": "友だちに無料ダウンロード{bonus}回分をプレゼント",
+  "rowBody": "2人とも追加ダウンロード{bonus}回分をゲット",
+  "metaTitle": "招待が届いています",
+  "metaDescription": "動画付きのプリント工作がそろうLovelyに参加して、無料ダウンロードを{bonus}回分追加でもらいましょう。",
+  "pageTitle": "友だちからLovelyへの招待が届きました",
+  "pageBody": "おうちでも教室でも使える、動画付きのプリント工作。無料で参加すると、あなたと友だちそれぞれに追加ダウンロードが{bonus}回分贈られます。",
+  "joinFree": "無料ではじめる",
+  "lookAround": "まずは見てみる"
+}

@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "S'abonner",
+    "description": "Débloquez tous les modèles d'activités manuelles avec un abonnement Lovely."
+  },
+  "manage": {
+    "metaTitle": "Votre abonnement",
+    "title": "Abonnement",
+    "currentPlan": "Formule actuelle",
+    "statusEnding": "Se termine",
+    "statusLifetime": "À vie",
+    "statusActive": "Actif",
+    "noteLifetime": "Accès à vie. Aucun prélèvement récurrent.",
+    "accessUntil": "Accès disponible jusqu'au {date}.",
+    "accessUntilPeriodEnd": "Accès disponible jusqu'à la fin de la période de facturation.",
+    "renewsOn": "Renouvellement le {date}.",
+    "renewsAuto": "Renouvellement automatique.",
+    "detailsLabel": "Détails de l'abonnement",
+    "planDetails": "Détails de la formule",
+    "billingCycle": "Cycle de facturation",
+    "accessEnds": "Fin de l'accès",
+    "expires": "Expiration",
+    "nextRenewal": "Prochain renouvellement",
+    "never": "Jamais",
+    "notAvailable": "Non disponible",
+    "memberSince": "Membre depuis",
+    "paymentProvider": "Prestataire de paiement",
+    "legacy": "Cette ancienne formule a été activée manuellement. Contactez-nous pour la modifier ou la résilier.",
+    "endingNote": "Votre accès reste actif jusqu'au {date}. Vous pourrez ensuite choisir une nouvelle formule.",
+    "endingNotePeriodEnd": "Votre accès reste actif jusqu'à la fin de la période de facturation. Vous pourrez ensuite choisir une nouvelle formule.",
+    "cancelImmediate": "Résilier votre formule {plan, select, monthly {mensuelle} yearly {annuelle} other {à vie}} ? L'accès prend fin immédiatement, et c'est irréversible.",
+    "cancelAtDate": "Résilier votre formule {plan, select, monthly {mensuelle} yearly {annuelle} other {à vie}} ? Vous gardez l'accès jusqu'au {date}, puis elle ne sera pas renouvelée.",
+    "cancelAtPeriodEnd": "Résilier votre formule {plan, select, monthly {mensuelle} yearly {annuelle} other {à vie}} ? Vous gardez l'accès jusqu'à la fin de la période en cours, puis elle ne sera pas renouvelée.",
+    "keep": "Garder l'abonnement",
+    "confirmCancel": "Confirmer la résiliation",
+    "cancel": "Résilier l'abonnement"
+  },
+  "paywall": {
+    "reviewTitle": "Abonnement en cours de vérification",
+    "reviewBody": "Nous vérifions votre Instagram, en général en quelques heures. Ensuite, toutes les activités seront débloquées.",
+    "reviewBodyLimit": "Vous avez utilisé vos téléchargements gratuits du jour. Nous vérifions votre Instagram, en général en quelques heures. Ensuite, toutes les activités seront débloquées.",
+    "viewStatus": "Voir le statut",
+    "keepBrowsing": "Continuer à explorer",
+    "setTitle": "Les packs complets sont réservés aux abonnements",
+    "setBody": "Abonnez-vous pour télécharger ou imprimer un pack entier en une fois, et débloquer toutes les activités.",
+    "paidTitle": "Cette activité est réservée aux abonnements",
+    "paidBody": "Abonnez-vous pour débloquer toutes les activités. Les activités gratuites le restent, {limit} par jour.",
+    "limitTitle": "Vous avez utilisé vos {limit} téléchargements gratuits du jour",
+    "limitBodyTomorrow": "Les {limit} prochains arrivent demain. Abonnez-vous pour tout débloquer dès maintenant.",
+    "limitBodyIn": "Les {limit} prochains arrivent dans {duration}. Abonnez-vous pour tout débloquer dès maintenant.",
+    "hours": "{count, plural, one {# heure} other {# heures}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "alreadyHavePlan": "Vous avez déjà une formule ?",
+    "backToPlans": "Retour aux formules",
+    "inviteFriend": "Ou invitez un proche : {count} téléchargements en plus pour chacun"
+  },
+  "planLimit": {
+    "title": "C'est tout pour aujourd'hui",
+    "moreTomorrow": "Vous pourrez télécharger d'autres activités {kind, select, free {gratuites} other {premium}} demain.",
+    "stillToday": "Vous pouvez encore obtenir des activités {kind, select, free {gratuites} other {premium}} aujourd'hui.",
+    "again": "Les activités que vous avez déjà peuvent être téléchargées et imprimées à nouveau à tout moment."
+  }
+}

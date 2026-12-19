@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/api";
 import { sendBrevoEmail } from "@/lib/email/brevo";
 import { renderEmail } from "@/lib/email/layout";
 
@@ -14,15 +15,16 @@ type ContactBody = {
 };
 
 export async function POST(request: Request) {
+  const t = apiTranslator(request, "apiAccount");
   const apiKey = process.env.BREVO_API_KEY;
   const toEmail = process.env.CONTACT_TO_EMAIL ?? "hi@lovely.diy";
-  if (!apiKey) return Response.json({ error: "Contact form is not configured yet." }, { status: 500 });
+  if (!apiKey) return Response.json({ error: t("contactNotConfigured") }, { status: 500 });
 
   let body: ContactBody;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Invalid request." }, { status: 400 });
+    return Response.json({ error: t("invalidRequest") }, { status: 400 });
   }
 
   // Silently accept bot submissions that fill the hidden field.
@@ -34,12 +36,12 @@ export async function POST(request: Request) {
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const message = typeof body.message === "string" ? body.message.trim() : "";
 
-  if (!name || name.length > MAX_NAME) return Response.json({ error: "Please enter your name." }, { status: 400 });
+  if (!name || name.length > MAX_NAME) return Response.json({ error: t("enterName") }, { status: 400 });
   if (!email || email.length > MAX_EMAIL || !EMAIL_PATTERN.test(email)) {
-    return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
+    return Response.json({ error: t("invalidEmail") }, { status: 400 });
   }
   if (!message || message.length > MAX_MESSAGE) {
-    return Response.json({ error: `Please write a message (up to ${MAX_MESSAGE} characters).` }, { status: 400 });
+    return Response.json({ error: t("writeMessage", { max: MAX_MESSAGE }) }, { status: 400 });
   }
 
   const { html, text } = renderEmail({
@@ -58,7 +60,7 @@ export async function POST(request: Request) {
     senderName: "Lovely contact form",
     replyTo: { email, name },
   });
-  if (!sent) return Response.json({ error: "We could not send your message. Please try again." }, { status: 502 });
+  if (!sent) return Response.json({ error: t("messageSendFailed") }, { status: 502 });
 
   return Response.json({ ok: true });
 }

@@ -3,6 +3,7 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AffiliateProductOption } from "@/lib/templates/affiliate";
 import type { SimilarTemplateOption } from "@/lib/templates/similar";
+import { readTranslations, type ContentI18n } from "@/lib/content/localize";
 import type { TemplateQuery } from "@/lib/templates/page-query";
 import { ALL_TEMPLATE_CATEGORIES, type AffiliateProductLink, type PublishedTemplate, type TemplateCategory, type TemplateDifficulty, type TemplateGender } from "@/lib/templates/types";
 
@@ -27,18 +28,19 @@ type TemplateRow = {
   is_free: boolean;
   sort_order: number;
   published_at: string;
-  category?: { id: string; name: string; slug: string; parent_id?: string | null };
+  translations?: unknown;
+  category?: { id: string; name: string; slug: string; parent_id?: string | null; translations?: unknown };
   category_assignments?: Array<{
     is_primary: boolean;
     sort_order: number;
-    category: { id: string; name: string; slug: string; parent_id?: string | null };
+    category: { id: string; name: string; slug: string; parent_id?: string | null; translations?: unknown };
   }>;
   gallery_images: Array<{ id: string; storage_path: string; alt_text: string; sort_order: number }>;
   template_supplies: Array<{
     quantity: string | null;
     notes: string | null;
     sort_order: number;
-    supply: { id: string; name: string; icon: string | null };
+    supply: { id: string; name: string; icon: string | null; translations?: unknown };
   }>;
   template_specs?: Array<{ label: string; value: string; sort_order: number }>;
   template_similar?: Array<{ sort_order: number; similar_template_id: string }>;
@@ -46,10 +48,10 @@ type TemplateRow = {
     sort_order: number;
     affiliate_product: { id: string; name: string; short_name: string; image_path: string; affiliate_url: string; is_active: boolean } | null;
   }>;
-  tag_assignments?: Array<{ tag: { id: string; name: string; slug: string } }>;
+  tag_assignments?: Array<{ tag: { id: string; name: string; slug: string; translations?: unknown } }>;
 };
 
-export type TemplateTag = { id: string; name: string; slug: string };
+export type TemplateTag = { id: string; name: string; slug: string; i18n?: ContentI18n };
 
 const templateBaseFields = `
   id,
@@ -69,6 +71,7 @@ const templateBaseFields = `
   is_free,
   sort_order,
   published_at,
+  translations,
 `;
 
 const templateFields = `${templateBaseFields}
@@ -79,24 +82,24 @@ const templateFields = `${templateBaseFields}
 
 const templateRelations = `
   gallery_images:template_gallery_images(id, storage_path, alt_text, sort_order),
-  template_supplies(quantity, notes, sort_order, supply:supplies(id, name, icon)),
+  template_supplies(quantity, notes, sort_order, supply:supplies(id, name, icon, translations)),
   template_specs(label, value, sort_order),
   template_affiliate_products(sort_order, affiliate_product:affiliate_products(id, name, short_name, image_path, affiliate_url, is_active)),
   template_similar!template_id(sort_order, similar_template_id),
-  tag_assignments:template_tag_assignments(tag:template_tags(id, name, slug))
+  tag_assignments:template_tag_assignments(tag:template_tags(id, name, slug, translations))
 `;
 
 const templateSelection = `${templateFields}
   category_assignments:template_category_assignments!inner(
     is_primary,
     sort_order,
-    category:template_categories!inner(id, name, slug, parent_id)
+    category:template_categories!inner(id, name, slug, parent_id, translations)
   ),
   ${templateRelations}
 `;
 
 const legacyTemplateSelection = `${templateFields}
-  category:template_categories!inner(id, name, slug),
+  category:template_categories!inner(id, name, slug, translations),
   ${templateRelations}
 `;
 
@@ -104,13 +107,13 @@ const templateSelectionWithoutAge = `${templateBaseFields}
   category_assignments:template_category_assignments!inner(
     is_primary,
     sort_order,
-    category:template_categories!inner(id, name, slug, parent_id)
+    category:template_categories!inner(id, name, slug, parent_id, translations)
   ),
   ${templateRelations}
 `;
 
 const legacyTemplateSelectionWithoutAge = `${templateBaseFields}
-  category:template_categories!inner(id, name, slug),
+  category:template_categories!inner(id, name, slug, translations),
   ${templateRelations}
 `;
 
@@ -146,7 +149,16 @@ function mapTemplate(row: TemplateRow): PublishedTemplate {
   const assignedCategories = row.category_assignments?.map((assignment) => assignment.category) ?? [category];
   const categoryIds = [...new Set(assignedCategories.map((assigned) => assigned.id))];
   const categoryRootIds = [...new Set(assignedCategories.map((assigned) => assigned.parent_id ?? assigned.id))];
+  // Tags keep their English names (their links are built from them); the translated ones travel beside them.
+  const tagI18n: ContentI18n = {};
+  for (const { tag } of row.tag_assignments ?? []) {
+    for (const [locale, fields] of Object.entries(readTranslations(tag.translations) ?? {})) (tagI18n[locale] ??= {})[tag.name] = fields.name;
+  }
+  // A card is loaded without its description, so it does not carry the translated one either.
+  const i18n = readTranslations(row.translations, row.short_description ? undefined : ["title"]);
   return {
+    ...(i18n ? { i18n } : {}),
+    ...(Object.keys(tagI18n).length ? { tagI18n } : {}),
     id: row.id,
     slug: row.slug,
     title: row.title,
@@ -168,7 +180,7 @@ function mapTemplate(row: TemplateRow): PublishedTemplate {
     isFeatured: row.is_featured,
     sortOrder: row.sort_order,
     publishedAt: row.published_at,
-    category: { id: category.id, name: category.name, slug: category.slug, parentId: category.parent_id },
+    category: { id: category.id, name: category.name, slug: category.slug, parentId: category.parent_id, i18n: readTranslations(category.translations, ["name"]) },
     categoryIds,
     categoryRootIds,
     galleryImages: [...row.gallery_images]
@@ -176,7 +188,7 @@ function mapTemplate(row: TemplateRow): PublishedTemplate {
       .map((image) => ({ id: image.id, url: publicMediaUrl(image.storage_path)!, altText: image.alt_text, sortOrder: image.sort_order })),
     supplies: [...row.template_supplies]
       .sort((a, b) => a.sort_order - b.sort_order)
-      .map((item) => ({ ...item.supply, quantity: item.quantity, notes: item.notes, sortOrder: item.sort_order })),
+      .map(({ supply: { translations, ...supply }, ...item }) => ({ ...supply, i18n: readTranslations(translations), quantity: item.quantity, notes: item.notes, sortOrder: item.sort_order })),
     specs: [...(row.template_specs ?? [])]
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((spec) => ({ label: spec.label, value: spec.value, sortOrder: spec.sort_order })),
@@ -206,15 +218,16 @@ export async function listActiveCategoryRows(): Promise<TemplateCategory[]> {
     parentId: row.parent_id,
     heading: row.heading ?? null,
     subtext: row.subtext ?? null,
+    i18n: readTranslations(row.translations),
   }));
 }
 
 // Only what a card shows. Joining everything else would make lists several times heavier.
 const cardSelection = `
   id, slug, title, duration_minutes, difficulty, download_count, video_path, video_embed_url, thumbnail_path, printable_path,
-  is_featured, is_free, sort_order, published_at, minimum_age, maximum_age, gender,
+  is_featured, is_free, sort_order, published_at, minimum_age, maximum_age, gender, translations,
   gallery_images:template_gallery_images(id, storage_path, alt_text, sort_order),
-  category_assignments:template_category_assignments!inner(is_primary, sort_order, category:template_categories!inner(id, name, slug, parent_id))
+  category_assignments:template_category_assignments!inner(is_primary, sort_order, category:template_categories!inner(id, name, slug, parent_id, translations))
 `;
 // A second, separate join to filter by, so the filter doesn't hide a template's other categories.
 const categoryFilterJoin = ", in_category:template_category_assignments!inner(category_id)";
@@ -308,7 +321,7 @@ export async function listCardsByIds(ids: string[]): Promise<PublishedTemplate[]
 export async function listRelatedCandidates(categoryId: string | null): Promise<PublishedTemplate[]> {
   const query = createSupabaseServerClient()
     .from("templates")
-    .select(`${cardSelection}${categoryId ? categoryFilterJoin : ""}, template_supplies(quantity, notes, sort_order, supply:supplies(id, name, icon)), tag_assignments:template_tag_assignments(tag:template_tags(id, name, slug))`)
+    .select(`${cardSelection}${categoryId ? categoryFilterJoin : ""}, template_supplies(quantity, notes, sort_order, supply:supplies(id, name, icon, translations)), tag_assignments:template_tag_assignments(tag:template_tags(id, name, slug, translations))`)
     .eq("status", "published")
     .lte("published_at", new Date().toISOString())
     .order("sort_order", { ascending: true })
@@ -334,9 +347,9 @@ export async function searchPublishedTemplateIds(query: string, limit: number): 
 
 export async function getTemplateTagBySlug(slug: string): Promise<TemplateTag | null> {
   const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase.from("template_tags").select("id, name, slug").eq("slug", slug).maybeSingle();
+  const { data, error } = await supabase.from("template_tags").select("id, name, slug, translations").eq("slug", slug).maybeSingle();
   if (error) throw new Error(`Unable to load template tag: ${error.message}`);
-  return data as TemplateTag | null;
+  return data ? { id: data.id, name: data.name, slug: data.slug, i18n: readTranslations(data.translations) } : null;
 }
 
 export async function listPublishedTemplatesByTag(tagSlug: string, options: { offset?: number; limit?: number } = {}) {
@@ -345,7 +358,7 @@ export async function listPublishedTemplatesByTag(tagSlug: string, options: { of
   const limit = Math.min(Math.max(options.limit ?? 40, 1), 100);
   const taggedSelection = templateSelection
     .replace("tag_assignments:template_tag_assignments(", "tag_assignments:template_tag_assignments!inner(")
-    .replace("tag:template_tags(id, name, slug)", "tag:template_tags!inner(id, name, slug)");
+    .replace("tag:template_tags(id, name, slug, translations)", "tag:template_tags!inner(id, name, slug, translations)");
   const { data, error, count } = await supabase
     .from("templates")
     .select(taggedSelection, { count: "exact" })

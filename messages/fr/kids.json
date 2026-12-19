@@ -1,0 +1,53 @@
+{
+  "metaTitle": "Enfants",
+  "childMetaTitle": "Enfant",
+  "title": "Enfants",
+  "intro": "Vos enfants, jusqu'à 5. Ouvrez une fiche pour modifier ses informations.",
+  "backToProfile": "Retour au profil",
+  "backToKids": "Retour aux enfants",
+  "ageUnderOne": "Moins d'un an",
+  "ageYears": "{years, plural, one {# an} other {# ans}}",
+  "addChild": "Ajouter un enfant",
+  "editor": {
+    "removeNamed": "Retirer {name} ?",
+    "removeUnnamed": "Retirer cet enfant ?",
+    "removeNote": "Ses activités enregistrées restent dans vos collections.",
+    "removeChild": "Retirer l'enfant",
+    "editNamed": "Modifier {name}",
+    "editUnnamed": "Modifier l'enfant",
+    "chooseAvatar": "Choisir un avatar",
+    "yourChild": "Votre enfant",
+    "born": "Naissance en {year}",
+    "addNameAndYear": "Ajoutez son prénom et son année de naissance"
+  },
+  "fields": {
+    "boy": "Garçon",
+    "girl": "Fille",
+    "boyOrGirl": "Garçon ou fille",
+    "defaultName": "Enfant {number}",
+    "avatar": "Avatar",
+    "avatarNumber": "Avatar {number}",
+    "childName": "Prénom de l'enfant",
+    "firstName": "Prénom",
+    "birthYear": "Année de naissance",
+    "choose": "Choisir",
+    "chooseBirthYear": "Choisir l'année de naissance",
+    "moreRecentYears": "Années plus récentes",
+    "earlier": "Plus tôt",
+    "saveFailed": "Nous n'avons pas pu enregistrer vos informations.",
+    "saveFailedOffline": "Nous n'avons pas pu enregistrer vos informations. Vérifiez votre connexion et réessayez."
+  },
+  "chip": {
+    "sheetTitle": "Des activités choisies pour votre enfant",
+    "sheetBody": "Ajoutez le prénom et l'année de naissance de votre enfant. Sa photo s'affiche alors en haut de cette page, et un simple geste montre les activités adaptées à son âge.",
+    "addYourChild": "Ajouter votre enfant",
+    "accountFirst": "Vous créerez d'abord un compte gratuit."
+  },
+  "ageRange": {
+    "selectedLabel": "Tranche d'âge sélectionnée : de {min} à {max}",
+    "noneLabel": "Aucune tranche d'âge sélectionnée",
+    "selected": "Sélection : {min}–{max} ans",
+    "anyAge": "Tous les âges",
+    "clear": "Effacer"
+  }
+}

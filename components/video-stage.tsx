@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 import { craftImage } from "@/lib/templates/craft-image";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
@@ -25,6 +26,7 @@ export function VideoStage({ crafts }: { crafts: PublishedTemplate[] }) {
     }).slice(0, MAX_VIDEOS),
     [crafts],
   );
+  const t = useTranslations("pages");
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [ratio, setRatio] = useState(9 / 16);
@@ -120,12 +122,12 @@ export function VideoStage({ crafts }: { crafts: PublishedTemplate[] }) {
       ) : <div aria-hidden className="absolute inset-0 bg-[#1c1a24]" />}
 
       {/* Desktop logo, top-left. Phones draw theirs in the text block below. Either one leads home. */}
-      <Link prefetch={false} href="/" aria-label="Lovely home" className="absolute left-12 top-10 z-20 hidden rounded-lg transition active:scale-95 min-[1033px]:block"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className="h-8 w-auto brightness-0 invert" /></Link>
+      <Link prefetch={false} href="/" aria-label={t("homeLabel")} className="absolute left-12 top-10 z-20 hidden rounded-lg transition active:scale-95 min-[1033px]:block"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className="h-8 w-auto brightness-0 invert" /></Link>
 
       <div className="absolute inset-x-0 top-0 z-10 flex flex-col p-5 pt-[max(1.5rem,env(safe-area-inset-top))] text-white min-[1033px]:bottom-0 min-[1033px]:top-auto min-[1033px]:p-12">
         {/* Phones: just the logo at the top; the card below carries the words. Desktop adds the tagline and progress pills. */}
-        <Link prefetch={false} href="/" aria-label="Lovely home" className="relative self-center rounded-lg transition active:scale-95 min-[1033px]:hidden"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className="h-8 w-auto brightness-0 invert" /></Link>
-        <p className="relative hidden text-[34px] font-bold leading-[1.1] tracking-tight min-[1033px]:block">Ready-to-print crafts<br />for any day.</p>
+        <Link prefetch={false} href="/" aria-label={t("homeLabel")} className="relative self-center rounded-lg transition active:scale-95 min-[1033px]:hidden"><Image src="/lovely-logo.png" alt="Lovely" width={400} height={126} sizes="102px" preload className="h-8 w-auto brightness-0 invert" /></Link>
+        <p className="relative hidden text-[34px] font-bold leading-[1.1] tracking-tight min-[1033px]:block">{t.rich("tagline", { br: () => <br /> })}</p>
         {current ? (
           <div className="relative mt-6 hidden gap-1.5 min-[1033px]:flex" aria-hidden>
             {videos.map(({ craft }, bar) => (

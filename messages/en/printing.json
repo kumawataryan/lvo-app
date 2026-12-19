@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "Sign in to print",
+    "signInArmed": "Release to sign in",
+    "signInSubArmed": "You’ll come straight back here",
+    "signInSub": "Free to join, takes a moment",
+    "paidTitle": "Printing this needs a plan",
+    "limitTitle": "Today’s free downloads are used",
+    "limitSub": "Back tomorrow, or get more with a plan",
+    "plansArmed": "Release to see plans",
+    "seePlans": "See plans",
+    "cannotTitle": "This craft can’t be printed",
+    "cannotSub": "Open it to download the files",
+    "printTitle": "Drop here to print",
+    "printArmed": "Release to print",
+    "printSpends": "{left, plural, one {Uses 1 of # free download left today} other {Uses 1 of # free downloads left today}}",
+    "print": "Print",
+    "buttonLabel": "{action}: {name}",
+    "close": "Close"
+  },
+  "status": {
+    "printed": "Opened for printing",
+    "busy": "Printing these first",
+    "busySub": "Drop it again in a moment",
+    "cannotPrintFiles": "This browser can’t print files",
+    "downloadInstead": "Download instead",
+    "couldNotGet": "Couldn’t get {name}",
+    "couldNotPrint": "Couldn’t print {name}",
+    "tryAgain": "Try again",
+    "gettingReady": "Getting {name} ready…",
+    "moreWaiting": "{count, plural, one {# more waiting} other {# more waiting}}",
+    "tipTouch": "Tip: press and hold a craft to print it",
+    "tipMouse": "Tip: drag any craft to the bottom to print it",
+    "gotIt": "Got it"
+  },
+  "say": {
+    "cannot": "This craft can’t be printed",
+    "signIn": "Taking you to sign in",
+    "busy": "Printing these first",
+    "gettingReady": "Getting {name} ready to print",
+    "printed": "{name} opened for printing",
+    "cannotPrintFiles": "This browser can’t print files",
+    "couldNotPrint": "Couldn’t print {name}"
+  },
+  "sheet": {
+    "title": "Ready to print",
+    "bodySheet": "“{name}” is ready. Tap Print, then choose Print or your printer in the list that opens.",
+    "bodyOpen": "“{name}” is ready. It opens in a new tab, where you can print it.",
+    "print": "Print",
+    "openToPrint": "Open to print",
+    "cancel": "Cancel"
+  },
+  "picker": {
+    "title": "Choose pages to print",
+    "selected": "{picked} of {count} selected",
+    "clear": "Clear",
+    "selectAll": "Select all",
+    "page": "Page {number}",
+    "nextStep": {
+      "dialog": "Next, your print window opens. Choose your printer and press Print.",
+      "page": "Next, your print screen opens. Choose your printer at the top and tap the print button.",
+      "sheet": "Next, a list opens. Choose Print, then your printer.",
+      "open": "Next, your pages open in a new tab. Press the print button there.",
+      "none": "This browser can’t print. Save the pages, then print them from your files or send them to a print shop."
+    },
+    "printPages": "{count, plural, =0 {Print} one {Print # page} other {Print # pages}}",
+    "savePages": "{count, plural, one {Save this page} other {Save these pages}}",
+    "saved": "{count, plural, one {# page saved} other {# pages saved}}",
+    "prepareFailed": "These pages could not be prepared. Try again, or choose all pages.",
+    "opening": "Opening the pages…"
+  },
+  "cannotPrintHere": "This browser can’t print files. Download the file and print it from there, or open this page in Chrome or Safari.",
+  "downloadPdf": "Download PDF",
+  "unlockSheets": "{count, plural, one {Unlock this sheet} other {Unlock all # sheets}}",
+  "previews": {
+    "label": "Page previews",
+    "making": "Making previews: {at} of {total}",
+    "missing": "{count, plural, one {# craft without page previews} other {# crafts without page previews}}",
+    "allDone": "All crafts show their pages",
+    "keepOpen": "Keep this page open until it’s done.",
+    "what": "Shows small, watermarked pages on each craft.",
+    "updated": "{count, plural, one {# craft updated.} other {# crafts updated.}}",
+    "stop": "Stop",
+    "tryAgain": "Try again",
+    "make": "Make previews",
+    "failed": "Couldn’t make: {names}"
+  },
+  "pagePickerSaveFailed": "Couldn’t switch on “Choose pages to print”. Switch it off to save the rest, and try again later."
+}

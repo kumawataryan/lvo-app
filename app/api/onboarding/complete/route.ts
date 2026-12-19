@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/api";
 import { cookies } from "next/headers";
 
 // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
@@ -13,10 +14,11 @@ import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
  * not when their details are saved, so a reload or the back button part-way through keeps them in onboarding.
  * Someone who came from a friend's link gets their extra downloads here, and `next` leads back to what was shared.
  */
-export async function POST() {
+export async function POST(request: Request) {
+  const t = apiTranslator(request, "apiAccount");
   const supabase = await createSupabaseAuthServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return Response.json({ error: "Please sign in again." }, { status: 401 });
+  if (authError || !user) return Response.json({ error: t("signInAgain") }, { status: 401 });
 
   // Only the hidden invite reward needs this (see below).
   // const already = await isOnboardingCompleted(supabase, user.id).catch(() => true);
@@ -25,7 +27,7 @@ export async function POST() {
     .upsert({ user_id: user.id, onboarding_completed_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) {
     console.error("Unable to finish onboarding", error);
-    return Response.json({ error: "We couldn’t finish setting up. Please try again." }, { status: 500 });
+    return Response.json({ error: t("setupFinishFailed") }, { status: 500 });
   }
 
   const cookieStore = await cookies();

@@ -43,8 +43,10 @@ export type InstagramSubscription = {
 
 const COLUMNS = "user_id, ig_username, code, status, access_until, reject_reason, requested_at, reviewed_at, created_at";
 
-type Result<T> = { ok: true; value: T } | { ok: false; error: string; status: number };
-const fail = (error: string, status = 400) => ({ ok: false as const, error, status });
+/** Why a request was refused: a key in the apiAccount messages, translated by the API route. */
+export type InstagramErrorKey = "instagramUsernameTaken" | "instagramUsernameSaveFailed" | "instagramUsernameFirst" | "instagramRequestFailed";
+type Result<T> = { ok: true; value: T } | { ok: false; error: InstagramErrorKey; status: number };
+const fail = (error: InstagramErrorKey, status = 400) => ({ ok: false as const, error, status });
 
 function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovely.diy").replace(/\/$/, "");
@@ -69,7 +71,6 @@ export function isInstagramTableMissing(error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
   return message.includes("instagram_subscriptions") && (message.includes("schema cache") || message.includes("does not exist"));
 }
-export const TABLE_MISSING_MESSAGE = "Instagram subscriptions aren't set up yet. Please try again later.";
 
 export async function getInstagramSubscription(userId: string) {
   const { data, error } = await createSupabaseServiceRoleClient()
@@ -97,7 +98,7 @@ async function usernameTakenByOther(username: string, userId: string) {
   return Boolean(data);
 }
 
-const TAKEN_MESSAGE = "This Instagram account is already linked to another Lovely.diy account. Contact us if that's not right.";
+const TAKEN_MESSAGE = "instagramUsernameTaken" as const;
 
 /**
  * Step 1: the user enters their Instagram username. Saves it with a fresh DM code. Nothing reaches the admin
@@ -122,10 +123,10 @@ export async function startInstagramRequest(userId: string, username: string): P
     if (!error) return { ok: true, value: data as InstagramSubscription };
     if (error.code !== "23505" || !error.message.includes("code")) {
       console.error("Unable to save Instagram request", error);
-      return fail("Could not save your Instagram username. Please try again.", 500);
+      return fail("instagramUsernameSaveFailed", 500);
     }
   }
-  return fail("Could not save your Instagram username. Please try again.", 500);
+  return fail("instagramUsernameSaveFailed", 500);
 }
 
 /**
@@ -134,7 +135,7 @@ export async function startInstagramRequest(userId: string, username: string): P
  */
 export async function submitInstagramRequest(userId: string): Promise<Result<InstagramSubscription>> {
   const existing = await getInstagramSubscription(userId);
-  if (!existing || existing.status === "rejected") return fail("Enter your Instagram username first.");
+  if (!existing || existing.status === "rejected") return fail("instagramUsernameFirst");
   if (existing.status === "pending") return { ok: true, value: existing };
 
   const { data, error } = await createSupabaseServiceRoleClient()
@@ -146,7 +147,7 @@ export async function submitInstagramRequest(userId: string): Promise<Result<Ins
   if (error) {
     if (error.code === "23505") return fail(TAKEN_MESSAGE, 409);
     console.error("Unable to submit Instagram request", error);
-    return fail("Could not send your request. Please try again.", 500);
+    return fail("instagramRequestFailed", 500);
   }
 
   const row = data as InstagramSubscription;

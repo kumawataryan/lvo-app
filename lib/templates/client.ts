@@ -1,7 +1,8 @@
+import { withContentLang } from "@/lib/content/lang-param";
 import type { PublishedTemplate, TemplatePage } from "@/lib/templates/types";
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal });
+  const response = await fetch(withContentLang(path), { signal });
   if (!response.ok) throw new Error("Unable to load templates.");
   return response.json() as Promise<T>;
 }

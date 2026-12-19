@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { translator } from "@/i18n/outside-react";
+
 // Printing a craft's file, in the way each kind of device can actually do it. A web page can only open a print
 // dialog for a page of its own, so what works differs a lot:
 //   - "dialog": the browser's print dialog, opened on the file inside a hidden frame. Chrome and Edge on computers
@@ -165,7 +167,10 @@ export async function printFile(file: File, name: string, way: PrintWay): Promis
   return false;
 }
 
-/** What to tell someone whose browser cannot print a file at all. */
+/** What to tell someone whose browser cannot print a file at all, in their language. Call it when the text is shown (in a click handler), not while rendering. */
+export const cannotPrintHere = () => translator("printing")("cannotPrintHere");
+
+/** @deprecated English only. Use `cannotPrintHere()`. */
 export const CANNOT_PRINT_HERE = "This browser can’t print files. Download the file and print it from there, or open this page in Chrome or Safari.";
 
 // --- The "ready to print" prompt ---------------------------------------------------------------------------

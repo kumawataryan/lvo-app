@@ -1,0 +1,20 @@
+{
+  "metaTitle": "Contacto",
+  "metaDescription": "Preguntas, ayuda con una plantilla o un pedido a medida: envía un mensaje a Lovely.",
+  "title": "Contacto",
+  "intro": "¿Tienes una pregunta, necesitas ayuda con una plantilla o quieres una hecha a medida? Envíanos un mensaje y te responderemos en 24 horas.",
+  "sentTitle": "Gracias, tu mensaje se envió.",
+  "sentBody": "Te responderemos en 24 horas.",
+  "sendAnother": "Enviar otro mensaje",
+  "name": "Nombre",
+  "namePlaceholder": "Tu nombre",
+  "email": "Correo electrónico",
+  "emailPlaceholder": "tu@ejemplo.com",
+  "message": "Mensaje",
+  "messagePlaceholder": "¿Cómo podemos ayudarte?",
+  "sending": "Enviando…",
+  "send": "Enviar mensaje",
+  "sendFailed": "No pudimos enviar tu mensaje. Inténtalo de nuevo.",
+  "connectionFailed": "No pudimos enviar tu mensaje. Revisa tu conexión e inténtalo de nuevo.",
+  "emailDirect": "O escríbenos directamente a <mail></mail>."
+}

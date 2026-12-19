@@ -1,0 +1,14 @@
+{
+  "metaTitle": "Manualidades guardadas y que te gustan",
+  "openNamed": "Abrir {name}",
+  "downloadedOn": "Descargada el {date}",
+  "tabsLabel": "Guardados, me gusta o descargas",
+  "tabSaved": "Guardados",
+  "tabLiked": "Me gusta",
+  "tabDownloads": "Descargas",
+  "introSaved": "Las manualidades que guardaste, agrupadas en colecciones.",
+  "noDownloadsTitle": "Aún no hay descargas",
+  "noDownloadsBody": "Cada manualidad que descargues se queda aquí, para volver a descargarla o imprimirla.",
+  "noLikedTitle": "Aún no hay manualidades que te gusten",
+  "noLikedBody": "Toca el corazón de una manualidad para tenerla aquí."
+}

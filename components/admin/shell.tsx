@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ExternalLink, Plus } from "lucide-react";
 
 import { AdminBreadcrumbs, AdminSidebar } from "@/components/admin/admin-nav";
+import { TranslationNotice } from "@/components/admin/translation-notice";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -31,6 +32,7 @@ export function AdminShell({ isAdmin, userId, email, instagramPending, sidebarOp
             <div className="mx-auto w-full max-w-[1400px] px-4 pb-[calc(32px+env(safe-area-inset-bottom))] pt-2 md:px-6">{children}</div>
           </div>
         </SidebarInset>
+        <TranslationNotice />
       </SidebarProvider>
     </TooltipProvider>
   );

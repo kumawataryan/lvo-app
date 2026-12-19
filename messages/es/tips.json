@@ -1,0 +1,99 @@
+{
+  "button": "Consejos",
+  "title": "Consejos",
+  "description": "Guías breves de lo que puedes hacer aquí.",
+  "allTips": "Todos los consejos",
+  "position": "{current} de {total}",
+  "nextTip": "Siguiente consejo",
+  "done": "Listo",
+  "print": {
+    "title": "{device, select, mouse {Arrastra una manualidad para imprimirla} other {Mantén pulsada una manualidad para imprimirla}}",
+    "short": "La forma más rápida de imprimir",
+    "step1": "{device, select, mouse {Pulsa una manualidad y arrástrala. Aparece una impresora en la parte inferior de la pantalla.} other {Mantén pulsada una manualidad hasta que aparezca una impresora abajo.}}",
+    "step2": "{device, select, mouse {Suelta la manualidad sobre la impresora.} other {Desliza la manualidad hasta la impresora. O simplemente suéltala y toca Imprimir.}}",
+    "step3": "{device, select, mouse {Se abre la ventana de impresión. Elige tu impresora y pulsa Imprimir.} other {Elige tu impresora en la pantalla siguiente.}}",
+    "note": "También puedes abrir una manualidad y pulsar su botón de imprimir.",
+    "go": "Pruébalo con una manualidad"
+  },
+  "pages": {
+    "title": "Imprime solo las páginas que quieras",
+    "short": "Ahorra papel y tinta",
+    "step1": "Imprime una manualidad como siempre. Si te deja elegir, aparecen sus páginas.",
+    "step2": "{device, select, mouse {Haz clic en} other {Toca}} una página para dejarla fuera o para volver a incluirla.",
+    "step3": "Pulsa Imprimir, o guarda solo esas páginas.",
+    "note": "Solo algunas manualidades lo preguntan. Las demás imprimen todas sus páginas."
+  },
+  "child": {
+    "title": "Mira manualidades para la edad de tu peque",
+    "short": "Añade a tu peque una sola vez",
+    "step1": "Añade el nombre y el año de nacimiento de tu peque.",
+    "step2": "Su imagen aparece en la parte superior de la página de inicio.",
+    "step3": "{device, select, mouse {Haz clic en ella} other {Tócala}} para ver solo las manualidades adecuadas para su edad. Hazlo otra vez para verlo todo.",
+    "go": "Añade a tu peque"
+  },
+  "find": {
+    "title": "Encuentra la manualidad ideal",
+    "short": "Filtra por edad, tipo y dificultad",
+    "step1": "En la página de inicio, usa la fila de botones que hay sobre las manualidades.",
+    "step2": "Elige una edad, una categoría o una dificultad. Puedes combinar varias.",
+    "step3": "Pulsa la ✕ al principio de la fila para quitarlas.",
+    "go": "Ver manualidades"
+  },
+  "save": {
+    "title": "Guarda manualidades para después",
+    "short": "Tenlas en colecciones",
+    "step1": "{device, select, mouse {Pasa el cursor sobre una manualidad, o ábrela, y pulsa el marcador.} other {Abre una manualidad y toca el marcador.}}",
+    "step2": "Elige una colección o crea una nueva, como «Días de lluvia».",
+    "step3": "Las encontrarás todas en tu página Guardados.",
+    "go": "Abrir Guardados"
+  },
+  "share": {
+    "title": "Comparte una colección",
+    "short": "Envía un solo enlace a amigos o familias",
+    "step1": "Abre una de tus colecciones y pulsa el botón de compartir.",
+    "step2": "Pulsa Crear enlace y envíalo.",
+    "step3": "Para dejar de compartirla, abre la misma pantalla y pulsa Dejar de compartir.",
+    "note": "Tus amigos ven las manualidades, nunca tu nombre ni los datos de tus peques.",
+    "go": "Mis colecciones"
+  },
+  "sets": {
+    "title": "Imprime un set completo",
+    "short": "Manualidades que van juntas",
+    "step1": "Abre un set.",
+    "step2": "Desmarca las manualidades que no quieras.",
+    "step3": "Pulsa Descargar o Imprimir. Llegan una a una.",
+    "note": "En una cuenta gratuita, cada manualidad usa una de tus {count} descargas gratis al día.",
+    "go": "Ver los sets"
+  },
+  "again": {
+    "title": "Vuelve a obtener una manualidad",
+    "short": "Sin gastar una descarga gratis",
+    "step1": "Abre tu página Guardados y elige Descargas.",
+    "step2": "Busca la manualidad que ya tenías.",
+    "step3": "Descárgala o imprímela de nuevo.",
+    "go": "Abrir Descargas"
+  },
+  "install": {
+    "title": "Pon Lovely en tu móvil",
+    "short": "Ábrelo como una app",
+    "step1": "{system, select, ios {Toca el botón Compartir de tu navegador.} other {Abre el menú de tu navegador (los tres puntos).}}",
+    "step2": "{system, select, ios {Elige Añadir a pantalla de inicio.} other {Elige Añadir a pantalla de inicio o Instalar aplicación.}}",
+    "step3": "{system, select, ios {Toca Añadir. Lovely ya está junto a tus apps.} other {Lovely ya está junto a tus apps.}}"
+  },
+  "instagram": {
+    "label": "Suscríbete a @{handle} en Instagram, envíanos tu código por mensaje directo, lo revisamos en pocas horas y se desbloquean todas las manualidades.",
+    "following": "Siguiendo",
+    "message": "Mensaje",
+    "subscribe": "Suscribirse",
+    "subscribed": "Suscrito",
+    "sent": "Enviado",
+    "reviewTitle": "Revisamos tu solicitud",
+    "reviewSub": "Normalmente en pocas horas",
+    "checkSubscription": "Suscripción",
+    "checkCode": "Código",
+    "caption1": "Suscríbete",
+    "caption2": "Tu código",
+    "caption3": "Revisamos",
+    "caption4": "¡Listo!"
+  }
+}

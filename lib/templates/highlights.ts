@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { readTranslations } from "@/lib/content/localize";
 import { setCover } from "@/lib/sets/types";
 import { createSupabaseServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import type { CraftMonth, CraftPeek, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
@@ -16,7 +17,12 @@ const MIN_NEW = 3;
 const MIN_PEOPLE = 5;
 const SHOWN = 3;
 
-const peek = (template: PublishedTemplate): CraftPeek => ({ slug: template.slug, name: template.title, image: setCover(template) ?? null });
+/** A peek calls the craft's title its name, so its translations are filed under "name" too. */
+const nameI18n = (raw: unknown) => {
+  const titles = Object.entries(readTranslations(raw, ["title"]) ?? {}).map(([locale, fields]) => [locale, { name: fields.title }] as const);
+  return titles.length ? Object.fromEntries(titles) : undefined;
+};
+const peek = (template: PublishedTemplate): CraftPeek => ({ slug: template.slug, name: template.title, image: setCover(template) ?? null, i18n: template.i18n && Object.fromEntries(Object.entries(template.i18n).map(([locale, fields]) => [locale, { name: fields.title }])) });
 
 async function newThisWeek(): Promise<HomeHighlights["fresh"]> {
   const now = Date.now();
@@ -51,23 +57,23 @@ async function weekFavourites(): Promise<CraftPeek[]> {
 export const getHomeHighlights = unstable_cache(async (): Promise<HomeHighlights> => {
   const [fresh, favourites] = await Promise.all([newThisWeek(), weekFavourites()]);
   return { fresh, favourites };
-}, ["home-highlights-v1"], { revalidate: 21600, tags: ["templates"] });
+}, ["home-highlights-v3"], { revalidate: 21600, tags: ["templates"] });
 
 /** Crafts this person saved and never downloaded (printing counts as downloading), the latest saved first. */
 export async function getSavedNotPrinted(supabase: SupabaseClient, userId: string): Promise<SavedPeek[]> {
   const [saved, downloads] = await Promise.all([
     supabase.from("template_collection_items")
-      .select("template:templates!inner(id, slug, title, thumbnail_path), collection:template_collections!inner(user_id)")
+      .select("template:templates!inner(id, slug, title, thumbnail_path, translations), collection:template_collections!inner(user_id)")
       .eq("collection.user_id", userId).eq("template.status", "published").not("template.printable_path", "is", null)
       .order("created_at", { ascending: false }).limit(60),
     supabase.from("template_downloads").select("template_id").eq("user_id", userId).order("created_at", { ascending: false }).limit(1000),
   ]);
   if (saved.error || downloads.error) throw new Error(`Unable to load the saved crafts: ${(saved.error ?? downloads.error)!.message}`);
   const have = new Set((downloads.data as Array<{ template_id: string }>).map((row) => row.template_id));
-  const rows = (saved.data as unknown as Array<{ template: { id: string; slug: string; title: string; thumbnail_path: string | null } }>).map((row) => row.template);
+  const rows = (saved.data as unknown as Array<{ template: { id: string; slug: string; title: string; thumbnail_path: string | null; translations?: unknown } }>).map((row) => row.template);
   // A craft can be saved in several collections. A few more than are shown, to fill the gap when one is downloaded.
   return [...new Map(rows.map((row) => [row.id, row])).values()].filter((row) => !have.has(row.id)).slice(0, 6)
-    .map((row) => ({ id: row.id, slug: row.slug, name: row.title, image: publicMediaUrl(row.thumbnail_path) }));
+    .map((row) => ({ id: row.id, slug: row.slug, name: row.title, image: publicMediaUrl(row.thumbnail_path), i18n: nameI18n(row.translations) }));
 }
 
 /** Below this, a month is not much to look back on. */

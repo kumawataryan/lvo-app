@@ -1,0 +1,66 @@
+{
+  "names": {
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "lifetime": "À vie"
+  },
+  "planNames": {
+    "monthly": "Formule mensuelle",
+    "yearly": "Formule annuelle",
+    "lifetime": "Formule à vie"
+  },
+  "periods": {
+    "monthly": "par mois",
+    "yearly": "par an",
+    "lifetime": "paiement unique"
+  },
+  "cycles": {
+    "monthly": "Chaque mois",
+    "yearly": "Chaque année",
+    "lifetime": "Paiement unique"
+  },
+  "saveBadge": "Économisez {percent} %",
+  "benefits": {
+    "tag": "Etsy et TPT : $2.50 pour une seule activité.",
+    "unlimited": "Ici : activités illimitées pendant 30 jours pour {price}.",
+    "fresh": "Plus de 50 nouvelles activités chaque mois, toutes incluses.",
+    "file": "Pinterest : seulement des images. Ici : de vrais fichiers.",
+    "ruler": "Chaque fichier est dimensionné et testé par notre designer.",
+    "print": "Facile à télécharger, imprimer et organiser.",
+    "video": "Un tutoriel vidéo simple pour chaque activité."
+  },
+  "panelBenefits": {
+    "tag": "Etsy et TPT : $2.50 pour une seule activité",
+    "fresh": "Plus de 50 nouvelles activités chaque mois",
+    "file": "De vrais fichiers, pas de simples images",
+    "ruler": "Testé dans Illustrator, dimensionné par notre designer",
+    "print": "Facile à télécharger, imprimer et organiser",
+    "video": "Un tutoriel vidéo pour chaque activité"
+  },
+  "offer": {
+    "title": "Débloquer toutes les activités",
+    "titleFor": "Débloquer toutes les activités pour {names}",
+    "twoNames": "{first} et {last}",
+    "planGroup": "Formule",
+    "unitMonth": "/mois",
+    "unitOnce": "une fois",
+    "billedMonthly": "Facturé chaque mois",
+    "billedYearly": "{price} facturés chaque année",
+    "billedOnce": "Un seul paiement, pour toujours",
+    "cta": "Formule {plan, select, monthly {mensuelle} yearly {annuelle} other {à vie}} à {price}",
+    "netbanking": "et netbanking",
+    "otherCards": "et autres cartes · ou payez avec",
+    "instagram": "Ou abonnez-vous à @{handle} sur Instagram",
+    "maybeLater": "Plus tard",
+    "needHelp": "Besoin d'aide ?",
+    "legalOnce": "Paiement unique. En continuant, vous acceptez nos <terms>conditions d'utilisation</terms> et notre <privacy>politique de confidentialité</privacy>.",
+    "legalRenews": "Renouvelé jusqu'à résiliation. Résiliez à tout moment. En continuant, vous acceptez nos <terms>conditions d'utilisation</terms> et notre <privacy>politique de confidentialité</privacy>."
+  },
+  "checkout": {
+    "unableToStart": "Impossible de lancer le paiement. Veuillez réessayer.",
+    "notConfirmed": "Nous n'avons pas pu confirmer votre paiement. Contactez l'assistance si vous avez été débité.",
+    "failed": "Le paiement a échoué. Veuillez réessayer.",
+    "cancelled": "Le paiement a été annulé.",
+    "paypalPending": "Merci ! PayPal active encore votre abonnement. Actualisez la page dans une minute et tout sera prêt."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "downloadStarted": "Download started",
+  "freeDownloadsLeft": "{count, plural, one {# free download left today} other {# free downloads left today}}",
+  "lastFreeDownload": "That was today’s last free download",
+  "seePlans": "See plans",
+  "printableNotAvailable": "The printable file for this template is not available yet.",
+  "downloadFailed": "The printable file could not be downloaded. Please try again.",
+  "openFailed": "The printable file could not be opened. Please try again.",
+  "printOpenFailed": "The printable file could not be opened for printing. Download it and print it from the file.",
+  "underReviewBanner": "Subscription under review. <link>View status</link>"
+}

@@ -1,0 +1,8 @@
+{
+  "notFoundTitle": "Diese Seite gibt es nicht",
+  "notFoundBody": "Vielleicht ist der Link veraltet oder die Seite wurde entfernt.",
+  "notFoundMeta": "Seite nicht gefunden",
+  "goHome": "Zur Startseite",
+  "loadFailedTitle": "Die Seite wurde nicht geladen",
+  "loadFailedBody": "Meist ist das nur vorübergehend. Bitte versuch es noch einmal."
+}

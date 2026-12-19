@@ -1,3 +1,5 @@
+import type { ContentI18n } from "@/lib/content/localize";
+
 export type TemplateDifficulty = "easy" | "medium" | "advanced";
 export type TemplateGender = "boy" | "girl";
 
@@ -12,6 +14,8 @@ export type TemplateCategory = {
   /** Category page text saved by an admin; empty falls back to category-copy.ts. */
   heading?: string | null;
   subtext?: string | null;
+  /** Translations, present only until localizeContent() has applied them. */
+  i18n?: ContentI18n;
 };
 
 export const ALL_TEMPLATE_CATEGORIES: TemplateCategory[] = [
@@ -42,6 +46,7 @@ export type TemplateSupply = {
   quantity: string | null;
   notes: string | null;
   sortOrder: number;
+  i18n?: ContentI18n;
 };
 
 export type AffiliateProductLink = {
@@ -92,7 +97,13 @@ export type PublishedTemplate = {
   specs: TemplateSpec[];
   affiliateProducts: AffiliateProductLink[];
   similarTemplateIds: string[];
+  /** English tag names: tag links are built from them. */
   tags: string[];
+  /** What to show for a tag in the visitor's language, by English name. Missing ones are shown in English. */
+  tagLabels?: Record<string, string>;
+  /** Translations, present only until localizeContent() has applied them. */
+  i18n?: ContentI18n;
+  tagI18n?: ContentI18n;
 };
 
 /** One page of cards; `nextOffset` is null on the last page. */

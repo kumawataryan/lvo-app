@@ -1,0 +1,17 @@
+{
+  "metaTitle": "Tus dispositivos",
+  "browserOnSystem": "{browser} en {system}",
+  "unknownDevice": "Dispositivo desconocido",
+  "activeNow": "Activo ahora",
+  "activeMinutes": "Activo hace {count, plural, one {# minuto} other {# minutos}}",
+  "activeHours": "Activo hace {count, plural, one {# hora} other {# horas}}",
+  "activeOn": "Activo el {date}",
+  "failed": "No funcionó. Inténtalo de nuevo.",
+  "waitingTitle": "Ya iniciaste sesión en 2 dispositivos",
+  "waitingSub": "Cierra sesión en uno de ellos para usar Lovely aquí.",
+  "title": "Tus dispositivos",
+  "sub": "Tu cuenta puede tener la sesión iniciada en 2 dispositivos a la vez.",
+  "thisDevice": "Este dispositivo",
+  "signOutHere": "Cerrar sesión en este dispositivo",
+  "signOutHereInstead": "Mejor cerrar sesión en este dispositivo"
+}

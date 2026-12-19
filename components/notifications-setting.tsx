@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { customerPushEnabled, customerPushSupported, disableCustomerPush, turnOnNotifications } from "@/lib/push/customer-client";
 
 /** The Notifications row on the profile: one switch for this device. Hidden where the browser can't do push. */
 export function NotificationsSetting() {
+  const t = useTranslations("notifications");
   const [state, setState] = useState<"unknown" | "unsupported" | "on" | "off">("unknown");
   const [busy, setBusy] = useState(false);
 
@@ -36,17 +37,16 @@ export function NotificationsSetting() {
   }
 
   return (
-    <div className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Bell className="h-5 w-5" /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">Notifications</span>
-        <span className="mt-1 block text-xs text-black/55">Weekend craft picks, holidays and plan reminders</span>
+    <div className="flex min-h-[52px] items-center justify-between gap-6 py-3">
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold">{t("title")}</span>
+        <span className="mt-0.5 block text-xs text-black/55">{t("description")}</span>
       </span>
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label="Notifications"
+        aria-label={t("title")}
         disabled={busy}
         onClick={toggle}
         className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-black/15 transition-colors aria-checked:bg-black disabled:opacity-50"

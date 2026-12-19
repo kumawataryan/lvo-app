@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Kategorien",
+  "browseDescription": "Entdecke Bastelvorlagen nach Kategorie.",
+  "searchTitle": "Suche",
+  "searchDescription": "Durchsuche alle Bastelvorlagen auf Lovely.",
+  "profileTitle": "Profil",
+  "tagTitle": "Bastelideen: {name}",
+  "tagDescription": "Bastelvorlagen mit dem Tag {name}.",
+  "tagEmpty": "Noch keine Vorlagen mit diesem Tag.",
+  "tagPages": "Seiten der Tag-Vorlagen",
+  "previous": "Zurück",
+  "pageOf": "{page} von {total}",
+  "templateDescription": "{title}: eine Vorlage aus der Kategorie {category} mit klaren, einfachen Schritten.",
+  "homeLabel": "Lovely-Startseite",
+  "tagline": "Bastelideen zum Ausdrucken<br></br>für jeden Tag."
+}

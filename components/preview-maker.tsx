@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Files, LoaderCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { makePreviews } from "@/lib/templates/make-previews";
 
@@ -10,6 +11,7 @@ import { makePreviews } from "@/lib/templates/make-previews";
  * Shows nothing when all have them. Leaving the page stops it; what is done stays done.
  */
 export function PreviewMaker() {
+  const t = useTranslations("printing.previews");
   const [missing, setMissing] = useState<Array<{ id: string; title: string }>>([]);
   const [progress, setProgress] = useState<{ at: number; total: number } | null>(null);
   const [made, setMade] = useState(0);
@@ -46,22 +48,21 @@ export function PreviewMaker() {
   };
 
   if (!missing.length && !made) return null;
-  const crafts = (count: number) => `${count} ${count === 1 ? "craft" : "crafts"}`;
   return (
-    <section aria-label="Page previews" className="mt-4 rounded-2xl bg-[#f2eee8] p-4">
+    <section aria-label={t("label")} className="mt-4 rounded-2xl bg-[#f2eee8] p-4">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white">{missing.length ? <Files className="h-5 w-5" aria-hidden="true" /> : <Check className="h-5 w-5" aria-hidden="true" />}</span>
         <p aria-live="polite" className="min-w-0 flex-1 text-sm">
-          <span className="block font-semibold">{progress ? `Making previews: ${progress.at} of ${progress.total}` : missing.length ? `${crafts(missing.length)} without page previews` : "All crafts show their pages"}</span>
-          <span className="block text-xs text-black/60">{progress ? "Keep this page open until it’s done." : missing.length ? "Shows small, watermarked pages on each craft." : `${crafts(made)} updated.`}</span>
+          <span className="block font-semibold">{progress ? t("making", { at: progress.at, total: progress.total }) : missing.length ? t("missing", { count: missing.length }) : t("allDone")}</span>
+          <span className="block text-xs text-black/60">{progress ? t("keepOpen") : missing.length ? t("what") : t("updated", { count: made })}</span>
         </p>
         {missing.length ? (
           <button type="button" onClick={() => { if (progress) stopRef.current?.abort(); else void run(); }} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-black px-4 text-sm font-semibold text-white transition active:scale-95">
-            {progress ? <><LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />Stop</> : failed.length ? "Try again" : "Make previews"}
+            {progress ? <><LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />{t("stop")}</> : failed.length ? t("tryAgain") : t("make")}
           </button>
         ) : null}
       </div>
-      {failed.length && !progress ? <p role="alert" className="mt-3 text-xs text-red-700">Couldn’t make: {failed.join(", ")}</p> : null}
+      {failed.length && !progress ? <p role="alert" className="mt-3 text-xs text-red-700">{t("failed", { names: failed.join(", ") })}</p> : null}
     </section>
   );
 }

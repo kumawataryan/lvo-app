@@ -1,0 +1,19 @@
+{
+  "sizeLabel": "Format de papier",
+  "sizes": {
+    "a4": "A4",
+    "letter": "US Letter"
+  },
+  "measures": {
+    "a4": "210 × 297 mm",
+    "letter": "8,5 × 11 po"
+  },
+  "where": {
+    "a4": "Inde, Royaume-Uni, Europe, Australie et la plupart des pays",
+    "letter": "États-Unis, Canada et Mexique"
+  },
+  "promptTitle": "Sur quel papier imprimez-vous ?",
+  "promptBody": "Chaque activité sera téléchargée et imprimée dans ce format. Vous pouvez le modifier à tout moment dans Profil.",
+  "suggested": "Suggéré",
+  "letterSaveFailed": "Impossible d'enregistrer le fichier US Letter. Retirez-le pour enregistrer le reste, puis réessayez plus tard."
+}

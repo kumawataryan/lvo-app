@@ -2,8 +2,9 @@
 
 import { useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { Lightbulb } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // The tips themselves are loaded on the first tap: most visits never open them.
 const TipsSheet = dynamic(() => import("@/components/tips-sheet").then((module) => module.TipsSheet), { ssr: false });
@@ -34,6 +35,7 @@ function markSeen() {
 
 /** Sits in the layout. Where it floats, and when it steps aside, is in app/globals.css (.tips-button). */
 export function TipsButton() {
+  const t = useTranslations("tips");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isSeen = useSyncExternalStore(subscribe, wasSeen, () => true);
@@ -42,7 +44,7 @@ export function TipsButton() {
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => { markSeen(); setOpen(true); }} data-craft={pathname.startsWith("/t/") ? "" : undefined} className="tips-button flex h-12 touch-manipulation items-center gap-1.5 rounded-full bg-black pl-3.5 pr-4 text-sm font-semibold text-white shadow-[0_10px_28px_-6px_rgba(0,0,0,0.45)]">
         <Lightbulb className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-        Tips
+        {t("button")}
         {isSeen ? null : <span aria-hidden="true" className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-brand ring-2 ring-white" />}
       </button>
       {open ? <TipsSheet onClose={() => setOpen(false)} /> : null}

@@ -1,0 +1,16 @@
+{
+  "craftText": "Lovely Vibes Onlyで{name}を作ろう。",
+  "linkCopied": "リンクをコピーしました",
+  "copyLink": "リンクをコピー",
+  "more": "その他",
+  "shareOn": "{app}でシェア",
+  "shareByEmail": "メールでシェア",
+  "email": "メール",
+  "collectionTitle": "このコレクションをシェア",
+  "collectionBody": "リンクを知っている人は、あとから追加したものも含め、コレクション内の工作を見られます。友だちには「{name}」として表示されます。お名前やお子さまの情報は表示されません。",
+  "collectionText": "{name}：いっしょに作りたい工作を、Lovelyで。",
+  "privateName": "お気に入りの工作",
+  "failed": "問題が発生しました。もう一度お試しください。",
+  "stopSharing": "シェアを停止",
+  "createLink": "リンクを作成"
+}
