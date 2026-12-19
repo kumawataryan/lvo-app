@@ -6,11 +6,12 @@ import { Link } from "@/i18n/navigation";
 import { Download, Printer } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { AccountPage } from "@/components/account-page";
 import { DownloadingIcon, PrintingIcon } from "@/components/making-icons";
 import { localizeHref, type Locale } from "@/i18n/config";
 import { useRouter } from "@/i18n/navigation";
 
-import { BottomNav, CollectionsGrid, announceDownload, downloadTemplate, filterChipClass, printTemplate, type Template, MasonryColumns, TemplateCard, TemplateTopBar, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview, withPlanTile } from "@/components/craft-app";
+import { BottomNav, CollectionsGrid, announceDownload, downloadTemplate, printTemplate, type Template, MasonryColumns, TemplateCard, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview, withPlanTile } from "@/components/craft-app";
 import { openDownloadLimit } from "@/lib/downloads/quota-client";
 import type { PublishedTemplate } from "@/lib/templates/types";
 
@@ -44,35 +45,38 @@ function DownloadedRow({ template, downloadedAt, subscribed }: { template: Templ
       setBusy(null);
     }
   };
-  const button = "flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60";
+  const button = "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-black transition hover:bg-black hover:text-white active:scale-95 disabled:opacity-60";
 
+  // One plain line: the craft, when it was downloaded, and the two things to do with it as small buttons.
   return (
-    <li className="flex gap-3 rounded-2xl bg-[#f5f4f1] p-2.5">
-      <Link prefetch={false} href={`/t/${template.slug}`} aria-label={t("openNamed", { name: template.name })} className="relative block aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl bg-[#e6e2dc]">
-        {image ? <Image src={image} alt="" fill sizes="80px" className="object-cover" /> : null}
+    <li className="flex items-center gap-3 py-3">
+      <Link prefetch={false} href={`/t/${template.slug}`} aria-hidden="true" tabIndex={-1} className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#e6e2dc]">
+        {image ? <Image src={image} alt="" fill sizes="48px" className="object-cover" /> : null}
       </Link>
-      <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
-        <div className="min-w-0">
-          <Link prefetch={false} href={`/t/${template.slug}`} className="line-clamp-2 text-sm font-semibold leading-snug">{template.name}</Link>
-          <p className="mt-0.5 text-xs text-black/55">{t("downloadedOn", { date: downloadedOn(downloadedAt, locale) })}</p>
-        </div>
-        <div className="mt-2 flex gap-2">
-          <button type="button" disabled={Boolean(busy)} aria-busy={busy === "download"} onClick={() => void run("download")} className={`${button} bg-black text-white`}>
-            {busy === "download" ? <DownloadingIcon className="h-4 w-4" /> : <Download className="h-4 w-4" aria-hidden="true" />}{tCommon("download")}
-          </button>
-          <button type="button" disabled={Boolean(busy)} aria-busy={busy === "print"} onClick={() => void run("print")} className={`${button} bg-white text-black`}>
-            {busy === "print" ? <PrintingIcon className="h-4 w-4" /> : <Printer className="h-4 w-4" aria-hidden="true" />}{tCommon("print")}
-          </button>
-        </div>
+      <div className="min-w-0 flex-1">
+        <Link prefetch={false} href={`/t/${template.slug}`} aria-label={t("openNamed", { name: template.name })} className="block truncate text-sm font-semibold">{template.name}</Link>
+        <p className="mt-0.5 truncate text-xs text-black/55">{t("downloadedOn", { date: downloadedOn(downloadedAt, locale) })}</p>
       </div>
+      <button type="button" disabled={Boolean(busy)} aria-busy={busy === "download"} aria-label={tCommon("download")} title={tCommon("download")} onClick={() => void run("download")} className={button}>
+        {busy === "download" ? <DownloadingIcon className="h-4 w-4" /> : <Download className="h-4 w-4" aria-hidden="true" />}
+      </button>
+      <button type="button" disabled={Boolean(busy)} aria-busy={busy === "print"} aria-label={tCommon("print")} title={tCommon("print")} onClick={() => void run("print")} className={button}>
+        {busy === "print" ? <PrintingIcon className="h-4 w-4" /> : <Printer className="h-4 w-4" aria-hidden="true" />}
+      </button>
     </li>
   );
 }
 
-/** Collections and liked crafts on one page. The toggle switches between them without loading a new page. */
+// The three sides as tags, in the colours of the filters on the home page: the one showing is filled with the brand colour.
+const tabClass = "flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold leading-none tracking-tight transition active:scale-95";
+const tabOn = "bg-brand text-white";
+const tabOff = "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]";
+
+/** Collections, liked crafts and downloads on one page, framed like the other pages of the profile. The toggle switches between them without loading a new page. */
 export function SavedScreen({ liked: publishedLiked, downloads, subscribed, initialTab }: { liked: PublishedTemplate[]; downloads: DownloadedCraft[]; subscribed: boolean; initialTab: SavedTab }) {
   const router = useRouter();
   const t = useTranslations("saved");
+  const tCommon = useTranslations("common");
   const locale = useLocale() as Locale;
   const underReview = useUnderReview();
   const interactions = useTemplateInteractions();
@@ -91,45 +95,43 @@ export function SavedScreen({ liked: publishedLiked, downloads, subscribed, init
     { id: "downloads", label: t("tabDownloads"), count: downloads.length },
   ];
 
+  // What the side showing holds: the line under the title, above the tags. Always there, so the tags never jump.
+  const intro = tab === "saved" ? t("introSaved") : tab === "liked" ? t("noLikedBody") : t("noDownloadsBody");
+
   return (
-    <main className="fixed inset-0 w-screen max-w-none overflow-y-auto bg-[#f4f3f0] text-black">
-      {/* The same bar as the main pages: on phones it is empty (the bottom navigation does its job), on wide screens it has the logo, search and buttons. */}
-      <div className="sticky top-0 z-30 bg-white pt-[env(safe-area-inset-top)]">
-        <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab="profile" />
-      </div>
-      <div className="min-h-dvh w-screen max-w-none bg-white px-3 pb-28 md:px-4 lg:px-5">
-        <h1 className="sr-only">{t("metaTitle")}</h1>
-        {/* The two sides as tags, the same ones as the filters on the home page: the one showing is filled. */}
-        <div role="tablist" aria-label={t("tabsLabel")} className="-mx-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none]">
+    <>
+      {/* The same frame as the other pages of the profile: the way back, the title, then the three sides. */}
+      <AccountPage backLabel={tCommon("back")} title={t("metaTitle")} intro={intro} bottomNav>
+        <div role="tablist" aria-label={t("tabsLabel")} className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] min-[1033px]:mx-0 min-[1033px]:px-0">
           {tabs.map(({ id, label, count }) => (
-            <button key={id} type="button" role="tab" id={`saved-tab-${id}`} aria-selected={tab === id} aria-controls="saved-panel" onClick={() => choose(id)} className={filterChipClass(tab === id)}>
+            <button key={id} type="button" role="tab" id={`saved-tab-${id}`} aria-selected={tab === id} aria-controls="saved-panel" onClick={() => choose(id)} className={`${tabClass} ${tab === id ? tabOn : tabOff}`}>
               {label}
-              <span className="text-sm font-normal tabular-nums opacity-70">{count}</span>
+              <span className={`text-[13px] font-medium tabular-nums leading-none ${tab === id ? "text-white/75" : "text-black/45"}`}>{count}</span>
             </button>
           ))}
         </div>
 
         <div role="tabpanel" id="saved-panel" aria-labelledby={`saved-tab-${tab}`} className="mt-4">
           {tab === "saved" ? <CollectionsGrid interactions={interactions} /> : tab === "downloads" ? (downloads.length ? (
-            <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="divide-y divide-black/[0.07] rounded-2xl bg-[#f2f2f2] px-4">
               {downloads.map(({ template, downloadedAt }) => <DownloadedRow key={template.id} template={mapPublishedTemplate(template)} downloadedAt={downloadedAt} subscribed={subscribed} />)}
             </ul>
           ) : (
             <div className="flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center">
               <p className="text-sm font-medium text-black/60">{t("noDownloadsTitle")}</p>
-              <p className="mt-1 text-xs text-black/55">{t("noDownloadsBody")}</p>
             </div>
           )) : likedCrafts.length ? (
-            <MasonryColumns items={withPlanTile(likedCrafts.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="like" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, likedCrafts)} />
+            <MasonryColumns narrow items={withPlanTile(likedCrafts.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="like" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, likedCrafts)} />
           ) : (
             <div className="flex flex-col items-center rounded-2xl bg-[#f2f2f2] px-5 py-10 text-center">
               <p className="text-sm font-medium text-black/60">{t("noLikedTitle")}</p>
-              <p className="mt-1 text-xs text-black/55">{t("noLikedBody")}</p>
             </div>
           )}
         </div>
-      </div>
+        {/* Room for the bottom navigation on phones. */}
+        <div aria-hidden="true" className="h-16 min-[1033px]:hidden" />
+      </AccountPage>
       <BottomNav subscribed={subscribed} active="profile" onChange={(next) => router.push(tabRoute(next))} />
-    </main>
+    </>
   );
 }

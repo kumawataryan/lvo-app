@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -13,6 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CraftClassesPage() {
-  const classes = await listPublishedCraftClasses().catch(() => []);
+  const classes = await localized(listPublishedCraftClasses()).catch(() => []);
   return <CraftClassesScreen classes={classes} />;
 }

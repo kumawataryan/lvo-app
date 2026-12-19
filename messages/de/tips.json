@@ -1,0 +1,99 @@
+{
+  "button": "Tipps",
+  "title": "Tipps",
+  "description": "Kurze Anleitungen zu allem, was du hier machen kannst.",
+  "allTips": "Alle Tipps",
+  "position": "{current} von {total}",
+  "nextTip": "Nächster Tipp",
+  "done": "Fertig",
+  "print": {
+    "title": "{device, select, mouse {Bastelidee zum Drucken ziehen} other {Bastelidee zum Drucken gedrückt halten}}",
+    "short": "Der schnellste Weg zum Ausdruck",
+    "step1": "{device, select, mouse {Klicke auf eine Bastelidee und ziehe sie. Unten am Bildschirm erscheint ein Drucker.} other {Halte eine Bastelidee gedrückt, bis unten ein Drucker erscheint.}}",
+    "step2": "{device, select, mouse {Lass die Bastelidee auf dem Drucker los.} other {Schiebe die Bastelidee auf den Drucker. Oder lass einfach los und tippe auf Drucken.}}",
+    "step3": "{device, select, mouse {Das Druckfenster öffnet sich. Wähle deinen Drucker und klicke auf Drucken.} other {Wähle auf dem nächsten Bildschirm deinen Drucker.}}",
+    "note": "Du kannst eine Bastelidee auch öffnen und dort auf Drucken drücken.",
+    "go": "An einer Bastelidee ausprobieren"
+  },
+  "pages": {
+    "title": "Nur die Seiten drucken, die du brauchst",
+    "short": "Spart Papier und Tinte",
+    "step1": "Drucke eine Bastelidee wie gewohnt. Wenn du auswählen kannst, erscheinen ihre Seiten.",
+    "step2": "{device, select, mouse {Klicke} other {Tippe}} auf eine Seite, um sie wegzulassen oder wieder hinzuzufügen.",
+    "step3": "Drücke auf Drucken oder speichere nur diese Seiten.",
+    "note": "Das geht nur bei manchen Bastelideen. Bei den anderen werden alle Seiten gedruckt."
+  },
+  "child": {
+    "title": "Bastelideen passend zum Alter deines Kindes",
+    "short": "Kind einmal hinzufügen",
+    "step1": "Gib den Vornamen und das Geburtsjahr deines Kindes ein.",
+    "step2": "Das Bild deines Kindes erscheint oben auf der Startseite.",
+    "step3": "{device, select, mouse {Klicke} other {Tippe}} darauf, um nur passende Bastelideen zu sehen. Noch einmal, und du siehst wieder alles.",
+    "go": "Kind hinzufügen"
+  },
+  "find": {
+    "title": "Die richtige Bastelidee finden",
+    "short": "Nach Alter, Art und Schwierigkeit filtern",
+    "step1": "Nutze auf der Startseite die Buttons über den Bastelideen.",
+    "step2": "Wähle ein Alter, eine Kategorie oder eine Schwierigkeit. Du kannst auch mehrere kombinieren.",
+    "step3": "Mit dem ✕ am Anfang der Reihe setzt du alles zurück.",
+    "go": "Bastelideen ansehen"
+  },
+  "save": {
+    "title": "Bastelideen für später merken",
+    "short": "In Sammlungen aufbewahren",
+    "step1": "{device, select, mouse {Zeige auf eine Bastelidee oder öffne sie und klicke auf das Lesezeichen.} other {Öffne eine Bastelidee und tippe auf das Lesezeichen.}}",
+    "step2": "Wähle eine Sammlung oder lege eine neue an, zum Beispiel „Regentage“.",
+    "step3": "Du findest alle auf deiner Seite „Gemerkt“.",
+    "go": "Gemerkt öffnen"
+  },
+  "share": {
+    "title": "Eine Sammlung teilen",
+    "short": "Ein Link für Freunde oder andere Eltern",
+    "step1": "Öffne eine deiner Sammlungen und drücke auf Teilen.",
+    "step2": "Drücke auf „Link erstellen“ und verschicke ihn.",
+    "step3": "Zum Beenden öffnest du denselben Bildschirm und drückst auf „Teilen beenden“.",
+    "note": "Andere sehen nur die Bastelideen, nie deinen Namen oder Angaben zu deinen Kindern.",
+    "go": "Meine Sammlungen"
+  },
+  "sets": {
+    "title": "Ein ganzes Set drucken",
+    "short": "Bastelideen, die zusammengehören",
+    "step1": "Öffne ein Set.",
+    "step2": "Entferne das Häkchen bei Bastelideen, die du nicht möchtest.",
+    "step3": "Drücke auf Herunterladen oder Drucken. Sie kommen nacheinander.",
+    "note": "Mit einem kostenlosen Konto zählt jede Bastelidee als einer deiner {count} kostenlosen Downloads pro Tag.",
+    "go": "Sets ansehen"
+  },
+  "again": {
+    "title": "Eine Bastelidee noch einmal holen",
+    "short": "Ohne einen kostenlosen Download zu verbrauchen",
+    "step1": "Öffne deine Seite „Gemerkt“ und wähle Downloads.",
+    "step2": "Suche die Bastelidee, die du schon einmal hattest.",
+    "step3": "Lade sie noch einmal herunter oder drucke sie erneut.",
+    "go": "Downloads öffnen"
+  },
+  "install": {
+    "title": "Lovely auf dein Handy holen",
+    "short": "Wie eine App öffnen",
+    "step1": "{system, select, ios {Tippe in deinem Browser auf Teilen.} other {Öffne das Menü deines Browsers (die drei Punkte).}}",
+    "step2": "{system, select, ios {Wähle „Zum Home-Bildschirm“.} other {Wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.}}",
+    "step3": "{system, select, ios {Tippe auf Hinzufügen. Lovely liegt jetzt bei deinen Apps.} other {Lovely liegt jetzt bei deinen Apps.}}"
+  },
+  "instagram": {
+    "label": "Abonniere @{handle} auf Instagram und schick uns deinen Code per Direktnachricht. Wir prüfen ihn innerhalb weniger Stunden, dann sind alle Bastelideen freigeschaltet.",
+    "following": "Gefolgt",
+    "message": "Nachricht",
+    "subscribe": "Abonnieren",
+    "subscribed": "Abonniert",
+    "sent": "Gesendet",
+    "reviewTitle": "Wir prüfen deine Anfrage",
+    "reviewSub": "Meist innerhalb weniger Stunden",
+    "checkSubscription": "Abo",
+    "checkCode": "Code",
+    "caption1": "Abonnieren",
+    "caption2": "Code per DM",
+    "caption3": "Wir prüfen",
+    "caption4": "Freigeschaltet"
+  }
+}

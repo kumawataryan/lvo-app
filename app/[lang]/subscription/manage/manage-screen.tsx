@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Gateway, PlanId } from "@/lib/payments/plans";
-import { BackButton } from "@/components/back-button";
+import { AccountPage } from "@/components/account-page";
 
 type Purchase = {
   id: string;
@@ -67,13 +67,8 @@ export function ManageSubscriptionScreen({ purchase }: { purchase: Purchase }) {
   };
 
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-[#f4f3f0] text-black">
-      <div className="min-h-dvh w-screen max-w-none bg-white px-5 pb-8 pt-5">
-      <BackButton onClick={() => { if (window.history.length > 1) router.back(); else router.push("/profile"); }} />
-      <div className="mx-auto w-full max-w-none min-[1033px]:max-w-2xl">
-        <h1 className="mt-4 text-xl font-semibold tracking-tight">{t("manage.title")}</h1>
-
-        <section className="mt-8 rounded-2xl bg-black p-5 text-white">
+    <AccountPage backLabel={tCommon("back")} title={t("manage.title")}>
+        <section className="rounded-2xl bg-black p-5 text-white">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-medium text-white/50">{t("manage.currentPlan")}</p>
@@ -136,8 +131,6 @@ export function ManageSubscriptionScreen({ purchase }: { purchase: Purchase }) {
               </button>
             )
           ) : null}
-      </div>
-      </div>
-    </main>
+    </AccountPage>
   );
 }

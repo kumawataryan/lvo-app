@@ -3,13 +3,14 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { readTranslations } from "@/lib/content/localize";
 import { getCardsByIds } from "@/lib/templates/cached";
 import { publicMediaUrl } from "@/lib/templates/repository";
 import type { PublishedTemplate } from "@/lib/templates/types";
 import { setCover, type AdminSet, type TemplateSetDetail, type TemplateSetSummary } from "@/lib/sets/types";
 
-type SetRow = { id: string; slug: string; name: string; description: string; printable_path: string | null; status: "draft" | "published"; items: Array<{ template_id: string; position: number }> | null };
-const SET_COLUMNS = "id, slug, name, description, printable_path, status, items:template_set_items(template_id, position)";
+type SetRow = { id: string; slug: string; name: string; description: string; printable_path: string | null; status: "draft" | "published"; translations?: unknown; items: Array<{ template_id: string; position: number }> | null };
+const SET_COLUMNS = "id, slug, name, description, printable_path, status, translations, items:template_set_items(template_id, position)";
 
 /** True when the sets tables were not created yet, so pages can simply show no sets. */
 const notSetUp = (error: { code?: string } | null) => error?.code === "PGRST205" || error?.code === "42P01";
@@ -22,7 +23,7 @@ function inOrder(ids: string[], cards: PublishedTemplate[]) {
 }
 
 function summary(row: SetRow, items: PublishedTemplate[]): TemplateSetSummary {
-  return { id: row.id, slug: row.slug, name: row.name, description: row.description, count: items.length, covers: items.flatMap((item) => setCover(item) ?? []), firstSlug: items[0]?.slug ?? null };
+  return { id: row.id, slug: row.slug, name: row.name, description: row.description, count: items.length, covers: items.flatMap((item) => setCover(item) ?? []), firstSlug: items[0]?.slug ?? null, i18n: readTranslations(row.translations) };
 }
 
 /** A published set with its crafts. Null when there is no such set (or it has no published crafts). */
@@ -51,10 +52,10 @@ export async function listPublishedSets(): Promise<TemplateSetSummary[]> {
  * The same list, kept on the server so pages and the API don't ask the database each time. Saving a set or a
  * template refreshes it (revalidateTag("templates")). A failed load throws, so it is never kept as "no sets".
  */
-export const getCachedSets = unstable_cache(listPublishedSets, ["published-sets-v1"], { revalidate: 86400, tags: ["templates"] });
+export const getCachedSets = unstable_cache(listPublishedSets, ["published-sets-v3"], { revalidate: 86400, tags: ["templates"] });
 
 /** One set with its crafts, cached the same way: the set page then needs no database round trip for it. */
-export const getCachedSet = unstable_cache(getPublishedSet, ["published-set-v1"], { revalidate: 86400, tags: ["templates"] });
+export const getCachedSet = unstable_cache(getPublishedSet, ["published-set-v3"], { revalidate: 86400, tags: ["templates"] });
 
 /**
  * The set to show beside a craft: the one asked for (when the craft is really in it), otherwise the first

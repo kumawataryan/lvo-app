@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import { getSessionUser } from "@/lib/auth/session";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -34,7 +35,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
 
   if (!collection) notFound();
   const [templates, share] = await Promise.all([
-    getCardsByIds((collection.template_collection_items ?? []).map((item: { template_id: string }) => item.template_id)),
+    localized(getCardsByIds((collection.template_collection_items ?? []).map((item: { template_id: string }) => item.template_id))),
     getCollectionShare(collection, Boolean(kid)),
   ]);
 

@@ -1,0 +1,21 @@
+{
+  "metaTitle": "Bastelkurse",
+  "searchPlaceholder": "Bastelkurse suchen",
+  "clearSearch": "Suche löschen",
+  "watch": "{title} ansehen",
+  "empty": "Noch keine Kurse",
+  "emptySearchHint": "Versuch es mit einer anderen Suche.",
+  "emptyHint": "Schau bald wieder vorbei.",
+  "notFound": "Kurs nicht gefunden",
+  "backToClasses": "Zurück zu den Kursen",
+  "playVideo": "Video abspielen",
+  "pauseVideo": "Video pausieren",
+  "play": "Abspielen",
+  "pause": "Pause",
+  "progress": "Videofortschritt",
+  "mute": "Ton aus",
+  "unmute": "Ton an",
+  "exitFullscreen": "Vollbild beenden",
+  "viewHorizontally": "Im Querformat ansehen",
+  "nowPlaying": "Läuft gerade"
+}

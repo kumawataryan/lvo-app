@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { redirect } from "next/navigation";
 import { localHref } from "@/i18n/server";
 
-import { BackButton } from "@/components/back-button";
+import { AccountPage } from "@/components/account-page";
 import { KidAvatar } from "@/components/kid-avatar";
 import { StickerBadge } from "@/components/made/sticker";
 import { getSessionUser } from "@/lib/auth/session";
@@ -50,14 +50,8 @@ export default async function StickerBookPage({ searchParams }: { searchParams: 
   const [t, tCommon, locale] = await Promise.all([getTranslations("made"), getTranslations("common"), getLocale()]);
 
   return (
-    <main className="min-h-dvh bg-white text-black">
-      <div className="w-full px-3 pb-16 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-4 lg:px-5">
-        <header className="relative flex h-14 items-center justify-center min-[1033px]:justify-start min-[1033px]:gap-4">
-          <BackButton label={tCommon("back")} href="/" className="absolute left-0 min-[1033px]:static" />
-          <h1 className="text-base font-semibold min-[1033px]:text-3xl min-[1033px]:tracking-tight">{t("stickerBook")}</h1>
-        </header>
-
-        <div className="mx-auto mt-3 w-full max-w-2xl">
+    <AccountPage backLabel={tCommon("back")} title={t("stickerBook")}>
+        <div>
           {!kid ? (
             <div className="mt-10 text-center">
               <span aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#f2eee8] text-4xl">📒</span>
@@ -125,7 +119,6 @@ export default async function StickerBookPage({ searchParams }: { searchParams: 
             </>
           )}
         </div>
-      </div>
-    </main>
+    </AccountPage>
   );
 }

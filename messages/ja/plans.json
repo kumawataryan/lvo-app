@@ -1,0 +1,66 @@
+{
+  "names": {
+    "monthly": "月額",
+    "yearly": "年額",
+    "lifetime": "買い切り"
+  },
+  "planNames": {
+    "monthly": "月額プラン",
+    "yearly": "年額プラン",
+    "lifetime": "買い切りプラン"
+  },
+  "periods": {
+    "monthly": "月あたり",
+    "yearly": "年あたり",
+    "lifetime": "一回払い"
+  },
+  "cycles": {
+    "monthly": "毎月",
+    "yearly": "毎年",
+    "lifetime": "一回払い"
+  },
+  "saveBadge": "{percent}%お得",
+  "benefits": {
+    "tag": "EtsyやTPTでは、アクティビティ1つで$2.50。",
+    "unlimited": "ここなら、{price}で30日間すべての工作が使い放題。",
+    "fresh": "毎月50点以上の新しい工作が、すべて含まれます。",
+    "file": "Pinterestは画像だけ。ここなら本物のファイル。",
+    "ruler": "すべてのファイルをデザイナーがサイズ調整し、テスト済み。",
+    "print": "ダウンロードも印刷も管理もかんたん。",
+    "video": "すべての工作にわかりやすい動画ガイド付き。"
+  },
+  "panelBenefits": {
+    "tag": "EtsyやTPTでは、アクティビティ1つで$2.50",
+    "fresh": "毎月50点以上の新しい工作",
+    "file": "画像だけでなく、本物のファイル",
+    "ruler": "Illustratorでテスト済み、デザイナーがサイズ調整",
+    "print": "ダウンロードも印刷も管理もかんたん",
+    "video": "すべての工作に動画ガイド付き"
+  },
+  "offer": {
+    "title": "すべての工作を使い放題に",
+    "titleFor": "{names}のために、すべての工作を使い放題に",
+    "twoNames": "{first}と{last}",
+    "planGroup": "プラン",
+    "unitMonth": "/月",
+    "unitOnce": "一回払い",
+    "billedMonthly": "毎月のお支払い",
+    "billedYearly": "年に一度{price}のお支払い",
+    "billedOnce": "一度のお支払いで、ずっと使える",
+    "cta": "{price}で{plan, select, monthly {月額} yearly {年額} other {買い切り}}プランを始める",
+    "netbanking": "・ネットバンキング",
+    "otherCards": "・その他のカード · または",
+    "instagram": "または、Instagramで@{handle}に登録する",
+    "maybeLater": "あとで",
+    "needHelp": "お困りですか？",
+    "legalOnce": "一回限りのお支払いです。続行すると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。",
+    "legalRenews": "解約するまで自動で更新されます。いつでも解約できます。続行すると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。"
+  },
+  "checkout": {
+    "unableToStart": "お支払い手続きを開始できませんでした。もう一度お試しください。",
+    "notConfirmed": "お支払いを確認できませんでした。請求が発生している場合は、サポートまでご連絡ください。",
+    "failed": "お支払いに失敗しました。もう一度お試しください。",
+    "cancelled": "お支払い手続きがキャンセルされました。",
+    "paypalPending": "ありがとうございます！PayPalがサブスクリプションを有効化しています。1分ほどしてからページを更新してください。"
+  }
+}

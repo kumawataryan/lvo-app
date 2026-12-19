@@ -1,0 +1,10 @@
+{
+  "printWorking": "ページを準備しています",
+  "printReady": "ページの準備ができました",
+  "printDone": "印刷画面を開きました",
+  "downloadWorking": "ファイルを準備しています",
+  "downloadDone": "ダウンロードを開始しました",
+  "downloadDoneHint": "ダウンロードフォルダをご確認ください",
+  "hide": "非表示",
+  "goBack": "戻る"
+}

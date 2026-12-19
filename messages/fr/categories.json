@@ -1,0 +1,14 @@
+{
+  "title": "Catégories",
+  "description": "Choisissez une catégorie à ouvrir.",
+  "backToAll": "Retour à toutes les catégories",
+  "allOf": "Tout {name}",
+  "itemCount": "{count, plural, one {élément} other {éléments}}",
+  "craftCount": "{count, plural, one {# activité} other {# activités}}",
+  "loadFailed": "Impossible de charger les catégories.",
+  "loading": "Chargement des catégories",
+  "tapOutside": "Touchez à l'extérieur pour fermer",
+  "craftClasses": "Ateliers créatifs",
+  "stories": "Histoires",
+  "games": "Jeux"
+}

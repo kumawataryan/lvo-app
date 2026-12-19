@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function GamePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const game = await getPublishedGameBySlug(id).catch(() => null);
+  const game = await localized(getPublishedGameBySlug(id)).catch(() => null);
   if (!game) notFound();
   const html = await loadGameHtml(game).catch(() => null);
   if (html === null) notFound();

@@ -1,0 +1,17 @@
+{
+  "metaTitle": "デバイス",
+  "browserOnSystem": "{system}の{browser}",
+  "unknownDevice": "不明なデバイス",
+  "activeNow": "現在アクティブ",
+  "activeMinutes": "{count, plural, one {#分} other {#分}}前にアクティブ",
+  "activeHours": "{count, plural, one {#時間} other {#時間}}前にアクティブ",
+  "activeOn": "最終アクティブ：{date}",
+  "failed": "うまくいきませんでした。もう一度お試しください。",
+  "waitingTitle": "すでに2台のデバイスでログイン中です",
+  "waitingSub": "ここでLovelyを使うには、どちらかのデバイスからログアウトしてください。",
+  "title": "デバイス",
+  "sub": "1つのアカウントで同時にログインできるのは2台までです。",
+  "thisDevice": "このデバイス",
+  "signOutHere": "このデバイスからログアウト",
+  "signOutHereInstead": "代わりにこのデバイスからログアウト"
+}

@@ -1,0 +1,99 @@
+{
+  "button": "Astuces",
+  "title": "Astuces",
+  "description": "De courts guides pour découvrir ce que vous pouvez faire ici.",
+  "allTips": "Toutes les astuces",
+  "position": "{current} sur {total}",
+  "nextTip": "Astuce suivante",
+  "done": "Terminé",
+  "print": {
+    "title": "{device, select, mouse {Faites glisser une activité pour l'imprimer} other {Appuyez longuement sur une activité pour l'imprimer}}",
+    "short": "Le moyen le plus rapide d'imprimer",
+    "step1": "{device, select, mouse {Cliquez sur une activité et faites-la glisser. Une imprimante apparaît en bas de l'écran.} other {Appuyez longuement sur une activité jusqu'à ce qu'une imprimante apparaisse en bas.}}",
+    "step2": "{device, select, mouse {Déposez l'activité sur l'imprimante.} other {Faites glisser l'activité sur l'imprimante. Ou relâchez simplement, puis touchez Imprimer.}}",
+    "step3": "{device, select, mouse {La fenêtre d'impression s'ouvre. Choisissez votre imprimante et cliquez sur Imprimer.} other {Choisissez votre imprimante sur l'écran suivant.}}",
+    "note": "Vous pouvez aussi ouvrir une activité et utiliser son bouton d'impression.",
+    "go": "Essayer sur une activité"
+  },
+  "pages": {
+    "title": "Imprimez uniquement les pages voulues",
+    "short": "Économisez du papier et de l'encre",
+    "step1": "Imprimez une activité comme d'habitude. Si elle permet de choisir, ses pages s'affichent.",
+    "step2": "{device, select, mouse {Cliquez sur} other {Touchez}} une page pour l'exclure ou la remettre.",
+    "step3": "Appuyez sur Imprimer, ou enregistrez seulement ces pages.",
+    "note": "Seules certaines activités proposent ce choix. Les autres impriment toutes leurs pages."
+  },
+  "child": {
+    "title": "Voyez les activités adaptées à l'âge de votre enfant",
+    "short": "Ajoutez votre enfant une seule fois",
+    "step1": "Indiquez le prénom et l'année de naissance de votre enfant.",
+    "step2": "Son image apparaît en haut de la page d'accueil.",
+    "step3": "{device, select, mouse {Cliquez dessus} other {Touchez-la}} pour ne voir que les activités qui lui conviennent. Recommencez pour tout afficher.",
+    "go": "Ajouter votre enfant"
+  },
+  "find": {
+    "title": "Trouvez la bonne activité",
+    "short": "Filtrez par âge, type et difficulté",
+    "step1": "Sur la page d'accueil, utilisez la rangée de boutons au-dessus des activités.",
+    "step2": "Choisissez un âge, une catégorie ou une difficulté. Vous pouvez en combiner plusieurs.",
+    "step3": "Appuyez sur le ✕ au début de la rangée pour tout effacer.",
+    "go": "Voir les activités"
+  },
+  "save": {
+    "title": "Enregistrez des activités pour plus tard",
+    "short": "Rangez-les dans des collections",
+    "step1": "{device, select, mouse {Survolez une activité, ou ouvrez-la, puis cliquez sur le signet.} other {Ouvrez une activité et touchez le signet.}}",
+    "step2": "Choisissez une collection ou créez-en une, par exemple « Jours de pluie ».",
+    "step3": "Retrouvez-les toutes sur votre page Enregistrés.",
+    "go": "Ouvrir Enregistrés"
+  },
+  "share": {
+    "title": "Partagez une collection",
+    "short": "Envoyez un seul lien à des amis ou à d'autres parents",
+    "step1": "Ouvrez l'une de vos collections et appuyez sur le bouton de partage.",
+    "step2": "Appuyez sur Créer un lien, puis envoyez-le.",
+    "step3": "Pour y mettre fin, ouvrez le même écran et appuyez sur Arrêter le partage.",
+    "note": "Vos amis voient les activités, jamais votre nom ni les informations de vos enfants.",
+    "go": "Mes collections"
+  },
+  "sets": {
+    "title": "Imprimez un pack entier",
+    "short": "Des activités qui vont ensemble",
+    "step1": "Ouvrez un pack.",
+    "step2": "Décochez les activités dont vous ne voulez pas.",
+    "step3": "Appuyez sur Télécharger ou Imprimer. Elles arrivent une par une.",
+    "note": "Avec un compte gratuit, chaque activité utilise l'un de vos {count} téléchargements gratuits par jour.",
+    "go": "Voir les packs"
+  },
+  "again": {
+    "title": "Récupérez une activité",
+    "short": "Sans utiliser de téléchargement gratuit",
+    "step1": "Ouvrez votre page Enregistrés et choisissez Téléchargements.",
+    "step2": "Retrouvez l'activité que vous aviez déjà.",
+    "step3": "Téléchargez-la ou imprimez-la de nouveau.",
+    "go": "Ouvrir Téléchargements"
+  },
+  "install": {
+    "title": "Installez Lovely sur votre téléphone",
+    "short": "Ouvrez-le comme une appli",
+    "step1": "{system, select, ios {Touchez le bouton Partager de votre navigateur.} other {Ouvrez le menu de votre navigateur (les trois points).}}",
+    "step2": "{system, select, ios {Choisissez Sur l'écran d'accueil.} other {Choisissez Ajouter à l'écran d'accueil ou Installer l'application.}}",
+    "step3": "{system, select, ios {Touchez Ajouter. Lovely rejoint vos applis.} other {Lovely rejoint vos applis.}}"
+  },
+  "instagram": {
+    "label": "Abonnez-vous à @{handle} sur Instagram et envoyez-nous votre code en message privé : nous le vérifions en quelques heures, puis toutes les activités sont débloquées.",
+    "following": "Suivi(e)",
+    "message": "Message",
+    "subscribe": "S'abonner",
+    "subscribed": "Abonné(e)",
+    "sent": "Envoyé",
+    "reviewTitle": "Nous vérifions votre demande",
+    "reviewSub": "En général en quelques heures",
+    "checkSubscription": "Abonnement",
+    "checkCode": "Code",
+    "caption1": "S'abonner",
+    "caption2": "Envoyer le code",
+    "caption3": "Vérification",
+    "caption4": "Débloqué"
+  }
+}

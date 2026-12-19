@@ -19,6 +19,7 @@ import { useDownloadedIds } from "@/lib/downloads/quota-client";
 import { daysBetween, type HolidayCountdown } from "@/lib/holidays";
 import { fetchInvite } from "@/lib/invites/client";
 import { loadMadeToday, loadStickerCounts } from "@/lib/made/client";
+import { SHOW_MADE_IT } from "@/lib/features";
 import { pickForDay, pickQuery } from "@/lib/made/today-pick";
 import { startNavigationProgress } from "@/lib/navigation/progress";
 import { setCover } from "@/lib/sets/types";
@@ -152,7 +153,7 @@ export function TodayPickTile({ kids }: { kids: ProfileKidSummary[] }) {
   useEffect(() => {
     let live = true;
     const ids = kidIds.split(",");
-    void Promise.all([loadMadeToday(ids), loadStickerCounts(ids)])
+    void Promise.all([loadMadeToday(ids), SHOW_MADE_IT ? loadStickerCounts(ids) : new Map<string, number>()])
       .then(([doneToday, stickers]) => { if (live) setProgress({ doneToday, stickers }); })
       .catch(() => undefined);
     return () => { live = false; };
@@ -172,9 +173,11 @@ export function TodayPickTile({ kids }: { kids: ProfileKidSummary[] }) {
             {kids.slice(0, 4).map((item) => <button key={item.id} type="button" aria-label={t("todaysPickFor", { name: item.name })} aria-pressed={item.id === kid.id} onClick={() => setChosenId(item.id)} className={`relative rounded-full transition active:scale-95 ${item.id === kid.id ? "ring-2 ring-white ring-offset-2 ring-offset-brand" : "opacity-60 hover:opacity-100"}`}><KidAvatar avatar={item.avatar} size={30} className="bg-white" />{progress?.doneToday.has(item.id) ? <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#06d6a0] ring-2 ring-brand"><Check className="h-2 w-2" strokeWidth={4} aria-hidden="true" /></span> : null}</button>)}
           </div>
         ) : <div className="min-w-0 flex-1"><KidAvatar avatar={kid.avatar} size={36} className="bg-white" /></div>}
-        <Link prefetch={false} href={`/made?kid=${kid.id}`} onClick={() => startNavigationProgress("/made")} aria-label={t("stickerBook", { name: kid.name, count: stickers })} className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 text-xs font-semibold tabular-nums transition hover:bg-white/30 active:scale-95">
-          <span aria-hidden="true">⭐</span>{stickers}
-        </Link>
+        {SHOW_MADE_IT ? (
+          <Link prefetch={false} href={`/made?kid=${kid.id}`} onClick={() => startNavigationProgress("/made")} aria-label={t("stickerBook", { name: kid.name, count: stickers })} className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 text-xs font-semibold tabular-nums transition hover:bg-white/30 active:scale-95">
+            <span aria-hidden="true">⭐</span>{stickers}
+          </Link>
+        ) : null}
       </div>
       <p className="text-xs font-semibold uppercase tracking-wider text-white/70">{t("todaysPick")}</p>
       <p className="mt-0.5 text-xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{t("forName", { name: kid.name })}</p>

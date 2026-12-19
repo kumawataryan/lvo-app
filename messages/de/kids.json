@@ -1,0 +1,53 @@
+{
+  "metaTitle": "Kinder",
+  "childMetaTitle": "Kind",
+  "title": "Kinder",
+  "intro": "Deine Kinder, bis zu 5. Öffne eines, um die Angaben zu ändern.",
+  "backToProfile": "Zurück zum Profil",
+  "backToKids": "Zurück zu den Kindern",
+  "ageUnderOne": "Unter 1",
+  "ageYears": "{years, plural, one {# Jahr alt} other {# Jahre alt}}",
+  "addChild": "Kind hinzufügen",
+  "editor": {
+    "removeNamed": "{name} entfernen?",
+    "removeUnnamed": "Dieses Kind entfernen?",
+    "removeNote": "Die gemerkten Bastelideen bleiben in deinen Sammlungen.",
+    "removeChild": "Kind entfernen",
+    "editNamed": "{name} bearbeiten",
+    "editUnnamed": "Kind bearbeiten",
+    "chooseAvatar": "Avatar auswählen",
+    "yourChild": "Dein Kind",
+    "born": "Geboren {year}",
+    "addNameAndYear": "Name und Geburtsjahr hinzufügen"
+  },
+  "fields": {
+    "boy": "Junge",
+    "girl": "Mädchen",
+    "boyOrGirl": "Junge oder Mädchen",
+    "defaultName": "Kind {number}",
+    "avatar": "Avatar",
+    "avatarNumber": "Avatar {number}",
+    "childName": "Name des Kindes",
+    "firstName": "Vorname",
+    "birthYear": "Geburtsjahr",
+    "choose": "Auswählen",
+    "chooseBirthYear": "Geburtsjahr auswählen",
+    "moreRecentYears": "Spätere Jahre",
+    "earlier": "Früher",
+    "saveFailed": "Deine Angaben konnten nicht gespeichert werden.",
+    "saveFailedOffline": "Deine Angaben konnten nicht gespeichert werden. Prüfe deine Verbindung und versuch es noch einmal."
+  },
+  "chip": {
+    "sheetTitle": "Bastelideen, passend für dein Kind",
+    "sheetBody": "Gib Vornamen und Geburtsjahr deines Kindes an. Sein Bild erscheint dann oben auf dieser Seite, und ein Tipp zeigt dir die Bastelideen, die zu seinem Alter passen.",
+    "addYourChild": "Dein Kind hinzufügen",
+    "accountFirst": "Zuerst erstellst du ein kostenloses Konto."
+  },
+  "ageRange": {
+    "selectedLabel": "Ausgewählte Altersspanne: {min} bis {max}",
+    "noneLabel": "Keine Altersspanne ausgewählt",
+    "selected": "Ausgewählt: {min}–{max} Jahre",
+    "anyAge": "Jedes Alter",
+    "clear": "Löschen"
+  }
+}

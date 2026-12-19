@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 // The category (or the subcategory in the address) names the page. Its data is already cached, so this adds no query.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; type?: string[] }> }): Promise<Metadata> {
   const { slug, type: [segment] = [] } = await params;
-  const page = isSupabaseConfigured() ? await getCachedCategoryPage(slug).catch(() => null) : null;
+  const page = isSupabaseConfigured() ? await localized(getCachedCategoryPage(slug)).catch(() => null) : null;
   if (!page) return {};
   const type = segment ? page.types.find((item) => categorySegment(slug, item.slug) === segment) : undefined;
   const { heading, subtext } = categoryCopy(type ?? page.category, await getTranslations("categoriesCopy"));
@@ -62,7 +63,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   }
 
   const supabase = await createSupabaseAuthServerClient();
-  const pagePromise = getCachedCategoryPage(slug);
+  const pagePromise = localized(getCachedCategoryPage(slug));
   const userPromise = getSessionUser(supabase);
   const subscribedPromise = userPromise
     .then((user) => (user ? hasActiveSubscription(supabase, user.id).catch(() => false) : false));
@@ -116,7 +117,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     category={category}
     types={subcategories.filter((subcategory) => subcategory.templateCount)}
     initialCategory={shown.slug}
-    initialPage={await getFirstPage(shown.slug)}
+    initialPage={await localized(getFirstPage(shown.slug))}
     subscribed={subscribed}
     kids={kids}
   />;

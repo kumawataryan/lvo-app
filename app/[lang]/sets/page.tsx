@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -21,7 +22,7 @@ type Props = { searchParams: Promise<{ open?: string; /** The invite code of the
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { open } = await searchParams;
   const t = await getTranslations("sets");
-  const set = typeof open === "string" ? await getCachedSet(open).catch(() => null) : null;
+  const set = typeof open === "string" ? await localized(getCachedSet(open)).catch(() => null) : null;
   if (set) return pageMeta({ title: set.name, description: set.description || t("metaSetDescription", { count: set.count }), path: `/sets/${set.slug}`, image: set.covers[0], locale: await getLocale() });
   return pageMeta({ title: t("title"), description: t("metaDescription"), path: "/sets", locale: await getLocale() });
 }
@@ -37,7 +38,7 @@ export default async function SetsPage({ searchParams }: Props) {
     const [ready, subscribed] = await Promise.all([visit ? isOnboardingCompleted(supabase, user.id).catch(() => true) : true, hasActiveSubscription(supabase, user.id).catch(() => false)]);
     return { signedIn: true, ready, subscribed };
   })();
-  const [sets, { signedIn, ready, subscribed }] = await Promise.all([getCachedSets(), accountPromise]);
+  const [sets, { signedIn, ready, subscribed }] = await Promise.all([localized(getCachedSets()), accountPromise]);
   if (visit && !ready) redirect(await localHref(inviteStartPath(visit)));
   return (
     <>

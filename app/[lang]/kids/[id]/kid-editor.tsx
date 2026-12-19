@@ -51,13 +51,17 @@ export function KidEditor({ family, index }: { family: FamilyOnboarding; index: 
     </>
   );
 
+  const title = adding ? t("addChild") : kid.name.trim() ? t("editor.editNamed", { name: kid.name.trim() }) : t("editor.editUnnamed");
+
   return (
     <main className="min-h-dvh bg-white text-black">
       <div className="flex min-h-dvh w-full flex-col px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] md:px-4 lg:px-5 min-[1033px]:pb-5">
-        <header className="relative flex h-14 items-center justify-center min-[1033px]:justify-start min-[1033px]:gap-4">
+        {/* Like every page of the profile. Phones: the back button with the title centred in its row. Wide screens: the back button alone, the title under it. */}
+        <header className="relative flex h-14 items-center justify-center min-[1033px]:justify-start">
           <BackButton label={t("backToKids")} href="/kids" className="absolute left-0 min-[1033px]:static" />
-          <h1 className="text-base font-semibold min-[1033px]:text-3xl min-[1033px]:tracking-tight">{adding ? t("addChild") : kid.name.trim() ? t("editor.editNamed", { name: kid.name.trim() }) : t("editor.editUnnamed")}</h1>
+          <h1 className="max-w-[calc(100%-8rem)] truncate text-base font-semibold min-[1033px]:hidden">{title}</h1>
         </header>
+        <h1 className="mt-4 hidden text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] min-[1033px]:block">{title}</h1>
 
         {/* Phones: one column, avatars in a row that scrolls sideways. */}
         <div className="mt-5 flex flex-1 flex-col px-2 md:px-1 min-[1033px]:hidden">

@@ -1,5 +1,6 @@
 "use client";
 
+import { syncTranslations } from "@/lib/content/browser-translator";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, EyeOff, LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react";
@@ -147,6 +148,8 @@ export function ManageCategoriesScreen({ initialCategories }: { initialCategorie
       const result = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(result.error || "Could not save this category.");
       close();
+      // New or changed text is translated in this browser, in the background (Chrome on a computer).
+      void syncTranslations();
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save this category.");

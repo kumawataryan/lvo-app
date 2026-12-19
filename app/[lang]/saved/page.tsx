@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -31,7 +32,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   ]);
   if (!onboarding?.completed) redirect(await localHref("/onboarding"));
   const downloadRows = (downloads ?? []) as Array<{ template_id: string; created_at: string }>;
-  const publishedTemplates = await getCardsByIds([...new Set([...(likes ?? []).map((like: { template_id: string }) => like.template_id), ...downloadRows.map((row) => row.template_id)])]);
+  const publishedTemplates = await localized(getCardsByIds([...new Set([...(likes ?? []).map((like: { template_id: string }) => like.template_id), ...downloadRows.map((row) => row.template_id)])]));
   const templatesById = new Map(publishedTemplates.map((template) => [template.id, template]));
   const likedTemplates = (likes ?? []).flatMap((like: { template_id: string }) => {
     const template = templatesById.get(like.template_id);

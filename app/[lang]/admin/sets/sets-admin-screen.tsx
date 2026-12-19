@@ -1,5 +1,6 @@
 "use client";
 
+import { syncTranslations } from "@/lib/content/browser-translator";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -93,6 +94,8 @@ export function SetsAdminScreen({ initialSets, notSetUp }: { initialSets: AdminS
       return;
     }
     setDraft(null);
+    // New or changed text is translated in this browser, in the background (Chrome on a computer).
+    void syncTranslations();
     router.refresh();
   };
 

@@ -1,0 +1,19 @@
+{
+  "sizeLabel": "Papierformat",
+  "sizes": {
+    "a4": "A4",
+    "letter": "US Letter"
+  },
+  "measures": {
+    "a4": "210 × 297 mm",
+    "letter": "8,5 × 11 Zoll"
+  },
+  "where": {
+    "a4": "Europa, Indien, Großbritannien, Australien und die meisten Länder",
+    "letter": "USA, Kanada und Mexiko"
+  },
+  "promptTitle": "Auf welchem Papier druckst du?",
+  "promptBody": "Alle Bastelideen werden in diesem Format heruntergeladen und gedruckt. Du kannst es jederzeit im Profil ändern.",
+  "suggested": "Empfohlen",
+  "letterSaveFailed": "Die US-Letter-Datei konnte nicht gespeichert werden. Entferne sie, um den Rest zu speichern, und versuch es später noch einmal."
+}

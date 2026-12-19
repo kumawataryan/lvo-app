@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { LOCALE_COOKIE, LOCALE_NAMES, isLocale, localizeHref, locales } from "@/i18n/config";
+import { Flag } from "@/components/flag";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { LOCALE_COOKIE, LOCALE_NAMES, isLocale, localizeHref, locales, type Locale } from "@/i18n/config";
 
 /** Remembers the chosen language in a cookie and shows the same page in it. */
 function chooseLanguage(next: string, current: string) {
@@ -32,18 +33,35 @@ export function LanguageLinks({ className = "text-xs text-black/55" }: { classNa
   );
 }
 
-/** The language menu. Remembers the choice in a cookie and shows the same page in the chosen language. */
-export function LanguageSwitcher({ className = "bg-[#f2f2f2]" }: { /** Its background. */ className?: string }) {
-  const locale = useLocale();
-  const t = useTranslations("common");
-  const choose = (next: string) => chooseLanguage(next, locale);
-
+/** The list both menus open: every language with its flag and its own name. */
+function LanguageOptions() {
   return (
-    <span className={`relative inline-flex h-9 shrink-0 items-center rounded-lg text-sm font-semibold ${className}`}>
-      <select aria-label={t("language")} value={locale} onChange={(event) => choose(event.target.value)} className="h-full cursor-pointer appearance-none rounded-lg bg-transparent pl-3 pr-8 outline-none focus-visible:ring-2 focus-visible:ring-brand">
-        {locales.map((option) => <option key={option} value={option} lang={option}>{LOCALE_NAMES[option]}</option>)}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-black/55" aria-hidden="true" />
-    </span>
+    <SelectContent>
+      {locales.map((option) => <SelectItem key={option} value={option} lang={option}><Flag locale={option} />{LOCALE_NAMES[option]}</SelectItem>)}
+    </SelectContent>
+  );
+}
+
+/** The language menu, with the flag and name of the language on screen. Remembers the choice in a cookie and shows the same page in the chosen language. */
+export function LanguageSwitcher({ className = "bg-[#f2f2f2]" }: { /** Its background. */ className?: string }) {
+  const locale = useLocale() as Locale;
+  const t = useTranslations("common");
+  return (
+    <Select value={locale} onValueChange={(next) => chooseLanguage(String(next), locale)}>
+      <SelectTrigger aria-label={t("language")} className={`h-9 shrink-0 ${className}`}><Flag locale={locale} />{LOCALE_NAMES[locale]}</SelectTrigger>
+      <LanguageOptions />
+    </Select>
+  );
+}
+
+/** The language menu as a button for the top bar on wide screens: the flag of the language on screen and an arrow, the same height and shape as the buttons beside it. */
+export function LanguageButton({ className = "" }: { className?: string }) {
+  const locale = useLocale() as Locale;
+  const t = useTranslations("common");
+  return (
+    <Select value={locale} onValueChange={(next) => chooseLanguage(String(next), locale)}>
+      <SelectTrigger aria-label={`${t("language")}: ${LOCALE_NAMES[locale]}`} className={`h-14 shrink-0 gap-1.5 rounded-[18px] px-3 [&>svg:last-child]:size-3.5 ${className}`}><Flag locale={locale} className="h-4 w-6" /></SelectTrigger>
+      <LanguageOptions />
+    </Select>
   );
 }

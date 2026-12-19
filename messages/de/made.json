@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} haben es gebastelt",
+  "youAndMadeIt": "Du + {count} haben es gebastelt",
+  "madeItAsk": "Gebastelt?",
+  "sheetTitle": "Geschafft! 🎉",
+  "whoMadeIt": "Wer hat gebastelt?",
+  "saveAndCollect": "Speichern & Sticker sammeln",
+  "saveFailed": "Das Speichern hat nicht geklappt. Versuch es noch einmal.",
+  "signInAgain": "Bitte melde dich erneut an.",
+  "chooseWho": "Wähle aus, wer gebastelt hat.",
+  "photoUploadFailed": "Das Foto wurde nicht hochgeladen. Prüfe deine Verbindung und versuch es noch einmal.",
+  "photoNotPrepared": "Dieser Browser kann keine Fotos verarbeiten.",
+  "photoTooLarge": "Das Foto ist zu groß.",
+  "addChildFirstTitle": "Füge zuerst dein Kind hinzu",
+  "addChildFirstBody": "Jedes Kind bekommt sein eigenes Stickerheft. Füge dein Kind hinzu und tippe dann noch einmal auf „Geschafft!“.",
+  "addChild": "Kind hinzufügen",
+  "notNow": "Nicht jetzt",
+  "newStickers": "{count, plural, one {Neuer Sticker!} other {Neue Sticker!}}",
+  "lovelyWork": "Toll gemacht!",
+  "intoBook": "Ab ins Stickerheft damit.",
+  "savedToBook": "Im Stickerheft gespeichert.",
+  "youAndOthers": "Du und {count} andere Familien haben das gebastelt 💜",
+  "oneOfFirst": "Ihr gehört zu den ersten Familien, die das gebastelt haben ✨",
+  "kidEarned": "{count, plural, one {{name} hat einen Sticker verdient!} other {{name} hat # Sticker verdient!}}",
+  "niceOne": "Super, {name}!",
+  "craftsMade": "{count, plural, one {# Bastelidee gebastelt} other {# Bastelideen gebastelt}}",
+  "goalLeft": "Noch {left, plural, one {# Bastelidee} other {# Bastelideen}} bis {sticker}",
+  "pushOffer": "Jeden Freitag eine Bastelidee fürs Wochenende, ausgesucht für {name}?",
+  "yesPlease": "Ja, gern",
+  "stickerBook": "Stickerheft",
+  "stickerEarned": "{name}, verdient",
+  "stickerNotEarned": "{name}, noch nicht verdient: {how}",
+  "emptyBookTitle": "Jedes Kind bekommt ein Stickerheft",
+  "emptyBookBody": "Füge dein Kind hinzu, bastelt zusammen und tippe dann auf der Seite der Bastelidee auf „Geschafft!“.",
+  "chooseChild": "Kind auswählen",
+  "kidsStickers": "Sticker von {name}",
+  "bookSummary": "{crafts, plural, one {# Bastelidee gebastelt} other {# Bastelideen gebastelt}} · {earned} von {total} Stickern",
+  "stickersLabel": "Sticker",
+  "craftsKidMade": "Das hat {name} gebastelt",
+  "ourPhoto": "📸 Unser Foto",
+  "aCraft": "Eine Bastelidee",
+  "nothingYetTitle": "Noch nichts hier",
+  "nothingYetBody": "Bastle etwas mit {name} und tippe dann auf der Seite der Bastelidee auf „Geschafft!“, um den ersten Sticker zu sammeln.",
+  "findCraft": "Bastelidee finden",
+  "stickers": {
+    "first": {
+      "name": "Erste Bastelidee",
+      "how": "Setze deine erste Bastelidee um"
+    },
+    "photo": {
+      "name": "Bitte lächeln",
+      "how": "Füge ein Foto einer Bastelidee hinzu"
+    },
+    "weekend": {
+      "name": "Wochenend-Bastelprofi",
+      "how": "Bastle etwas am Wochenende"
+    },
+    "five": {
+      "name": "High Five",
+      "how": "Setze 5 Bastelideen um"
+    },
+    "busy-week": {
+      "name": "Fleißiges Bienchen",
+      "how": "Setze 3 Bastelideen in einer Woche um"
+    },
+    "ten": {
+      "name": "Bastelstar",
+      "how": "Setze 10 Bastelideen um"
+    },
+    "three-weeks": {
+      "name": "Voll im Lauf",
+      "how": "Bastle 3 Wochen in Folge etwas"
+    },
+    "twenty-five": {
+      "name": "Superbastelprofi",
+      "how": "Setze 25 Bastelideen um"
+    },
+    "fifty": {
+      "name": "Bastellegende",
+      "how": "Setze 50 Bastelideen um"
+    }
+  }
+}

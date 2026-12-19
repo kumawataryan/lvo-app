@@ -1,5 +1,6 @@
 "use client";
 
+import { withContentLang } from "@/lib/content/lang-param";
 import { useEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -80,7 +81,7 @@ export function AuthShell({ children, back, progress, footer }: { children: Reac
     if (desktop === null || loaded.current || (desktop && SIDE_PANEL !== "video")) return;
     loaded.current = true;
     const lists = Promise.all((["popular", "new"] as const).map((sort) => fetchTemplatePage(templateQueryString({ sort }), 0).then((page) => page.data.filter(craftImage)).catch(() => [] as PublishedTemplate[])));
-    const featured = Promise.all(FEATURED_VIDEOS.map((slug) => fetch(`/api/templates/${slug}`).then((response) => (response.ok ? response.json() : null)).then((body: { data?: PublishedTemplate } | null) => body?.data ?? null).catch(() => null)));
+    const featured = Promise.all(FEATURED_VIDEOS.map((slug) => fetch(withContentLang(`/api/templates/${slug}`)).then((response) => (response.ok ? response.json() : null)).then((body: { data?: PublishedTemplate } | null) => body?.data ?? null).catch(() => null)));
     Promise.all([lists, featured]).then(([[trending, fresh], picks]) => {
       // Trending and newest crafts, mixed together so the panel always feels current.
       const seen = new Set<string>();

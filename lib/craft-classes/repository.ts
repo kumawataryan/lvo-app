@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { CraftClassVideo } from "@/lib/craft-classes";
+import { readTranslations } from "@/lib/content/localize";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type CraftClassRow = {
@@ -8,9 +9,10 @@ type CraftClassRow = {
   title: string;
   youtube_url: string;
   playlist_id: string | null;
+  translations?: unknown;
 };
 
-const craftClassSelection = "slug, title, youtube_url, playlist_id";
+const craftClassSelection = "slug, title, youtube_url, playlist_id, translations";
 
 function decodeXml(value: string) {
   return value
@@ -44,6 +46,7 @@ async function mapCraftClass(row: CraftClassRow): Promise<CraftClassVideo> {
 
   return {
     id: row.slug,
+    i18n: readTranslations(row.translations),
     title: row.title,
     youtubeUrl: row.youtube_url,
     ...(row.playlist_id ? { playlist: { id: row.playlist_id, videos } } : {}),

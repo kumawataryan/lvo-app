@@ -1,0 +1,42 @@
+{
+  "seekLabel": "{name}をシーク",
+  "seekValue": "{current} / {total}",
+  "timeHoursMinutes": "{hours}時間{minutes}分",
+  "timeMinutes": "{minutes}分",
+  "yourAccount": "アカウント",
+  "freeAccount": "無料アカウント",
+  "proMember": "Pro会員",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · {date}に更新",
+  "planEnds": "Pro · {plan} · {date}に終了",
+  "planNames": {
+    "monthly": "月額",
+    "yearly": "年額",
+    "lifetime": "買い切り"
+  },
+  "underReview": "サブスクリプションを確認中",
+  "addChild": "お子さまを追加すると、年齢に合った工作が見られます",
+  "linkProfile": "プロフィール",
+  "linkSaved": "保存済み",
+  "linkDownloads": "ダウンロード",
+  "subscribeAria": "登録する、月額{price}",
+  "subscribe": "登録する",
+  "perMonth": "{price}/月",
+  "unlockEveryCraft": "すべての工作を使い放題に",
+  "benefits": {
+    "tag": "EtsyやTPTなら、アクティビティ1つで$2.50",
+    "unlimited": "毎日、工作が使い放題",
+    "fresh": "毎月50点以上の新作工作",
+    "file": "画像だけでなく、本物のファイル",
+    "ruler": "Illustratorで検証し、デザイナーがサイズを調整",
+    "print": "ダウンロードも印刷も管理もかんたん",
+    "video": "すべての工作に作り方動画付き"
+  },
+  "seePlans": "プランを見る（{price}/月〜）",
+  "noFreeLeft": "今日の無料ダウンロードは残っていません",
+  "freeLeft": "{count, plural, one {無料ダウンロード残り} other {無料ダウンロード残り}}",
+  "freeLeftToday": "{count, plural, one {今日の無料ダウンロード残り} other {今日の無料ダウンロード残り}}",
+  "moreIn": "{time}後にあと{limit}回",
+  "todayPlusExtra": "今日の分{today}回 + 期限なしの追加分{bonus}回",
+  "everyDay": "毎日{limit}回 · {time}後にリセット"
+}

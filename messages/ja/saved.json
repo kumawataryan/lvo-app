@@ -1,0 +1,14 @@
+{
+  "metaTitle": "保存・いいねした工作",
+  "openNamed": "{name}を開く",
+  "downloadedOn": "{date}にダウンロード",
+  "tabsLabel": "保存済み、いいね、ダウンロード",
+  "tabSaved": "保存済み",
+  "tabLiked": "いいね",
+  "tabDownloads": "ダウンロード",
+  "introSaved": "保存した工作を、コレクションごとにまとめています。",
+  "noDownloadsTitle": "ダウンロードはまだありません",
+  "noDownloadsBody": "ダウンロードした工作はここに残るので、いつでも再ダウンロードや印刷ができます。",
+  "noLikedTitle": "いいねした工作はまだありません",
+  "noLikedBody": "工作のハートをタップすると、ここに追加されます。"
+}

@@ -1,0 +1,66 @@
+{
+  "names": {
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "lifetime": "Lebenslang"
+  },
+  "planNames": {
+    "monthly": "Monatstarif",
+    "yearly": "Jahrestarif",
+    "lifetime": "Lebenslanger Tarif"
+  },
+  "periods": {
+    "monthly": "pro Monat",
+    "yearly": "pro Jahr",
+    "lifetime": "einmalig"
+  },
+  "cycles": {
+    "monthly": "Jeden Monat",
+    "yearly": "Jedes Jahr",
+    "lifetime": "Einmalig"
+  },
+  "saveBadge": "{percent}% sparen",
+  "benefits": {
+    "tag": "Etsy & TPT: $2.50 für nur eine Aktivität.",
+    "unlimited": "Hier: unbegrenzt Bastelideen für 30 Tage für {price}.",
+    "fresh": "Jeden Monat 50+ neue Bastelideen, alles inklusive.",
+    "file": "Pinterest: nur Bilder. Hier: echte Dateien.",
+    "ruler": "Jede Datei wird von unserer Designerin skaliert und getestet.",
+    "print": "Einfach herunterladen, drucken und verwalten.",
+    "video": "Einfache Videoanleitung zu jeder Bastelidee."
+  },
+  "panelBenefits": {
+    "tag": "Etsy & TPT: $2.50 für nur eine Aktivität",
+    "fresh": "Jeden Monat 50+ neue Bastelideen",
+    "file": "Echte Dateien, nicht nur Bilder",
+    "ruler": "In Illustrator getestet, von unserer Designerin skaliert",
+    "print": "Einfach herunterladen, drucken und verwalten",
+    "video": "Videoanleitung zu jeder Bastelidee"
+  },
+  "offer": {
+    "title": "Alle Bastelideen freischalten",
+    "titleFor": "Alle Bastelideen für {names} freischalten",
+    "twoNames": "{first} & {last}",
+    "planGroup": "Tarif",
+    "unitMonth": "/Monat",
+    "unitOnce": "einmalig",
+    "billedMonthly": "Monatliche Abrechnung",
+    "billedYearly": "{price} jährlich abgerechnet",
+    "billedOnce": "Einmal zahlen, für immer behalten",
+    "cta": "{plan, select, monthly {Monatlich} yearly {Jährlich} other {Lebenslang}} für {price} holen",
+    "netbanking": "& Netbanking",
+    "otherCards": "& weitere Karten · oder zahle mit",
+    "instagram": "Oder abonniere @{handle} auf Instagram",
+    "maybeLater": "Vielleicht später",
+    "needHelp": "Brauchst du Hilfe?",
+    "legalOnce": "Einmalige Zahlung. Wenn du fortfährst, stimmst du unseren <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
+    "legalRenews": "Verlängert sich, bis du kündigst. Jederzeit kündbar. Wenn du fortfährst, stimmst du unseren <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu."
+  },
+  "checkout": {
+    "unableToStart": "Der Bezahlvorgang konnte nicht gestartet werden. Bitte versuch es noch einmal.",
+    "notConfirmed": "Wir konnten deine Zahlung nicht bestätigen. Melde dich beim Support, falls dir etwas berechnet wurde.",
+    "failed": "Zahlung fehlgeschlagen. Bitte versuch es noch einmal.",
+    "cancelled": "Der Bezahlvorgang wurde abgebrochen.",
+    "paypalPending": "Danke! PayPal aktiviert dein Abo noch. Lade die Seite in einer Minute neu, dann ist alles bereit."
+  }
+}

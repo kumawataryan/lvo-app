@@ -1,0 +1,21 @@
+{
+  "metaTitle": "工作教室",
+  "searchPlaceholder": "工作教室を検索",
+  "clearSearch": "検索をクリア",
+  "watch": "{title}を見る",
+  "empty": "教室はまだありません",
+  "emptySearchHint": "別のキーワードでお試しください。",
+  "emptyHint": "近日追加予定です。",
+  "notFound": "教室が見つかりません",
+  "backToClasses": "教室一覧に戻る",
+  "playVideo": "動画を再生",
+  "pauseVideo": "動画を一時停止",
+  "play": "再生",
+  "pause": "一時停止",
+  "progress": "動画の進行状況",
+  "mute": "ミュート",
+  "unmute": "ミュート解除",
+  "exitFullscreen": "全画面表示を終了",
+  "viewHorizontally": "横向きで見る",
+  "nowPlaying": "再生中"
+}

@@ -6,7 +6,8 @@ import { browserHref } from "@/i18n/config";
 import { useRouter } from "@/i18n/navigation";
 import { LoaderCircle, Monitor, Smartphone } from "lucide-react";
 
-import { AuthShell, AuthTitle, Notice } from "@/components/auth-shell";
+import { AccountPage } from "@/components/account-page";
+import { Notice } from "@/components/auth-shell";
 import { loadSupabase } from "@/lib/supabase/lazy";
 
 export type Device = { id: string; userAgent: string; lastActiveAt: string; current: boolean; hasSlot: boolean };
@@ -67,26 +68,23 @@ export function DevicesScreen({ devices, next }: { devices: Device[]; next: stri
     router.refresh();
   };
 
-  return (
-    <AuthShell back={waiting ? undefined : { label: tCommon("back"), href: next }}>
-      <AuthTitle sub={waiting ? t("waitingSub") : t("sub")}>
-        {waiting ? t("waitingTitle") : t("title")}
-      </AuthTitle>
-
-      <ul className="mt-4 space-y-2.5 min-[1033px]:mt-8 min-[1033px]:space-y-3">
+  const body = (
+    <>
+      {/* One grey block with a line between the devices, like the lists of the other profile pages. */}
+      <ul className="divide-y divide-black/[0.07] rounded-2xl bg-[#f2f2f2] px-4">
         {devices.map((device) => {
           const { browser, system, phone } = describeDevice(device.userAgent);
           const name = browser && system ? t("browserOnSystem", { browser, system }) : browser ?? system ?? t("unknownDevice");
           const Icon = phone ? Smartphone : Monitor;
           return (
-            <li key={device.id} className="flex items-center gap-3 rounded-2xl bg-[#f2f2f2] px-4 py-3 min-[1033px]:px-5 min-[1033px]:py-4">
+            <li key={device.id} className="flex min-h-[60px] items-center gap-3 py-3">
               <Icon className="h-5 w-5 shrink-0 text-black/55" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold">{name}</p>
-                <p className="text-sm text-black/60">{device.current ? t("thisDevice") : lastActive(device.lastActiveAt, t, locale)}</p>
+                <p className="truncate text-sm font-semibold">{name}</p>
+                <p className="mt-0.5 text-xs text-black/55">{device.current ? t("thisDevice") : lastActive(device.lastActiveAt, t, locale)}</p>
               </div>
               {device.current ? null : (
-                <button type="button" onClick={() => signOutDevice(device)} disabled={busy !== null} className="flex h-10 min-w-[84px] shrink-0 items-center justify-center rounded-xl bg-black px-4 text-sm font-semibold text-white transition enabled:hover:bg-neutral-800 active:scale-[.97] disabled:opacity-40">
+                <button type="button" onClick={() => signOutDevice(device)} disabled={busy !== null} className={`flex h-9 min-w-[76px] shrink-0 items-center justify-center rounded-lg px-3 text-sm font-semibold transition active:scale-[.97] disabled:opacity-40 ${waiting ? "bg-black text-white enabled:hover:bg-neutral-800" : "bg-white text-black enabled:hover:bg-black enabled:hover:text-white"}`}>
                   {busy === device.id ? <LoaderCircle className="h-4 w-4 animate-spin" /> : tCommon("signOut")}
                 </button>
               )}
@@ -97,9 +95,14 @@ export function DevicesScreen({ devices, next }: { devices: Device[]; next: stri
 
       {message ? <Notice>{message}</Notice> : null}
 
-      <button type="button" onClick={signOutHere} disabled={busy !== null} className="mt-2 h-10 w-full text-left text-sm font-semibold text-black/55 transition hover:text-black/70 disabled:opacity-40 min-[1033px]:mt-4 min-[1033px]:h-12 min-[1033px]:text-base">
+      <button type="button" onClick={signOutHere} disabled={busy !== null} className="mt-3 h-10 w-full px-1 text-left text-sm font-semibold text-black/55 transition hover:text-black disabled:opacity-40">
         {waiting ? t("signOutHereInstead") : t("signOutHere")}
       </button>
-    </AuthShell>
+    </>
   );
+
+  // Over the limit, this device can do nothing else yet: the same page, with the reason as its title. Every other page
+  // sends it back here until a slot is free, so its back button only helps someone who came from another site.
+  if (waiting) return <AccountPage backLabel={tCommon("back")} backHref="/" phoneTitle title={t("waitingTitle")} intro={t("waitingSub")}>{body}</AccountPage>;
+  return <AccountPage backLabel={tCommon("back")} backHref={next === "/" ? "/profile" : next} title={t("title")} intro={t("sub")}>{body}</AccountPage>;
 }

@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Rechnungen",
+  "invoiceMetaTitle": "Rechnung",
+  "backToProfile": "Zurück zum Profil",
+  "backToInvoices": "Zurück zu den Rechnungen",
+  "title": "Rechnungen",
+  "intro": "Eine für jede Zahlung. Öffne eine, um sie als PDF herunterzuladen.",
+  "unavailable": "Rechnungen sind gerade noch nicht verfügbar. Bitte schau bald wieder vorbei.",
+  "empty": "Noch keine Rechnungen. Wenn du einen Tarif kaufst, erscheint die Rechnung hier.",
+  "listMeta": "{number}, {date}",
+  "ownedBy": "Gehört zu {owner}",
+  "heading": "Rechnung",
+  "paid": "Bezahlt",
+  "billedTo": "Rechnung an",
+  "customerFallback": "Lovely-Mitglied",
+  "invoiceDate": "Rechnungsdatum",
+  "paidOn": "Bezahlt am",
+  "description": "Beschreibung",
+  "amount": "Betrag",
+  "totalPaid": "Gesamt bezahlt",
+  "paidInFull": "Vollständig bezahlt mit {gateway} am {date}.",
+  "paymentReference": "Zahlungsreferenz <ref>{id}</ref>.",
+  "thanks": "Danke, dass du mit Lovely bastelst. Fragen zu dieser Rechnung? Schreib an {email}.",
+  "lineTitle": {
+    "monthly": "Lovely Monatstarif",
+    "yearly": "Lovely Jahrestarif",
+    "lifetime": "Lovely Lebenslang-Tarif"
+  },
+  "lineLifetime": "Lebenslanger Zugang zu allen Premium-Vorlagen",
+  "lineSubscription": "Abo, {start} bis {end}",
+  "lineRenewal": "Verlängerung, {start} bis {end}"
+}

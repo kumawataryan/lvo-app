@@ -1,21 +1,21 @@
 "use client";
 
-import { Bookmark, Folder, LoaderCircle, Pencil, Share2, Trash2 } from "lucide-react";
+import { Bookmark, LoaderCircle, Pencil, Share2, Trash2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { KidAvatar } from "@/components/kid-avatar";
-import { BottomNav, MasonryColumns, withPlanTile, TemplateTopBar, TemplateCard, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview } from "@/components/craft-app";
+import { BottomNav, MasonryColumns, withPlanTile, TemplateCard, mapPublishedTemplate, tabRoute, useTemplateInteractions, useUnderReview } from "@/components/craft-app";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { ShareCollectionSheet, type CollectionLink } from "@/components/share-collection-sheet";
 import { loadSupabase } from "@/lib/supabase/lazy";
 import type { PublishedTemplate } from "@/lib/templates/types";
-import { BackButton } from "@/components/back-button";
+import { AccountPage } from "@/components/account-page";
 
 type CollectionInfo = { id: string; name: string; childAvatar: string | null };
 
-const actionButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95 min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-2xl";
+const actionButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2f2f2] text-black transition active:scale-95";
 
 export function CollectionScreen({ collection, publicName, share, templates: publishedTemplates, subscribed }: { collection: CollectionInfo; /** The name friends see: a child's collection never shows the child's name. */ publicName: string; share: CollectionLink | null; templates: PublishedTemplate[]; subscribed: boolean }) {
   const router = useRouter();
@@ -75,31 +75,23 @@ export function CollectionScreen({ collection, publicName, share, templates: pub
   };
 
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-[#f4f3f0] text-black">
-      <div className="sticky top-0 z-30 bg-white pt-[env(safe-area-inset-top)]">
-        {/* Wide screens: the bar with the back button and the nav. Phones and tablets: nothing up here, the bottom navigation does that job. */}
-        <div className="hidden min-[1033px]:block">
-          <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} alwaysShowNav leading={<BackButton label={t("backToSaved")} onClick={() => router.push("/saved")} />} />
-        </div>
-        <div className="h-3 min-[1033px]:hidden" />
-      </div>
-      <div className="min-h-dvh w-full bg-white px-3 pb-28 md:px-4 lg:px-5 min-[1033px]:pb-8">
-        {/* One row: what this collection is on the left, what can be done with it on the right. */}
-        <header className="flex items-center gap-3 pt-1 min-[1033px]:gap-4">
-          {collection.childAvatar ? <KidAvatar avatar={collection.childAvatar} size={56} className="!h-11 !w-11 min-[1033px]:!h-14 min-[1033px]:!w-14" /> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2f2f2] min-[1033px]:h-14 min-[1033px]:w-14"><Folder className="h-5 w-5 text-black/55 min-[1033px]:h-6 min-[1033px]:w-6" /></span>}
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold leading-tight tracking-tight min-[1033px]:text-3xl">{collectionName}</h1>
-            <p className="mt-0.5 text-xs text-black/55 min-[1033px]:text-sm">{t("savedCount", { count: templates.length })}</p>
-          </div>
-          <div className="flex shrink-0 gap-2">
+    <>
+      {/* The same frame as the other pages of the profile: the way back, the name, then what can be done with it on the right. */}
+      <AccountPage
+        bottomNav
+        phoneTitle
+        backLabel={t("backToSaved")}
+        backHref="/saved"
+        title={collectionName}
+        intro={<span className="flex items-center gap-2">{collection.childAvatar ? <KidAvatar avatar={collection.childAvatar} size={28} /> : null}{t("savedCount", { count: templates.length })}</span>}
+        actions={<>
             {templates.length || link ? <button type="button" aria-haspopup="dialog" aria-label={t("shareNamed", { name: collectionName })} title={link ? t("sharedByLink") : tCommon("share")} onClick={() => setShareOpen(true)} className={`${actionButton} ${link ? "!bg-brand !text-white" : ""}`}><Share2 className="h-4 w-4" /></button> : null}
             {!collection.childAvatar ? <button type="button" aria-label={t("renameNamed", { name: collectionName })} title={t("rename")} onClick={() => { setRenameValue(collectionName); setRenameError(null); setRenameOpen(true); }} className={actionButton}><Pencil className="h-4 w-4" /></button> : null}
             {/* A child's collection can only be emptied, so with nothing in it there is nothing to do. */}
             {!collection.childAvatar || templates.length ? <button type="button" aria-label={collection.childAvatar ? t("removeAllNamed", { name: collectionName }) : t("deleteNamed", { name: collectionName })} title={collection.childAvatar ? t("removeAll") : tCommon("delete")} onClick={() => { setDeleteError(null); setDeleteOpen(true); }} className={`${actionButton} hover:bg-red-50 hover:text-red-600`}><Trash2 className="h-4 w-4" /></button> : null}
-          </div>
-        </header>
-
-        {templates.length ? <MasonryColumns className="mt-5" items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="save" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, templates)} /> : (
+        </>}
+      >
+        {templates.length ? <MasonryColumns narrow items={withPlanTile(templates.map((template, index) => ({ key: template.id, node: <TemplateCard template={template} eager={index < 4} lead={index < 2} statusIcon="save" onOpenDetail={() => router.push(`/t/${template.slug}`)} interactions={interactions} subscribed={subscribed} /> })), subscribed || underReview, templates)} /> : (
           <div className="mx-auto flex min-h-[50dvh] max-w-xs flex-col items-center justify-center text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#f2f2f2]"><Bookmark className="h-6 w-6 text-black/55" /></span>
             <h2 className="mt-5 text-lg font-semibold">{t("emptyTitle")}</h2>
@@ -107,7 +99,9 @@ export function CollectionScreen({ collection, publicName, share, templates: pub
             <button type="button" onClick={() => router.push("/")} className="mt-6 flex h-12 items-center justify-center rounded-2xl bg-black px-6 text-sm font-semibold text-white transition active:scale-95 hover:bg-neutral-800">{t("browseCrafts")}</button>
           </div>
         )}
-      </div>
+        {/* Room for the bottom navigation on phones. */}
+        <div aria-hidden="true" className="h-16 min-[1033px]:hidden" />
+      </AccountPage>
 
       <BottomNav subscribed={subscribed} active="profile" onChange={(tab) => router.push(tabRoute(tab))} />
 
@@ -136,6 +130,6 @@ export function CollectionScreen({ collection, publicName, share, templates: pub
           <button type="button" disabled={deleting} onClick={() => setDeleteOpen(false)} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black disabled:opacity-50">{tCommon("cancel")}</button>
         </DrawerContent>
       </Drawer> : null}
-    </main>
+    </>
   );
 }

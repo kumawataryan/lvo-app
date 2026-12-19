@@ -1,5 +1,6 @@
 "use client";
 
+import { syncTranslations } from "@/lib/content/browser-translator";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { makePreviews } from "@/lib/templates/make-previews";
 import { Check, ChevronDown, FileText, Link2, LoaderCircle, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
@@ -412,6 +413,8 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
       if (!response.ok || !result.id) throw new Error(result.error || (editing ? "Could not save changes." : "Could not publish this template."));
 
       uploads.markSaved([printablePath, letterPath, ...mediaPaths]);
+      // New or changed text is translated in this browser, in the background (Chrome on a computer).
+      void syncTranslations();
 
       if (editing && initialData) {
         const keptImagePaths = new Set(images.filter((image) => image.kind === "existing").map((image) => image.path));

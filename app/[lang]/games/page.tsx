@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -13,6 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GamesPage() {
-  const games = await listPublishedGames().catch(() => []);
+  const games = await localized(listPublishedGames()).catch(() => []);
   return <GamesScreen games={games} />;
 }

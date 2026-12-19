@@ -1,0 +1,32 @@
+{
+  "metaTitle": "請求書",
+  "invoiceMetaTitle": "請求書",
+  "backToProfile": "プロフィールに戻る",
+  "backToInvoices": "請求書一覧に戻る",
+  "title": "請求書",
+  "intro": "お支払いごとに1通発行されます。開くとPDFでダウンロードできます。",
+  "unavailable": "請求書はまだご利用いただけません。しばらくしてからもう一度ご確認ください。",
+  "empty": "請求書はまだありません。プランを購入すると、ここに表示されます。",
+  "listMeta": "{number}、{date}",
+  "ownedBy": "所有者：{owner}",
+  "heading": "請求書",
+  "paid": "支払い済み",
+  "billedTo": "請求先",
+  "customerFallback": "Lovelyのお客さま",
+  "invoiceDate": "請求日",
+  "paidOn": "支払日",
+  "description": "内容",
+  "amount": "金額",
+  "totalPaid": "お支払い合計",
+  "paidInFull": "{date}に{gateway}で全額お支払い済みです。",
+  "paymentReference": "お支払い参照番号：<ref>{id}</ref>",
+  "thanks": "Lovelyで工作を楽しんでいただき、ありがとうございます。この請求書についてのご質問は、{email}までご連絡ください。",
+  "lineTitle": {
+    "monthly": "Lovely 月額プラン",
+    "yearly": "Lovely 年額プラン",
+    "lifetime": "Lovely 買い切りプラン"
+  },
+  "lineLifetime": "すべてのプレミアムテンプレートをずっと利用可能",
+  "lineSubscription": "サブスクリプション（{start}〜{end}）",
+  "lineRenewal": "更新（{start}〜{end}）"
+}

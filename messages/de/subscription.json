@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Abonnieren",
+    "description": "Schalte mit einem Lovely-Abo alle Bastelvorlagen frei."
+  },
+  "manage": {
+    "metaTitle": "Dein Abo",
+    "title": "Abo",
+    "currentPlan": "Aktueller Tarif",
+    "statusEnding": "Läuft aus",
+    "statusLifetime": "Lebenslang",
+    "statusActive": "Aktiv",
+    "noteLifetime": "Lebenslanger Zugang. Keine wiederkehrenden Kosten.",
+    "accessUntil": "Zugang bis {date}.",
+    "accessUntilPeriodEnd": "Zugang bis zum Ende des Abrechnungszeitraums.",
+    "renewsOn": "Verlängert sich am {date}.",
+    "renewsAuto": "Verlängert sich automatisch.",
+    "detailsLabel": "Abo-Details",
+    "planDetails": "Tarifdetails",
+    "billingCycle": "Abrechnung",
+    "accessEnds": "Zugang endet",
+    "expires": "Läuft ab",
+    "nextRenewal": "Nächste Verlängerung",
+    "never": "Nie",
+    "notAvailable": "Nicht verfügbar",
+    "memberSince": "Mitglied seit",
+    "paymentProvider": "Zahlungsanbieter",
+    "legacy": "Dieser ältere Tarif wurde manuell aktiviert. Schreib uns, wenn du ihn ändern oder kündigen möchtest.",
+    "endingNote": "Dein Zugang bleibt bis {date} aktiv. Danach kannst du einen neuen Tarif wählen.",
+    "endingNotePeriodEnd": "Dein Zugang bleibt bis zum Ende des Abrechnungszeitraums aktiv. Danach kannst du einen neuen Tarif wählen.",
+    "cancelImmediate": "Deinen {plan, select, monthly {Monatstarif} yearly {Jahrestarif} other {lebenslangen Tarif}} kündigen? Der Zugang endet sofort – das lässt sich nicht rückgängig machen.",
+    "cancelAtDate": "Deinen {plan, select, monthly {Monatstarif} yearly {Jahrestarif} other {lebenslangen Tarif}} kündigen? Du behältst den Zugang bis {date}, danach wird er nicht verlängert.",
+    "cancelAtPeriodEnd": "Deinen {plan, select, monthly {Monatstarif} yearly {Jahrestarif} other {lebenslangen Tarif}} kündigen? Du behältst den Zugang bis zum Ende des aktuellen Zeitraums, danach wird er nicht verlängert.",
+    "keep": "Abo behalten",
+    "confirmCancel": "Kündigung bestätigen",
+    "cancel": "Abo kündigen"
+  },
+  "paywall": {
+    "reviewTitle": "Abo wird geprüft",
+    "reviewBody": "Wir prüfen dein Instagram, meist innerhalb weniger Stunden. Danach sind alle Bastelideen freigeschaltet.",
+    "reviewBodyLimit": "Deine kostenlosen Downloads für heute sind aufgebraucht. Wir prüfen dein Instagram, meist innerhalb weniger Stunden. Danach sind alle Bastelideen freigeschaltet.",
+    "viewStatus": "Status ansehen",
+    "keepBrowsing": "Weiter stöbern",
+    "setTitle": "Ganze Sets gibt es im Abo",
+    "setBody": "Mit einem Abo lädst oder druckst du ein ganzes Set auf einmal und schaltest alle Bastelideen frei.",
+    "paidTitle": "Diese Bastelidee gibt es im Abo",
+    "paidBody": "Mit einem Abo schaltest du alle Bastelideen frei. Kostenlose bleiben kostenlos, {limit} pro Tag.",
+    "limitTitle": "Deine {limit} kostenlosen Downloads für heute sind aufgebraucht",
+    "limitBodyTomorrow": "Die nächsten {limit} gibt es morgen. Mit einem Abo schaltest du sofort alle Bastelideen frei.",
+    "limitBodyIn": "Die nächsten {limit} gibt es in {duration}. Mit einem Abo schaltest du sofort alle Bastelideen frei.",
+    "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
+    "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
+    "alreadyHavePlan": "Schon einen Tarif?",
+    "backToPlans": "Zurück zu den Tarifen",
+    "inviteFriend": "Oder lade jemanden ein: Ihr bekommt beide {count} zusätzliche Downloads"
+  },
+  "planLimit": {
+    "title": "Das war’s für heute",
+    "moreTomorrow": "Morgen kannst du weitere {kind, select, free {kostenlose Bastelideen} other {Premium-Bastelideen}} herunterladen.",
+    "stillToday": "Heute kannst du noch {kind, select, free {kostenlose Bastelideen} other {Premium-Bastelideen}} herunterladen.",
+    "again": "Bastelideen, die du schon hast, kannst du jederzeit erneut herunterladen und drucken."
+  }
+}

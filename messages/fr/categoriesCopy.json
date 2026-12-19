@@ -1,0 +1,142 @@
+{
+  "diy": {
+    "heading": "Activités DIY pour enfants",
+    "subtext": "Découpez, pliez, modelez et construisez avec nos activités DIY à imprimer. Choisissez un projet, réunissez un peu de matériel et créez ensemble un objet qu'ils adoreront garder."
+  },
+  "coloring": {
+    "heading": "Coloriages pour enfants",
+    "subtext": "Imprimez une page, sortez les crayons et laissez-les colorier à leur façon : animaux, nature, mandalas, univers fantastiques et coloriages de saison pour des après-midi créatifs."
+  },
+  "activities": {
+    "heading": "Activités ludiques pour enfants",
+    "subtext": "Occupez les petites mains et les esprits curieux avec des activités à imprimer pour la maison ou la classe : jeux d'intérieur, plein air, STEM, éveil sensoriel, graphisme et jeux de groupe."
+  },
+  "drawing": {
+    "heading": "Idées de dessin pour enfants",
+    "subtext": "Aidez les enfants à dessiner avec assurance, un trait après l'autre. Choisissez animaux, personnages, nature, cartoons ou objets du quotidien, imprimez une page et dessinez ensemble."
+  },
+  "worksheets": {
+    "heading": "Fiches à imprimer pour enfants",
+    "subtext": "Apprendre en s'amusant, c'est possible avec nos fiches à imprimer : maths, lecture et écriture, sciences, graphisme et énigmes, à la maison, en classe ou le week-end."
+  },
+  "birthday": {
+    "heading": "Activités et modèles à imprimer pour les anniversaires",
+    "subtext": "Rendez leur anniversaire encore plus spécial avec des activités et des modèles à réaliser ensemble : des idées faites main pour décorer, faire la fête et occuper les petits invités."
+  },
+  "classroom": {
+    "heading": "Activités et modèles à imprimer pour la classe",
+    "subtext": "Apportez plus de créativité à votre classe avec des activités et modèles pensés pour apprendre ensemble : des idées pour les leçons, le travail de groupe, l'affichage et les temps calmes."
+  },
+  "parents": {
+    "heading": "Modèles à imprimer et idées pour les parents",
+    "subtext": "Des journées en famille un peu plus simples et beaucoup plus créatives. Retrouvez des modèles à imprimer et des idées faciles, pensés pour les parents et prêts dès que vous avez un moment."
+  },
+  "cards": {
+    "heading": "Cartes à fabriquer par les enfants",
+    "subtext": "Transformez une gentille pensée en carte faite main. Imprimez, coloriez, découpez et pliez avec votre enfant, puis ajoutez un prénom, un petit mot et beaucoup d'amour avant de l'offrir."
+  },
+  "diy-paper": {
+    "heading": "Activités en papier pour enfants",
+    "subtext": "Transformez quelques feuilles de papier en merveille. Imprimez une activité, puis découpez, pliez et collez avec votre enfant : un projet facile pour la maison ou la classe."
+  },
+  "diy-clay": {
+    "heading": "Activités de modelage pour enfants",
+    "subtext": "Roulez, pincez et façonnez la pâte pour créer un objet qu'ils seront fiers de montrer. Des projets de modelage ludiques pour les petites mains, à réaliser ensemble étape par étape."
+  },
+  "diy-recycled": {
+    "heading": "Activités de récup pour enfants",
+    "subtext": "Offrez une seconde vie aux boîtes, aux rouleaux et aux bouteilles. Des activités de récup qui invitent les enfants à voir autrement les objets du quotidien et à en faire des jouets."
+  },
+  "diy-decor": {
+    "heading": "Décorations DIY pour enfants",
+    "subtext": "Égayez une chambre, une étagère ou une table de fête avec des décorations faites par de petites mains : des activités déco à découper, colorier et assembler, puis à exposer fièrement."
+  },
+  "diy-gifts": {
+    "heading": "Cadeaux faits main à fabriquer par les enfants",
+    "subtext": "Les plus jolis cadeaux sont ceux qu'ils fabriquent eux-mêmes. Des idées faites main pour la famille, les amis et la maîtresse ou le maître, à créer, décorer et offrir avec le sourire."
+  },
+  "coloring-animals": {
+    "heading": "Coloriages d'animaux",
+    "subtext": "Donnez vie à leurs animaux préférés en quelques couleurs. Imprimez des coloriages pour les enfants qui aiment les chats, la ferme, la jungle et l'océan, pour un moment créatif au calme."
+  },
+  "coloring-nature": {
+    "heading": "Coloriages nature",
+    "subtext": "Coloriez le grand air depuis la table de la cuisine. Imprimez des coloriages nature pleins de plantes, de fleurs et de paysages pour une pause calme et créative."
+  },
+  "coloring-mandalas": {
+    "heading": "Coloriages de mandalas",
+    "subtext": "Ralentissez et coloriez une petite forme à la fois. Imprimez des mandalas aux motifs à remplir à sa façon, parfaits pour un temps calme et une fin de journée en douceur."
+  },
+  "coloring-fantasy": {
+    "heading": "Coloriages fantastiques",
+    "subtext": "Entrez dans un monde magique avec nos coloriages fantastiques. Imprimez leur préféré, choisissez les couleurs les plus vives et laissez-les imaginer l'histoire de chaque scène."
+  },
+  "coloring-seasonal": {
+    "heading": "Coloriages de saison",
+    "subtext": "Célébrez l'année une page à la fois. Imprimez des coloriages pour les fêtes, les saisons et les grands jours, puis accrochez les œuvres terminées là où tout le monde peut les admirer."
+  },
+  "tracing": {
+    "heading": "Activités de graphisme pour enfants",
+    "subtext": "Un geste plus sûr grâce à des tracés simples et ludiques. Imprimez des activités où l'on suit des lignes et des formes pour apprendre à tenir son crayon et savourer chaque réussite."
+  },
+  "activities-indoor": {
+    "heading": "Activités d'intérieur pour enfants",
+    "subtext": "Jour de pluie, matinée tranquille ou trop chaud pour sortir ? Imprimez une activité d'intérieur et occupez les enfants avec des idées qui demandent peu de place et peu de matériel."
+  },
+  "activities-outdoor": {
+    "heading": "Activités de plein air pour enfants",
+    "subtext": "Sortez vous amuser avec des activités à imprimer pour le jardin, le parc ou l'aire de jeux : des idées simples pour bouger, observer et explorer le monde qui les entoure."
+  },
+  "activities-stem": {
+    "heading": "Activités STEM pour enfants",
+    "subtext": "Laissez-les tester, construire et demander pourquoi. Des activités STEM pour découvrir les sciences, la technologie, l'ingénierie et les maths avec des projets simples à faire avec vous."
+  },
+  "activities-sensory": {
+    "heading": "Activités sensorielles pour enfants",
+    "subtext": "Explorez les couleurs, les textures et le mouvement par le jeu. Des activités sensorielles qui donnent aux enfants de quoi toucher, observer et raconter, avec des idées simples à la maison."
+  },
+  "activities-group": {
+    "heading": "Activités de groupe pour enfants",
+    "subtext": "Réunissez la fratrie, les amis ou toute la classe. Des activités de groupe pour apprendre à attendre son tour, partager ses idées et s'amuser en équipe, à la maison, à l'école ou à une fête."
+  },
+  "drawing-animals": {
+    "heading": "Idées de dessins d'animaux pour enfants",
+    "subtext": "Aidez les enfants à dessiner les animaux qu'ils aiment, des boules de poils aux bêtes sauvages. Imprimez une page, partez de formes simples et ajoutez les détails qui changent tout."
+  },
+  "drawing-people": {
+    "heading": "Idées de dessins de personnages pour enfants",
+    "subtext": "Visages, familles, amis : des idées simples pour dessiner des personnages. Imprimez une page, partez de formes faciles et laissez-les ajouter cheveux, vêtements et sourires."
+  },
+  "drawing-nature": {
+    "heading": "Idées de dessins de nature pour enfants",
+    "subtext": "Fleurs, arbres, ciels et plus encore : des idées nature à dessiner. Imprimez une page pour commencer, observez le monde dehors et esquissez ses formes ensemble, trait après trait."
+  },
+  "drawing-cartoons": {
+    "heading": "Idées de dessins de cartoons pour enfants",
+    "subtext": "De grands yeux, des sourires rigolos et beaucoup de caractère. Des idées de cartoons pour créer des personnages amusants à partir de formes simples, puis leur inventer des histoires."
+  },
+  "drawing-objects": {
+    "heading": "Idées de dessins d'objets pour enfants",
+    "subtext": "Les objets du quotidien deviennent des exercices de dessin. Des idées simples pour repérer les formes, les lignes et les détails, puis dessiner ce que l'on voit avec assurance."
+  },
+  "worksheets-math": {
+    "heading": "Fiches de maths pour enfants",
+    "subtext": "Donnez du sens aux nombres avec nos fiches de maths à imprimer. Un peu d'entraînement à la fois, à la maison ou en classe, au rythme qui convient à votre enfant."
+  },
+  "worksheets-literacy": {
+    "heading": "Fiches de lecture et d'écriture pour enfants",
+    "subtext": "Accompagnez les débuts en lecture et en écriture avec nos fiches à imprimer. Explorez ensemble les lettres, les sons et les mots avec des pages simples, à la maison ou en classe."
+  },
+  "worksheets-science": {
+    "heading": "Fiches de sciences pour enfants",
+    "subtext": "Nourrissez leur curiosité avec nos fiches de sciences à imprimer : des pages simples pour observer, se poser des questions et comprendre comment ça marche, à la maison ou en classe."
+  },
+  "worksheets-tracing": {
+    "heading": "Fiches de graphisme pour enfants",
+    "subtext": "Préparez l'écriture avec nos fiches de graphisme à imprimer. Les enfants suivent des lignes, des formes et des lettres pour mieux tenir leur crayon, une page à la fois et à leur rythme."
+  },
+  "worksheets-puzzles": {
+    "heading": "Fiches d'énigmes et de jeux pour enfants",
+    "subtext": "De quoi faire réfléchir les esprits en herbe en s'amusant. Imprimez des fiches d'énigmes pour bien observer, raisonner et savourer la joie d'avoir trouvé la solution."
+  }
+}

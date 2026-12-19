@@ -1,5 +1,6 @@
 "use client";
 
+import { syncTranslations } from "@/lib/content/browser-translator";
 import { useMemo, useState, type ChangeEvent, type InputHTMLAttributes } from "react";
 import { AlertCircle, CheckCircle2, CloudUpload, Download, FileSpreadsheet, FolderOpen, LoaderCircle } from "lucide-react";
 
@@ -298,6 +299,8 @@ export function ImportTemplatesPanel({ categories }: { categories: Category[] })
       }));
     }
     setImporting(false);
+    // New or changed text is translated in this browser, in the background (Chrome on a computer).
+    void syncTranslations();
   };
 
   return (

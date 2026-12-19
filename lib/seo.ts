@@ -5,7 +5,7 @@ import { OG_LOCALES, defaultLocale, localizeHref, locales, type Locale } from "@
 export const SITE_NAME = "Lovely";
 export const SITE_SHORT_NAME = "Lovely";
 export const SITE_DESCRIPTION = "Premium art and craft templates for calm, easy making.";
-const SITE_DESCRIPTIONS: Record<Locale, string> = { en: SITE_DESCRIPTION, es: "Plantillas premium de arte y manualidades para crear con calma y sin complicaciones." };
+const SITE_DESCRIPTIONS: Record<Locale, string> = { en: SITE_DESCRIPTION, es: "Plantillas premium de arte y manualidades para crear con calma y sin complicaciones.", de: "Hochwertige Bastel- und Kreativvorlagen für entspanntes, einfaches Basteln.", ja: "ゆったり楽しく作れる、上質なアートと工作のテンプレート。", fr: "Des modèles d'art et d'activités manuelles de qualité pour créer sereinement, en toute simplicité." };
 // The public address of the site. Canonical links and share cards always point here, also from preview
 // deployments and localhost, so a shared preview link never becomes the address search engines remember.
 // NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging domain).

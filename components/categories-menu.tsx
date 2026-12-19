@@ -1,5 +1,6 @@
 "use client";
 
+import { withContentLang } from "@/lib/content/lang-param";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -21,7 +22,7 @@ export function CategoriesMenu({ onClose }: { onClose: () => void }) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/categories", { signal: controller.signal })
+    fetch(withContentLang("/api/categories"), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Categories failed to load");
         const { data, covers } = (await response.json()) as { data: TemplateCategory[]; covers?: Record<string, string[]> };

@@ -1,0 +1,11 @@
+{
+  "downloadStarted": "ダウンロードを開始しました",
+  "freeDownloadsLeft": "{count, plural, one {今日の無料ダウンロードは残り#回} other {今日の無料ダウンロードは残り#回}}",
+  "lastFreeDownload": "今日の無料ダウンロードはこれで最後です",
+  "seePlans": "プランを見る",
+  "printableNotAvailable": "このテンプレートの印刷用ファイルは、まだご利用いただけません。",
+  "downloadFailed": "印刷用ファイルをダウンロードできませんでした。もう一度お試しください。",
+  "openFailed": "印刷用ファイルを開けませんでした。もう一度お試しください。",
+  "printOpenFailed": "印刷用ファイルを印刷画面で開けませんでした。ダウンロードして、ファイルから印刷してください。",
+  "underReviewBanner": "サブスクリプションを確認中です。<link>状況を見る</link>"
+}

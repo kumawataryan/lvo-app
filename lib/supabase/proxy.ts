@@ -9,6 +9,9 @@ import { localizeHref, pathLocale, stripLocale, type Locale } from "@/i18n/confi
 const TEXTS: Record<Locale, { signedOut: string; deviceLimit: string }> = {
   en: { signedOut: "You were signed out from another device.", deviceLimit: "This account is already signed in on 2 devices." },
   es: { signedOut: "Se cerró tu sesión desde otro dispositivo.", deviceLimit: "Esta cuenta ya tiene la sesión iniciada en 2 dispositivos." },
+  de: { signedOut: "Du wurdest von einem anderen Gerät abgemeldet.", deviceLimit: "Dieses Konto ist bereits auf 2 Geräten angemeldet." },
+  ja: { signedOut: "別のデバイスからログアウトされました。", deviceLimit: "このアカウントはすでに2台のデバイスでログイン中です。" },
+  fr: { signedOut: "Vous avez été déconnecté depuis un autre appareil.", deviceLimit: "Ce compte est déjà connecté sur 2 appareils." },
 };
 
 /** The language of the page: its own address, or for an API call the address of the page that made it. */

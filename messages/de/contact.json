@@ -1,0 +1,20 @@
+{
+  "metaTitle": "Kontakt",
+  "metaDescription": "Fragen, Hilfe bei einer Vorlage oder ein eigener Wunsch: Schreib Lovely eine Nachricht.",
+  "title": "Kontakt",
+  "intro": "Hast du eine Frage, brauchst Hilfe bei einer Vorlage oder wünschst dir eine eigene? Schreib uns – wir antworten innerhalb von 24 Stunden.",
+  "sentTitle": "Danke, deine Nachricht wurde gesendet.",
+  "sentBody": "Wir melden uns innerhalb von 24 Stunden bei dir.",
+  "sendAnother": "Weitere Nachricht senden",
+  "name": "Name",
+  "namePlaceholder": "Dein Name",
+  "email": "E-Mail",
+  "emailPlaceholder": "du@beispiel.de",
+  "message": "Nachricht",
+  "messagePlaceholder": "Wie können wir helfen?",
+  "sending": "Wird gesendet …",
+  "send": "Nachricht senden",
+  "sendFailed": "Deine Nachricht konnte nicht gesendet werden. Bitte versuch es noch einmal.",
+  "connectionFailed": "Deine Nachricht konnte nicht gesendet werden. Bitte prüfe deine Verbindung und versuch es noch einmal.",
+  "emailDirect": "Oder schreib uns direkt an <mail></mail>."
+}

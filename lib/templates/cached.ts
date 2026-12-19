@@ -22,7 +22,7 @@ const options = { revalidate: 86400, tags: ["templates"] };
 // Download rankings change without anyone saving a template, so what carries them is refreshed more often.
 const ranked = { revalidate: 21600, tags: ["templates"] };
 
-const loadCategoryRows = unstable_cache(async () => listActiveCategoryRows(), ["category-rows-v1"], options);
+const loadCategoryRows = unstable_cache(async () => listActiveCategoryRows(), ["category-rows-v3"], options);
 const getCategoryRows = cache(() => loadCategoryRows());
 // As entries, because a Map doesn't survive the cache.
 const loadBadges = unstable_cache(async () => [...(await getTemplateBadgeMap())], ["badges-v1"], ranked);
@@ -45,7 +45,7 @@ export async function listTemplatePage(query: TemplateQuery, offset: number): Pr
   return { data: withBadges(templates, badges), total, nextOffset: next < total ? next : null };
 }
 
-const loadFirstPage = unstable_cache(async (category: string | null) => listTemplatePage(category ? { category } : {}, 0), ["first-page-v1"], ranked);
+const loadFirstPage = unstable_cache(async (category: string | null) => listTemplatePage(category ? { category } : {}, 0), ["first-page-v3"], ranked);
 
 /** The first, unfiltered page of the home feed or a category, rendered on the server. */
 export const getFirstPage = cache((category?: string) => loadFirstPage(category ?? null));
@@ -125,7 +125,7 @@ const loadTemplate = unstable_cache(async (slug: string) => {
   const template = await getPublishedTemplateBySlug(slug);
   if (!template) throw new Error(NOT_FOUND);
   return template;
-}, ["template-v1"], options);
+}, ["template-v3"], options);
 
 /** A template for its own page. Related templates load separately, after the page is showing. */
 export const getCachedTemplateContent = cache(async (slug: string) => {
@@ -162,7 +162,7 @@ export async function listRelatedTemplates(slug: string): Promise<PublishedTempl
   // A small category can hold only this craft, which left the grid empty.
   if (chosen.length < RELATED_LIMIT) addClosest(await listRelatedCandidates(null));
   // Tags and supplies were only needed for ranking.
-  const cards = chosen.slice(0, RELATED_LIMIT).map((item) => ({ ...item, tags: [], supplies: [] }));
+  const cards = chosen.slice(0, RELATED_LIMIT).map((item) => ({ ...item, tags: [], tagI18n: undefined, supplies: [] }));
   return withBadges(cards, badges);
 }
 
@@ -179,8 +179,8 @@ export async function getCardsByIds(ids: string[]) {
   return ids.length ? withBadges(await listCardsByIds(ids), await getBadges()) : [];
 }
 
-export const getCachedTag = unstable_cache(async (slug: string) => getTemplateTagBySlug(slug), ["tag-v1"], options);
-export const getCachedTagPage = unstable_cache(async (slug: string, offset: number, limit: number) => listPublishedTemplatesByTag(slug, { offset, limit }), ["tag-page-v1"], options);
+export const getCachedTag = unstable_cache(async (slug: string) => getTemplateTagBySlug(slug), ["tag-v3"], options);
+export const getCachedTagPage = unstable_cache(async (slug: string, offset: number, limit: number) => listPublishedTemplatesByTag(slug, { offset, limit }), ["tag-page-v3"], options);
 
 // Resolves an old id-based link to the template's current slug (null if it is no longer published).
 export async function getCachedTemplateSlugById(id: string) {

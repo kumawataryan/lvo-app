@@ -5,7 +5,7 @@ import { ChevronRight, Plus } from "lucide-react";
 
 import { KidAvatar } from "@/components/kid-avatar";
 import type { FamilyKid } from "@/lib/onboarding/server";
-import { BackButton } from "@/components/back-button";
+import { AccountPage } from "@/components/account-page";
 
 const MAX_KIDS = 5;
 
@@ -17,14 +17,8 @@ export function KidsList({ kids }: { kids: FamilyKid[] }) {
     return years < 1 ? t("ageUnderOne") : t("ageYears", { years });
   };
   return (
-    <main className="min-h-dvh bg-white text-black">
-      <div className="w-full px-3 pb-10 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-4 lg:px-5">
-        <header className="relative flex h-14 items-center justify-center min-[1033px]:justify-start min-[1033px]:gap-4">
-          <BackButton label={t("backToProfile")} href="/profile" className="absolute left-0 min-[1033px]:static" />
-          <h1 className="text-base font-semibold min-[1033px]:text-3xl min-[1033px]:tracking-tight">{t("title")}</h1>
-        </header>
-
-        <ul className="mx-auto mt-4 w-full max-w-xl space-y-2 min-[1033px]:mt-5">
+    <AccountPage backLabel={t("backToProfile")} title={t("title")} intro={t("intro")}>
+        <ul className="space-y-2">
           {kids.map((kid) => (
             <li key={kid.id}>
               <Link prefetch={false} href={`/kids/${kid.id}`} className="flex items-center gap-3 rounded-2xl bg-[#f2f2f2] p-3 transition hover:bg-[#ebebeb] active:scale-[.99]">
@@ -43,7 +37,6 @@ export function KidsList({ kids }: { kids: FamilyKid[] }) {
             </li>
           ) : null}
         </ul>
-      </div>
-    </main>
+    </AccountPage>
   );
 }

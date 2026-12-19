@@ -1,0 +1,42 @@
+{
+  "seekLabel": "In {name} spulen",
+  "seekValue": "{current} von {total}",
+  "timeHoursMinutes": "{hours} Std. {minutes} Min.",
+  "timeMinutes": "{minutes} Min.",
+  "yourAccount": "Dein Konto",
+  "freeAccount": "Kostenloses Konto",
+  "proMember": "Pro-Mitglied",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · verlängert sich am {date}",
+  "planEnds": "Pro · {plan} · endet am {date}",
+  "planNames": {
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "lifetime": "Lebenslang"
+  },
+  "underReview": "Abo wird geprüft",
+  "addChild": "Füge dein Kind hinzu und sieh Bastelideen für sein Alter",
+  "linkProfile": "Profil",
+  "linkSaved": "Gemerkt",
+  "linkDownloads": "Downloads",
+  "subscribeAria": "Abonnieren, {price} pro Monat",
+  "subscribe": "Abonnieren",
+  "perMonth": "{price}/Monat",
+  "unlockEveryCraft": "Alle Bastelideen freischalten",
+  "benefits": {
+    "tag": "Etsy & TPT: $2.50 für nur eine Aktivität",
+    "unlimited": "Unbegrenzt Bastelideen, jeden Tag",
+    "fresh": "Über 50 neue Bastelideen jeden Monat",
+    "file": "Echte Dateien, nicht nur Bilder",
+    "ruler": "In Illustrator getestet, von unserer Designerin bemaßt",
+    "print": "Einfach herunterladen, drucken und verwalten",
+    "video": "Video-Anleitung zu jeder Bastelidee"
+  },
+  "seePlans": "Tarife ab {price}/Monat ansehen",
+  "noFreeLeft": "Heute keine kostenlosen Downloads mehr",
+  "freeLeft": "{count, plural, one {Kostenloser Download übrig} other {Kostenlose Downloads übrig}}",
+  "freeLeftToday": "{count, plural, one {Kostenloser Download heute übrig} other {Kostenlose Downloads heute übrig}}",
+  "moreIn": "{limit} weitere in {time}",
+  "todayPlusExtra": "{today} heute + {bonus} Extras, die nicht verfallen",
+  "everyDay": "{limit} pro Tag · neu in {time}"
+}

@@ -2,11 +2,14 @@ import { createTranslator, type Messages, type NamespaceKeys, type NestedKeyOf }
 
 import { LOCALE_COOKIE, defaultLocale, isLocale, pathLocale, type Locale } from "@/i18n/config";
 import en from "@/messages/en";
+import de from "@/messages/de";
 import es from "@/messages/es";
+import fr from "@/messages/fr";
+import ja from "@/messages/ja";
 
 // Texts for API routes (app/api). They are outside app/[lang], so the language comes from the page that made the call.
 
-const MESSAGES: Record<Locale, Messages> = { en, es: es as Messages };
+const MESSAGES: Record<Locale, Messages> = { en, es: es as Messages, de: de as Messages, ja: ja as Messages, fr: fr as Messages };
 
 /** The language of the page that called this API route: its address ("/es/sets") is in the Referer header. */
 export function requestLocale(request: Request): Locale {

@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -20,7 +21,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const collection = await getSharedCollection(slug);
+  const collection = await localized(getSharedCollection(slug));
   // Shared with friends, not with the world: search engines never list it.
   const robots = { index: false, follow: false };
   if (!collection) return { robots };
@@ -38,7 +39,7 @@ export default async function SharedCollectionPage({ params }: Props) {
     const [ready, subscribed] = await Promise.all([isOnboardingCompleted(supabase, user.id).catch(() => true), hasActiveSubscription(supabase, user.id).catch(() => false)]);
     return { signedIn: true, ready, subscribed };
   })();
-  const [collection, { signedIn, ready, subscribed }] = await Promise.all([getSharedCollection(slug), accountPromise]);
+  const [collection, { signedIn, ready, subscribed }] = await Promise.all([localized(getSharedCollection(slug)), accountPromise]);
   if (!collection) notFound();
   const visit: InviteVisit = { code: collection.inviteCode, source: "collection", slug };
   if (!ready) redirect(await localHref(inviteStartPath(visit)));

@@ -1,15 +1,16 @@
 import { translator } from "@/i18n/outside-react";
+import { withContentLang } from "@/lib/content/lang-param";
 import type { TemplateSetDetail, TemplateSetSummary } from "@/lib/sets/types";
 
 export async function fetchSets(signal?: AbortSignal): Promise<TemplateSetSummary[]> {
-  const response = await fetch("/api/sets", { signal });
+  const response = await fetch(withContentLang("/api/sets"), { signal });
   if (!response.ok) return [];
   return ((await response.json()) as { sets?: TemplateSetSummary[] }).sets ?? [];
 }
 
 /** One set with all of its crafts, or null when it is gone. */
 export async function fetchSet(slug: string, signal?: AbortSignal): Promise<TemplateSetDetail | null> {
-  const response = await fetch(`/api/sets?slug=${encodeURIComponent(slug)}`, { signal });
+  const response = await fetch(withContentLang(`/api/sets?slug=${encodeURIComponent(slug)}`), { signal });
   if (!response.ok) return null;
   return ((await response.json()) as { set?: TemplateSetDetail | null }).set ?? null;
 }
@@ -18,7 +19,7 @@ export async function fetchSet(slug: string, signal?: AbortSignal): Promise<Temp
 export async function fetchSetForTemplate(templateSlug: string, setSlug: string | null, signal?: AbortSignal): Promise<TemplateSetDetail | null> {
   const params = new URLSearchParams({ template: templateSlug });
   if (setSlug) params.set("set", setSlug);
-  const response = await fetch(`/api/sets?${params}`, { signal });
+  const response = await fetch(withContentLang(`/api/sets?${params}`), { signal });
   if (!response.ok) return null;
   return ((await response.json()) as { set?: TemplateSetDetail | null }).set ?? null;
 }

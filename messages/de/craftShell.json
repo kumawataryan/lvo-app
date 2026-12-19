@@ -1,0 +1,11 @@
+{
+  "downloadStarted": "Download gestartet",
+  "freeDownloadsLeft": "{count, plural, one {Heute noch # kostenloser Download} other {Heute noch # kostenlose Downloads}}",
+  "lastFreeDownload": "Das war der letzte kostenlose Download für heute",
+  "seePlans": "Tarife ansehen",
+  "printableNotAvailable": "Die Druckvorlage für diese Vorlage ist noch nicht verfügbar.",
+  "downloadFailed": "Die Druckvorlage konnte nicht heruntergeladen werden. Bitte versuch es noch einmal.",
+  "openFailed": "Die Druckvorlage konnte nicht geöffnet werden. Bitte versuch es noch einmal.",
+  "printOpenFailed": "Die Druckvorlage konnte nicht zum Drucken geöffnet werden. Lade sie herunter und drucke sie aus der Datei.",
+  "underReviewBanner": "Abo wird geprüft. <link>Status ansehen</link>"
+}

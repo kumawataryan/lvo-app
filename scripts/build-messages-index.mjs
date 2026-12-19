@@ -1,4 +1,4 @@
-// Rebuilds messages/en.ts and messages/es.ts from the JSON files in messages/en and messages/es.
+// Rebuilds messages/<language>.ts (en.ts, es.ts, de.ts…) from the JSON files in each messages/<language> folder.
 // Run after adding a file: node scripts/build-messages-index.mjs
 // Each file is one namespace, named after the file: messages/en/common.json → useTranslations("common").
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +11,9 @@ const read = (locale, name) => JSON.parse(readFileSync(new URL(`${locale}/${name
 
 const english = names("en");
 let problems = 0;
-for (const locale of ["en", "es"]) {
+// Every folder in messages/ is a language.
+const languages = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+for (const locale of languages) {
   const found = names(locale);
   for (const name of found) if (!/^[a-z][A-Za-z0-9]*$/.test(name)) { console.error(`${locale}/${name}.json: name the file in camelCase`); problems++; }
   for (const name of english) {
@@ -33,4 +35,4 @@ for (const locale of ["en", "es"]) {
   writeFileSync(new URL(`${locale}.ts`, root), lines.join("\n"));
 }
 if (problems) process.exit(1);
-console.log(`${english.length} namespaces, en and es match.`);
+console.log(`${english.length} namespaces, ${languages.join(", ")} match.`);

@@ -1,0 +1,10 @@
+{
+  "label": "Cookieの設定",
+  "title": "Cookieを使用しています",
+  "body": "一部のCookieはLovelyの動作に必要です。そのほかは、使われ方を把握してサービスを改善するためのもので、同意いただくまでオフのままです。<link>プライバシーポリシー</link>",
+  "decline": "同意しない",
+  "accept": "同意する",
+  "status": "このブラウザでは現在、分析用Cookieは<b>{state, select, on {オン} other {オフ}}</b>です。",
+  "turnOff": "オフにする",
+  "turnOn": "オンにする"
+}

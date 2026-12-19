@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import { ROBOTS, SITE_NAME, pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import { permanentRedirect, redirect } from "next/navigation";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const content = UUID_PATTERN.test(slug) ? null : await getCachedTemplateContent(slug);
+  const content = UUID_PATTERN.test(slug) ? null : await localized(getCachedTemplateContent(slug));
   if (!content) return { robots: { index: false, follow: false } };
 
   const { template } = content;
@@ -40,7 +41,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
   }
 
   // Content and account checks are independent; only related content needs the template first.
-  const contentPromise = getCachedTemplateContent(slug);
+  const contentPromise = localized(getCachedTemplateContent(slug));
   const accountPromise = (async () => {
     const supabase = await createSupabaseAuthServerClient();
     const user = await getSessionUser(supabase);

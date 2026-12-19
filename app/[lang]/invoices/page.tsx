@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { localHref } from "@/i18n/server";
 import { ChevronRight, FileText } from "lucide-react";
 
-import { BackButton } from "@/components/back-button";
+import { AccountPage } from "@/components/account-page";
 import { getSessionUser } from "@/lib/auth/session";
 import { invoiceDateFor, invoiceMoney, invoiceNumber } from "@/lib/invoices/format";
 import { invoicesForUser } from "@/lib/invoices/server";
@@ -25,14 +25,9 @@ export default async function InvoicesPage() {
   const dates = invoiceDateFor(await getLocale());
 
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-white text-black">
-      <div className="mx-auto w-full max-w-2xl px-5 pb-10 pt-5">
-        <BackButton label={t("backToProfile")} href="/profile" />
-        <h1 className="mt-4 text-xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="mt-1 text-sm text-black/55">{t("intro")}</p>
-
+    <AccountPage backLabel={t("backToProfile")} title={t("title")} intro={t("intro")}>
         {invoices?.length ? (
-          <ul className="mt-6 space-y-2">
+          <ul className="space-y-2">
             {invoices.map((invoice) => (
               <li key={invoice.id}>
                 <Link prefetch={false} href={`/invoices/${invoice.id}`} className="flex items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 transition active:scale-[0.98]">
@@ -48,11 +43,10 @@ export default async function InvoicesPage() {
             ))}
           </ul>
         ) : (
-          <div className="mt-6 rounded-2xl bg-[#f2f2f2] p-6 text-sm text-black/60">
+          <div className="rounded-2xl bg-[#f2f2f2] p-6 text-sm text-black/60">
             {invoices === null ? t("unavailable") : t("empty")}
           </div>
         )}
-      </div>
-    </main>
+    </AccountPage>
   );
 }

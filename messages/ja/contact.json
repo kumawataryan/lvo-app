@@ -1,0 +1,20 @@
+{
+  "metaTitle": "お問い合わせ",
+  "metaDescription": "ご質問、テンプレートのサポート、オーダーメイドのご依頼など、Lovelyまでお気軽にメッセージをお送りください。",
+  "title": "お問い合わせ",
+  "intro": "ご質問、テンプレートについてのお困りごと、オーダーメイドのご希望はありませんか？メッセージをお送りいただければ、24時間以内にお返事します。",
+  "sentTitle": "ありがとうございます。メッセージを送信しました。",
+  "sentBody": "24時間以内にお返事します。",
+  "sendAnother": "別のメッセージを送る",
+  "name": "お名前",
+  "namePlaceholder": "お名前",
+  "email": "メール",
+  "emailPlaceholder": "you@example.com",
+  "message": "メッセージ",
+  "messagePlaceholder": "どのようなご用件ですか？",
+  "sending": "送信中…",
+  "send": "メッセージを送信",
+  "sendFailed": "メッセージを送信できませんでした。もう一度お試しください。",
+  "connectionFailed": "メッセージを送信できませんでした。接続を確認して、もう一度お試しください。",
+  "emailDirect": "または、<mail></mail>まで直接メールでご連絡ください。"
+}

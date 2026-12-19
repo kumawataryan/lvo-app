@@ -1,3 +1,4 @@
+import { localized } from "@/lib/content/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { localHref } from "@/i18n/server";
@@ -29,22 +30,22 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
   const accessPromise = userPromise.then((user) => (user ? getAccess(supabase, user.id).catch(() => null) : null));
   const onboardingPromise = userPromise.then((user) => (user ? getFamilyOnboarding(supabase, user.id).catch(() => null) : undefined));
   const trialPromise = userPromise.then((user) => (user ? isTrialOfferEligible(user.id).catch(() => false) : false));
-  const savedNotPrintedPromise = userPromise.then((user) => (user ? getSavedNotPrinted(supabase, user.id).catch(() => []) : []));
+  const savedNotPrintedPromise = userPromise.then((user) => (user ? localized(getSavedNotPrinted(supabase, user.id)).catch(() => []) : []));
   const craftMonthPromise = userPromise.then((user) => (user ? getCraftMonth(supabase, user.id).catch(() => null) : null));
   // Shown in the profile and on home while an Instagram request is being checked.
   const instagramPromise = userPromise.then((user) => (user ? getInstagramForPage(user.id) : null));
   const headersPromise = headers();
   const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, savedNotPrinted, craftMonth, instagram] = await Promise.all([
-    getFirstPage().catch(() => null),
-    getCachedCategories(),
+    localized(getFirstPage()).catch(() => null),
+    localized(getCachedCategories()),
     // The home feed shows a few sets between the crafts. Sent with the page, so they don't pop in afterwards and push the cards down.
-    getCachedSets().catch(() => []),
+    localized(getCachedSets()).catch(() => []),
     userPromise,
     accessPromise,
     onboardingPromise,
     trialPromise,
     headersPromise,
-    getHomeHighlights().catch(() => null),
+    localized(getHomeHighlights()).catch(() => null),
     savedNotPrintedPromise,
     craftMonthPromise,
     instagramPromise,

@@ -1,5 +1,6 @@
 "use client";
 
+import { withContentLang } from "@/lib/content/lang-param";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -48,7 +49,7 @@ function CategoriesDialogBody({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/categories", { signal: controller.signal })
+    fetch(withContentLang("/api/categories"), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Categories failed to load");
         lastLoaded = ((await response.json()) as { data: TemplateCategory[] }).data;

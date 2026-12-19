@@ -1,0 +1,21 @@
+{
+  "loadFailed": "Dein Einladungslink konnte nicht geladen werden. Bitte versuch es noch einmal.",
+  "shareName": "Komm zu mir auf Lovely",
+  "shareText": "Komm zu mir auf Lovely – Bastelideen zum Ausdrucken. Du bekommst {bonus} zusätzliche kostenlose Downloads.",
+  "joinedSummary": "{joined, plural, one {# eingeladene Person ist dabei.} other {# eingeladene Personen sind dabei.}} Du hast {earned} zusätzliche Downloads erhalten.",
+  "maxReached": "Mehr kannst du nicht sammeln, aber wer deine Einladung annimmt, bekommt die Extras weiterhin.",
+  "title": "Freunde einladen",
+  "sheetBodySubscribed": "Wer deine Einladung annimmt, bekommt {bonus} zusätzliche Downloads kostenloser Bastelideen.",
+  "sheetBody": "Nimmt jemand deine Einladung an, bekommt ihr beide {bonus} zusätzliche Downloads kostenloser Bastelideen. Sie verfallen nicht.",
+  "cardBodySubscribed": "Wer deine Einladung annimmt, bekommt {bonus} zusätzliche kostenlose Downloads.",
+  "cardBody": "Ihr bekommt beide {bonus} zusätzliche kostenlose Downloads, sobald deine Einladung angenommen wird.",
+  "inviteButton": "Einladen",
+  "rowBodySubscribed": "{bonus} zusätzliche kostenlose Downloads für Eingeladene",
+  "rowBody": "Ihr bekommt beide {bonus} zusätzliche Downloads",
+  "metaTitle": "Du bist eingeladen",
+  "metaDescription": "Mach mit bei Lovely: Bastelideen zum Ausdrucken mit Videos. Dazu gibt es {bonus} zusätzliche kostenlose Downloads.",
+  "pageTitle": "Du wurdest zu Lovely eingeladen",
+  "pageBody": "Bastelideen zum Ausdrucken mit Videos, für zu Hause und die Klasse. Mach kostenlos mit und ihr bekommt beide je {bonus} zusätzliche Downloads.",
+  "joinFree": "Kostenlos mitmachen",
+  "lookAround": "Erst mal umsehen"
+}

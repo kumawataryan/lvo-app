@@ -1,0 +1,42 @@
+{
+  "seekLabel": "Position dans {name}",
+  "seekValue": "{current} sur {total}",
+  "timeHoursMinutes": "{hours} h {minutes} min",
+  "timeMinutes": "{minutes} min",
+  "yourAccount": "Votre compte",
+  "freeAccount": "Compte gratuit",
+  "proMember": "Membre Pro",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · renouvellement le {date}",
+  "planEnds": "Pro · {plan} · fin le {date}",
+  "planNames": {
+    "monthly": "Mensuelle",
+    "yearly": "Annuelle",
+    "lifetime": "À vie"
+  },
+  "underReview": "Abonnement en cours de vérification",
+  "addChild": "Ajoutez votre enfant pour voir les activités de son âge",
+  "linkProfile": "Profil",
+  "linkSaved": "Enregistrements",
+  "linkDownloads": "Téléchargements",
+  "subscribeAria": "S'abonner, {price} par mois",
+  "subscribe": "S'abonner",
+  "perMonth": "{price}/mois",
+  "unlockEveryCraft": "Débloquer toutes les activités",
+  "benefits": {
+    "tag": "Etsy & TPT : $2.50 pour une seule activité",
+    "unlimited": "Activités illimitées, tous les jours",
+    "fresh": "50+ nouvelles activités chaque mois",
+    "file": "De vrais fichiers, pas de simples images",
+    "ruler": "Testé dans Illustrator, dimensionné par notre designer",
+    "print": "Facile à télécharger, imprimer et organiser",
+    "video": "Un tutoriel vidéo pour chaque activité"
+  },
+  "seePlans": "Voir les formules dès {price}/mois",
+  "noFreeLeft": "Plus de téléchargement gratuit aujourd'hui",
+  "freeLeft": "{count, plural, one {Téléchargement gratuit restant} other {Téléchargements gratuits restants}}",
+  "freeLeftToday": "{count, plural, one {Téléchargement gratuit restant aujourd'hui} other {Téléchargements gratuits restants aujourd'hui}}",
+  "moreIn": "{limit} de plus dans {time}",
+  "todayPlusExtra": "{today} aujourd'hui + {bonus} en plus qui n'expirent pas",
+  "everyDay": "{limit} par jour · remise à zéro dans {time}"
+}

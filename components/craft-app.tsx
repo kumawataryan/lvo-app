@@ -19,11 +19,11 @@ import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { translator } from "@/i18n/outside-react";
 import { browserHref, browserLocale, browserPathname, localizeHref } from "@/i18n/config";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { LanguageButton, LanguageSwitcher } from "@/components/language-switcher";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Languages, Image as ImageIcon, LayoutGrid, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, UserRound, Volume1, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, Volume1, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { SearchAlerts } from "@/components/search-alerts";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
@@ -65,7 +65,7 @@ import type { CraftMonth, HomeHighlights, SavedPeek } from "@/lib/templates/high
 import { useCurrencyHint, usePhoneHint, useSignedInHint, useUnderReviewHint } from "@/components/phone-hint";
 import { isPageSettled, subscribeToPageSettled } from "@/lib/navigation/page-settled";
 import { useStoryPlayer } from "@/components/story-player";
-import { SHOW_SPECIAL_SECTIONS } from "@/lib/features";
+import { SHOW_MADE_IT, SHOW_SPECIAL_SECTIONS } from "@/lib/features";
 import { categoryPath } from "@/lib/templates/category-path";
 import { categoryCopy } from "@/lib/templates/category-copy";
 import { startNavigationProgress } from "@/lib/navigation/progress";
@@ -385,6 +385,8 @@ export type Template = {
   specs: Array<{ label: string; value: string }>;
   affiliateProducts: AffiliateProductLink[];
   tags: string[];
+  /** What to show for a tag in the visitor's language, by its English name. */
+  tagLabels?: Record<string, string>;
   hasPrintable: boolean;
   canPrint: boolean;
   isFree: boolean;
@@ -425,6 +427,7 @@ export function mapPublishedTemplate(template: PublishedTemplate): Template {
     // Cached template data from before this field existed has no affiliateProducts.
     affiliateProducts: template.affiliateProducts ?? [],
     tags: template.tags ?? [],
+    tagLabels: template.tagLabels,
     hasPrintable: template.hasPrintable,
     canPrint: template.hasPrintable && !template.printableIsZip,
     isFree: template.isFree,
@@ -1467,6 +1470,8 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
           </nav>
           {/* Subscribe is in the bottom navigation on phones and tablets. Inner pages have no bottom navigation, so there it stays in the bar. */}
           {subscribed || underReview ? null : <PlanButton dark={dark} className={`${bareOnPhones ? "hidden" : "flex"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`} />}
+          {/* Wide screens only, just before the profile: on phones and tablets the language is chosen in the profile. */}
+          <LanguageButton className={hideDesktopActions ? "hidden" : "hidden min-[1033px]:flex"} />
           <div className={`shrink-0 items-center gap-2 ${alwaysShowNav ? "flex" : "hidden min-[1033px]:flex"}`}>
               {/* Nobody is signed in: a way to join, which comes back to this page. The same screen signs in people who have an account. */}
               {!signedIn ? (
@@ -1843,14 +1848,15 @@ function subscribeToFeedColumns(onChange: () => void) {
 // Cards are dealt into fixed columns in order (1st → column 1, 2nd → column 2, …), so grids read left to
 // right and a card that changes height (an image finishing loading) never pushes others into another
 // column, unlike CSS columns, which rebalance on every height change. Used by every template card grid.
-export function MasonryColumns({ items, className = "" }: { items: Array<{ key: string; node: ReactNode }>; className?: string }) {
+export function MasonryColumns({ items, className = "", narrow = false }: { items: Array<{ key: string; node: ReactNode }>; className?: string; /** Inside a page column instead of the whole screen: three columns at most. */ narrow?: boolean }) {
   // A phone always has two columns, so the server deals them out too and the first paint is the final layout.
   const phone = usePhoneHint();
-  const columnCount = useSyncExternalStore(subscribeToFeedColumns, feedColumnCount, () => (phone ? 2 : 0));
+  const screenColumns = useSyncExternalStore(subscribeToFeedColumns, feedColumnCount, () => (phone ? 2 : 0));
+  const columnCount = narrow ? Math.min(screenColumns, 3) : screenColumns;
   if (!columnCount) {
     // Server render and first paint on tablets and computers, before the column count is known: the same items in CSS columns.
     return (
-      <div className={`columns-2 gap-5 sm:columns-3 md:gap-6 lg:columns-4 min-[1033px]:columns-5 xl:columns-6 2xl:columns-8 ${className}`}>
+      <div className={`columns-2 gap-5 sm:columns-3 md:gap-6 ${narrow ? "" : "lg:columns-4 min-[1033px]:columns-5 xl:columns-6 2xl:columns-8"} ${className}`}>
         {items.map((item) => <div key={item.key} className="mb-5 break-inside-avoid empty:hidden md:mb-6">{item.node}</div>)}
       </div>
     );
@@ -2968,9 +2974,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             <div>
               {/* The category and the tags are for wide screens only. */}
               {template.categorySlug ? (
-                <nav aria-label={t("category")} className="mb-2 hidden h-6 w-fit items-stretch divide-x divide-white/20 overflow-hidden rounded-lg bg-brand text-[11px] font-semibold text-white min-[900px]:flex">
-                  {categoryTrail?.parent ? <Link prefetch={false} href={categoryPath(categoryTrail.parent.slug)} aria-label={t("browseCategory", { name: categoryTrail.parent.name })} className="inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25">{categoryTrail.parent.name}</Link> : null}
-                  <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug)} aria-label={t("browseCategory", { name: template.category })} className={`inline-flex h-full items-center px-2.5 transition hover:bg-white/15 active:bg-white/25 ${categoryTrail?.parent ? "font-medium" : ""}`}>{template.category}</Link>
+                <nav aria-label={t("category")} className="mb-1 hidden w-fit text-[13px] leading-5 min-[900px]:block">
+                  <Link prefetch={false} href={categoryTrail?.parent ? categoryPath(categoryTrail.parent.slug, categoryTrail.category.slug) : categoryPath(template.categorySlug)} aria-label={t("browseCategory", { name: template.category })} className="text-black/55 transition hover:text-black">{template.category}</Link>
                 </nav>
               ) : null}
               {/* One heading for all screens. The text is always in the page, also while it is folded: search engines read it there. */}
@@ -2979,10 +2984,10 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
                   <h1 className="text-base font-semibold leading-snug tracking-tight min-[900px]:text-balance min-[900px]:text-[22px] min-[900px]:leading-tight min-[1536px]:text-[27px]">
                     <span className={`block ${detailsOpen ? "" : "max-[899px]:truncate"}`}>{title}</span>
                   </h1>
-                  {/* Downloads, then how many families made it and the "We made it" pill: one quiet line under the title. */}
-                  <div className="mt-1 flex items-center divide-x divide-black/15 whitespace-nowrap text-xs font-medium leading-4 text-black/60 min-[900px]:mb-3 min-[900px]:mt-2 min-[900px]:text-[13px] [&>*]:px-2.5 [&>*:first-child]:pl-0">
+                  {/* Downloads, then how many families made it and the "We made it" pill: one quiet line under the title. With nothing to say it takes no room, so the title sits right above the description. */}
+                  <div className="mt-1 flex empty:hidden items-center divide-x divide-black/15 whitespace-nowrap text-xs font-medium leading-4 text-black/60 min-[900px]:mb-3 min-[900px]:mt-2 min-[900px]:text-[13px] [&>*]:px-2.5 [&>*:first-child]:pl-0">
                     {(counts ? made : template.downloadCount) ? <DownloadedBy count={counts ? made : null} faces={counts ? made ?? 0 : template.downloadCount} /> : null}
-                    <MadeItInline key={template.id} templateId={template.id} slug={template.slug} templateName={template.name} signedIn={signedIn} onNeedSignIn={() => setMadeSignInOpen(true)} />
+                    {SHOW_MADE_IT ? <MadeItInline key={template.id} templateId={template.id} slug={template.slug} templateName={template.name} signedIn={signedIn} onNeedSignIn={() => setMadeSignInOpen(true)} /> : null}
                   </div>
                 </div>
                 <ChevronDown className={`h-5 w-5 shrink-0 transition-transform motion-reduce:transition-none min-[900px]:hidden ${detailsOpen ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -2991,7 +2996,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
               <div id="craft-details" className={`${folded} max-[899px]:px-4 max-[899px]:pb-4`}>
                 {template.badge ? <span className="mt-2 inline-flex w-fit rounded-full bg-[#f2eee8] px-2.5 py-0.5 text-xs font-medium text-black/70">{template.badge}</span> : null}
                 {template.description?.trim() ? <DetailDescription key={template.id} description={template.description} /> : null}
-                {template.tags.length ? <div className="mt-2.5 hidden min-[900px]:block"><TagRow key={template.id} tags={template.tags} /></div> : null}
+                {template.tags.length ? <div className="mt-2.5 hidden min-[900px]:block"><TagRow key={template.id} tags={template.tags} labels={template.tagLabels} /></div> : null}
                 <div className="mt-4">{specsTable}</div>
                 {youWillNeed ? <div className="mt-4">{youWillNeed}</div> : null}
               </div>
@@ -3116,7 +3121,7 @@ function DetailDescription({ description }: { description: string }) {
 }
 
 /** The tags that fit in one row, and "+3" for the others: a tap shows them all. */
-function TagRow({ tags }: { tags: string[] }) {
+function TagRow({ tags, labels }: { tags: string[]; labels?: Record<string, string> }) {
   const t = useTranslations("craftDetail");
   const listRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -3144,7 +3149,7 @@ function TagRow({ tags }: { tags: string[] }) {
   const chip = "h-6 items-center rounded-md bg-[#f2f2f2] px-2 text-[11px] transition hover:bg-[#e9e9e9]";
   return (
     <div ref={listRef} className={`relative flex gap-1.5 ${open ? "flex-wrap" : "h-6 overflow-hidden"}`}>
-      {tags.map((tag, index) => <Link prefetch={false} key={tag} data-tag="" href={tagHref(tag)} className={`${chip} inline-flex max-w-[calc(100%-2.75rem)] shrink-0 text-black/65 hover:text-black ${!open && index >= fits ? "invisible absolute" : ""}`}><span className="truncate">{tag}</span></Link>)}
+      {tags.map((tag, index) => <Link prefetch={false} key={tag} data-tag="" href={tagHref(tag)} className={`${chip} inline-flex max-w-[calc(100%-2.75rem)] shrink-0 text-black/65 hover:text-black ${!open && index >= fits ? "invisible absolute" : ""}`}><span className="truncate">{labels?.[tag] ?? tag}</span></Link>)}
       {fits < tags.length ? <button type="button" aria-expanded={open} aria-label={open ? t("showFewerTags") : t("showMoreTags", { count: tags.length - fits })} onClick={() => setOpen((current) => !current)} className={`${chip} flex shrink-0 font-semibold tabular-nums`}>{open ? t("showLess") : `+${tags.length - fits}`}</button> : null}
     </div>
   );
@@ -3439,7 +3444,7 @@ export function CollectionsGrid({ interactions }: { interactions: TemplateIntera
     );
   }
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-4 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-5">
       {collections.map((collection, position) => (
         <DeckCard key={collection.id} href={`/collections/${collection.id}`} picture={previewImages[collection.templateIds[0]]} name={collection.name} caption={t("craftCount", { count: collection.templateIds.length })} eager={position < 6} empty={<Bookmark className="h-7 w-7" />} />
       ))}
@@ -3523,6 +3528,21 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
     router.refresh();
   };
 
+  // Settings that belong together sit in one grey block, a line between them, under a small title.
+  const sectionTitle = "text-sm font-semibold";
+  const rows = "mt-3 divide-y divide-black/[0.07] rounded-2xl bg-[#f2f2f2] px-4";
+  const rowClass = "flex min-h-[52px] items-center justify-between gap-6 py-3";
+  const rowLabel = "shrink-0 text-sm text-black/55";
+  const rowValue = "min-w-0 truncate text-right text-sm font-medium";
+  const settingText = (title: string, body: string) => <span className="min-w-0 whitespace-normal"><span className="block text-sm font-semibold">{title}</span><span className="mt-0.5 block text-xs text-black/55">{body}</span></span>;
+  // A row that leads to a page of its own.
+  const linkRow = `${rowClass} transition active:opacity-60`;
+  const chevron = <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-black/30" />;
+  const go = (href: string) => () => startNavigationProgress(browserHref(href));
+  const adminHref = isAdmin ? "/admin" : "/admin/templates";
+  // The Instagram row already says whose account it is.
+  const showNote = !subscription && !(subscribed && instagram?.status === "approved");
+
   return (
     <section className="flex h-full w-full flex-col bg-white text-black">
       {/* No top bar here. Desktop has no bottom bar either, so it gets a way back home. */}
@@ -3540,13 +3560,15 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
             </button>
           ) : null}
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <h1 className="truncate text-2xl font-semibold tracking-tight">{displayName}</h1>
             {subscribed ? <ProBadge /> : null}
           </div>
           <p className="mt-1 truncate text-sm text-black/55">{user.email}</p>
         </div>
+        {/* Only for the people who run the site. */}
+        {canAddTemplates ? <Link prefetch={false} href={adminHref} onClick={go(adminHref)} className="flex h-10 shrink-0 items-center rounded-xl bg-black px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.97]">Admin</Link> : null}
       </div>
 
       {subscribed ? null : (
@@ -3562,77 +3584,68 @@ function ProfileScreen({ interactions, subscribed = false, canAddTemplates = fal
         </Link>}
         </div>
       )}
-      <div className={`${subscribed ? "mt-6" : "mt-2"} space-y-2`}>
-        <button type="button" onClick={() => router.push(subscriptionHref)} className="flex w-full items-start gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><CrownIcon className="h-5 w-5" /></span>
-          <span className="min-w-0 flex-1 pt-0.5">
-            <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold">{subscription ? t(`planNames.${subscription.planId}`) : t("subscription")}</span><span className={`rounded-md px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${subscriptionStatusTone}`}>{subscriptionStatus}</span></span>
-            {subscription ? <span className="mt-1 block text-xs font-medium text-black/60">{subscriptionAmount} · {t(`planPeriods.${subscription.planId}`)}</span> : <span className="mt-1 block whitespace-normal text-xs text-black/55">{subscriptionNote}</span>}
-          </span>
-          <ChevronRight className="mt-3.5 h-4 w-4 shrink-0 text-black/30" />
-        </button>
-        {/* INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back. */}
-        {/* <InviteFriendRow subscribed={subscribed} /> */}
-        <button type="button" onClick={() => router.push("/kids")} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-          {profileKids.length ? <span className="flex shrink-0 -space-x-2">{profileKids.slice(0, 3).map((kid) => <span key={kid.id} className="rounded-full border-2 border-[#f2f2f2] bg-white"><KidAvatar avatar={kid.avatar} size={36} /></span>)}{profileKids.length > 3 ? <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#f2f2f2] bg-black text-[10px] font-semibold text-white">+{profileKids.length - 3}</span> : null}</span> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><UserRound className="h-5 w-5" /></span>}
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t("manageKids")}</span><span className="mt-1 block truncate text-xs text-black/55">{profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : t("noKidsAdded")}</span></span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-        </button>
-        {profileKids.length ? (
-          <Link prefetch={false} href="/made" onClick={() => startNavigationProgress(browserHref("/made"))} className="flex w-full items-center gap-3 rounded-2xl bg-[#f2eee8] p-4 text-left transition active:scale-[0.98]">
-            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl">⭐</span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t("stickerBook")}</span><span className="mt-1 block truncate text-xs text-black/55">{t("stickerBookBody")}</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
+
+      <section className="mt-8">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className={sectionTitle}>{t("sectionAccount")}</h2>
+          <Link prefetch={false} href={subscriptionHref} onClick={() => startNavigationProgress(browserHref(subscriptionHref))} className="text-sm font-semibold text-black/55 transition hover:text-black">{subscribed ? t("manageSubscription") : t("seePlans")}</Link>
+        </div>
+        <dl className={rows}>
+          <div className={rowClass}>
+            <dt className={rowLabel}>{t("subscriptionStatus")}</dt>
+            <dd className={`truncate rounded-md px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${subscriptionStatusTone}`}>{subscriptionStatus}</dd>
+          </div>
+          {subscription ? (
+            <div className={rowClass}>
+              <dt className={rowLabel}>{t("plan")}</dt>
+              <dd className={rowValue}>{t(`planNames.${subscription.planId}`)} · {subscriptionAmount} {t(`planPeriods.${subscription.planId}`)}</dd>
+            </div>
+          ) : null}
+          {instagram ? (
+            <div className={rowClass}>
+              <dt className={rowLabel}>Instagram</dt>
+              <dd className={rowValue}>@{instagram.username}</dd>
+            </div>
+          ) : null}
+        </dl>
+        {showNote ? <p className="mt-2 whitespace-normal px-1 text-xs text-black/55">{subscriptionNote}</p> : null}
+      </section>
+
+      {/* INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back. */}
+      {/* <InviteFriendRow subscribed={subscribed} /> */}
+      <section className="mt-8">
+        <h2 className={sectionTitle}>{t("sectionKids")}</h2>
+        <div className={rows}>
+          <Link prefetch={false} href="/kids" onClick={go("/kids")} className={linkRow}>
+            {settingText(t("manageKids"), profileKids.length ? profileKids.map((kid) => kid.name).join(", ") : t("noKidsAdded"))}
+            <span className="flex shrink-0 items-center gap-2">
+              {profileKids.length ? <span className="flex -space-x-2">{profileKids.slice(0, 3).map((kid) => <span key={kid.id} className="rounded-full border-2 border-[#f2f2f2] bg-white"><KidAvatar avatar={kid.avatar} size={28} /></span>)}{profileKids.length > 3 ? <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#f2f2f2] bg-black text-[10px] font-semibold text-white">+{profileKids.length - 3}</span> : null}</span> : null}
+              {chevron}
+            </span>
           </Link>
-        ) : null}
-        {canAddTemplates ? (
-          <Link prefetch={false} href={isAdmin ? "/admin" : "/admin/templates"} onClick={() => startNavigationProgress(browserHref(isAdmin ? "/admin" : "/admin/templates"))} className="flex w-full items-center gap-3 rounded-2xl bg-black p-4 text-left text-white transition active:scale-[0.98]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><LayoutGrid className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Admin dashboard</span><span className="mt-1 block truncate text-xs text-white/70">{isAdmin ? "Revenue, subscriptions, templates and more" : "Your templates and categories"}</span></span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
-          </Link>
-        ) : null}
-        {SEARCH_ALERTS_ENABLED ? <SearchAlerts /> : null}
-      </div>
+          {SHOW_MADE_IT && profileKids.length ? <Link prefetch={false} href="/made" onClick={go("/made")} className={linkRow}>{settingText(t("stickerBook"), t("stickerBookBody"))}{chevron}</Link> : null}
+        </div>
+      </section>
 
-      {/* Collections and liked crafts have a page of their own. */}
-      <Link prefetch={false} href="/saved" onClick={() => startNavigationProgress(browserHref("/saved"))} className="mt-5 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Bookmark className="h-5 w-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{t("savedAndLiked")}</span>
-          <span className="mt-1 block truncate text-xs text-black/55">{t("savedSummary", { collections: collectionCount, liked: interactions.liked.size })}</span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-      </Link>
+      {/* Collections, liked crafts and downloads have a page of their own. */}
+      {/* Phones and tablets: subscribers have Library in the bottom navigation, so it is not repeated here. */}
+      <section className={`mt-8 ${subscribed ? "hidden min-[1033px]:block" : ""}`}>
+        <h2 className={sectionTitle}>{t("navLibrary")}</h2>
+        <div className={rows}>
+          <Link prefetch={false} href="/saved" onClick={go("/saved")} className={linkRow}>{settingText(t("savedAndLiked"), t("savedSummary", { collections: collectionCount, liked: interactions.liked.size }))}{chevron}</Link>
+          <Link prefetch={false} href="/saved?tab=downloads" onClick={go("/saved?tab=downloads")} className={linkRow}>{settingText(t("downloads"), t("downloadsBody"))}{chevron}</Link>
+        </div>
+        {SEARCH_ALERTS_ENABLED ? <div className="mt-2"><SearchAlerts /></div> : null}
+      </section>
 
-      <Link prefetch={false} href="/saved?tab=downloads" onClick={() => startNavigationProgress(browserHref("/saved?tab=downloads"))} className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4 text-left transition active:scale-[0.98]">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Download className="h-5 w-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{t("downloads")}</span>
-          <span className="mt-1 block truncate text-xs text-black/55">{t("downloadsBody")}</span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-black/30" />
-      </Link>
-
-      <div className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Printer className="h-5 w-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{t("paperSize")}</span>
-          <span className="mt-1 block text-xs text-black/55">{t("paperSizeBody")}</span>
-        </span>
-        <PaperSizeSelect className="bg-white" />
-      </div>
-
-      <div className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-[#f2f2f2] p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"><Languages className="h-5 w-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{t("language")}</span>
-          <span className="mt-1 block whitespace-normal text-xs text-black/55">{t("languageBody")}</span>
-        </span>
-        <LanguageSwitcher className="bg-white" />
-      </div>
-
-      <NotificationsSetting />
+      <section className="mt-8">
+        <h2 className={sectionTitle}>{t("sectionPreferences")}</h2>
+        <div className={rows}>
+          <div className={rowClass}>{settingText(t("paperSize"), t("paperSizeBody"))}<PaperSizeSelect className="bg-white" /></div>
+          <div className={rowClass}>{settingText(t("language"), t("languageBody"))}<LanguageSwitcher className="bg-white" /></div>
+          <NotificationsSetting />
+        </div>
+      </section>
 
       <div className="mt-10 space-y-2">
         <Link prefetch={false} href="/invoices" className="flex h-11 w-full items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold transition active:scale-[0.98]">{t("invoices")}</Link>

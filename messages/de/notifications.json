@@ -1,0 +1,11 @@
+{
+  "on": "Mitteilungen sind an",
+  "blocked": "Mitteilungen sind blockiert",
+  "blockedNote": "Erlaube sie für diese Seite in deinen Browser-Einstellungen und versuch es dann noch einmal.",
+  "failed": "Mitteilungen ließen sich nicht einschalten. Versuch es noch einmal",
+  "offerTitle": "Möchtest du von Lovely hören?",
+  "offerNote": "Freitags eine Bastelidee fürs Wochenende, dazu Erinnerungen zu deinem Tarif.",
+  "turnOn": "Einschalten",
+  "title": "Mitteilungen",
+  "description": "Bastelideen fürs Wochenende, Feiertage und Tarif-Erinnerungen"
+}
