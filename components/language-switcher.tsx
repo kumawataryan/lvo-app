@@ -11,8 +11,9 @@ function chooseLanguage(next: string, current: string) {
   if (!isLocale(next) || next === current) return;
   // A year. next.config.ts reads it to bring plain links (emails, sign-in callbacks) back in this language.
   document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-  // A full load: every text on the page, and the page's own language tag, changes.
-  window.location.assign(localizeHref(`${window.location.pathname}${window.location.search}${window.location.hash}`, next));
+  // A full load: every text on the page, and the page's own language tag, changes. It takes this page's place in the
+  // history: left behind it, Back would ask for the old address, which sends them straight forward to this one again.
+  window.location.replace(localizeHref(`${window.location.pathname}${window.location.search}${window.location.hash}`, next));
 }
 
 /** The languages as a line of small text links ("English · Español"), for places with no room for a menu, like the sign-in card. */
@@ -61,6 +62,18 @@ export function LanguageButton({ className = "" }: { className?: string }) {
   return (
     <Select value={locale} onValueChange={(next) => chooseLanguage(String(next), locale)}>
       <SelectTrigger aria-label={`${t("language")}: ${LOCALE_NAMES[locale]}`} className={`h-14 shrink-0 gap-1.5 rounded-[18px] px-3 [&>svg:last-child]:size-3.5 ${className}`}><Flag locale={locale} className="h-4 w-6" /></SelectTrigger>
+      <LanguageOptions />
+    </Select>
+  );
+}
+
+/** The language menu as a chip for the row of filters on phones, where there is no top bar: the flag and the name of the language on screen, the same size and shape as the chips beside it. */
+export function LanguageChip({ className = "" }: { className?: string }) {
+  const locale = useLocale() as Locale;
+  const t = useTranslations("common");
+  return (
+    <Select value={locale} onValueChange={(next) => chooseLanguage(String(next), locale)}>
+      <SelectTrigger aria-label={`${t("language")}: ${LOCALE_NAMES[locale]}`} className={`h-12 shrink-0 gap-1.5 rounded-2xl bg-[#f2f2f2] px-4 text-[15px] font-medium ${className}`}><Flag locale={locale} />{LOCALE_NAMES[locale]}</SelectTrigger>
       <LanguageOptions />
     </Select>
   );

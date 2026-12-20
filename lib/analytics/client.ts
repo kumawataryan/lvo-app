@@ -6,6 +6,8 @@ const CONSENT_KEY = "lovely:analytics-consent";
 export const SOURCE_COOKIE = "lv_src";
 /** A purchase finished on another site (PayPal), for the next page to report. Set by the server. */
 export const PURCHASE_COOKIE = "lv_purchase";
+/** A new account made through Google, for the next page to report: signing in leaves the site and comes back. Set by the server. */
+export const SIGNUP_COOKIE = "lv_signup";
 const SOURCE_DAYS = 90;
 
 type Layer = { dataLayer?: unknown[] };
@@ -49,6 +51,28 @@ export function reportPendingPurchase() {
   try {
     trackPurchase(JSON.parse(decodeURIComponent(match[1])) as PurchaseEvent);
   } catch { /* not ours */ }
+}
+
+/**
+ * Whether this sign-in is the one that made the account. Both times are the auth server's own, so no clock of ours
+ * is involved: an account's first sign-in happens within moments of its creation, later ones do not.
+ */
+export function isFirstSignIn(user: { created_at?: string; last_sign_in_at?: string }) {
+  if (!user.created_at || !user.last_sign_in_at) return false;
+  return Math.abs(Date.parse(user.last_sign_in_at) - Date.parse(user.created_at)) < 10_000;
+}
+
+/** Reports a new account the server left in a cookie (after Google), once, then clears it. */
+export function reportPendingSignUp() {
+  const match = document.cookie.match(new RegExp(`(?:^|; )${SIGNUP_COOKIE}=([^;]*)`));
+  if (!match) return;
+  forgetSignUp();
+  track("sign_up", { method: match[1] === "google" ? "google" : "email" });
+}
+
+/** Removes it unreported, when someone declines analytics cookies. */
+export function forgetSignUp() {
+  document.cookie = `${SIGNUP_COOKIE}=; path=/; max-age=0; samesite=lax`;
 }
 
 // The page someone first arrived on, noted as soon as the site loads (before they answer the cookie question) but

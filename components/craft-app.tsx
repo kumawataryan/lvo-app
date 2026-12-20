@@ -8,7 +8,7 @@ import { InstallTile } from "@/components/install-prompt";
 import { PLAN_DETAILS, RAZORPAY_PLAN_DETAILS } from "@/lib/payments/plans";
 import { PANEL_BENEFITS } from "@/lib/payments/offer";
 import { BenefitGlyph } from "@/components/benefit-icons";
-import { createContext, forwardRef, Fragment, type FormEvent, startTransition, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, forwardRef, Fragment, startTransition, useCallback, useContext, useEffect, useEffectEvent, useImperativeHandle, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { BackButton } from "@/components/back-button";
@@ -19,11 +19,11 @@ import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { translator } from "@/i18n/outside-react";
 import { browserHref, browserLocale, browserPathname, localizeHref } from "@/i18n/config";
-import { LanguageButton, LanguageSwitcher } from "@/components/language-switcher";
+import { LanguageButton, LanguageChip, LanguageSwitcher } from "@/components/language-switcher";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, Volume1, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, TrendingUp, Volume1, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { SearchAlerts } from "@/components/search-alerts";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
@@ -34,9 +34,10 @@ import { BoyFaceIcon, CakeIcon, CategoriesIcon, CategoryOutlineIcon, CraftShapes
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
 import { choosePages } from "@/lib/printing/page-choice";
+import { useNativeShare } from "@/lib/sharing/native-share";
 import { askToPrint, cannotPrintHere, canShareFile, printFile, printNeedsTap, printWay } from "@/lib/printing/client";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { bumpCount, bumpCountById, useTemplateCounts } from "@/lib/templates/counts-client";
+import { bumpCountById, useTemplateCounts } from "@/lib/templates/counts-client";
 import type { SheetPreviews } from "@/lib/templates/previews-shared";
 import { shortCount } from "@/lib/templates/counts-shared";
 import { fetchTemplatePage, searchTemplates } from "@/lib/templates/client";
@@ -47,12 +48,15 @@ import { DEFAULT_TEMPLATE_CATEGORIES, type AffiliateProductLink, type PublishedT
 import { embedFallbackRatio, parseVideoEmbedUrl } from "@/lib/templates/video-embed";
 import { useEmbedPlayer } from "@/lib/video/use-embed-player";
 import { useEmbedThumbnail } from "@/lib/video/use-embed-thumbnail";
-import { startGoogleSignIn } from "@/lib/auth/google";
 import { hasSession, loadSupabase } from "@/lib/supabase/lazy";
 import { adoptAccountPaperSize, confirmPaperSize, getPaperSize } from "@/lib/paper-size-client";
 import { PaperSizeSelect } from "@/components/paper-size-select";
 import { NotificationsSetting } from "@/components/notifications-setting";
 import { offerNotificationsOnce } from "@/lib/push/customer-client";
+import { forgetAfterSignIn, rememberAfterSignIn, takeAfterSignIn, type AfterSignIn } from "@/lib/auth/after-sign-in";
+import { ProfileCard } from "@/components/profile-card";
+import type { GallerySet } from "@/components/template-gallery";
+import { LoginSheetBody } from "@/app/[lang]/login/login-form";
 import { warmUpVimeo } from "@/lib/vimeo/player-api";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
 import { AddChildChip } from "@/components/add-child-chip";
@@ -919,6 +923,8 @@ function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabe
         <FilterOptions options={(["Easy", "Medium", "Advanced"] as const).map((level) => ({ value: level, label: difficultyLabels[level], icon: <DifficultyIcon level={level} /> }))} value={filters.difficulty} onSelect={(difficulty) => update({ difficulty })} />
       </FilterMenu>
       {addChild ? <AddChildChip signedIn={tight} /> : null}
+      {/* Phones have no top bar for the language button, so the language is chosen here, at the end of the row. */}
+      <LanguageChip className="flex min-[1033px]:hidden" />
     </div>
   );
 }
@@ -2005,6 +2011,7 @@ export function TemplateCard({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelAnchorRef = useRef<HTMLButtonElement | null>(null);
   const sheetMode = useSheetMode();
+  const nativeShare = useNativeShare(template);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -2060,7 +2067,7 @@ export function TemplateCard({
           <button type="button" aria-label={t("download")} onClick={() => { handleDownload(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{downloading ? <DownloadingIcon className="h-5.5 w-5.5" /> : <Download className="h-5.5 w-5.5" />}</button>
           {template.canPrint ? <button type="button" aria-label={t("print")} title={t("printTitle")} onClick={() => { handlePrint(); setMenuOpen(false); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15">{printing ? <PrintingIcon className="h-5.5 w-5.5" /> : <Printer className="h-5.5 w-5.5" />}</button> : null}
           <button type="button" aria-label={liked ? t("unlike") : t("like")} onClick={() => { handleLike(); setMenuOpen(false); }} className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-90 hover:bg-white/15 ${liked ? "text-red-500" : "text-white"}`}><Heart className="h-5.5 w-5.5" fill={liked ? "currentColor" : "none"} /></button>
-          <button type="button" aria-label={t("share")} onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("share"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Share2 className="h-5.5 w-5.5" /></button>
+          <button type="button" aria-label={t("share")} onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); if (!(sheetMode && nativeShare())) setPanel("share"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Share2 className="h-5.5 w-5.5" /></button>
           <button type="button" aria-label={t("save")} onClick={(event) => { panelAnchorRef.current = event.currentTarget.closest(".template-card-desktop-actions") ? event.currentTarget : triggerRef.current; setMenuOpen(false); setPanel("save"); }} className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition active:scale-90 hover:bg-white/15"><Bookmark className="h-5.5 w-5.5" fill={saved ? "currentColor" : "none"} /></button>
     </>
   );
@@ -2094,8 +2101,9 @@ export function TemplateCard({
       {template.topTen ? <span role="img" aria-label={t("topTen")} className="pointer-events-none absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md"><FlameSolidIcon className="h-3.5 w-3.5" /></span> : null}
       {template.badge || (template.isFree && !subscribed) ? (
         <span className={`pointer-events-none absolute z-10 flex min-h-7 flex-wrap items-center gap-1 pr-2 top-2 ${template.topTen ? "left-10" : "left-2"} ${hasVideo ? (template.topTen ? "[@media(hover:hover)]:left-[72px]" : "[@media(hover:hover)]:left-10") : ""}`}>
-          {template.isFree && !subscribed ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75">{t("free")}</span> : null}
-          {template.badge ? <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-black/75 shadow-sm">{template.badge}</span> : null}
+          {/* Icons only, like the flame: a gift for a free craft, a rising line for one that is popular this month. */}
+          {template.isFree && !subscribed ? <span role="img" aria-label={t("free")} title={t("free")} className={cardMark}><GiftIcon className="h-3.5 w-3.5" /></span> : null}
+          {template.badge ? <span role="img" aria-label={t("popularMonth")} title={t("popularMonth")} className={cardMark}><TrendingUp className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" /></span> : null}
         </span>
       ) : null}
       {onOpenDetail ? (
@@ -2216,84 +2224,42 @@ export function TemplateCard({
   );
 }
 
-export function SignInSheet({ onClose, title }: { onClose: () => void; title?: string }) {
-  const t = useTranslations("craftCard");
+/** What the visitor asked for on a craft's page before signing in: the page carries on with it when they are back. */
+type Resume = { slug: string; action: AfterSignIn };
+
+const signInNextPath = () => `${window.location.pathname}${window.location.search}`;
+/** From this width the sign-in form is drawn large, for its own page: there the page is opened instead of a sheet. */
+const WIDE_SIGN_IN = "(min-width: 1033px)";
+
+/**
+ * Asks for an account without leaving the page: the sign-in page's own form (Google, or an email and password) in a
+ * sheet, so signing in looks and works the same everywhere. On wide screens the sign-in page itself opens.
+ */
+export function SignInSheet({ onClose, title, resume }: { onClose: () => void; title?: string; /** Carried on with after signing in. */ resume?: Resume }) {
+  const t = useTranslations("auth");
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const nextPath = () => `${window.location.pathname}${window.location.search}`;
-
-  const continueWithGoogle = async () => {
-    setBusy(true);
-    setError("");
-    // Google returns to lovely.diy (see lib/auth/google.ts); this only resolves when it couldn't be reached.
-    await startGoogleSignIn(nextPath());
-    setError(t("googleUnavailable"));
-    setBusy(false);
-  };
-
-  return (
-    <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DrawerContent>
-        <DrawerTitle className="text-xl font-semibold tracking-tight">{title ?? t("signInTitle")}</DrawerTitle>
-        <DrawerDescription className="mt-1 text-sm text-black/55">{t("signInBody")}</DrawerDescription>
-        <button type="button" onClick={continueWithGoogle} disabled={busy} className="mt-5 h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? t("connecting") : t("continueWithGoogle")}</button>
-        <button type="button" onClick={() => { onClose(); router.push(`/login?next=${encodeURIComponent(nextPath())}`); }} className="mt-2 h-12 w-full rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.98]">{t("useEmail")}</button>
-        {error ? <p role="alert" className="mt-3 text-xs text-red-600">{error}</p> : null}
-      </DrawerContent>
-    </Drawer>
-  );
-}
-
-function EmailGateSheet({ template, onClose, onSignIn }: { template: Template; onClose: () => void; onSignIn: () => void }) {
-  const t = useTranslations("craftCard");
-  const [email, setEmail] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/leads/download", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, slug: template.slug }),
-      });
-      const result = (await response.json().catch(() => ({}))) as { url?: string; filename?: string; error?: string };
-      if (!response.ok || !result.url) throw new Error(result.error || t("genericError"));
-      bumpCount(template.slug, "downloads", 1);
-      // Browsers ignore the download name on links to another site (Dropbox), which saved files as
-      // "printable.pdf". Fetching the file first lets it be saved as "<slug>-template.pdf".
-      const fileResponse = await fetch(result.url);
-      if (!fileResponse.ok) throw new Error(t("printableFailed"));
-      const objectUrl = URL.createObjectURL(await fileResponse.blob());
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = result.filename || `${template.slug}-template.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-      onClose();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("genericError"));
-      setBusy(false);
-    }
-  };
+  const [next] = useState(signInNextPath);
+  const [emailForm, setEmailForm] = useState(false);
+  // The sheet only ever opens after a tap, in the browser.
+  const [wide] = useState(() => window.matchMedia(WIDE_SIGN_IN).matches);
+  const remember = () => { if (resume) rememberAfterSignIn(resume.slug, resume.action); };
+  const close = useEffectEvent(onClose);
+  const start = useEffectEvent(remember);
+  useEffect(() => {
+    if (!wide) return;
+    start();
+    close();
+    router.push(`/login?next=${encodeURIComponent(next)}`);
+  }, [wide, next, router]);
+  if (wide) return null;
 
   return (
-    <Drawer open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DrawerContent>
-        <DrawerTitle className="text-xl font-semibold tracking-tight">{t("gateTitle")}</DrawerTitle>
-        <DrawerDescription className="mt-1 text-sm text-black/55">{t("gateBody", { name: template.name })}</DrawerDescription>
-        <form onSubmit={submit} className="mt-5 space-y-3">
-          <input type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("emailPlaceholder")} autoComplete="email" className="h-12 w-full rounded-xl bg-[#f2f2f2] px-4 text-sm outline-none ring-black/10 transition placeholder:text-black/55 focus:ring-2" />
-          <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">{busy ? t("preparing") : t("getPrintable")}</button>
-        </form>
-        {error ? <p role="alert" className="mt-3 text-xs text-red-600">{error}</p> : null}
-        <button type="button" onClick={onSignIn} className="mt-4 w-full text-center text-xs text-black/60 underline">{t("haveAccount")}</button>
+    <Drawer open onOpenChange={(open) => { if (!open) { forgetAfterSignIn(); onClose(); } }}>
+      {/* The email form has text boxes: from the top of the screen, so the keyboard never covers them. */}
+      <DrawerContent placement={emailForm ? "top" : "bottom"}>
+        <DrawerTitle className="sr-only">{title ?? t("loginTitle")}</DrawerTitle>
+        <DrawerDescription className="sr-only">{t("loginSub")}</DrawerDescription>
+        <div className="pt-2"><LoginSheetBody title={title} next={next} onStart={remember} onEntered={onClose} onEmailForm={setEmailForm} /></div>
       </DrawerContent>
     </Drawer>
   );
@@ -2351,6 +2317,9 @@ function ActionSheet({ onClose, children }: { onClose: () => void; children: Rea
     </div>
   );
 }
+
+// The round marks along the top of a craft's card.
+const cardMark = "flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md";
 
 function ShareSheet({ template, onClose }: { template: Template; onClose: () => void }) {
   const t = useTranslations("craftCard");
@@ -2646,17 +2615,20 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
   );
 }
 
-export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, interactions, categoryTrail = null, previews = null }: { categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; interactions: TemplateInteractions }) {
+export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, askProfile = false, interactions, categoryTrail = null, previews = null }: { categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; /** Signed in, with no profile yet: offered after a download, never before. */ askProfile?: boolean; interactions: TemplateInteractions }) {
   const router = useRouter();
   const t = useTranslations("craftDetail");
+  const galleryT = useTranslations("gallery");
   const unlockLabel = useUnlockLabel();
+  const tCommon = useTranslations("common");
   const [heartBurst, setHeartBurst] = useState(false);
   const [detailsOpenFor, setDetailsOpenFor] = useState<string | null>(null);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
   const sheetMode = useSheetMode();
+  const nativeShare = useNativeShare(template);
   const [savePopoverOpen, setSavePopoverOpen] = useState(false);
-  const [galleryTemplate, setGalleryTemplate] = useState<Template | null>(null);
-  const [openPage, setOpenPage] = useState<number | null>(null);
+  // The one gallery of the page: the photos and the pages to print, each on a tab. Holds the tab it opens on.
+  const [galleryOpen, setGalleryOpen] = useState<"photos" | "pages" | null>(null);
   // Replays a one-shot icon animation: the nonce changes on every trigger so the icon remounts.
   const [iconAnimation, setIconAnimation] = useState<{ action: "like" | "share" | "save"; nonce: number } | null>(null);
   const animateIcon = (action: "like" | "share" | "save") => setIconAnimation((current) => ({ action, nonce: (current?.nonce ?? 0) + 1 }));
@@ -2664,8 +2636,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const [downloading, setDownloading] = useState(false);
   const [downloadDone, setDownloadDone] = useState(false);
   const [printing, setPrinting] = useState(false);
-  const [signInOpen, setSignInOpen] = useState(false);
-  const [gateOpen, setGateOpen] = useState(false);
+  // Which of the two asked for the sign-in, so that one carries on afterwards.
+  const [signInOpen, setSignInOpen] = useState<AfterSignIn | null>(null);
   const [madeSignInOpen, setMadeSignInOpen] = useState(false);
 
   const runDetailPrint = () => { void printTemplate(template).finally(() => setPrinting(false)); };
@@ -2689,11 +2661,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // A free craft they already have can always be got again.
   const canDownload = subscribed || (template.isFree && (quota?.left !== 0 || alreadyDownloaded));
 
-  // A craft that needs a plan says so first, also to someone signed out: an account alone would not open it. The plan
-  // screen has a way in for people who already pay.
+  // Someone signed out is asked for an account first, on every craft. Back from signing in, the same request carries
+  // on (see carryOn): a craft that needs a plan then shows the plans, unless their account already has one.
   const requestDownload = () => {
-    if (!signedIn && template.isFree) {
-      setGateOpen(true);
+    if (!signedIn) {
+      setSignInOpen("download");
       return;
     }
     if (!canDownload) {
@@ -2713,8 +2685,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   };
 
   const requestPrint = () => {
-    if (!signedIn && template.isFree) {
-      setSignInOpen(true);
+    if (!signedIn) {
+      setSignInOpen("print");
       return;
     }
     if (!canDownload) {
@@ -2725,6 +2697,14 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     setPrinting(true);
     runDetailPrint();
   };
+
+  // Back from signing in: what they tapped before (Download or Print) carries on by itself, once.
+  const carryOn = useEffectEvent((action: AfterSignIn) => (action === "print" ? requestPrint() : requestDownload()));
+  useEffect(() => {
+    if (!signedIn) return;
+    const action = takeAfterSignIn(template.slug);
+    if (action) queueMicrotask(() => carryOn(action));
+  }, [signedIn, template.slug]);
 
   const handleDoubleTap = () => {
     void interactions.toggleLike(template.id);
@@ -2806,42 +2786,43 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     </section>
   );
 
-  // The photos, and the sheets to print, each as a small pile that opens full screen. Just above the sound button.
-  // One photo adds nothing to the page, so the gallery needs at least two, as on the cards.
+  // One small pile, just above the sound button, opens the gallery: the photos and the sheets to print, each on a tab
+  // inside it. One photo adds nothing to the page, so the photos need at least two, as on the cards.
   const stacks = photos.length > 1 || previews?.images.length ? (
     <>
-      {photos.length > 1 ? <StackButton label={t("seePhotos", { count: photos.length })} onOpen={() => setGalleryTemplate(template)} stack={<PhotoStack photos={photos} size={44} />} /> : null}
-      {previews?.images.length ? <StackButton label={t("seeWhatYouGet")} onOpen={() => setOpenPage(0)} stack={<PhotoStack photos={previews.images} total={previews.pageCount} size={44} />} /> : null}
+      {photos.length > 1
+        ? <StackButton label={t("seePhotos", { count: photos.length })} onOpen={() => setGalleryOpen("photos")} stack={<PhotoStack photos={photos} size={44} />} />
+        : previews?.images.length ? <StackButton label={t("seeWhatYouGet")} onOpen={() => setGalleryOpen("pages")} stack={<PhotoStack photos={previews.images} total={previews.pageCount} size={44} />} /> : null}
     </>
   ) : null;
 
-  // Phones: Download over Print at the top right of the video, the others in a column at the bottom right, above the sound button. Wide screens have the
+  // Phones: Download and Print are in a row of their own right under the video (actionBar). On the video: the others in a column at the bottom right, each with its count under it. Wide screens have the
   // row over the title and the two tall tiles instead. Without a plan (or once
   // today’s free ones are used) tapping them says what is needed.
   const railButton = "flex h-14 w-14 cursor-pointer touch-manipulation select-none flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold leading-none tabular-nums transition active:scale-90";
   // Print, Like, Share and Save: the icon straight on the video, with its count under it except on Print, which has a tile behind it (.video-icon).
   const railIcon = `${railButton} video-icon text-white`;
+  // A video has its sound button in the bottom right corner, and the column stands on it. Without one the column goes down to the corner.
+  const hasVideo = Boolean(template.videoSrc || template.videoEmbedUrl);
+  // A free craft says so on its button, to people without a plan: for them it is the difference from the other crafts.
+  // A free craft says so in a small yellow tag on the corner of the Download button, so the name stays one word.
+  const showFreeTag = template.isFree && !subscribed;
+  const downloadLabel = t("download");
+  const freeTag = (corner: string) => showFreeTag && !downloading && !downloadDone ? (
+    <span className={`pointer-events-none absolute z-10 rotate-3 rounded-full bg-[#ffd23f] px-2 py-0.5 text-[10px] font-bold uppercase leading-4 tracking-wide text-black shadow-[0_1px_3px_rgba(0,0,0,0.25)] animate-icon-pop ${corner}`}>{t("freeTag")}</span>
+  ) : null;
+  // The Download button is highlighted when the page opens (.attention-download), unless they already have this craft.
+  const highlightDownload = !alreadyDownloaded && !downloading && !downloadDone;
   const videoActions = (
     <>
-    <div role="group" aria-label={t("getThisCraft")} className="absolute right-3 top-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
-      <button type="button" aria-label={t("download")} onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${railButton} bg-brand text-white hover:bg-brand/90`}>
-        {downloading ? <DownloadingIcon className="h-6 w-6" /> : downloadDone ? <Check className="h-6 w-6 animate-icon-pop" aria-hidden="true" /> : <Download className="h-6 w-6" aria-hidden="true" />}
-      </button>
-      {template.canPrint ? (
-        <button type="button" aria-label={t("print")} onClick={requestPrint} disabled={printing} aria-busy={printing} data-tile="" className={railIcon}>
-          {printing ? <PrintingIcon className="h-6 w-6" /> : <Printer className="h-6 w-6" aria-hidden="true" />}
-        </button>
-      ) : null}
-    </div>
-    {/* A soft shade along the top and down that side, so white icons show on a bright craft too. */}
+    {/* A soft shade along the top, so the white back arrow shows on a bright craft too. The icons down the side have a shadow of their own (.video-icon) and nothing behind them. */}
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[8] h-36 bg-gradient-to-b from-black/35 to-transparent min-[900px]:hidden" />
-    <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-[8] h-[min(32rem,85%)] w-36 bg-[radial-gradient(ellipse_at_100%_50%,rgba(0,0,0,0.5),rgba(0,0,0,0.32)_40%,transparent_72%)] min-[900px]:hidden" />
-    <div role="group" aria-label={t("craftActions")} className="absolute bottom-20 right-3 z-20 flex flex-col gap-2 min-[900px]:hidden">
+    <div role="group" aria-label={t("craftActions")} className={`absolute right-3 z-20 flex flex-col gap-2 min-[900px]:hidden ${hasVideo ? "bottom-20" : "bottom-4"}`}>
       <button type="button" aria-label={likeLabel} aria-pressed={liked} onClick={() => { animateIcon("like"); triggerHaptic(12); void interactions.toggleLike(template.id); }} className={railIcon}>
         <Heart key={iconAnimationKey("like")} className={`h-6 w-6 shrink-0 ${liked ? "text-red-500" : ""} ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} aria-hidden="true" />
         {likes ? shortCount(likes) : null}
       </button>
-      <button type="button" aria-label={shareLabel} aria-haspopup="dialog" onClick={() => { animateIcon("share"); triggerHaptic(12); setSharePopoverOpen(true); }} className={railIcon}>
+      <button type="button" aria-label={shareLabel} aria-haspopup="dialog" onClick={() => { animateIcon("share"); triggerHaptic(12); if (!(sheetMode && nativeShare())) setSharePopoverOpen(true); }} className={railIcon}>
         <Share2 key={iconAnimationKey("share")} className={`h-6 w-6 shrink-0 ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} aria-hidden="true" />
         {shares ? shortCount(shares) : null}
       </button>
@@ -2853,20 +2834,34 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
     </div>
     </>
   );
-  const actionTile = "group flex min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center justify-center rounded-2xl text-[13px] font-semibold transition active:scale-95";
-  // Like, Share and Save: the same tiles in one row above the title on wide screens, with the count in the label ("5 Likes"). At zero the
-  // label is only the word.
-  const reactionTile = `${actionTile} h-20 gap-1.5 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`;
+  // Like, Share and Save on wide screens: three separate grey buttons in a row above the title, made just like Download and
+  // Print below: as tall, the same corners, and from the left the icon, a thin line, then the name with its number under it.
+  // Where the buttons are narrower the line goes and the words are smaller, and where the card's side is narrowest only the
+  // icon and the number are left, in the middle.
+  const reactionTile = "group flex h-[76px] min-w-0 cursor-pointer touch-manipulation select-none items-center justify-start gap-2.5 rounded-2xl bg-[#f2f2f2] pl-3.5 pr-2 text-left text-black transition hover:bg-[#e9e9e9] active:scale-[0.98] @max-[27rem]:gap-1.5 @max-[27rem]:pl-2 @max-[27rem]:pr-1 @max-[21rem]:justify-center @max-[21rem]:gap-1.5 @max-[21rem]:px-1.5";
+  const reactionIcon = "h-7 w-7 shrink-0 @max-[27rem]:h-[22px] @max-[27rem]:w-[22px]";
+  const reactionDivider = <span aria-hidden="true" className="h-9 w-px shrink-0 bg-black/[0.08] @max-[27rem]:hidden" />;
+  const reactionWords = (name: string, count: number) => (
+    <>
+      <span className="min-w-0 @max-[21rem]:hidden">
+        <span className="block truncate text-[15px] font-semibold leading-[1.15] @max-[27rem]:text-[13px]">{name}</span>
+        <span className="mt-1 block text-xs font-medium leading-[1.15] tabular-nums text-black/55">{shortCount(count)}</span>
+      </span>
+      {count ? <span className="hidden text-sm font-semibold tabular-nums @max-[21rem]:inline">{shortCount(count)}</span> : null}
+    </>
+  );
   const reactionTiles = (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="@container"><div data-reactions="" className="grid grid-cols-3 gap-2">
       <button type="button" aria-label={likeLabel} aria-pressed={liked} onClick={() => { animateIcon("like"); triggerHaptic(12); void interactions.toggleLike(template.id); }} className={reactionTile}>
-        <Heart key={iconAnimationKey("like")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${liked ? "text-red-500" : ""} ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
-        <span className="whitespace-nowrap tabular-nums">{t("likes", { count: likes, short: shortCount(likes) })}</span>
+        <Heart key={iconAnimationKey("like")} className={`${reactionIcon} transition-transform group-hover:scale-110 motion-reduce:transition-none ${liked ? "text-red-500" : ""} ${iconAnimation?.action === "like" && liked ? "animate-icon-pop" : ""}`} fill={liked ? "currentColor" : "none"} strokeWidth={2.25} aria-hidden="true" />
+        {reactionDivider}
+        {reactionWords(t("likes", { count: 0, short: "0" }), likes)}
       </button>
       <Popover open={!sheetMode && sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
         <PopoverTrigger aria-label={shareLabel} onClick={() => { animateIcon("share"); triggerHaptic(12); }} className={reactionTile}>
-          <Share2 key={iconAnimationKey("share")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} strokeWidth={1.8} aria-hidden="true" />
-          <span className="whitespace-nowrap tabular-nums">{t("shares", { count: shares, short: shortCount(shares) })}</span>
+          <Share2 key={iconAnimationKey("share")} className={`${reactionIcon} transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "share" ? "animate-icon-wiggle" : ""}`} strokeWidth={2.25} aria-hidden="true" />
+          {reactionDivider}
+        {reactionWords(t("shares", { count: 0, short: "0" }), shares)}
         </PopoverTrigger>
         <PopoverContent>
           <PopoverTitle>{t("shareTemplate")}</PopoverTitle>
@@ -2876,8 +2871,9 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       </Popover>
       <Popover open={!sheetMode && savePopoverOpen} onOpenChange={setSavePopoverOpen}>
         <PopoverTrigger aria-label={saveLabel} onClick={() => triggerHaptic(12)} className={reactionTile}>
-          <Bookmark key={iconAnimationKey("save")} className={`h-7 w-7 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "save" && saved ? "animate-icon-pop" : ""}`} fill={saved ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
-          <span className="whitespace-nowrap tabular-nums">{t("saves", { count: saves, short: shortCount(saves) })}</span>
+          <Bookmark key={iconAnimationKey("save")} className={`${reactionIcon} transition-transform group-hover:scale-110 motion-reduce:transition-none ${iconAnimation?.action === "save" && saved ? "animate-icon-pop" : ""}`} fill={saved ? "currentColor" : "none"} strokeWidth={2.25} aria-hidden="true" />
+          {reactionDivider}
+        {reactionWords(t("saves", { count: 0, short: "0" }), saves)}
         </PopoverTrigger>
         <PopoverContent>
           <SaveToCollectionOptions
@@ -2890,23 +2886,56 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
           />
         </PopoverContent>
       </Popover>
-    </div>
+    </div></div>
   );
   // Download and Print give the file in the paper size chosen in Profile, the one place it is set.
-  const actionTiles = (
-    <div className="grid auto-cols-fr grid-flow-col gap-2">
-      <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${actionTile} h-24 gap-2 bg-brand text-white hover:bg-brand/85`}>
-        {downloading ? <DownloadingIcon className="h-8 w-8" /> : downloadDone ? <Check className="h-8 w-8 animate-icon-pop" strokeWidth={2.5} aria-hidden="true" /> : <Download className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />}
-        {downloading ? t("gettingReady") : downloadDone ? t("done") : t("download")}
+  // Phones: the same two in a row right under the video, before the title. They look like the rest of the page (the
+  // rounded grey boxes), equally wide, with Download the dark one. Under each name, one short reason to tap: how many pages the
+  // file has, and that printing starts at once. A long name (other languages) takes two lines instead of being cut, and on a small phone, where the row is narrow, the icons give their room to the words.
+  const actionButton = "flex min-h-[60px] min-[900px]:min-h-[76px] min-[900px]:gap-3 min-[900px]:pl-4 cursor-pointer touch-manipulation select-none items-center justify-start gap-2.5 rounded-2xl py-1.5 pl-3.5 pr-2 text-left transition active:scale-[0.98] disabled:opacity-90";
+  // The icon stands at the left edge with nothing behind it, and the words start beside it, in line in both buttons.
+  // Short names (English, Spanish) leave room for a smaller icon in a narrow row too, as on a laptop, where the card's side
+  // is slim. Long names (German, French) and wide letters (Japanese) need that room for themselves.
+  const nameWidth = (name: string) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.56), 0);
+  const roomForIcons = Math.max(nameWidth(t("download")), nameWidth(t("print"))) <= 5.2;
+  const actionIcon = `flex shrink-0 items-center justify-center [&>svg]:h-6 [&>svg]:w-6 min-[900px]:[&>svg]:h-7 min-[900px]:[&>svg]:w-7 ${roomForIcons ? "@max-[16.5rem]:hidden @max-[19.5rem]:[&>svg]:h-[22px]! @max-[19.5rem]:[&>svg]:w-[22px]!" : "@max-[19.5rem]:hidden"}`;
+  const actionTight = roomForIcons ? "@min-[16.5rem]:@max-[19.5rem]:gap-2! @min-[16.5rem]:@max-[19.5rem]:pl-2.5! @min-[16.5rem]:@max-[19.5rem]:pr-1!" : "";
+  const actionNameTight = roomForIcons ? "@min-[16.5rem]:@max-[19.5rem]:text-[15px]!" : "";
+  // A thin line stands between the icon and the words.
+  const actionDivider = "h-7 min-[900px]:h-9 w-px shrink-0 @max-[19.5rem]:hidden";
+  const actionName = "block text-[15px] font-semibold leading-[1.15] min-[900px]:text-[17px]";
+  const actionHint = "mt-0.5 block text-[10px] font-medium leading-[1.15] min-[900px]:mt-1 min-[900px]:text-xs";
+  // The same row is used twice: under the video on phones (actionBar), and at the foot of the card on wide screens.
+  const actionRow = (
+    <div role="group" aria-label={t("getThisCraft")} data-keep-clear="" className="@container">
+      <div className="flex gap-2">
+      <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${actionButton} ${actionTight} relative min-w-0 flex-1 basis-0 bg-brand text-white hover:bg-[#8721d9] ${highlightDownload ? "attention-download" : ""}`}>
+        {freeTag("-top-2 right-2")}
+        <span aria-hidden="true" className={actionIcon}>
+          {downloading ? <DownloadingIcon /> : downloadDone ? <Check className="animate-icon-pop" strokeWidth={2.5} /> : <Download strokeWidth={2.25} />}
+        </span>
+        <span aria-hidden="true" className={`${actionDivider} bg-white/15`} />
+        <span className="min-w-0">
+          <span className={`${actionName} ${actionNameTight} text-balance`}>{downloading ? t("gettingReady") : downloadDone ? t("done") : downloadLabel}</span>
+          {sheets ? <span className={`${actionHint} text-white/65`}>{t("pagesCount", { count: sheets })}</span> : null}
+        </span>
       </button>
       {template.canPrint ? (
-        <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className={`${actionTile} h-24 gap-2 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`}>
-          {printing ? <PrintingIcon className="h-8 w-8" /> : <Printer className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />}
-          {printing ? t("gettingReady") : t("print")}
+        <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className={`${actionButton} ${actionTight} min-w-0 flex-1 basis-0 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`}>
+          <span aria-hidden="true" className={actionIcon}>
+            {printing ? <PrintingIcon /> : <Printer strokeWidth={2.25} />}
+          </span>
+          <span aria-hidden="true" className={`${actionDivider} bg-black/[0.08]`} />
+          <span className="min-w-0">
+            <span className={`${actionName} ${actionNameTight}`}>{printing ? t("gettingReady") : t("print")}</span>
+            <span className={`${actionHint} text-black/55`}>{t("printHint")}</span>
+          </span>
         </button>
       ) : null}
+      </div>
     </div>
   );
+  const actionBar = <div className="-mb-2 min-[900px]:hidden">{actionRow}</div>;
   const shopSupplies = (template.affiliateProducts ?? []).length ? (
       <section>
         <h2 className="mb-1 text-sm font-semibold">{t("shopSupplies")}</h2>
@@ -2927,29 +2956,33 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const detailsOpen = detailsOpenFor === template.id;
   const folded = !detailsOpen ? "max-[899px]:hidden" : "";
   const needsPlan = !subscribed && !template.isFree;
+  const gallerySets: GallerySet[] = [
+    ...(photos.length > 1 ? [{ id: "photos", label: galleryT("photos"), images: photos, alts: template.galleryAltText }] : []),
+    // The pages as they print, watermarked. A craft that needs a plan has the way to it under them.
+    ...(previews?.images.length ? [{ id: "pages", label: galleryT("pages"), images: previews.images, alts: previews.images.map((_, index) => t("pageOf", { page: index + 1, name: template.name })), plain: true, footer: needsPlan ? <button type="button" onClick={() => { setGalleryOpen(null); requestDownload(); }} className="mx-auto flex h-14 w-full max-w-md items-center justify-center gap-2.5 rounded-2xl bg-brand px-4 text-base font-semibold text-white transition active:scale-[0.98] hover:bg-brand/90"><Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />{unlockLabel(previews.pageCount)}</button> : null }] : []),
+  ];
   // What opens over the page.
   const overlays = (
     <>
       {sheetMode && sharePopoverOpen ? <ShareSheet template={template} onClose={() => setSharePopoverOpen(false)} /> : null}
       {sheetMode && savePopoverOpen ? <SaveSheet template={template} interactions={interactions} onClose={() => setSavePopoverOpen(false)} onChange={(active) => { if (active) animateIcon("save"); }} /> : null}
-      {signInOpen ? <SignInSheet onClose={() => setSignInOpen(false)} /> : null}
+      {signInOpen ? <SignInSheet resume={{ slug: template.slug, action: signInOpen }} onClose={() => setSignInOpen(null)} /> : null}
       {madeSignInOpen ? <SignInSheet title={t("signInForStickers")} onClose={() => setMadeSignInOpen(false)} /> : null}
-      {gateOpen ? <EmailGateSheet template={template} onClose={() => setGateOpen(false)} onSignIn={() => { setGateOpen(false); setSignInOpen(true); }} /> : null}
-      {previews && openPage !== null ? <TemplateGallery plain start={openPage} template={{ ...template, galleryImages: previews.images, galleryAltText: previews.images.map((_, index) => t("pageOf", { page: index + 1, name: template.name })) }} onClose={() => setOpenPage(null)} footer={needsPlan ? <button type="button" onClick={() => { setOpenPage(null); requestDownload(); }} className="mx-auto flex h-14 w-full max-w-md items-center justify-center gap-2.5 rounded-2xl bg-brand px-4 text-base font-semibold text-white transition active:scale-[0.98] hover:bg-brand/90"><Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />{unlockLabel(previews.pageCount)}</button> : null} /> : null}
-      {galleryTemplate ? <TemplateGallery template={galleryTemplate} onClose={() => setGalleryTemplate(null)} /> : null}
+      {galleryOpen ? <TemplateGallery template={template} startSet={galleryOpen} sets={gallerySets} onClose={() => setGalleryOpen(null)} /> : null}
     </>
   );
 
   const tiles: MasonryTile[] = [
     {
       key: template.id,
-      // Full width up to 1279px (5 columns), then half of the row: 3 of 6 columns on laptops, and 4 of 8 on large screens,
-      // where the card is split evenly and the video stops short of the bottom of the screen.
-      span: (columns) => (columns >= 6 ? columns / 2 : columns),
+      // Full width up to 1279px (5 columns). On laptops 4 of the 6 columns, so the side with the words is not squeezed beside
+      // the video. On large screens half of the row, 4 of 8, where the card is split evenly and the video stops short of the
+      // bottom of the screen.
+      span: (columns) => (columns >= 8 ? columns / 2 : columns >= 6 ? 4 : columns),
       render: (
         // Like a pin opened on a board: the video on one side, everything about the craft on the other, and more crafts
         // around it. On phones and portrait tablets it is one column, no wider than a portrait video that fits the screen.
-        <article className="mx-auto w-full max-[899px]:max-w-[max(18rem,calc((100svh-7rem)*0.5625))] min-[900px]:grid min-[900px]:grid-cols-[minmax(0,min(55%,calc((100svh-6.5rem)*0.5625)))_minmax(0,1fr)] min-[1536px]:grid-cols-[minmax(0,min(50%,calc((100svh-11rem)*0.5625)))_minmax(0,1fr)] min-[900px]:overflow-clip min-[900px]:rounded-3xl min-[900px]:bg-white min-[900px]:shadow-[0_0_0_1px_rgba(0,0,0,0.1)]">
+        <article className="mx-auto w-full max-[899px]:max-w-[max(16rem,calc((100svh-12.75rem)*0.5625))] min-[900px]:grid min-[900px]:grid-cols-[minmax(0,min(55%,calc((100svh-6.5rem)*0.5625)))_minmax(0,1fr)] min-[1536px]:grid-cols-[minmax(0,min(50%,calc((100svh-11rem)*0.5625)))_minmax(0,1fr)] min-[900px]:overflow-clip min-[900px]:rounded-3xl min-[900px]:bg-white min-[900px]:shadow-[0_0_0_1px_rgba(0,0,0,0.1)]">
           {/* Edge to edge: the full width of a phone's screen, and the whole side of the card on wide screens. It takes the
               video's own shape, so there are no bands around it, and stays in view while a longer card scrolls. */}
           <div className="relative min-[900px]:overflow-clip">
@@ -2969,6 +3002,8 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
           <div className="flex flex-col gap-5 pt-3 min-[900px]:absolute min-[900px]:inset-0 min-[900px]:gap-0 min-[900px]:p-0">
             <div data-detail-scroll="" className="flex flex-col gap-5 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:overflow-y-auto min-[900px]:px-4 min-[900px]:pb-5 min-[900px]:pt-4 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="max-[899px]:hidden">{reactionTiles}</div>
+            {actionBar}
+            {askProfile && alreadyDownloaded ? <ProfileCard next={`/t/${template.slug}`} /> : null}
             {/* On phones a grey box: the title, and everything else folded under it. On wide screens there is no box and nothing is folded. */}
             <div className="rounded-2xl bg-[#f2f2f2] min-[900px]:contents [&>*]:shrink-0">
             <div>
@@ -3004,10 +3039,15 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
 
             {shopSupplies || setStrip ? <div className={`flex flex-col gap-5 ${folded} max-[899px]:px-4 max-[899px]:pb-4`}>{shopSupplies}{setStrip}</div> : null}
             </div>
+            {/* Below 1033px there is no top bar with the language button: the language is chosen here, under the craft's details. */}
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#f2f2f2] py-2 pl-4 pr-2 min-[900px]:bg-transparent min-[900px]:p-0 min-[1033px]:hidden">
+              <span className="text-sm font-medium text-black/70">{tCommon("language")}</span>
+              <LanguageSwitcher className="bg-white min-[900px]:bg-[#f2f2f2]" />
+            </div>
             </div>
 
             {/* Always in view under the part that scrolls, which fades out where it goes on. */}
-            <div className="relative hidden shrink-0 flex-col gap-2.5 bg-white px-4 pb-4 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-white before:to-transparent min-[900px]:flex">{actionTiles}</div>
+            <div className="relative hidden shrink-0 flex-col gap-2.5 bg-white px-4 pb-4 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-white before:to-transparent min-[900px]:flex">{actionRow}</div>
 
           </div>
           </div>

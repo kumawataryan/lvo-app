@@ -1,6 +1,6 @@
 "use client";
 
-import { forgetSource, rememberSource, reportPendingPurchase } from "@/lib/analytics/client";
+import { forgetSignUp, forgetSource, rememberSource, reportPendingPurchase, reportPendingSignUp } from "@/lib/analytics/client";
 import { useEffect, useSyncExternalStore } from "react";
 import { Link } from "@/i18n/navigation";
 import Script from "next/script";
@@ -68,10 +68,12 @@ export function AnalyticsConsent() {
     if (answer === "declined") {
       clearAnalyticsCookies();
       forgetSource();
+      forgetSignUp();
     }
     if (answer === "accepted") {
       rememberSource();
       reportPendingPurchase();
+      reportPendingSignUp();
     }
   }, [answer]);
 

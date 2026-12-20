@@ -45,14 +45,15 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
   const accountPromise = (async () => {
     const supabase = await createSupabaseAuthServerClient();
     const user = await getSessionUser(supabase);
-    // Only the "is onboarding done" flag is needed here, not the whole family profile.
-    const [onboardingCompleted, subscribed] = await Promise.all([
+    // Whether they have filled in their profile (who they are, their children). It is never required: the page only
+    // offers it, after a download.
+    const [profileDone, subscribed] = await Promise.all([
       user ? isOnboardingCompleted(supabase, user.id).catch(() => true) : true,
       user ? hasActiveSubscription(supabase, user.id).catch(() => false) : false,
     ]);
-    return { user, onboardingCompleted, subscribed };
+    return { user, profileDone, subscribed };
   })();
-  const [content, { user, onboardingCompleted, subscribed }] = await Promise.all([contentPromise, accountPromise]);
+  const [content, { user, profileDone, subscribed }] = await Promise.all([contentPromise, accountPromise]);
   if (!content) {
     // An old link from before the slug was changed moves permanently to the current one.
     const currentSlug = await resolveSlugRedirect("template", slug);
@@ -60,9 +61,8 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
     // Drafted or deleted templates are no longer published, so visitors go back to the homepage.
     redirect(await localHref("/"));
   }
-  if (user && !onboardingCompleted) redirect(await localHref("/onboarding"));
   const { template, categoryTrail } = content;
   const previews = await getSheetPreviews(template.id);
 
-  return <TemplateDetailClient previews={previews} subscribed={subscribed} signedIn={Boolean(user)} canAddTemplates={canUserAddTemplates(user)} initialTemplate={template} categoryTrail={categoryTrail} />;
+  return <TemplateDetailClient previews={previews} subscribed={subscribed} signedIn={Boolean(user)} askProfile={Boolean(user) && !profileDone} canAddTemplates={canUserAddTemplates(user)} initialTemplate={template} categoryTrail={categoryTrail} />;
 }

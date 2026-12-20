@@ -8,7 +8,6 @@ import { ManageSubscriptionScreen } from "./manage-screen";
 import { getInstagramSubscription } from "@/lib/instagram/server";
 import { getActivePurchase } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { getFamilyOnboarding } from "@/lib/onboarding/server";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,8 +21,6 @@ export default async function ManageSubscriptionPage() {
   const supabase = await createSupabaseAuthServerClient();
   const user = await getSessionUser(supabase);
   if (!user) redirect(await localHref("/login"));
-  const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);
-  if (!onboarding?.completed) redirect(await localHref("/onboarding"));
 
   const purchase = await getActivePurchase(supabase, user.id).catch(() => null);
   if (!purchase) {

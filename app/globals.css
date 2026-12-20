@@ -966,6 +966,28 @@ html[data-print-drag] .cookie-banner { visibility: hidden; }
 }
 @keyframes surprise-shuffle { from { transform: var(--fan); } to { transform: var(--out); } }
 
+/* Draws the eye to the Download button when a craft's page opens, by showing what it does: the arrow drops into its tray,
+   and each time it lands a purple ring spreads out from the button. Four times, then it is still. Not for people who ask
+   for less motion, and not for a craft they already have. */
+@media (prefers-reduced-motion: no-preference) {
+  .attention-download { animation: attention-ring 1.5s ease-out 0.8s 4; }
+  /* Everything in the icon but the tray. */
+  .attention-download svg > :not([d^="M21 15v4"]) { animation: attention-drop 1.5s cubic-bezier(0.3, 0, 0.2, 1) 0.8s 4; }
+}
+@keyframes attention-ring {
+  0%, 30% { box-shadow: 0 0 0 0 rgb(153 43 241 / 0); }
+  36% { box-shadow: 0 0 0 0 rgb(153 43 241 / 0.5); }
+  100% { box-shadow: 0 0 0 9px rgb(153 43 241 / 0); }
+}
+@keyframes attention-drop {
+  0% { transform: translateY(0); opacity: 1; }
+  12% { transform: translateY(5px); opacity: 0; }
+  13% { transform: translateY(-9px); opacity: 0; }
+  34% { transform: translateY(1.5px); opacity: 1; }
+  44% { transform: translateY(-1px); }
+  54%, 100% { transform: translateY(0); opacity: 1; }
+}
+
 /* Buttons over a craft's video: on phones only the icon, with a shadow of its own. Print keeps a see-through dark tile. */
 @media (max-width: 899px) {
   .video-icon { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }

@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 
 import { defaultLocale, localizeHref, pathLocale, type Locale, stripLocale } from "@/i18n/config";
+import { SIGNUP_COOKIE, isFirstSignIn } from "@/lib/analytics/client";
 import { readSourceCookie, saveAcquisition } from "@/lib/analytics/server";
 import { sendWelcomeEmailIfNew } from "@/lib/email/welcome-email";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ export async function GET(request: Request) {
     const supabase = await createSupabaseAuthServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      const response = NextResponse.redirect(new URL(inLanguage(next, locale), url.origin));
       // Welcome emails go out after the redirect so sign-in isn't delayed. Password resets are skipped.
       if (!stripLocale(next).startsWith("/auth/reset-password")) {
         const { data: { user } } = await supabase.auth.getUser();
@@ -26,9 +28,12 @@ export async function GET(request: Request) {
           const source = await readSourceCookie();
           after(() => sendWelcomeEmailIfNew(user).catch((emailError) => console.error("Welcome email failed", emailError)));
           after(() => saveAcquisition(user, source));
+          // A new Google account: the page they land on reports it as a sign-up. Accounts made with an email were
+          // reported when the form was sent (see the sign-in form).
+          if (user.app_metadata?.provider === "google" && isFirstSignIn(user)) response.cookies.set(SIGNUP_COOKIE, "google", { path: "/", maxAge: 3600, sameSite: "lax", secure: url.protocol === "https:" });
         }
       }
-      return NextResponse.redirect(new URL(inLanguage(next, locale), url.origin));
+      return response;
     }
   }
 

@@ -5,7 +5,25 @@ import { usePathname as useNextPathname, useRouter as useNextRouter } from "next
 import { useLocale } from "next-intl";
 import { useMemo, type ComponentProps } from "react";
 
-import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
+import { LOCALE_COOKIE, isLocale, localizeHref, pathLocale, stripLocale, type Locale } from "@/i18n/config";
+
+// After the language is changed, Back can bring up a page the browser kept from before, still in the old language. Such a
+// page is shown again in the language chosen since. Only for pages the browser kept: an address opened fresh in another
+// language (a shared link) stays as it is.
+if (typeof window !== "undefined") {
+  const showInChosenLanguage = () => {
+    let picked: string | undefined;
+    for (const [, key, value] of document.cookie.matchAll(/(?:^|;\s*)([^=;]+)=([^;]*)/g)) if (key === LOCALE_COOKIE) picked = value;
+    if (!isLocale(picked) || picked === pathLocale(window.location.pathname)) return;
+    const { pathname, search, hash } = window.location;
+    const href = localizeHref(`${pathname}${search}${hash}`, picked);
+    if (href !== `${pathname}${search}${hash}`) window.location.replace(href);
+  };
+  // Loaded again from the browser's own copy on Back or Forward: checked now, as this code can start after the page is shown.
+  if ((performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "back_forward") showInChosenLanguage();
+  // Kept whole by the browser and brought back as it was.
+  window.addEventListener("pageshow", (event) => { if (event.persisted) showInChosenLanguage(); });
+}
 
 // Drop-in versions of next/link and the next/navigation hooks that keep visitors in their language.
 // Write addresses the plain way ("/sets"); the language prefix is added here.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -77,9 +77,41 @@ function DockPanel({ dock }: { dock: Dock }) {
 
 const pillButton = "flex h-11 shrink-0 touch-manipulation items-center justify-center rounded-xl bg-white px-3.5 text-sm font-semibold text-black transition active:scale-95";
 
+/** Keeps the pill off what must stay in reach (data-keep-clear: a craft's Download and Print buttons). Where it would lie
+    over one, it moves up to just above it, and it follows as the page scrolls. */
+function useKeepClear() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const pill = el?.firstElementChild;
+    if (!el || !pill) return;
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      el.style.translate = "";
+      const p = pill.getBoundingClientRect();
+      let lift = 0;
+      for (const keep of document.querySelectorAll("[data-keep-clear]")) {
+        const k = keep.getBoundingClientRect();
+        if (!k.width || k.right <= p.left || k.left >= p.right || k.bottom <= p.top || k.top >= p.bottom) continue;
+        lift = Math.max(lift, p.bottom - k.top + 12);
+      }
+      if (lift) el.style.translate = `0 ${-lift}px`;
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(place); };
+    place();
+    document.addEventListener("scroll", queue, { capture: true, passive: true });
+    window.addEventListener("resize", queue);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("scroll", queue, true); window.removeEventListener("resize", queue); };
+  }, []);
+  return ref;
+}
+
 function Pill({ image, icon, title, sub, children }: { image?: string | null; icon?: ReactNode; title: string; sub?: string; children?: ReactNode }) {
+  const clear = useKeepClear();
   return (
-    <div data-print-ui="" className="pointer-events-none fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[2090] flex justify-center min-[1033px]:bottom-24">
+    // From 1280px a craft's card is on the left, so this is at the bottom right, above the Tips button, not in the middle.
+    <div ref={clear} data-print-ui="" className="pointer-events-none fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[2090] flex justify-center min-[1033px]:bottom-24 min-[1280px]:inset-x-6 min-[1280px]:justify-end">
       <div className="print-pill pointer-events-auto flex min-h-14 w-full max-w-[420px] items-center gap-3 rounded-2xl bg-black py-2 pl-2 pr-2.5 text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
         {image ? <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white/10"><Image src={image} alt="" fill sizes="40px" className="object-cover" /></span> : null}
         {icon ? <span className="flex h-10 w-6 shrink-0 items-center justify-center">{icon}</span> : null}

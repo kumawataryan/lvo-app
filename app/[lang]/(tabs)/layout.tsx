@@ -1,7 +1,5 @@
 import { localized } from "@/lib/content/server";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { localHref } from "@/i18n/server";
 import type { ReactNode } from "react";
 
 import AppShell from "@/components/craft-app";
@@ -62,8 +60,8 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
 
   let parentName = "";
   let profileKids: Array<{ id: string; name: string; birthYear: number; avatar: string; gender: string | null }> = [];
-  if (user) {
-    if (!onboarding?.completed) redirect(await localHref("/onboarding"));
+  // An account without a profile yet (no role, no children) uses the app like any other: the profile is asked for later.
+  if (user && onboarding) {
     parentName = onboarding.parentName;
     profileKids = onboarding.kids.map(({ id, name, birthYear, avatar, gender }) => ({ id, name, birthYear, avatar, gender }));
   }

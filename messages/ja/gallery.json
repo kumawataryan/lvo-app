@@ -2,5 +2,7 @@
   "label": "{name}のギャラリー",
   "close": "ギャラリーを閉じる",
   "imageAlt": "{name}の画像{number}",
-  "goToImage": "画像{number}へ移動"
+  "goToImage": "画像{number}へ移動",
+  "photos": "写真",
+  "pages": "ページ"
 }
