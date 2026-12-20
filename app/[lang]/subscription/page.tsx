@@ -39,8 +39,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   let kids: Array<{ id: string; name: string; avatar: string }> = [];
   if (user) {
     const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);
-    if (!onboarding?.completed) redirect(await localHref("/onboarding"));
-    kids = onboarding.kids.map(({ id, name, avatar }) => ({ id, name, avatar }));
+    kids = (onboarding?.kids ?? []).map(({ id, name, avatar }) => ({ id, name, avatar }));
   }
   const subscribed = user ? await hasActiveSubscription(supabase, user.id).catch(() => false) : false;
   if (subscribed) redirect(await localHref("/"));

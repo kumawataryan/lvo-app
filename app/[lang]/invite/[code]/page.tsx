@@ -9,8 +9,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AuthShell, AuthTitle } from "@/components/auth-shell";
 import { RememberInvite } from "@/components/remember-invite";
 import { getSessionUser } from "@/lib/auth/session";
-import { INVITE_BONUS, inviteStartPath, isInviteCode } from "@/lib/invites/shared";
-import { isOnboardingCompleted } from "@/lib/onboarding/server";
+import { INVITE_BONUS, isInviteCode } from "@/lib/invites/shared";
 import { pageMeta } from "@/lib/seo";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
@@ -26,7 +25,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   if (!isInviteCode(code)) redirect(await localHref("/"));
   const supabase = await createSupabaseAuthServerClient();
   const user = await getSessionUser(supabase);
-  if (user) redirect(await localHref((await isOnboardingCompleted(supabase, user.id).catch(() => true)) ? "/" : inviteStartPath({ code, source: "invite" })));
+  if (user) redirect(await localHref("/"));
   const t = await getTranslations("invite");
   return (
     <AuthShell>

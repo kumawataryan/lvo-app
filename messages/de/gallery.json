@@ -2,5 +2,7 @@
   "label": "Galerie: {name}",
   "close": "Galerie schließen",
   "imageAlt": "{name}, Bild {number}",
-  "goToImage": "Zu Bild {number}"
+  "goToImage": "Zu Bild {number}",
+  "photos": "Fotos",
+  "pages": "Seiten"
 }

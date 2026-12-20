@@ -9,6 +9,8 @@ import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 
 import { AuthButton, AuthShell, AuthTitle, MIN_PASSWORD, Notice, authField, useAuthErrorText } from "@/components/auth-shell";
+import { GoogleGlyph } from "@/components/google-glyph";
+import { track } from "@/lib/analytics/client";
 import { startGoogleSignIn } from "@/lib/auth/google";
 import { loadSupabase } from "@/lib/supabase/lazy";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
@@ -48,11 +50,28 @@ function LastUsed() {
 
 const TILE = "group relative flex h-16 flex-col items-start justify-center rounded-[20px] bg-[#f2f2f2] pl-[54px] pr-4 text-left transition hover:bg-[#ebebeb] active:scale-[.97] disabled:opacity-50 min-[1033px]:h-60 min-[1033px]:justify-end min-[1033px]:rounded-[28px] min-[1033px]:p-7 min-[1033px]:hover:-translate-y-1 min-[1033px]:hover:shadow-xl";
 
+/** The sign-in form inside a sheet over another page (a craft's page), instead of on the sign-in page. */
+type InSheet = {
+  /** Instead of "Continue to Lovely". */
+  title?: string;
+  /** The page to be on afterwards: the one the sheet is over. */
+  next: string;
+  /** Just before a sign-in is tried, so the page can note what to carry on with. */
+  onStart?: () => void;
+  /** Signed in without leaving the page (email and password). */
+  onEntered?: () => void;
+  /** Whether the email form is showing, which has text boxes. */
+  onEmailForm?: (showing: boolean) => void;
+};
+
 /**
  * One way in for everyone: Google, or an email and password. Nobody is asked whether they already have an account:
  * an email we know signs in, a new one creates the account.
+ *
+ * The same form serves the sign-in page and the sheet that asks for an account on a craft's page, so both look and
+ * work alike. `body` is the form; `back` is the way from the email form back to the two choices.
  */
-export function LoginForm({ notice = null }: { /** Shown above the form when the page opens, e.g. why they were signed out. */ notice?: string | null }) {
+function useLogin({ notice = null, sheet }: { /** Shown above the form when it opens, e.g. why they were signed out. */ notice?: string | null; sheet?: InSheet }) {
   const router = useRouter();
   const t = useTranslations("auth");
   const authErrorText = useAuthErrorText();
@@ -60,7 +79,9 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
   const friendlyError = (text: string) => authErrorText(text, { login: true });
   const lastMethod = useSyncExternalStore(subscribeLastMethod, readLastMethod, () => null);
   // Everyone starts on the choice of Google or email; the email form opens only when they pick it.
-  const [withEmail, setWithEmail] = useState(false);
+  const [withEmail, setWithEmailState] = useState(false);
+  const setWithEmail = (showing: boolean) => { setWithEmailState(showing); sheet?.onEmailForm?.(showing); };
+  const nextPath = () => sheet?.next ?? getNextPath();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -94,11 +115,12 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
     if (!normalizedEmail || !password || loading) return;
     setLoading(true);
     setMessage(null);
+    sheet?.onStart?.();
     const supabase = await loadSupabase();
-    const next = getNextPath();
+    const next = nextPath();
     // The callback address is the registered one; only the page it opens afterwards is in the visitor's language.
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(browserHref(next))}`;
-    const enter = () => { rememberMethod("email"); router.replace(next); router.refresh(); };
+    const enter = () => { rememberMethod("email"); sheet?.onEntered?.(); router.replace(next); router.refresh(); };
     const fail = (text: string) => { setLoading(false); setMessage(text); };
     const checkInbox = () => { rememberMethod("email"); setLoading(false); setConfirmEmail(normalizedEmail); setPassword(""); };
 
@@ -123,6 +145,8 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
       return;
     }
     if (error) return fail(friendlyError(error.message));
+    // The account exists from here on, whether or not the email still has to be confirmed.
+    track("sign_up", { method: "email" });
     if (data.session) return enter();
     checkInbox();
   };
@@ -132,8 +156,9 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
     setGoogleLoading(true);
     setMessage(null);
     rememberMethod("google");
+    sheet?.onStart?.();
     // Google returns to lovely.diy (see lib/auth/google.ts); this only resolves when it couldn't be reached.
-    const error = await startGoogleSignIn(getNextPath());
+    const error = await startGoogleSignIn(nextPath());
     setGoogleLoading(false);
     setMessage(friendlyError(error));
   };
@@ -141,8 +166,8 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
   // Back from the email form to the choice of Google or email.
   const showOptions = () => { setWithEmail(false); setMessage(null); setShowPassword(false); };
 
-  return (
-    <AuthShell back={withEmail && !confirmEmail ? { label: t("backToOptions"), phoneOnly: true, onClick: showOptions } : undefined} footer={<><p className="text-xs leading-5 text-black/55">{t.rich("terms", { terms: (chunks) => <Link prefetch={false} href="/terms-and-conditions" className="underline underline-offset-2">{chunks}</Link>, privacy: (chunks) => <Link prefetch={false} href="/privacy-policy" className="underline underline-offset-2">{chunks}</Link> })}</p><LanguageLinks className="mt-2 text-xs text-black/55" /></>}>
+  const body = (
+    <>
       {confirmEmail ? (
         <div>
           <AuthTitle sub={t.rich("confirmSub", { email: confirmEmail, b: (chunks) => <span className="font-semibold text-black">{chunks}</span> })}>{t("checkEmail")}</AuthTitle>
@@ -153,7 +178,7 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
         </div>
       ) : (
         <div>
-          <AuthTitle sub={t("loginSub")}>{t("loginTitle")}</AuthTitle>
+          <AuthTitle sub={t("loginSub")}>{sheet?.title ?? t("loginTitle")}</AuthTitle>
           {message ? <Notice tone={messageTone}>{message}</Notice> : null}
 
           {withEmail ? (
@@ -170,14 +195,14 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
               <AuthButton type="submit" loading={loading} disabled={!email.trim() || password.length < MIN_PASSWORD}>{t("continue")} <ArrowRight className="h-4 w-4" /></AuthButton>
               <div className="flex items-center justify-between text-sm font-medium text-black/60">
                 <Link prefetch={false} href="/forgot-password" className="flex h-11 items-center transition hover:text-black">{t("forgotPassword")}</Link>
-                {/* Desktop has no back arrow here, so the way back to the tiles is a plain link. */}
-                <button type="button" onClick={showOptions} className="hidden h-11 items-center transition hover:text-black min-[1033px]:flex">{t("useGoogleInstead")}</button>
+                {/* Desktop and the sheet have no back arrow here, so the way back to the tiles is a plain link. */}
+                <button type="button" onClick={showOptions} className={`h-11 items-center transition hover:text-black ${sheet ? "flex" : "hidden min-[1033px]:flex"}`}>{t("useGoogleInstead")}</button>
               </div>
             </form>
           ) : (
             <div className="mt-5 grid grid-cols-2 gap-3 min-[1033px]:mt-8">
               <button type="button" disabled={googleLoading} onClick={signInWithGoogle} className={TILE}>
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:translate-y-0">{googleLoading ? <LoaderCircle className="h-6 w-6 animate-spin min-[1033px]:h-10 min-[1033px]:w-10" /> : <GoogleIcon />}</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 min-[1033px]:left-7 min-[1033px]:top-7 min-[1033px]:translate-y-0">{googleLoading ? <LoaderCircle className="h-6 w-6 animate-spin min-[1033px]:h-10 min-[1033px]:w-10" /> : <GoogleGlyph className="h-6 w-6 min-[1033px]:h-10 min-[1033px]:w-10" />}</span>
                 {lastMethod === "google" && !googleLoading ? <LastUsed /> : null}
                 <span className="text-[17px] font-bold min-[1033px]:text-2xl">Google</span>
                 <span className="mt-1 hidden text-base text-black/60 min-[1033px]:block">{googleLoading ? t("opening") : t("continueWithGoogle")}</span>
@@ -192,17 +217,26 @@ export function LoginForm({ notice = null }: { /** Shown above the form when the
           )}
         </div>
       )}
-    </AuthShell>
+    </>
   );
+  return { body, back: withEmail && !confirmEmail ? { label: t("backToOptions"), phoneOnly: true, onClick: showOptions } : undefined };
 }
 
-function GoogleIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 min-[1033px]:h-10 min-[1033px]:w-10">
-      <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.91h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.32 2.98-7.4Z" />
-      <path fill="#34A853" d="M12 22c2.7 0 4.98-.9 6.63-2.43l-3.24-2.54c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22Z" />
-      <path fill="#FBBC05" d="M6.39 13.86A6 6 0 0 1 6.08 12c0-.65.11-1.28.31-1.86V7.52H3.04A10 10 0 0 0 2 12c0 1.61.39 3.13 1.04 4.48l3.35-2.62Z" />
-      <path fill="#EA4335" d="M12 6.01c1.47 0 2.78.5 3.81 1.49l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.52l3.35 2.62C7.18 7.77 9.39 6.01 12 6.01Z" />
-    </svg>
-  );
+/** "By continuing, you agree to our Terms and Privacy Policy." */
+function LoginTerms() {
+  const t = useTranslations("auth");
+  return <p className="text-xs leading-5 text-black/55">{t.rich("terms", { terms: (chunks) => <Link prefetch={false} href="/terms-and-conditions" className="underline underline-offset-2">{chunks}</Link>, privacy: (chunks) => <Link prefetch={false} href="/privacy-policy" className="underline underline-offset-2">{chunks}</Link> })}</p>;
 }
+
+/** The sign-in page. */
+export function LoginForm({ notice = null }: { /** Shown above the form when the page opens, e.g. why they were signed out. */ notice?: string | null }) {
+  const { body, back } = useLogin({ notice });
+  return <AuthShell back={back} footer={<><LoginTerms /><LanguageLinks className="mt-2 text-xs text-black/55" /></>}>{body}</AuthShell>;
+}
+
+/** The same form for a sheet over another page: see `InSheet`. */
+export function LoginSheetBody(props: InSheet) {
+  const { body } = useLogin({ sheet: props });
+  return <>{body}<div className="mt-4"><LoginTerms /></div></>;
+}
+

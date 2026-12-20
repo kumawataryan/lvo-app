@@ -1,15 +1,13 @@
 import { localized } from "@/lib/content/server";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
-import { localHref } from "@/i18n/server";
 
 import { RememberInvite } from "@/components/remember-invite";
 import { getSessionUser } from "@/lib/auth/session";
 import { getSharedCollection } from "@/lib/collections-sharing";
-import { inviteStartPath, type InviteVisit } from "@/lib/invites/shared";
-import { isOnboardingCompleted } from "@/lib/onboarding/server";
+import type { InviteVisit } from "@/lib/invites/shared";
 import { hasActiveSubscription } from "@/lib/payments/repository";
 import { pageMeta } from "@/lib/seo";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
@@ -35,14 +33,12 @@ export default async function SharedCollectionPage({ params }: Props) {
   const accountPromise = (async () => {
     const supabase = await createSupabaseAuthServerClient();
     const user = await getSessionUser(supabase);
-    if (!user) return { signedIn: false, ready: true, subscribed: false };
-    const [ready, subscribed] = await Promise.all([isOnboardingCompleted(supabase, user.id).catch(() => true), hasActiveSubscription(supabase, user.id).catch(() => false)]);
-    return { signedIn: true, ready, subscribed };
+    if (!user) return { signedIn: false, subscribed: false };
+    return { signedIn: true, subscribed: await hasActiveSubscription(supabase, user.id).catch(() => false) };
   })();
-  const [collection, { signedIn, ready, subscribed }] = await Promise.all([localized(getSharedCollection(slug)), accountPromise]);
+  const [collection, { signedIn, subscribed }] = await Promise.all([localized(getSharedCollection(slug)), accountPromise]);
   if (!collection) notFound();
   const visit: InviteVisit = { code: collection.inviteCode, source: "collection", slug };
-  if (!ready) redirect(await localHref(inviteStartPath(visit)));
   const name = collection.hidden ? (await getTranslations("sharing"))("privateName") : collection.name;
   return (
     <>

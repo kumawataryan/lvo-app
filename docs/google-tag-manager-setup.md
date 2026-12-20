@@ -135,7 +135,7 @@ Open https://analytics.google.com and select the Lovely property.
 
 | Event | When it's sent | Details sent |
 |---|---|---|
-| `sign_up` | Someone finishes onboarding | none |
+| `sign_up` | A new account is created | `method` (`google` or `email`) |
 | `download_craft` | A craft is downloaded | craft_id, craft_name, craft_category, subscribed |
 | `begin_checkout` | Someone presses pay on a plan | plan, payment_method |
 | `purchase` | A payment succeeds | transaction id, amount, currency, plan (as ecommerce data) |

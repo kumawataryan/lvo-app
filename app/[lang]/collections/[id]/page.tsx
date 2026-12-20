@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { localHref } from "@/i18n/server";
 
-import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { getCollectionShare, publicCollectionName } from "@/lib/collections-sharing";
 import { getCardsByIds } from "@/lib/templates/cached";
@@ -24,8 +23,6 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
   const user = await getSessionUser(supabase);
   if (!user) redirect(await localHref("/login"));
 
-  const onboarding = await getFamilyOnboarding(supabase, user.id).catch(() => null);
-  if (!onboarding?.completed) redirect(await localHref("/onboarding"));
 
   const [{ data: collection }, { data: kid }, subscribed] = await Promise.all([
     supabase.from("template_collections").select("id, name, template_collection_items(template_id)").eq("id", id).eq("user_id", user.id).maybeSingle(),

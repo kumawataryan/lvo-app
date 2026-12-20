@@ -34,6 +34,3 @@ export function inviteDestination({ source, slug }: InviteVisit) {
   if (source === "collection") return `/c/${slug}`;
   return source === "set" ? `/sets?open=${slug}` : null;
 }
-
-/** Someone who signed in but has not finished setting up is sent here: it keeps the link, then continues the setup. */
-export const inviteStartPath = (visit: InviteVisit) => `/api/invite/start?visit=${encodeURIComponent(writeInviteVisit(visit))}`;
