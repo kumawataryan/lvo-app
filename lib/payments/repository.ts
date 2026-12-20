@@ -53,11 +53,17 @@ function hasNotEnded() {
   return `current_period_end.is.null,current_period_end.gt.${new Date().toISOString()}`;
 }
 
+// Access given by hand from the admin (lib/access/granted.ts). Read with the service role, as visitors have no policy
+// on that table: the user id passed here always comes from the signed-in session.
+function grantedAccessQuery(userId: string, now: string) {
+  return createSupabaseServiceRoleClient().from("granted_access").select("user_id").eq("user_id", userId).gt("access_until", now).maybeSingle();
+}
+
 export async function hasActiveSubscription(supabase: SupabaseClient, userId: string) {
-  // A paid plan, a free-month trial or an approved Instagram subscription each grant access. They're checked at
+  // A paid plan, a free-month trial, an approved Instagram subscription or access given by hand each grant access. They're checked at
   // once, since every page that shows download buttons waits on this.
   const now = new Date().toISOString();
-  const [purchaseResult, trialResult, instagramResult] = await Promise.all([
+  const [purchaseResult, trialResult, instagramResult, grantedResult] = await Promise.all([
     supabase
       .from("purchases")
       .select("id")
@@ -78,11 +84,12 @@ export async function hasActiveSubscription(supabase: SupabaseClient, userId: st
       .eq("user_id", userId)
       .gt("access_until", now)
       .maybeSingle(),
+    grantedAccessQuery(userId, now),
   ]);
 
   if (purchaseResult.data) return true;
   if (purchaseResult.error) throw new Error(`Unable to check subscription: ${purchaseResult.error.message}`);
-  return Boolean(trialResult.data || instagramResult.data);
+  return Boolean(trialResult.data || instagramResult.data || grantedResult.data);
 }
 
 export async function findPurchaseByRazorpayId(field: "razorpay_order_id" | "razorpay_subscription_id", value: string) {
@@ -129,12 +136,13 @@ export async function getActivePurchase(supabase: SupabaseClient, userId: string
  */
 export async function getAccess(supabase: SupabaseClient, userId: string) {
   const now = new Date().toISOString();
-  const [purchase, trial, instagram] = await Promise.all([
+  const [purchase, trial, instagram, granted] = await Promise.all([
     getActivePurchase(supabase, userId),
     supabase.from("free_trials").select("user_id").eq("user_id", userId).gt("ends_at", now).maybeSingle(),
     supabase.from("instagram_subscriptions").select("user_id").eq("user_id", userId).gt("access_until", now).maybeSingle(),
+    grantedAccessQuery(userId, now),
   ]);
-  return { purchase, subscribed: Boolean(purchase || trial.data || instagram.data) };
+  return { purchase, subscribed: Boolean(purchase || trial.data || instagram.data || granted.data) };
 }
 
 export async function markPurchaseStatus(

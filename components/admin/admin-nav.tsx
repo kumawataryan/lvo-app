@@ -80,6 +80,7 @@ const NAV: NavSection[] = [
         children: [
           { title: "Paid plans", href: "/admin/subscriptions" },
           { title: "Instagram", href: "/admin/subscriptions/instagram", badgeKey: "instagramPending" },
+          { title: "Given free", href: "/admin/subscriptions/given" },
         ],
       },
       { title: "Payments", href: "/admin/sales/payments", icon: Receipt, adminOnly: true },

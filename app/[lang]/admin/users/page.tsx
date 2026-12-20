@@ -5,10 +5,13 @@ import type { User } from "@supabase/supabase-js";
 
 import { FilterBar, FilterPills, Pagination, SearchBox } from "@/components/admin/filter-bar";
 import { Avatar, EmptyState, KpiTile, moneyText, PageHeader, Panel, shortDate, StateBadge } from "@/components/admin/widgets";
+import { listGrantedAccess } from "@/lib/access/granted";
 import { requireAdmin } from "@/lib/admin/access";
 import { downloadsByUser, isActive, isPaid, listAllPurchases, paymentsMade, planName, recordedPaymentsByPurchase, type MoneyByCurrency, type PurchaseRow, type RecordedPayments } from "@/lib/admin/metrics";
 import { listAllAuthUsers, teamRoleOf } from "@/lib/admin/users";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
+
+import { AddUser } from "./add-user";
 
 export const metadata = { title: "Users" };
 
@@ -86,6 +89,12 @@ function summarize(accounts: User[], purchases: PurchaseRow[], downloads: Map<st
   return { people, counts, newThisMonth };
 }
 
+/** People with full access given by hand that is still running (Subscriptions > Given free), and the day it ends. */
+async function givenUntil() {
+  const now = Date.now();
+  return new Map((await listGrantedAccess()).filter((grant) => new Date(grant.until).getTime() > now).map((grant) => [grant.userId, grant.until]));
+}
+
 export default async function UsersPage({ searchParams }: PageProps<"/[lang]/admin/users">) {
   await requireAdmin();
   const params = await searchParams;
@@ -96,7 +105,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/adm
   const page = Math.max(1, Number(one(params.page)) || 1);
 
   const supabase = createSupabaseServiceRoleClient();
-  const [accounts, purchases, downloads, recorded] = await Promise.all([listAllAuthUsers(), listAllPurchases(supabase), downloadsByUser(supabase), recordedPaymentsByPurchase(supabase)]);
+  const [accounts, purchases, downloads, recorded, given] = await Promise.all([listAllAuthUsers(), listAllPurchases(supabase), downloadsByUser(supabase), recordedPaymentsByPurchase(supabase), givenUntil()]);
 
   const { people, counts, newThisMonth } = summarize(accounts, purchases, downloads, recorded);
 
@@ -117,6 +126,8 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/adm
   return (
     <>
       <PageHeader title="Users" description="Everyone with a Lovely account. Downloads count different crafts. Renewals and amounts come from each recorded payment; plans paid before payments were recorded are worked out from their dates." />
+
+      <AddUser />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiTile tone="ink" icon={Users} label="Accounts" value={people.length} detail="All sign-ups" />
@@ -157,7 +168,9 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/adm
                       </span>
                     </span>
                   </span>
-                  <span className="text-right text-sm font-medium lg:text-left">{person.plan ? planName(person.plan) : <span className="text-black/45">Free</span>}</span>
+                  <span className="text-right text-sm font-medium lg:text-left">{person.plan ? planName(person.plan) : given.has(person.id)
+                      ? <Link href="/admin/subscriptions/given" title={`Full access given by hand, until ${shortDate.format(new Date(given.get(person.id)!))}`} className="underline-offset-2 hover:underline">Given free</Link>
+                      : <Link href={`/admin/subscriptions/given?email=${encodeURIComponent(person.email)}`} title="Give them free access" className="text-black/45 underline-offset-2 hover:text-black hover:underline">Free</Link>}</span>
                   <span className={`hidden text-right text-sm tabular-nums lg:block ${person.downloads ? "font-semibold" : "text-black/45"}`}>{person.downloads}</span>
                   <span className={`hidden text-right text-sm tabular-nums lg:block ${person.renewals ? "font-semibold" : "text-black/45"}`}>{person.spent ? person.renewals : "—"}</span>
                   <span className="hidden text-right text-sm tabular-nums lg:block">{person.spent ? <Link href={`/admin/sales/payments?q=${encodeURIComponent(person.email)}`} className="underline-offset-2 hover:underline" title="See their payments">{moneyText(person.spent)}</Link> : <span className="text-black/45">—</span>}</span>
