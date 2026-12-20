@@ -1,0 +1,25 @@
+{
+  "title": "Buscar moldes",
+  "description": "Digite para ver os moldes correspondentes. Use as setas e Enter para abrir um.",
+  "placeholder": "Busque atividades, desenhos para colorir, folhas de atividades…",
+  "clear": "Limpar busca",
+  "startTyping": "Comece a digitar para encontrar um molde.",
+  "failed": "A busca não está funcionando agora. Tente de novo.",
+  "noMatches": "Nenhum molde corresponde a “{term}”.",
+  "results": "Resultados da busca",
+  "minutes": "{count} min",
+  "free": "Grátis",
+  "seeAllFor": "Ver todos os resultados para “{term}”",
+  "recent": "Buscas recentes",
+  "removeRecent": "Remover \"{term}\" das buscas recentes",
+  "alerts": {
+    "onNote": "Os alertas de busca estão ativados. Avisaremos quando chegar algo novo que combine.",
+    "notifyAbout": "Me avise sobre “{term}”",
+    "settingOn": "Alertas de busca: ativados",
+    "settingOff": "Alertas de busca: desativados",
+    "blocked": "As notificações estão bloqueadas. Permita nas configurações do navegador.",
+    "failed": "Não deu certo. Tente de novo.",
+    "turnOff": "Toque para desativar e excluir as buscas salvas neste dispositivo.",
+    "explain": "Vamos salvar o que você busca neste dispositivo e avisar quando adicionarmos algo que combine. Desative quando quiser no Perfil."
+  }
+}

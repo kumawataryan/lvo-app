@@ -1,0 +1,21 @@
+{
+  "metaTitle": "Knutsellessen",
+  "searchPlaceholder": "Knutsellessen zoeken",
+  "clearSearch": "Zoekopdracht wissen",
+  "watch": "{title} bekijken",
+  "empty": "Nog geen lessen",
+  "emptySearchHint": "Probeer een andere zoekopdracht.",
+  "emptyHint": "Kom binnenkort nog eens kijken.",
+  "notFound": "Les niet gevonden",
+  "backToClasses": "Terug naar lessen",
+  "playVideo": "Video afspelen",
+  "pauseVideo": "Video pauzeren",
+  "play": "Afspelen",
+  "pause": "Pauzeren",
+  "progress": "Voortgang van de video",
+  "mute": "Geluid uit",
+  "unmute": "Geluid aan",
+  "exitFullscreen": "Volledig scherm sluiten",
+  "viewHorizontally": "Liggend bekijken",
+  "nowPlaying": "Speelt nu"
+}

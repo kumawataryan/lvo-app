@@ -1,0 +1,25 @@
+{
+  "title": "Cerca modelli",
+  "description": "Scrivi per vedere i modelli corrispondenti. Usa i tasti freccia e Invio per aprirne uno.",
+  "placeholder": "Cerca lavoretti, disegni da colorare, schede didattiche…",
+  "clear": "Cancella ricerca",
+  "startTyping": "Inizia a scrivere per trovare un modello.",
+  "failed": "La ricerca al momento non funziona. Riprova.",
+  "noMatches": "Nessun modello corrisponde a “{term}”.",
+  "results": "Risultati della ricerca",
+  "minutes": "{count} min",
+  "free": "Gratis",
+  "seeAllFor": "Vedi tutti i risultati per “{term}”",
+  "recent": "Ricerche recenti",
+  "removeRecent": "Rimuovi \"{term}\" dalle ricerche recenti",
+  "alerts": {
+    "onNote": "Gli avvisi di ricerca sono attivi. Ti avviseremo quando arriva qualcosa di nuovo che corrisponde.",
+    "notifyAbout": "Avvisami per “{term}”",
+    "settingOn": "Avvisi di ricerca: attivi",
+    "settingOff": "Avvisi di ricerca: disattivati",
+    "blocked": "Le notifiche sono bloccate. Consentile nelle impostazioni del browser.",
+    "failed": "Non ha funzionato. Riprova.",
+    "turnOff": "Tocca per disattivarli ed eliminare le ricerche salvate su questo dispositivo.",
+    "explain": "Salveremo ciò che cerchi su questo dispositivo e ti avviseremo quando aggiungiamo qualcosa che corrisponde. Puoi disattivarli quando vuoi nel Profilo."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "title": "कैटेगरी",
+  "description": "खोलने के लिए एक कैटेगरी चुनें।",
+  "backToAll": "सभी कैटेगरी पर वापस",
+  "allOf": "सभी {name}",
+  "itemCount": "{count, plural, one {आइटम} other {आइटम}}",
+  "craftCount": "{count, plural, one {# क्राफ्ट} other {# क्राफ्ट}}",
+  "loadFailed": "कैटेगरी लोड नहीं हो पाईं।",
+  "loading": "कैटेगरी लोड हो रही हैं",
+  "tapOutside": "बंद करने के लिए बाहर टैप करें",
+  "craftClasses": "क्राफ्ट क्लास",
+  "stories": "कहानियां",
+  "games": "गेम"
+}

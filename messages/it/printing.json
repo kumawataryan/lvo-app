@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "Accedi per stampare",
+    "signInArmed": "Rilascia per accedere",
+    "signInSubArmed": "Tornerai subito qui",
+    "signInSub": "Registrarsi è gratis, basta un attimo",
+    "paidTitle": "Per stampare questo serve un piano",
+    "limitTitle": "I download gratis di oggi sono finiti",
+    "limitSub": "Torna domani, o ottienine di più con un piano",
+    "plansArmed": "Rilascia per vedere i piani",
+    "seePlans": "Vedi i piani",
+    "cannotTitle": "Questo lavoretto non si può stampare",
+    "cannotSub": "Aprilo per scaricare i file",
+    "printTitle": "Trascina qui per stampare",
+    "printArmed": "Rilascia per stampare",
+    "printSpends": "{left, plural, one {Usa l’ultimo download gratis rimasto oggi} other {Usa 1 dei # download gratis rimasti oggi}}",
+    "print": "Stampa",
+    "buttonLabel": "{action}: {name}",
+    "close": "Chiudi"
+  },
+  "status": {
+    "printed": "Aperto per la stampa",
+    "busy": "Prima stampiamo questi",
+    "busySub": "Trascinalo di nuovo tra un attimo",
+    "cannotPrintFiles": "Questo browser non può stampare file",
+    "downloadInstead": "Scarica il file",
+    "couldNotGet": "Impossibile recuperare {name}",
+    "couldNotPrint": "Impossibile stampare {name}",
+    "tryAgain": "Riprova",
+    "gettingReady": "Preparazione di {name}…",
+    "moreWaiting": "{count, plural, one {# altro in attesa} other {altri # in attesa}}",
+    "tipTouch": "Consiglio: tieni premuto un lavoretto per stamparlo",
+    "tipMouse": "Consiglio: trascina un lavoretto in basso per stamparlo",
+    "gotIt": "Ho capito"
+  },
+  "say": {
+    "cannot": "Questo lavoretto non si può stampare",
+    "signIn": "Ti portiamo alla pagina di accesso",
+    "busy": "Prima stampiamo questi",
+    "gettingReady": "Preparazione di {name} per la stampa",
+    "printed": "{name} aperto per la stampa",
+    "cannotPrintFiles": "Questo browser non può stampare file",
+    "couldNotPrint": "Impossibile stampare {name}"
+  },
+  "sheet": {
+    "title": "Pronto per la stampa",
+    "bodySheet": "“{name}” è pronto. Tocca Stampa, poi scegli Stampa o la tua stampante nell’elenco che si apre.",
+    "bodyOpen": "“{name}” è pronto. Si apre in una nuova scheda, da dove puoi stamparlo.",
+    "print": "Stampa",
+    "openToPrint": "Apri per stampare",
+    "cancel": "Annulla"
+  },
+  "picker": {
+    "title": "Scegli le pagine da stampare",
+    "selected": "{picked} su {count} selezionate",
+    "clear": "Deseleziona tutto",
+    "selectAll": "Seleziona tutto",
+    "page": "Pagina {number}",
+    "nextStep": {
+      "dialog": "Poi si apre la finestra di stampa. Scegli la stampante e premi Stampa.",
+      "page": "Poi si apre la schermata di stampa. Scegli la stampante in alto e tocca il pulsante di stampa.",
+      "sheet": "Poi si apre un elenco. Scegli Stampa, poi la tua stampante.",
+      "open": "Poi le pagine si aprono in una nuova scheda. Premi lì il pulsante di stampa.",
+      "none": "Questo browser non può stampare. Salva le pagine, poi stampale dai tuoi file o inviale a una copisteria."
+    },
+    "printPages": "{count, plural, =0 {Stampa} one {Stampa # pagina} other {Stampa # pagine}}",
+    "savePages": "{count, plural, one {Salva questa pagina} other {Salva queste pagine}}",
+    "saved": "{count, plural, one {# pagina salvata} other {# pagine salvate}}",
+    "prepareFailed": "Non è stato possibile preparare queste pagine. Riprova, o scegli tutte le pagine.",
+    "opening": "Apertura delle pagine…"
+  },
+  "cannotPrintHere": "Questo browser non può stampare file. Scarica il file e stampalo da lì, oppure apri questa pagina in Chrome o Safari.",
+  "downloadPdf": "Scarica PDF",
+  "unlockSheets": "{count, plural, one {Sblocca questo foglio} other {Sblocca tutti i # fogli}}",
+  "previews": {
+    "label": "Anteprime delle pagine",
+    "making": "Creazione anteprime: {at} di {total}",
+    "missing": "{count, plural, one {# lavoretto senza anteprime delle pagine} other {# lavoretti senza anteprime delle pagine}}",
+    "allDone": "Tutti i lavoretti mostrano le loro pagine",
+    "keepOpen": "Tieni aperta questa pagina fino al termine.",
+    "what": "Mostra pagine piccole con filigrana su ogni lavoretto.",
+    "updated": "{count, plural, one {# lavoretto aggiornato.} other {# lavoretti aggiornati.}}",
+    "stop": "Interrompi",
+    "tryAgain": "Riprova",
+    "make": "Crea anteprime",
+    "failed": "Impossibile creare: {names}"
+  },
+  "pagePickerSaveFailed": "Impossibile attivare “Scegli le pagine da stampare”. Disattivalo per salvare il resto e riprova più tardi."
+}

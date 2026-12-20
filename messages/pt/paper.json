@@ -1,0 +1,10 @@
+{
+  "sizeLabel": "Tamanho do papel",
+  "sizes": { "a4": "A4", "letter": "Carta (EUA)" },
+  "measures": { "a4": "210 × 297 mm", "letter": "8,5 × 11 pol" },
+  "where": { "a4": "Índia, Reino Unido, Europa, Austrália e a maioria dos países", "letter": "Estados Unidos, Canadá e México" },
+  "promptTitle": "Em qual papel você imprime?",
+  "promptBody": "Todas as atividades serão baixadas e impressas neste tamanho. Você pode mudar quando quiser no Perfil.",
+  "suggested": "Sugerido",
+  "letterSaveFailed": "Não deu para salvar o arquivo em Carta (EUA). Remova-o para salvar o resto e tente de novo mais tarde."
+}

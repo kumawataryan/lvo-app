@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Категории",
+  "browseDescription": "Смотрите шаблоны поделок по категориям.",
+  "searchTitle": "Поиск",
+  "searchDescription": "Поиск по всем шаблонам поделок на Lovely.",
+  "profileTitle": "Профиль",
+  "tagTitle": "Поделки: {name}",
+  "tagDescription": "Шаблоны поделок с тегом «{name}».",
+  "tagEmpty": "С этим тегом пока нет шаблонов.",
+  "tagPages": "Страницы шаблонов с тегом",
+  "previous": "Назад",
+  "pageOf": "{page} из {total}",
+  "templateDescription": "{title}: шаблон из категории «{category}» с понятными и простыми шагами.",
+  "homeLabel": "Главная Lovely",
+  "tagline": "Поделки для печати<br></br>на каждый день."
+}

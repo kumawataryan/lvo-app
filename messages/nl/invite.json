@@ -1,0 +1,21 @@
+{
+  "loadFailed": "Je uitnodigingslink kon niet worden geladen. Probeer het opnieuw.",
+  "shareName": "Doe met me mee op Lovely",
+  "shareText": "Doe met me mee op Lovely voor knutsels om te printen. Je krijgt {bonus} extra gratis downloads.",
+  "joinedSummary": "{joined, plural, one {# vriend heeft zich aangemeld.} other {# vrienden hebben zich aangemeld.}} Je hebt {earned} extra downloads verdiend.",
+  "maxReached": "Meer kun je niet verdienen, maar je vrienden krijgen die van hen nog steeds.",
+  "title": "Nodig een vriend uit",
+  "sheetBodySubscribed": "Als ze zich aanmelden, krijgen ze {bonus} extra downloads van gratis knutsels.",
+  "sheetBody": "Als ze zich aanmelden, krijgen jullie allebei {bonus} extra downloads van gratis knutsels. Ze verlopen niet.",
+  "cardBodySubscribed": "Ze krijgen {bonus} extra gratis downloads als ze zich aanmelden.",
+  "cardBody": "Jullie krijgen allebei {bonus} extra gratis downloads als ze zich aanmelden.",
+  "inviteButton": "Uitnodigen",
+  "rowBodySubscribed": "Ze krijgen {bonus} extra gratis downloads",
+  "rowBody": "Jullie krijgen allebei {bonus} extra downloads",
+  "metaTitle": "Je bent uitgenodigd",
+  "metaDescription": "Meld je aan bij Lovely voor knutsels om te printen, met video’s, en krijg {bonus} extra gratis downloads.",
+  "pageTitle": "Een vriend heeft je uitgenodigd voor Lovely",
+  "pageBody": "Knutsels om te printen, met video’s, voor thuis en in de les. Meld je gratis aan en jij en je vriend krijgen elk {bonus} extra downloads.",
+  "joinFree": "Gratis aanmelden",
+  "lookAround": "Eerst even rondkijken"
+}

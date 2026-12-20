@@ -5,11 +5,16 @@ import en from "@/messages/en";
 import de from "@/messages/de";
 import es from "@/messages/es";
 import fr from "@/messages/fr";
+import hi from "@/messages/hi";
+import it from "@/messages/it";
 import ja from "@/messages/ja";
+import nl from "@/messages/nl";
+import pt from "@/messages/pt";
+import ru from "@/messages/ru";
 
 // Texts for API routes (app/api). They are outside app/[lang], so the language comes from the page that made the call.
 
-const MESSAGES: Record<Locale, Messages> = { en, es: es as Messages, de: de as Messages, ja: ja as Messages, fr: fr as Messages };
+const MESSAGES: Record<Locale, Messages> = { en, es: es as Messages, de: de as Messages, ja: ja as Messages, fr: fr as Messages, hi: hi as Messages, pt: pt as Messages, ru: ru as Messages, it: it as Messages, nl: nl as Messages };
 
 /** The language of the page that called this API route: its address ("/es/sets") is in the Referer header. */
 export function requestLocale(request: Request): Locale {

@@ -1,0 +1,21 @@
+{
+  "metaTitle": "Lezioni creative",
+  "searchPlaceholder": "Cerca tra le lezioni creative",
+  "clearSearch": "Cancella ricerca",
+  "watch": "Guarda {title}",
+  "empty": "Ancora nessuna lezione",
+  "emptySearchHint": "Prova con un’altra ricerca.",
+  "emptyHint": "Torna a trovarci presto.",
+  "notFound": "Lezione non trovata",
+  "backToClasses": "Torna alle lezioni",
+  "playVideo": "Riproduci video",
+  "pauseVideo": "Metti in pausa il video",
+  "play": "Riproduci",
+  "pause": "Pausa",
+  "progress": "Avanzamento del video",
+  "mute": "Disattiva audio",
+  "unmute": "Attiva audio",
+  "exitFullscreen": "Esci dallo schermo intero",
+  "viewHorizontally": "Guarda in orizzontale",
+  "nowPlaying": "In riproduzione"
+}

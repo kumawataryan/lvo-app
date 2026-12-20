@@ -1,0 +1,11 @@
+{
+  "on": "As notificações estão ativadas",
+  "blocked": "As notificações estão bloqueadas",
+  "blockedNote": "Permita as notificações deste site nas configurações do navegador e tente de novo.",
+  "failed": "Não deu para ativar as notificações. Tente de novo",
+  "offerTitle": "Quer receber avisos do Lovely?",
+  "offerNote": "Uma atividade de fim de semana para as crianças às sextas, e lembretes do plano.",
+  "turnOn": "Ativar",
+  "title": "Notificações",
+  "description": "Sugestões de atividades para o fim de semana, datas comemorativas e lembretes do plano"
+}

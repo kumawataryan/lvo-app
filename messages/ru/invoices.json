@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Счета",
+  "invoiceMetaTitle": "Счёт",
+  "backToProfile": "Назад в профиль",
+  "backToInvoices": "Назад к счетам",
+  "title": "Счета",
+  "intro": "По одному на каждый платёж. Откройте счёт, чтобы скачать его в PDF.",
+  "unavailable": "Счета пока недоступны. Загляните чуть позже.",
+  "empty": "Счетов пока нет. Когда вы купите тариф, счёт появится здесь.",
+  "listMeta": "{number}, {date}",
+  "ownedBy": "Владелец: {owner}",
+  "heading": "Счёт",
+  "paid": "Оплачено",
+  "billedTo": "Плательщик",
+  "customerFallback": "Клиент Lovely",
+  "invoiceDate": "Дата счёта",
+  "paidOn": "Дата оплаты",
+  "description": "Описание",
+  "amount": "Сумма",
+  "totalPaid": "Всего оплачено",
+  "paidInFull": "Оплачено полностью через {gateway}, дата оплаты: {date}.",
+  "paymentReference": "Номер платежа: <ref>{id}</ref>.",
+  "thanks": "Спасибо, что мастерите вместе с Lovely. Есть вопросы по этому счёту? Напишите на {email}.",
+  "lineTitle": {
+    "monthly": "Lovely: месячный тариф",
+    "yearly": "Lovely: годовой тариф",
+    "lifetime": "Lovely: тариф «Навсегда»"
+  },
+  "lineLifetime": "Доступ навсегда ко всем премиум-шаблонам",
+  "lineSubscription": "Подписка, {start} – {end}",
+  "lineRenewal": "Продление, {start} – {end}"
+}

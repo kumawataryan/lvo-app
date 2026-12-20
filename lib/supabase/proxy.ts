@@ -12,6 +12,11 @@ const TEXTS: Record<Locale, { signedOut: string; deviceLimit: string }> = {
   de: { signedOut: "Du wurdest von einem anderen Gerät abgemeldet.", deviceLimit: "Dieses Konto ist bereits auf 2 Geräten angemeldet." },
   ja: { signedOut: "別のデバイスからログアウトされました。", deviceLimit: "このアカウントはすでに2台のデバイスでログイン中です。" },
   fr: { signedOut: "Vous avez été déconnecté depuis un autre appareil.", deviceLimit: "Ce compte est déjà connecté sur 2 appareils." },
+  pt: { signedOut: "Sua sessão foi encerrada em outro dispositivo.", deviceLimit: "Esta conta já está conectada em 2 dispositivos." },
+  ru: { signedOut: "Вы вышли из аккаунта на другом устройстве.", deviceLimit: "В этот аккаунт уже вошли на 2 устройствах." },
+  it: { signedOut: "La tua sessione è stata chiusa da un altro dispositivo.", deviceLimit: "Questo account ha già effettuato l’accesso su 2 dispositivi." },
+  nl: { signedOut: "Je bent uitgelogd vanaf een ander apparaat.", deviceLimit: "Dit account is al op 2 apparaten ingelogd." },
+  hi: { signedOut: "आपको किसी दूसरे डिवाइस से साइन आउट कर दिया गया।", deviceLimit: "यह अकाउंट पहले से 2 डिवाइस पर साइन इन है।" },
 };
 
 /** The language of the page: its own address, or for an API call the address of the page that made it. */

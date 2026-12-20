@@ -1,0 +1,16 @@
+{
+  "craftText": "Maak {name} met Lovely Vibes Only.",
+  "linkCopied": "Link gekopieerd",
+  "copyLink": "Link kopiëren",
+  "more": "Meer",
+  "shareOn": "Delen op {app}",
+  "shareByEmail": "Delen via e-mail",
+  "email": "E-mail",
+  "collectionTitle": "Deze verzameling delen",
+  "collectionBody": "Iedereen met de link kan de knutsels erin zien, ook de knutsels die je later toevoegt. Vrienden zien de verzameling als “{name}”. Je naam en de gegevens van je kinderen worden niet getoond.",
+  "collectionText": "{name}: knutsels om samen te maken, op Lovely.",
+  "privateName": "Onze favoriete knutsels",
+  "failed": "Er ging iets mis. Probeer het opnieuw.",
+  "stopSharing": "Delen stoppen",
+  "createLink": "Link maken"
+}

@@ -1,0 +1,11 @@
+{
+  "downloadStarted": "Download gestart",
+  "freeDownloadsLeft": "{count, plural, one {Nog # gratis download vandaag} other {Nog # gratis downloads vandaag}}",
+  "lastFreeDownload": "Dat was de laatste gratis download van vandaag",
+  "seePlans": "Abonnementen bekijken",
+  "printableNotAvailable": "Het printbestand voor dit sjabloon is nog niet beschikbaar.",
+  "downloadFailed": "Het printbestand kon niet worden gedownload. Probeer het opnieuw.",
+  "openFailed": "Het printbestand kon niet worden geopend. Probeer het opnieuw.",
+  "printOpenFailed": "Het printbestand kon niet worden geopend om te printen. Download het en print het vanuit het bestand.",
+  "underReviewBanner": "Abonnement wordt gecontroleerd. <link>Status bekijken</link>"
+}

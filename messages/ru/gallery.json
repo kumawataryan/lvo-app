@@ -1,0 +1,8 @@
+{
+  "label": "Галерея: {name}",
+  "close": "Закрыть галерею",
+  "imageAlt": "{name}, изображение {number}",
+  "goToImage": "Перейти к изображению {number}",
+  "photos": "Фото",
+  "pages": "Страницы"
+}

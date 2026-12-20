@@ -1,0 +1,10 @@
+{
+  "printWorking": "Готовим страницы",
+  "printReady": "Страницы готовы",
+  "printDone": "Открыто для печати",
+  "downloadWorking": "Готовим файл",
+  "downloadDone": "Скачивание началось",
+  "downloadDoneHint": "Файл будет в папке загрузок",
+  "hide": "Скрыть",
+  "goBack": "Назад"
+}

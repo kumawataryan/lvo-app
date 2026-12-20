@@ -1,0 +1,99 @@
+{
+  "button": "Tips",
+  "title": "Tips",
+  "description": "Korte uitleg over wat je hier kunt doen.",
+  "allTips": "Alle tips",
+  "position": "{current} van {total}",
+  "nextTip": "Volgende tip",
+  "done": "Klaar",
+  "print": {
+    "title": "{device, select, mouse {Sleep een knutsel om hem te printen} other {Houd een knutsel vast om hem te printen}}",
+    "short": "De snelste manier om te printen",
+    "step1": "{device, select, mouse {Klik op een knutsel en sleep hem. Onderaan het scherm verschijnt een printer.} other {Houd een knutsel ingedrukt tot er onderaan een printer verschijnt.}}",
+    "step2": "{device, select, mouse {Laat de knutsel los op de printer.} other {Schuif de knutsel naar de printer. Of laat gewoon los en tik dan op Printen.}}",
+    "step3": "{device, select, mouse {Je printvenster opent. Kies je printer en klik op Afdrukken.} other {Kies je printer op het volgende scherm.}}",
+    "note": "Je kunt ook een knutsel openen en daar op de printknop drukken.",
+    "go": "Probeer het met een knutsel"
+  },
+  "pages": {
+    "title": "Print alleen de pagina’s die je wilt",
+    "short": "Bespaar papier en inkt",
+    "step1": "Print een knutsel zoals je gewend bent. Als je kunt kiezen, verschijnen de pagina’s.",
+    "step2": "{device, select, mouse {Klik} other {Tik}} op een pagina om hem weg te laten, of om hem terug te zetten.",
+    "step3": "Druk op Printen, of sla alleen die pagina’s op.",
+    "note": "Dit kan maar bij sommige knutsels. De andere printen al hun pagina’s."
+  },
+  "child": {
+    "title": "Bekijk knutsels voor de leeftijd van je kind",
+    "short": "Voeg je kind één keer toe",
+    "step1": "Voeg de voornaam en het geboortejaar van je kind toe.",
+    "step2": "Het plaatje van je kind verschijnt bovenaan de homepagina.",
+    "step3": "{device, select, mouse {Klik} other {Tik}} erop om alleen de knutsels te zien die bij je kind passen. Doe het nog een keer om alles te zien.",
+    "go": "Kind toevoegen"
+  },
+  "find": {
+    "title": "Vind de juiste knutsel",
+    "short": "Filter op leeftijd, soort en moeilijkheid",
+    "step1": "Gebruik op de homepagina de rij knoppen boven de knutsels.",
+    "step2": "Kies een leeftijd, een categorie of een moeilijkheid. Je kunt er meerdere tegelijk gebruiken.",
+    "step3": "Druk op de ✕ aan het begin van de rij om ze te wissen.",
+    "go": "Knutsels bekijken"
+  },
+  "save": {
+    "title": "Bewaar knutsels voor later",
+    "short": "Bewaar ze in verzamelingen",
+    "step1": "{device, select, mouse {Wijs een knutsel aan, of open hem, en klik op de bladwijzer.} other {Open een knutsel en tik op de bladwijzer.}}",
+    "step2": "Kies een verzameling, of maak een nieuwe, zoals “Regenachtige dagen”.",
+    "step3": "Je vindt ze allemaal op je pagina Opgeslagen.",
+    "go": "Opgeslagen openen"
+  },
+  "share": {
+    "title": "Deel een verzameling",
+    "short": "Stuur één link naar vrienden of ouders",
+    "step1": "Open een van je verzamelingen en druk op de deelknop.",
+    "step2": "Druk op Link maken en verstuur hem.",
+    "step3": "Wil je stoppen? Open hetzelfde scherm en druk op Delen stoppen.",
+    "note": "Vrienden zien de knutsels, maar nooit je naam of de gegevens van je kinderen.",
+    "go": "Mijn verzamelingen"
+  },
+  "sets": {
+    "title": "Print een hele set",
+    "short": "Knutsels die bij elkaar horen",
+    "step1": "Open een set.",
+    "step2": "Vink de knutsels uit die je niet wilt.",
+    "step3": "Druk op Downloaden of Printen. Ze komen één voor één.",
+    "note": "Met een gratis account kost elke knutsel een van je {count} gratis downloads per dag.",
+    "go": "Sets bekijken"
+  },
+  "again": {
+    "title": "Haal een knutsel opnieuw op",
+    "short": "Zonder een gratis download te gebruiken",
+    "step1": "Open je pagina Opgeslagen en kies Downloads.",
+    "step2": "Zoek de knutsel die je eerder had.",
+    "step3": "Download of print hem opnieuw.",
+    "go": "Downloads openen"
+  },
+  "install": {
+    "title": "Zet Lovely op je telefoon",
+    "short": "Open het als een app",
+    "step1": "{system, select, ios {Tik op de deelknop in je browser.} other {Open het menu van je browser (de drie puntjes).}}",
+    "step2": "{system, select, ios {Kies Zet op beginscherm.} other {Kies Toevoegen aan startscherm, of App installeren.}}",
+    "step3": "{system, select, ios {Tik op Voeg toe. Lovely staat nu tussen je apps.} other {Lovely staat nu tussen je apps.}}"
+  },
+  "instagram": {
+    "label": "Abonneer je op @{handle} op Instagram, stuur ons je code in een privébericht, wij controleren het binnen een paar uur en alle knutsels zijn ontgrendeld.",
+    "following": "Volgend",
+    "message": "Bericht",
+    "subscribe": "Abonneren",
+    "subscribed": "Geabonneerd",
+    "sent": "Verzonden",
+    "reviewTitle": "We controleren je aanvraag",
+    "reviewSub": "Meestal binnen een paar uur",
+    "checkSubscription": "Abonnement",
+    "checkCode": "Code",
+    "caption1": "Abonneren",
+    "caption2": "Code sturen",
+    "caption3": "Wij controleren",
+    "caption4": "Ontgrendeld"
+  }
+}

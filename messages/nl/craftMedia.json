@@ -1,0 +1,42 @@
+{
+  "seekLabel": "Spoelen in {name}",
+  "seekValue": "{current} van {total}",
+  "timeHoursMinutes": "{hours} u {minutes} min",
+  "timeMinutes": "{minutes} min",
+  "yourAccount": "Je account",
+  "freeAccount": "Gratis account",
+  "proMember": "Pro-lid",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · wordt verlengd op {date}",
+  "planEnds": "Pro · {plan} · eindigt op {date}",
+  "planNames": {
+    "monthly": "Maandelijks",
+    "yearly": "Jaarlijks",
+    "lifetime": "Levenslang"
+  },
+  "underReview": "Abonnement wordt gecontroleerd",
+  "addChild": "Voeg je kind toe en zie knutsels voor die leeftijd",
+  "linkProfile": "Profiel",
+  "linkSaved": "Opgeslagen",
+  "linkDownloads": "Downloads",
+  "subscribeAria": "Abonneren, {price} per maand",
+  "subscribe": "Abonneren",
+  "perMonth": "{price}/mnd",
+  "unlockEveryCraft": "Ontgrendel alle knutsels",
+  "benefits": {
+    "tag": "Etsy & TPT: $2.50 voor maar één activiteit",
+    "unlimited": "Onbeperkt knutsels, elke dag",
+    "fresh": "Elke maand 50+ nieuwe knutsels",
+    "file": "Echte bestanden, niet alleen afbeeldingen",
+    "ruler": "Getest in Illustrator, op maat gemaakt door onze ontwerper",
+    "print": "Makkelijk te downloaden, printen en beheren",
+    "video": "Video-uitleg bij elke knutsel"
+  },
+  "seePlans": "Abonnementen vanaf {price}/mnd",
+  "noFreeLeft": "Vandaag geen gratis downloads meer",
+  "freeLeft": "{count, plural, one {Gratis download over} other {Gratis downloads over}}",
+  "freeLeftToday": "{count, plural, one {Gratis download over vandaag} other {Gratis downloads over vandaag}}",
+  "moreIn": "Over {time} weer {limit}",
+  "todayPlusExtra": "{today} vandaag + {bonus} extra die niet vervallen",
+  "everyDay": "{limit} per dag · aangevuld over {time}"
+}

@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Categorieën",
+  "browseDescription": "Bekijk knutselsjablonen per categorie.",
+  "searchTitle": "Zoeken",
+  "searchDescription": "Doorzoek alle knutselsjablonen op Lovely.",
+  "profileTitle": "Profiel",
+  "tagTitle": "Knutsels: {name}",
+  "tagDescription": "Knutselsjablonen met de tag {name}.",
+  "tagEmpty": "Er zijn nog geen sjablonen met deze tag.",
+  "tagPages": "Pagina’s met sjablonen voor deze tag",
+  "previous": "Vorige",
+  "pageOf": "{page} van {total}",
+  "templateDescription": "{title}: een sjabloon uit de categorie {category} met duidelijke, makkelijke stappen.",
+  "homeLabel": "Lovely home",
+  "tagline": "Knutsels om zo te printen<br></br>voor elke dag."
+}

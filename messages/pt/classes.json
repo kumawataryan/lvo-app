@@ -1,0 +1,21 @@
+{
+  "metaTitle": "Aulas de artesanato",
+  "searchPlaceholder": "Buscar aulas de artesanato",
+  "clearSearch": "Limpar busca",
+  "watch": "Assistir {title}",
+  "empty": "Ainda não há aulas",
+  "emptySearchHint": "Tente outra busca.",
+  "emptyHint": "Volte em breve.",
+  "notFound": "Aula não encontrada",
+  "backToClasses": "Voltar para as aulas",
+  "playVideo": "Reproduzir vídeo",
+  "pauseVideo": "Pausar vídeo",
+  "play": "Reproduzir",
+  "pause": "Pausar",
+  "progress": "Progresso do vídeo",
+  "mute": "Silenciar",
+  "unmute": "Ativar som",
+  "exitFullscreen": "Sair da tela cheia",
+  "viewHorizontally": "Ver na horizontal",
+  "nowPlaying": "Tocando agora"
+}

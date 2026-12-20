@@ -1,0 +1,53 @@
+{
+  "metaTitle": "Crianças",
+  "childMetaTitle": "Criança",
+  "title": "Crianças",
+  "intro": "Suas crianças, até 5. Abra uma para alterar os dados.",
+  "backToProfile": "Voltar ao perfil",
+  "backToKids": "Voltar às crianças",
+  "ageUnderOne": "Menos de 1 ano",
+  "ageYears": "{years, plural, one {# ano} other {# anos}}",
+  "addChild": "Adicionar criança",
+  "editor": {
+    "removeNamed": "Remover {name}?",
+    "removeUnnamed": "Remover esta criança?",
+    "removeNote": "As atividades salvas continuam nas suas coleções.",
+    "removeChild": "Remover criança",
+    "editNamed": "Editar {name}",
+    "editUnnamed": "Editar criança",
+    "chooseAvatar": "Escolha um avatar",
+    "yourChild": "Sua criança",
+    "born": "Nascimento: {year}",
+    "addNameAndYear": "Adicione o nome e o ano de nascimento"
+  },
+  "fields": {
+    "boy": "Menino",
+    "girl": "Menina",
+    "boyOrGirl": "Menino ou menina",
+    "defaultName": "Criança {number}",
+    "avatar": "Avatar",
+    "avatarNumber": "Avatar {number}",
+    "childName": "Nome da criança",
+    "firstName": "Primeiro nome",
+    "birthYear": "Ano de nascimento",
+    "choose": "Escolher",
+    "chooseBirthYear": "Escolher ano de nascimento",
+    "moreRecentYears": "Anos mais recentes",
+    "earlier": "Anteriores",
+    "saveFailed": "Não conseguimos salvar seus dados.",
+    "saveFailedOffline": "Não conseguimos salvar seus dados. Verifique sua conexão e tente de novo."
+  },
+  "chip": {
+    "sheetTitle": "Atividades escolhidas para a sua criança",
+    "sheetBody": "Adicione o primeiro nome e o ano de nascimento da sua criança. A foto dela fica no topo desta página, e com um toque você vê as atividades ideais para a idade dela.",
+    "addYourChild": "Adicionar sua criança",
+    "accountFirst": "Antes, você vai criar uma conta grátis."
+  },
+  "ageRange": {
+    "selectedLabel": "Faixa etária selecionada: de {min} a {max}",
+    "noneLabel": "Nenhuma faixa etária selecionada",
+    "selected": "Selecionado: {min}–{max} anos",
+    "anyAge": "Qualquer idade",
+    "clear": "Limpar"
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "address": "Anchal Kharbanda<br></br>Lovely Vibes Only (lovely.diy)<br></br>Jaipur, Rajasthan, India<br></br>Email: <mail></mail>",
+  "privacy": {
+    "metaTitle": "Informativa sulla privacy",
+    "metaDescription": "Come Lovely raccoglie, utilizza e protegge i tuoi dati.",
+    "title": "Informativa sulla privacy",
+    "updated": "Ultimo aggiornamento: 17 dicembre 2026",
+    "intro1": "Lovely Vibes Only, che gestisce il sito web lovely.diy (il “Servizio”, “noi”, “ci” o “nostro”), è di proprietà di Anchal Kharbanda, titolare di ditta individuale con sede a Jaipur, Rajasthan, India, che ne cura la gestione. La presente Informativa sulla privacy spiega come raccogliamo, utilizziamo, condividiamo, conserviamo e proteggiamo i dati personali quando usi il Servizio. Si applica a chiunque usi lovely.diy, compresi i visitatori che non hanno effettuato l’accesso, e ai dati che un genitore o tutore legale fornisce su un bambino tramite un Profilo bambino.",
+    "intro2": "La presente Informativa descrive le nostre pratiche. L’uso del Servizio non significa, di per sé, che tu abbia accettato ogni attività qui descritta. Quando ci basiamo sul tuo consenso (ad esempio per i Profili bambino o per le email promozionali), tale consenso è specifico per quella finalità e puoi revocarlo in qualsiasi momento. Hai domande? Scrivi a <mail></mail>.",
+    "sections": {
+      "collect": {
+        "title": "1. Dati che raccogliamo",
+        "account": "<label>a. Dati dell’account.</label> Quando crei un account, raccogliamo il tuo indirizzo email e, se ne usi una, una password. Le password vengono sottoposte a hashing dal nostro fornitore di autenticazione, Supabase, prima di essere memorizzate; non vediamo mai la tua password in chiaro. Se accedi con Google, riceviamo i dati che Google condivide tramite tale accesso, che possono includere il tuo nome, il tuo indirizzo email e la tua immagine del profilo.",
+        "onboarding": "<label>b. Configurazione iniziale e profilo.</label> Durante la configurazione iniziale ti chiediamo quale definizione ti descrive meglio (genitore, insegnante, scuola o altro) e, facoltativamente, un nome visualizzato (fino a 60 caratteri). Salviamo anche il punto a cui sei arrivato nella configurazione iniziale, così puoi continuare su un altro dispositivo.",
+        "kids": "<label>c. Profili bambino.</label> Puoi creare fino a 5 profili bambino per organizzare i modelli per i tuoi figli. Per ciascuno memorizziamo soltanto: un nome di battesimo fornito da te (fino a 40 caratteri), un anno di nascita (non una data di nascita completa), un genere (bambino o bambina) e un avatar che scegli tra una serie fissa di personaggi illustrati. Gli avatar sono disegni forniti da noi; non puoi caricare una foto. Non raccogliamo il cognome, la data di nascita esatta, la fotografia, la scuola, l’indirizzo o qualsiasi altro dettaglio identificativo di un bambino. Questi dati vengono inseriti soltanto da te, l’adulto titolare dell’account. Vedi la Sezione 4 (“Privacy dei bambini”).",
+        "activity": "<label>d. Mi piace, salvataggi, raccolte e download.</label> Memorizziamo i modelli a cui metti Mi piace o che salvi, le raccolte che crei (compresa quella creata per ciascun Profilo bambino) e quali modelli hai scaricato. Usiamo i registri dei download per applicare i limiti giornalieri di download (per gli account gratuiti e per gli abbonati, vedi i nostri Termini e condizioni), per stabilire se hai diritto a una prova gratuita e per gestire il tuo abbonamento.",
+        "trials": "<label>e. Prove gratuite, inviti e download extra.</label> Se inizi una prova gratuita, ne memorizziamo le date di inizio e di fine. Se condividi un link di invito e qualcuno si iscrive tramite quel link, memorizziamo il fatto che i due account sono collegati, quale tipo di link è stato usato e quanti download extra restano a ciascuno di voi. Vedi soltanto quante persone si sono iscritte, non chi sono.",
+        "shared": "<label>f. Raccolte condivise.</label> Se scegli di condividere una raccolta, creiamo un link che permette a chiunque lo abbia di vedere i modelli di quella raccolta e il suo nome. Non mostriamo il tuo nome e sostituiamo il nome della raccolta di un Profilo bambino con uno generico. Puoi interrompere la condivisione in qualsiasi momento, il che disattiva il link.",
+        "instagram": "<label>g. Accesso tramite abbonamento Instagram.</label> Se sblocchi il Servizio tramite un abbonamento a pagamento al nostro account Instagram, raccogliamo il tuo nome utente Instagram e un breve codice che ci invii con un messaggio diretto. Verifichiamo manualmente, su Instagram, che l’account sia abbonato e che il codice sia arrivato da quell’account. Memorizziamo lo stato della richiesta, le date di validità del tuo accesso e, se rifiutiamo una richiesta, il motivo. Non riceviamo la tua password di Instagram né alcun dato da Instagram tramite un’API; è Instagram ad addebitarti direttamente l’importo.",
+        "emailOnly": "<label>h. Solo indirizzo email (stampabili gratuiti).</label> Se inserisci la tua email per scaricare uno stampabile gratuito senza un account, memorizziamo quell’indirizzo email, il punto del sito in cui l’hai inserito e se hai annullato l’iscrizione. Ti inviamo quindi per email un piccolo pacchetto di stampabili gratuiti e aggiungiamo il tuo indirizzo alla nostra mailing list presso il nostro fornitore di servizi email, Brevo (vedi la Sezione 13).",
+        "contactForm": "<label>i. Modulo di contatto.</label> Se usi il nostro modulo di contatto, raccogliamo il tuo nome, il tuo indirizzo email e il tuo messaggio e li recapitiamo alla nostra casella di posta tramite Brevo, per poterti rispondere.",
+        "publicCounts": "<label>j. Conteggi pubblici.</label> Ogni modello mostra quante persone gli hanno messo Mi piace, lo hanno condiviso, salvato, scaricato e stampato. Si tratta solo di totali, che non mostrano mai chi. Per contare ogni persona una sola volta, memorizziamo un codice offuscato ricavato dal tuo account oppure, se non hai effettuato l’accesso, dal tuo indirizzo IP quando condividi un modello.",
+        "searches": "<label>k. Ricerche.</label> Contiamo i termini cercati sul Servizio. Questi conteggi non sono collegati al tuo account, al tuo dispositivo o al tuo indirizzo IP. Le tue ricerche recenti sono conservate soltanto nel tuo browser. I conteggi delle ricerche vengono eliminati dopo circa 180 giorni.",
+        "searchesWithAlerts": "<label>k. Ricerche.</label> Contiamo i termini cercati sul Servizio. Questi conteggi non sono collegati al tuo account, al tuo dispositivo o al tuo indirizzo IP. Le tue ricerche recenti sono conservate soltanto nel tuo browser. Se attivi gli avvisi di ricerca, memorizziamo anche la sottoscrizione push del tuo browser e i termini che cerchi su quel dispositivo (fino ai 30 più recenti), collegati al tuo account se hai effettuato l’accesso, per poterti avvisare quando pubblichiamo un modello corrispondente. Puoi disattivare gli avvisi nel tuo Profilo, il che elimina la sottoscrizione di quel dispositivo e i relativi termini salvati. I conteggi delle ricerche e i termini salvati vengono eliminati dopo circa 180 giorni.",
+        "payment": "<label>l. Dati di pagamento.</label> I pagamenti sono gestiti direttamente dai nostri fornitori di servizi di pagamento: Razorpay (in India e, ovunque, per i pagamenti con carta), PayPal (fuori dall’India) e Stripe per gli abbonamenti avviati tramite Stripe. Non vediamo né memorizziamo mai il numero completo della tua carta, il CVV, la data di scadenza, il PIN UPI o le credenziali di accesso alla tua banca. Memorizziamo soltanto il piano che hai acquistato, l’importo e la valuta, lo stato e le date del tuo abbonamento e gli identificativi di ordine, abbonamento, cliente e pagamento che il fornitore ci comunica. Gli acquisti meno recenti effettuati tramite Etsy sono conservati unicamente come registrazioni.",
+        "devices": "<label>m. Dispositivi con accesso effettuato.</label> Un account può essere in uso su 2 dispositivi alla volta. Per far rispettare questo limite e per permetterti di vedere i tuoi dispositivi e di disconnetterli dalla pagina “Dispositivi”, il nostro fornitore di autenticazione registra ogni sessione di accesso, compresi il momento in cui è iniziata, il browser e il tipo di dispositivo e l’indirizzo IP da cui proviene.",
+        "location": "<label>n. Posizione approssimativa.</label> Il nostro fornitore di hosting, Vercel, ci comunica il paese da cui proviene la tua connessione, in base al tuo indirizzo IP. Lo usiamo soltanto per mostrare i prezzi nella valuta corretta e proporre il metodo di pagamento adatto. Non lo salviamo nel tuo account e non raccogliamo la posizione precisa.",
+        "logs": "<label>o. Dati tecnici e di log.</label> I nostri fornitori di hosting e di autenticazione registrano automaticamente informazioni tecniche standard, come l’indirizzo IP, il browser e il tipo di dispositivo e gli orari di accesso, per far funzionare il Servizio, proteggerlo e risolverne i problemi.",
+        "analytics": "<label>p. Dati di analisi (solo se accetti).</label> Se accetti i cookie di analisi, Google Analytics raccoglie informazioni su come usi il Servizio: le pagine che visiti e i loro indirizzi (che possono includere termini di ricerca), il modo in cui sei arrivato da noi, azioni come lo scorrimento, il clic su link verso altri siti, il download di file, la riproduzione di video e l’uso di moduli, il tuo browser e il tipo di dispositivo e la tua posizione approssimativa. Usa un identificativo casuale memorizzato in un cookie per riconoscere il tuo browser. Se accetti, annotiamo anche come hai scoperto Lovely la prima volta (ad esempio un link da Instagram o una ricerca su Google, e la prima pagina che hai aperto) e, se poi crei un account, conserviamo questa informazione insieme al tuo account, per capire quali modi di trovarci sono più utili."
+      },
+      "cookies": {
+        "title": "2. Cookie e archiviazione del browser",
+        "intro": "Non usiamo cookie pubblicitari. Usiamo i cookie di analisi solo se li accetti. Usiamo:",
+        "signIn": "<label>Cookie di accesso</label> impostati da Supabase, per mantenere attivo il tuo accesso.",
+        "deviceCheck": "<label>Un cookie di verifica del dispositivo</label> che ricorda per circa un minuto che il tuo dispositivo rientra nel limite di 2 dispositivi, così non dobbiamo verificarlo a ogni pagina.",
+        "invite": "<label>Un cookie di invito</label> che ricorda per un massimo di 30 giorni un link condiviso che hai aperto, così tu e la persona che lo ha condiviso ricevete i vostri download extra se ti iscrivi. Viene rimosso una volta che ti sei iscritto.",
+        "storage": "<label>Archiviazione del browser</label> (solo sul tuo dispositivo, mai inviata a noi) per preferenze come il formato della carta, le ricerche recenti, il metodo di accesso che hai usato l’ultima volta, i suggerimenti che hai già visto, la tua risposta sui cookie di analisi e i tuoi progressi nei passaggi per l’accesso tramite Instagram.",
+        "analytics": "<label>Cookie statistici, solo se accetti.</label> Google Analytics imposta cookie il cui nome inizia con “_ga”, che durano fino a 2 anni. Lo carichiamo tramite Google Tag Manager, e nessuno dei due viene caricato se non accetti. Impostiamo anche un nostro cookie “lv_src”, per un massimo di 90 giorni, che ricorda come hai scoperto Lovely la prima volta finché non crei un account. Il Servizio funziona allo stesso modo se rifiuti, e il rifiuto lo rimuove.",
+        "payment": "<label>Un cookie di pagamento</label> che dura fino a 5 minuti dopo che hai pagato con PayPal, così la pagina successiva può segnalare l’acquisto a Google Analytics se hai accettato i cookie di analisi. In caso contrario viene ignorato e scade da solo.",
+        "choice": "<label>Modificare la tua scelta.</label> <choice></choice> Disattivandoli, Google Analytics viene interrotto in questo browser e i suoi cookie vengono rimossi.",
+        "embedded": "I video incorporati e i negozi a cui rimandiamo con un link possono impostare i propri cookie; vedi la Sezione 12."
+      },
+      "use": {
+        "title": "3. Come utilizziamo i tuoi dati",
+        "account": "Per creare e mantenere il tuo account e farti accedere.",
+        "kids": "Per permetterti di organizzare i modelli per te e per ciascuno dei tuoi figli tramite i Profili bambino e le raccolte.",
+        "payments": "Per elaborare i pagamenti, gestire il tuo abbonamento, la tua prova gratuita o il tuo accesso tramite Instagram e applicare i limiti di download e i download extra.",
+        "devices": "Per far rispettare il limite di 2 dispositivi e permetterti di gestire i dispositivi su cui hai effettuato l’accesso.",
+        "emails": "Per inviare email relative al tuo account e al tuo abbonamento e, ove consentito, email promozionali (vedi la Sezione 13).",
+        "searches": "Per capire che cosa cercano le persone.",
+        "searchesWithAlerts": "Per capire che cosa cercano le persone e, se attivi gli avvisi di ricerca, per avvisarti dei nuovi modelli che corrispondono alle tue ricerche.",
+        "analytics": "Se accetti i cookie di analisi, per capire come le persone usano il Servizio e migliorarlo.",
+        "totals": "Per mostrare i totali pubblici di Mi piace, salvataggi, condivisioni, download e stampe.",
+        "messages": "Per rispondere ai messaggi che ci invii.",
+        "security": "Per mantenere sicuro il Servizio, prevenire frodi e abusi e far rispettare i nostri Termini e condizioni.",
+        "legal": "Per adempiere agli obblighi legali, fiscali e contabili.",
+        "noSale": "Non vendiamo i tuoi dati, non ti mostriamo annunci pubblicitari e non creiamo profili pubblicitari."
+      },
+      "children": {
+        "title": "4. Privacy dei bambini",
+        "noDirectUse": "<label>a. Nessun uso diretto da parte dei bambini.</label> Il Servizio è destinato agli adulti. I bambini non creano account, non hanno credenziali di accesso e non possono usare il Servizio da soli. Non raccogliamo consapevolmente dati personali direttamente da un bambino.",
+        "enteredByParent": "<label>b. I Profili bambino sono inseriti da un genitore o tutore legale.</label> Un genitore o tutore legale può creare fino a 5 Profili bambino contenenti soltanto un nome di battesimo, un anno di nascita, un genere (bambino o bambina) e un avatar illustrato, per organizzare i modelli per ciascun bambino. Non viene raccolto nessun altro dato relativo a un bambino.",
+        "howUsed": "<label>c. Come vengono usati i dati di un bambino.</label> Usiamo i dati di un bambino soltanto per organizzare i modelli per quel bambino e per personalizzare il Servizio e le email che inviamo a te, il genitore (ad esempio citando il nome di battesimo di tuo figlio). Poiché tali email sono recapitate dal nostro fornitore di servizi email, Brevo, il nome di battesimo di un bambino transita attraverso Brevo come parte dell’email. Non contattiamo mai un bambino, non mostriamo mai il nome di un bambino ad altri utenti e non usiamo mai i dati di un bambino per pubblicità, tracciamento o monitoraggio comportamentale.",
+        "authorization": "<label>d. Dichiarazione e autorizzazione del genitore.</label> Creando un Profilo bambino, confermi di essere il genitore o il tutore legale del bambino e ci autorizzi a trattare i dati limitati che fornisci per le finalità indicate al paragrafo (c). Puoi revocare tale autorizzazione rimuovendo il Profilo bambino.",
+        "india": "<label>e. India — Legge sulla protezione dei dati personali digitali del 2023 (Digital Personal Data Protection Act, 2023, “DPDP Act”).</label> Nei casi in cui si applica il DPDP Act, trattiamo i dati personali di un bambino soltanto con il consenso del genitore o tutore legale del bambino, come descritto sopra, e non tracciamo i bambini, non ne monitoriamo il comportamento e non rivolgiamo loro pubblicità mirata. Le Norme sulla protezione dei dati personali digitali del 2025 (Digital Personal Data Protection Rules, 2025) stabiliscono ulteriori requisiti per il consenso verificabile dei genitori, che entrano in vigore in più fasi; aggiorneremo le nostre procedure di registrazione e di creazione dei Profili bambino, nonché la presente Informativa, per rispettarli man mano che diventano efficaci.",
+        "otherJurisdictions": "<label>f. Altre giurisdizioni.</label> Nei casi in cui si applicano altre leggi sulla privacy dei bambini, come la legge sulla tutela della privacy online dei bambini (Children’s Online Privacy Protection Act, COPPA) negli Stati Uniti o il Regolamento generale sulla protezione dei dati dell’UE e del Regno Unito (GDPR/UK GDPR), seguiamo lo stesso principio: i dati relativi a un bambino sono forniti soltanto dal genitore o tutore legale del bambino e usati soltanto con la sua autorizzazione.",
+        "directContact": "<label>g. Se un bambino ci contatta direttamente.</label> Se veniamo a sapere di aver ricevuto dati direttamente da un bambino, li elimineremo tempestivamente. Scrivi a <mail></mail> se ritieni che ciò sia accaduto.",
+        "managing": "<label>h. Gestire o eliminare i dati di un Profilo bambino.</label> Puoi consultare, modificare o rimuovere qualsiasi Profilo bambino in qualsiasi momento. Rimuovendone uno si eliminano il nome, l’anno di nascita, il genere e l’avatar di quel bambino, ma la raccolta collegata viene mantenuta, così non perdi i lavoretti salvati. Puoi chiederci di eliminare anche quella raccolta scrivendo a <mail></mail>."
+      },
+      "legalBasis": {
+        "title": "5. La nostra base giuridica per il trattamento dei tuoi dati",
+        "intro": "Operiamo dall’India e serviamo persone in molti paesi, quindi le norme applicabili dipendono dal luogo in cui ti trovi.",
+        "india": "<label>Se ti trovi in India (DPDP Act, 2023):</label> trattiamo i tuoi dati personali con il tuo consenso (ad esempio quando crei un account o un Profilo bambino, ti iscrivi alla nostra mailing list o accetti i cookie di analisi) e per gli altri usi legittimi consentiti dalla legge, come la gestione di una richiesta che hai presentato o l’adempimento di un obbligo legale. Puoi revocare il consenso in qualsiasi momento scrivendo a <mail></mail>; ciò non incide sul trattamento già effettuato.",
+        "europe": "<label>Se ti trovi nello Spazio economico europeo, nel Regno Unito o in una giurisdizione analoga (GDPR/UK GDPR):</label> ci basiamo sull’esecuzione di un contratto (il tuo account, il tuo abbonamento, la tua prova e i tuoi download), sul consenso (Profili bambino, email promozionali e cookie di analisi), sui legittimi interessi (sicurezza, prevenzione delle frodi, limite di dispositivi, conteggi pubblici ed email di servizio, come i promemoria prima della scadenza del tuo accesso) e sull’obbligo legale (registrazioni fiscali e contabili)."
+      },
+      "sharing": {
+        "title": "6. Con chi condividiamo i tuoi dati",
+        "intro": "Non vendiamo i tuoi dati personali e non li condividiamo con intermediari di dati o inserzionisti. Li condividiamo soltanto con i seguenti fornitori di servizi, e soltanto nella misura necessaria a far funzionare il Servizio:",
+        "supabase": "<label>Supabase</label> — accesso, database e archiviazione dei file.",
+        "vercel": "<label>Vercel</label> — hosting del sito web e il tuo paese approssimativo per la determinazione dei prezzi.",
+        "brevo": "<label>Brevo</label> — invio delle email e gestione della nostra mailing list.",
+        "payments": "<label>Razorpay, PayPal e Stripe</label> — elaborazione dei pagamenti.",
+        "dropbox": "<label>Dropbox</label> — archiviazione e consegna dei file dei modelli.",
+        "google": "<label>Google</label> — se scegli di accedere con Google e, se accetti i cookie di analisi, Google Analytics e Google Tag Manager.",
+        "instagram": "<label>Instagram (Meta)</label> — solo se scegli di sbloccare l’accesso tramite un abbonamento Instagram; condividi con noi il tuo nome utente e il tuo codice attraverso Instagram.",
+        "video": "<label>Vimeo e YouTube</label> — video di lavoretti incorporati (vedi la Sezione 12).",
+        "push": "<label>Il servizio push del tuo browser</label> (ad esempio Google, Apple, Mozilla o Microsoft) — recapito degli avvisi di ricerca, se li attivi.",
+        "outro": "Ciascun fornitore tratta i dati in base alla propria informativa sulla privacy e soltanto per fornirci il proprio servizio. Possiamo inoltre comunicare dati se richiesto dalla legge o da una valida richiesta legale, oppure per tutelare i diritti, i beni o la sicurezza di lovely.diy, dei nostri utenti o di altri. Se la nostra attività viene venduta, fusa o trasferita, i tuoi dati possono essere trasferiti nell’ambito di tale operazione, nel rispetto della presente Informativa."
+      },
+      "transfers": {
+        "title": "7. Trasferimenti internazionali di dati",
+        "body": "Noi e i nostri fornitori di servizi operiamo in diversi paesi, tra cui l’India, gli Stati Uniti e l’Unione europea, quindi i tuoi dati possono essere trattati o conservati fuori dal paese in cui vivi. Quando ciò avviene, facciamo affidamento sugli impegni contrattuali e di sicurezza dei nostri fornitori per proteggerli in modo coerente con la presente Informativa e con la legge applicabile."
+      },
+      "retention": {
+        "title": "8. Per quanto tempo conserviamo i dati",
+        "active": "<label>Account attivi.</label> I dati dell’account, i Profili bambino, le raccolte e le registrazioni degli acquisti sono conservati finché il tuo account è attivo.",
+        "cancelling": "<label>La disdetta di un abbonamento</label> non elimina il tuo account né i suoi dati; cambia soltanto il tuo accesso.",
+        "downloads": "<label>I registri giornalieri dei download</label> sono usati per il limite di quel giorno; possiamo conservarli per un periodo limitato per prevenire abusi.",
+        "mailingList": "<label>Mailing list.</label> Se annulli l’iscrizione, conserviamo il tuo indirizzo email contrassegnato come non iscritto, per non inviarti più email. Chiedicelo se vuoi che venga rimosso del tutto.",
+        "contact": "<label>I messaggi di contatto</label> restano nella nostra casella di posta per tutto il tempo necessario ad aiutarti e a conservare traccia della conversazione.",
+        "searches": "<label>Ricerche.</label> I conteggi delle ricerche vengono eliminati dopo circa 180 giorni.",
+        "searchesWithAlerts": "<label>Ricerche.</label> I conteggi delle ricerche e i termini salvati per gli avvisi vengono eliminati dopo circa 180 giorni.",
+        "source": "<label>Come ci hai trovato.</label> Informazione conservata insieme al tuo account finché è attivo ed eliminata con esso.",
+        "analytics": "<label>Dati di analisi.</label> Google Analytics conserva le informazioni collegate all’identificativo casuale del tuo browser per un massimo di 14 mesi. I totali che non identificano nessuno possono essere conservati più a lungo.",
+        "deletion": "<label>Eliminazione dell’account.</label> Se ci chiedi di eliminare il tuo account (Sezione 9), iniziamo una volta verificata la richiesta e puntiamo a concludere entro 30 giorni.",
+        "tax": "<label>Le registrazioni fiscali e delle transazioni</label> sono conservate per tutto il tempo richiesto dalla legge, anche dopo l’eliminazione del tuo account.",
+        "backups": "<label>Backup.</label> I dati eliminati possono rimanere nei backup per un periodo limitato, finché questi non vengono sostituiti.",
+        "fraud": "<label>Le registrazioni relative a frodi e sicurezza</label> possono essere conservate per il tempo ragionevolmente necessario a indagare sugli abusi o a prevenirli."
+      },
+      "deletion": {
+        "title": "9. Eliminazione dell’account",
+        "how": "Non offriamo ancora un pulsante “elimina il mio account”. Per eliminare il tuo account, i Profili bambino, le raccolte e i relativi dati personali, scrivi a <mail></mail> dal tuo indirizzo email registrato. Verificheremo la richiesta e la gestiremo come descritto nella Sezione 8.",
+        "after": "Una volta eliminato il tuo account, perdi l’accesso all’account, alle sue raccolte, ai Profili bambino, ai download extra e a qualsiasi abbonamento, prova o accesso tramite Instagram a esso collegati. L’eliminazione non ti dà diritto a un rimborso e non incide sulle registrazioni che siamo tenuti a conservare per legge. Se hai un abbonamento attivo, disdicilo prima, per non ricevere ulteriori addebiti."
+      },
+      "rights": {
+        "title": "10. I tuoi diritti in materia di privacy",
+        "intro": "A seconda del luogo in cui vivi, puoi avere i diritti indicati di seguito. Per esercitarne uno qualsiasi, scrivi a <mail></mail>. Rispondiamo entro il termine previsto dalla legge e, negli altri casi, puntiamo a rispondere entro 30 giorni. Potremmo dover prima confermare la tua identità.",
+        "india": "<label>Se ti trovi in India (DPDP Act, 2023):</label> puoi chiedere un riepilogo dei tuoi dati personali e di come li trattiamo; chiederci di correggerli, completarli, aggiornarli o cancellarli; revocare il consenso; ottenere che il tuo reclamo venga esaminato; e designare una persona che eserciti questi diritti in caso di tuo decesso o di tua sopravvenuta incapacità. Se non risolviamo il tuo reclamo, puoi presentare reclamo all’Autorità indiana per la protezione dei dati (Data Protection Board of India).",
+        "europe": "<label>Se ti trovi nello Spazio economico europeo o nel Regno Unito (GDPR/UK GDPR):</label> puoi accedere ai tuoi dati personali, correggerli o cancellarli; limitare il nostro trattamento od opporti a esso; riceverne una copia in un formato portabile; revocare il consenso in qualsiasi momento; e presentare reclamo all’autorità locale per la protezione dei dati.",
+        "california": "<label>Se risiedi in California:</label> nella misura in cui si applica la legge californiana sulla privacy dei consumatori (CCPA/CPRA), puoi chiedere quali dati personali raccogliamo e come li usiamo, chiederci di eliminarli o correggerli e non subire un trattamento diverso per averlo fatto. Non vendiamo né condividiamo dati personali per la pubblicità comportamentale tra contesti diversi."
+      },
+      "security": {
+        "title": "11. Sicurezza dei dati",
+        "body": "Per proteggere i tuoi dati usiamo connessioni cifrate (HTTPS), l’hashing delle password da parte di Supabase, l’accesso ai dati sensibili riservato al solo server e link di download di breve durata. Nessun sistema è completamente sicuro e non possiamo garantire una sicurezza assoluta, ma adottiamo misure ragionevoli per proteggere i tuoi dati. Se una violazione riguarda i tuoi dati personali, informeremo te e le autorità competenti nei casi in cui la legge lo richiede."
+      },
+      "embeds": {
+        "title": "12. Video incorporati e link ad altri siti",
+        "videos": "<label>Video.</label> Le pagine dei modelli e dei corsi di lavoretti incorporano video di Vimeo e YouTube. Il caricamento o la riproduzione di un video collega il tuo browser direttamente a tali servizi, che possono impostare cookie o raccogliere informazioni in base alle proprie informative sulla privacy, al di fuori del nostro controllo.",
+        "shopping": "<label>Link per gli acquisti.</label> Alcune pagine dei modelli suggeriscono materiali per i lavoretti con link ad altri negozi. Alcuni di questi sono link di affiliazione: se acquisti qualcosa, possiamo ricevere una piccola commissione senza costi aggiuntivi per te. Non condividiamo i tuoi dati con questi negozi, ma una volta che hai cliccato sul link si applicano l’informativa sulla privacy e i cookie del negozio."
+      },
+      "emails": {
+        "title": "13. Email che inviamo",
+        "account": "<label>Email dell’account.</label> Inviamo le email che ti servono per usare il tuo account, come la conferma dell’indirizzo email, i link di accesso e la reimpostazione della password. Non puoi rinunciare a riceverle finché hai un account.",
+        "service": "<label>Email di servizio.</label> Inviamo email relative al tuo account e al tuo accesso, come un’email di benvenuto, l’inizio e la fine di una prova gratuita, i promemoria prima della scadenza del tuo abbonamento o del tuo accesso tramite Instagram e gli avvisi quando un pagamento non va a buon fine.",
+        "promotional": "<label>Email promozionali.</label> Possiamo scriverti per email a proposito di nuovi modelli, ad esempio dopo la fine di una prova gratuita o di un abbonamento, oppure perché ti sei iscritto alla nostra mailing list per ricevere uno stampabile gratuito. Le email della nostra mailing list contengono un link per annullare l’iscrizione. Per interrompere qualsiasi altra email che non sia un’email dell’account, rispondi a essa o scrivi a <mail></mail> e smetteremo di inviarla.",
+        "through": "Le email sono inviate tramite Supabase e Brevo. Possono citare i nomi di battesimo dei tuoi figli per personalizzarle (Sezione 4c)."
+      },
+      "changes": {
+        "title": "14. Modifiche alla presente Informativa sulla privacy",
+        "body": "Possiamo aggiornare la presente Informativa per riflettere cambiamenti nelle nostre pratiche o nella legge. Pubblicheremo qui l’Informativa aggiornata con una nuova data di “Ultimo aggiornamento”. Se una modifica è significativa, te lo comunicheremo anche per email o con un avviso sul sito web prima che abbia effetto."
+      },
+      "contact": {
+        "title": "15. Contatti e reclami",
+        "intro": "Per domande, richieste o reclami riguardanti la presente Informativa o i tuoi dati personali, compresi i reclami ai sensi del DPDP Act indiano, contatta:"
+      }
+    }
+  },
+  "terms": {
+    "metaTitle": "Termini e condizioni",
+    "metaDescription": "I termini per l’uso di Lovely e dei suoi modelli per lavoretti.",
+    "title": "Termini e condizioni",
+    "updated": "Ultimo aggiornamento: 15 dicembre 2026",
+    "intro": "I presenti Termini e condizioni (i “Termini”) regolano il tuo uso di lovely.diy (il “Servizio”), gestito da Anchal Kharbanda, titolare di ditta individuale che opera con il nome “Lovely Vibes Only”, con sede a Jaipur, Rajasthan, India (“noi”, “ci” o “nostro”). Creando un account, scaricando modelli o acquistando un piano, accetti i presenti Termini e la nostra <privacy>Informativa sulla privacy</privacy>. Se non sei d’accordo, ti preghiamo di non usare il Servizio.",
+    "sections": {
+      "eligibility": {
+        "title": "1. Requisiti e account",
+        "age": "Per creare un account o acquistare un piano devi avere almeno 18 anni, o la maggiore età prevista nel luogo in cui vivi. Il Servizio è destinato agli adulti, come genitori, tutori legali e insegnanti. I bambini non creano account, non accedono e non usano il Servizio da soli.",
+        "accuracy": "Fornisci informazioni corrette quando ti registri e mantieni riservati i tuoi dati di accesso. Sei responsabile di tutto ciò che avviene con il tuo account, sia che tu acceda tramite email sia che tu acceda con Google. Se pensi che qualcun altro abbia usato il tuo account, comunicacelo subito scrivendo a <mail></mail>.",
+        "deviceLimit": "<label>Limite di dispositivi.</label> Un account può essere in uso su 2 dispositivi alla volta. Se accedi da un terzo dispositivo, questo non potrà essere usato finché non esci da uno degli altri, cosa che puoi fare dalla pagina “Dispositivi”."
+      },
+      "kidsProfiles": {
+        "title": "2. Profili bambino",
+        "limit": "Il tuo account può includere fino a 5 Profili bambino per organizzare i modelli per i tuoi figli. Ciascuno contiene soltanto un nome, l’anno di nascita, il genere (bambino o bambina) e un avatar illustrato scelto da te. I Profili bambino non sono account separati e non consentono a un bambino di accedere.",
+        "confirm": "Creando un Profilo bambino, confermi di essere il genitore o tutore legale del bambino e di poter fornire queste informazioni. Sei responsabile della loro correttezza e dell’aggiunta, della modifica o della rimozione dei Profili bambino. Consulta la Sezione 4 della nostra Informativa sulla privacy per sapere come vengono trattate queste informazioni."
+      },
+      "freeAccess": {
+        "title": "3. Accesso gratuito",
+        "templates": "<label>Modelli gratuiti.</label> Alcuni modelli sono contrassegnati come gratuiti. Un account gratuito può scaricare fino a {freeDaily} modelli gratuiti al giorno; il conteggio si azzera ogni giorno a mezzanotte, ora dell’India (IST). Scaricare di nuovo lo stesso modello nello stesso giorno non consuma un altro download. I visitatori senza account possono scaricare un modello gratuito fornendo il proprio indirizzo email, che viene così aggiunto alla nostra mailing list (possono annullare l’iscrizione in qualsiasi momento).",
+        "invites": "<label>Inviti e download extra.</label> Se una nuova persona si iscrive tramite il tuo invito o il tuo link condiviso e completa la configurazione del proprio account, ciascuno di voi riceve {inviteBonus} download extra, fino a un massimo di {inviteMax} premi per chi ha invitato. I download extra vengono usati dopo i download gratuiti della giornata, non scadono, non hanno valore in denaro e non possono essere trasferiti. Non è consentito invitare se stessi, usare account falsi o duplicati o approfittare in altro modo del programma in maniera scorretta, e potremo rimuovere i download extra ottenuti in questo modo. Potremo modificare o chiudere il programma di inviti in qualsiasi momento; i download extra che hai già resteranno utilizzabili finché il Servizio offrirà download gratuiti.",
+        "trial": "<label>Prova gratuita.</label> Potremo offrire agli account idonei un mese gratuito di accesso completo, una sola volta. L’idoneità è decisa da noi (per esempio, in base a quanti modelli gratuiti hai scaricato e al fatto che tu abbia già pagato o avuto una prova in precedenza), e ogni account può avere una sola prova. Una prova non richiede dati di pagamento, non comporta mai alcun addebito e termina semplicemente dopo 30 giorni, a meno che tu non acquisti un piano."
+      },
+      "billing": {
+        "title": "4. Piani, prezzi e fatturazione",
+        "plans": "Offriamo i piani Mensile e Annuale, che si rinnovano automaticamente, e un piano A vita, che prevede un unico pagamento e non si rinnova. In India i prezzi sono in rupie indiane e il pagamento avviene tramite Razorpay. Altrove i prezzi sono in dollari statunitensi e il pagamento avviene con carta tramite Razorpay oppure tramite PayPal. Stabiliamo quale modalità si applica in base al paese da cui risulta provenire la tua connessione. Stripe è usato per alcuni abbonamenti esistenti. I prezzi possono includere o escludere le imposte, come indicato al momento del pagamento, e la tua banca può aggiungere commissioni di conversione valutaria o per transazioni estere.",
+        "renewal": "<label>Rinnovo automatico.</label> Acquistando un piano Mensile o Annuale, autorizzi noi e il nostro fornitore di servizi di pagamento ad addebitare il tuo metodo di pagamento all’inizio di ogni periodo di rinnovo, al prezzo in vigore in quel momento, finché non annulli. I pagamenti ricorrenti possono richiedere un’ulteriore approvazione o autenticazione da parte della tua banca, del tuo fornitore di servizi di pagamento o del circuito della tua carta, oppure in base alla legge applicabile (comprese le regole della Reserve Bank of India sui pagamenti ricorrenti), e potresti dover completare questi passaggi per mantenere attivo il tuo piano.",
+        "priceChanges": "<label>Variazioni di prezzo.</label> Se il prezzo del tuo piano aumenta, te lo comunicheremo prima del rinnovo a partire dal quale si applica il nuovo prezzo, quando richiesto dalla legge o dalle regole del fornitore di servizi di pagamento.",
+        "lifetime": "<label>Piano A vita.</label> “A vita” significa accesso per tutto il tempo in cui gestiamo il Servizio e il tuo account resta in regola. Non è legato alla durata della tua vita e non può essere trasferito a un altro account.",
+        "limits": "<label>Limiti giornalieri di download dei piani.</label> Per prevenire i download in blocco e la condivisione degli account, ogni piano, compresi il piano A vita e le prove gratuite, consente di scaricare fino a {planDaily} modelli premium e, conteggiati separatamente, {planDaily} modelli gratuiti al giorno. Questi limiti si azzerano ogni giorno a mezzanotte, ora dell’India (IST). I modelli che hai già scaricato in precedenza possono essere scaricati di nuovo in qualsiasi momento e non vengono conteggiati nel limite. Entro questi limiti, hai accesso a tutti i modelli della libreria.",
+        "failed": "<label>Pagamenti non riusciti.</label> Se un pagamento di rinnovo non va a buon fine, ti invieremo un’email. Il tuo accesso potrà essere interrotto finché il pagamento non va a buon fine o finché non aggiorni i tuoi dati di pagamento."
+      },
+      "instagram": {
+        "title": "5. Accesso tramite abbonamento Instagram",
+        "unlock": "Puoi sbloccare il Servizio anche abbonandoti al nostro account Instagram, @{handle}, tramite la funzione di abbonamento a pagamento di Instagram. Tale abbonamento è venduto, fatturato, rinnovato, annullato e rimborsato da Instagram (Meta) secondo i termini di Instagram, non da noi.",
+        "link": "Per collegarlo, ci fornisci il tuo nome utente Instagram e ci invii da quell’account, con un messaggio diretto, il codice che ti mostriamo. Controlliamo ogni richiesta manualmente, il che può richiedere un po’ di tempo. Potremo rifiutare una richiesta se non riusciamo a confermare un abbonamento attivo, se non abbiamo ricevuto il codice o se il nome utente non corrisponde. Ogni approvazione dà accesso per 35 giorni, che rinnoviamo finché il tuo abbonamento Instagram resta attivo. Un account Instagram può sbloccare un solo account lovely.diy. Se il tuo abbonamento Instagram termina, il tuo accesso qui termina allo scadere del periodo in corso."
+      },
+      "cancellation": {
+        "title": "6. Annullamento",
+        "intro": "Puoi annullare un piano Mensile o Annuale in qualsiasi momento dalla schermata “Gestisci abbonamento” del tuo account. L’annullamento interrompe gli addebiti futuri e non dà diritto al rimborso degli importi già pagati (vedi Sezione 7). Il momento in cui termina il tuo accesso dipende da come hai pagato:",
+        "razorpay": "<label>Razorpay o Stripe:</label> l’accesso continua fino alla fine del periodo che hai già pagato.",
+        "paypal": "<label>PayPal:</label> PayPal chiude subito l’abbonamento, quindi l’accesso termina nel momento in cui annulli.",
+        "outro": "Ti mostriamo quale caso si applica prima che tu confermi. Gli abbonamenti Instagram si annullano su Instagram (Sezione 5). L’annullamento non elimina il tuo account; per eliminarlo, vedi la Sezione 18."
+      },
+      "refunds": {
+        "title": "7. Rimborsi",
+        "body": "Poiché i modelli sono contenuti digitali disponibili per il download non appena paghi, tutti gli acquisti, compresi gli addebiti dei piani Mensile e Annuale e il piano A vita, sono definitivi e non rimborsabili, salvo i casi in cui la legge impone un rimborso e tale diritto non è rinunciabile, anche in base alla normativa indiana a tutela dei consumatori. Se ritieni di aver subito un addebito per errore, di aver subito un doppio addebito o di non aver potuto accedere a ciò che hai pagato, scrivi a <mail></mail> entro 30 giorni dall’addebito: esamineremo il caso e, ove opportuno, vi porremo rimedio. Ti preghiamo di contattarci prima di contestare un addebito presso la tua banca."
+      },
+      "downloading": {
+        "title": "8. Download e stampa",
+        "files": "I modelli sono file digitali. Il tuo accesso dipende da un modello gratuito, da un piano o una prova attivi, da un accesso Instagram approvato o dai download extra. I file vengono forniti tramite link di download di breve durata; se un link scade, richiedilo di nuovo dal Servizio.",
+        "kept": "I file che hai scaricato possono restare sul tuo dispositivo dopo la fine del tuo piano o l’eliminazione del tuo account, ma il tuo diritto di usarli resta limitato dalla Sezione 9 e non si estende oltre."
+      },
+      "license": {
+        "title": "9. Licenza d’uso dei modelli",
+        "grant": "Finché rispetti i presenti Termini, ti concediamo una licenza limitata, non esclusiva, non trasferibile e revocabile per scaricare e stampare i modelli per il tuo uso personale e non commerciale all’interno del tuo Nucleo familiare. Per “Nucleo familiare” si intendono le persone che vivono abitualmente con te nella tua casa, compresi i tuoi figli.",
+        "restrictions": "Non puoi, e non puoi permettere a nessun altro di: vendere, ridistribuire, concedere in sublicenza o condividere i file dei modelli (digitali o stampati) con persone esterne al tuo Nucleo familiare; caricare i modelli su altri siti web, marketplace o servizi di condivisione di file; usare i modelli in qualsiasi prodotto o servizio commerciale; dichiarare di aver creato tu un modello; oppure rimuovere o modificare qualsiasi marchio o riconoscimento presente su un modello. È consentito condividere il link a un modello o a una raccolta tramite le funzioni di condivisione del Servizio."
+      },
+      "intellectualProperty": {
+        "title": "10. Proprietà intellettuale",
+        "body": "Tutti i modelli, i design, i video, i testi, la grafica, il software e i nomi e i loghi “Lovely” e “Lovely Vibes Only” sono di proprietà nostra o dei nostri collaboratori e licenzianti e sono protetti dalle leggi sul diritto d’autore, sui marchi e da altre leggi. A parte la licenza di cui alla Sezione 9, i presenti Termini non ti attribuiscono alcun diritto di proprietà o di proprietà intellettuale."
+      },
+      "contributors": {
+        "title": "11. Contenuti dei collaboratori",
+        "agreement": "Alcuni modelli sono realizzati da collaboratori autorizzati in base a un accordo separato con noi (un “Accordo di collaborazione”), che disciplina la titolarità, la licenza a noi concessa, l’originalità, l’uso di materiale di terzi o generato dall’IA, gli indennizzi e l’eventuale compenso. I presenti Termini non concedono diritti da collaboratore né stabiliscono il compenso dei collaboratori. Le descrizioni dei modelli e altri testi possono essere redatti con l’aiuto di strumenti di IA e vengono da noi rivisti prima della pubblicazione.",
+        "confirm": "Inviando un modello, un collaboratore conferma di esserne il titolare o di averne i diritti e che il modello non viola i diritti di nessun altro. Potremo rimuovere, modificare o rifiutare qualsiasi contenuto che riteniamo violi i diritti di qualcuno o che non rispetti i presenti Termini o un Accordo di collaborazione."
+      },
+      "copyright": {
+        "title": "12. Segnalazioni in materia di diritto d’autore",
+        "body": "Se ritieni che qualcosa presente sul Servizio violi il tuo diritto d’autore o altri tuoi diritti, scrivi a <mail></mail> indicando una descrizione della tua opera, il punto del Servizio in cui compare il contenuto e i tuoi dati di contatto. Esamineremo la segnalazione e, ove opportuno, rimuoveremo il contenuto o ne disabiliteremo l’accesso."
+      },
+      "acceptableUse": {
+        "title": "13. Uso consentito",
+        "body": "Accetti di non: fare scraping, scaricare in blocco o usare strumenti automatizzati per accedere ai modelli o ai dati; condividere i tuoi dati di accesso con persone esterne al tuo Nucleo familiare; aggirare i limiti di download, il limite di dispositivi, i controlli sull’abbonamento o i link di download; creare più account per ottenere download gratuiti extra, prove o premi per gli inviti; effettuare il reverse engineering della sicurezza o dei sistemi del Servizio o interferire con essi; caricare codice dannoso; fare un uso improprio della ricerca, dei “Mi piace”, delle condivisioni, delle raccolte o del modulo di contatto; oppure fingerti un’altra persona, anche su Instagram quando richiedi l’accesso."
+      },
+      "safety": {
+        "title": "14. Attività di lavoretti e sicurezza",
+        "activity": "I modelli sono pensati per essere stampati e usati per lavoretti che prevedono, per esempio, di tagliare, piegare, incollare e colorare. Queste attività possono comportare l’uso di forbici, piccole parti o altri materiali che possono causare soffocamento o lesioni, soprattutto ai bambini piccoli. I lavoretti devono essere svolti da un adulto responsabile o sotto la sua stretta supervisione, e non sono adatti ai bambini di età inferiore a 3 anni, a meno che un modello non indichi diversamente. Le età consigliate, la difficoltà, i tempi e gli elenchi dei materiali sono solo indicativi; valuta tu stesso che cosa è adatto a tuo figlio.",
+        "liability": "Nella misura consentita dalla legge, non siamo responsabili di lesioni, perdite o danni derivanti dall’uso dei modelli o dei materiali ottenuti tramite il Servizio, salvo quando siano causati da nostra negligenza o dolo, o quando la responsabilità non possa essere esclusa per legge."
+      },
+      "shopping": {
+        "title": "15. Link per gli acquisti",
+        "body": "Alcune pagine dei modelli suggeriscono materiali per lavoretti con link ad altri negozi. Alcuni sono link di affiliazione, il che significa che potremmo ricevere una piccola commissione se acquisti qualcosa, senza alcun costo aggiuntivo per te. Non vendiamo questi prodotti e non siamo responsabili dei prodotti stessi, dei loro prezzi, della consegna o delle condizioni dei negozi. I confronti che facciamo con altri marketplace descrivono prezzi tipici e hanno scopo puramente informativo."
+      },
+      "serviceChanges": {
+        "title": "16. Modifiche al Servizio",
+        "body": "Potremo aggiungere, modificare, sospendere o rimuovere parti del Servizio, compresi modelli, funzioni, categorie, limiti di download, offerte e metodi di pagamento, nel rispetto della legge applicabile. Cercheremo di non creare disagi ai piani a pagamento attivi e, se apporteremo una modifica che riduce in modo significativo ciò che un piano a pagamento include, te lo comunicheremo in anticipo. Non garantiamo che un determinato modello o una determinata funzione siano sempre disponibili."
+      },
+      "thirdParty": {
+        "title": "17. Servizi di terzi",
+        "body": "Il Servizio si appoggia ad altri fornitori, tra cui Supabase (account, database e archiviazione), Vercel (hosting), Brevo (email), Razorpay, PayPal e Stripe (pagamenti), Dropbox (consegna dei file), Google (accesso facoltativo), Instagram (accesso facoltativo tramite abbonamento) e Vimeo e YouTube (video). L’uso delle funzioni che li coinvolgono è soggetto anche ai loro termini. Non siamo responsabili delle loro azioni, dei loro malfunzionamenti o della loro disponibilità."
+      },
+      "termination": {
+        "title": "18. Sospensione, chiusura ed eliminazione dell’account",
+        "suspend": "Potremo sospendere o chiudere il tuo account, senza rimborsare gli importi già pagati, se violi i presenti Termini, commetti una frode o abusi degli storni, o fai un uso improprio del Servizio. Ove ragionevole, ti spiegheremo il motivo e ti daremo la possibilità di rispondere. Puoi smettere di usare il Servizio e annullare il tuo piano in qualsiasi momento (Sezione 6).",
+        "deletion": "Puoi chiederci di eliminare il tuo account in qualsiasi momento scrivendo a <mail></mail>, come descritto nella nostra Informativa sulla privacy. Una volta eliminato l’account, perdi l’accesso al tuo account, alle raccolte, ai Profili bambino, ai download extra e a qualsiasi piano, prova o accesso Instagram a esso collegato. L’eliminazione non ti dà diritto a un rimborso. Annulla prima qualsiasi abbonamento attivo, per non subire altri addebiti."
+      },
+      "warranties": {
+        "title": "19. Esclusione di garanzie",
+        "body": "Salvo quanto richiesto dalla legge, il Servizio e tutti i modelli sono forniti “così come sono” e “secondo disponibilità”, senza garanzie di alcun tipo, espresse o implicite, comprese quelle di commerciabilità, di idoneità a uno scopo particolare e di non violazione dei diritti altrui. Non promettiamo che il Servizio sarà sempre disponibile o privo di errori, né che i modelli verranno stampati allo stesso modo con ogni stampante o formato di carta."
+      },
+      "liability": {
+        "title": "20. Limitazione di responsabilità",
+        "limit": "Nella misura consentita dalla legge, non siamo responsabili di danni indiretti, incidentali, speciali, consequenziali o punitivi derivanti dal tuo uso del Servizio. La nostra responsabilità complessiva per qualsiasi reclamo relativo ai presenti Termini o al Servizio è limitata all’importo che ci hai pagato nei 12 mesi precedenti l’evento che ha dato origine al reclamo.",
+        "exceptions": "Nulla nei presenti Termini limita la responsabilità che non può essere limitata per legge, compresa quella per frode, dolo, morte o lesioni personali causate da nostra negligenza, né i tuoi diritti di consumatore previsti dalla legge."
+      },
+      "indemnification": {
+        "title": "21. Indennizzo",
+        "body": "Accetti di farti carico delle nostre perdite, dei nostri danni e delle nostre ragionevoli spese legali derivanti dalla tua violazione dei presenti Termini, dal tuo uso improprio del Servizio o dalla tua violazione dei diritti di qualcun altro."
+      },
+      "communications": {
+        "title": "22. Comunicazioni elettroniche",
+        "body": "Accetti che possiamo comunicare con te in forma elettronica riguardo al tuo account, agli acquisti, ai piani, alla sicurezza e al Servizio, via email o all’interno del Servizio, e che tali comunicazioni soddisfano qualsiasi requisito di legge relativo alle comunicazioni in forma scritta. Puoi scegliere di non ricevere più le email promozionali come descritto nella nostra Informativa sulla privacy."
+      },
+      "forceMajeure": {
+        "title": "23. Eventi al di fuori del nostro controllo",
+        "body": "Non siamo responsabili di ritardi o inadempimenti causati da eventi al di fuori del nostro ragionevole controllo, come interruzioni di internet o dell’hosting, malfunzionamenti del fornitore di servizi di pagamento, calamità naturali o provvedimenti delle autorità pubbliche."
+      },
+      "assignment": {
+        "title": "24. Cessione",
+        "body": "Non puoi trasferire i tuoi diritti o obblighi derivanti dai presenti Termini senza il nostro consenso scritto. Noi possiamo trasferire i presenti Termini nell’ambito di una vendita, fusione, ristrutturazione o cessione del Servizio o dei suoi beni."
+      },
+      "law": {
+        "title": "25. Legge applicabile e controversie",
+        "body": "I presenti Termini sono regolati dalle leggi dell’India. Ti preghiamo di contattarci prima all’indirizzo <mail></mail>, così che possiamo provare a risolvere qualsiasi problema in via informale. Fatti salvi i diritti a tutela dei consumatori che ti spettano in base alla legge del luogo in cui vivi, i tribunali di Jaipur, Rajasthan, India hanno giurisdizione esclusiva sulle controversie relative ai presenti Termini o al Servizio."
+      },
+      "termsChanges": {
+        "title": "26. Modifiche ai presenti Termini",
+        "body": "Potremo aggiornare i presenti Termini di tanto in tanto e pubblicheremo qui la nuova versione con una nuova data di “Ultimo aggiornamento”. Se una modifica è significativa, te lo comunicheremo via email o con un avviso sul sito web prima che entri in vigore. Se continui a usare il Servizio dopo l’entrata in vigore della modifica, accetti i Termini aggiornati. Se non sei d’accordo, puoi smettere di usare il Servizio e annullare il tuo piano."
+      },
+      "general": {
+        "title": "27. Disposizioni generali",
+        "body": "Se una qualsiasi parte dei presenti Termini risulta inapplicabile, il resto rimane in vigore. Se non facciamo valere una disposizione, ciò non significa che vi abbiamo rinunciato. I presenti Termini e la nostra Informativa sulla privacy costituiscono l’intero accordo tra te e noi riguardo al Servizio."
+      },
+      "contact": {
+        "title": "28. Contattaci",
+        "intro": "Le domande sui presenti Termini possono essere inviate a:"
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "diy": {
+    "heading": "Lavoretti fai da te per bambini",
+    "subtext": "Ritaglia, piega, modella e costruisci con i lavoretti fai da te da stampare per bambini. Scegli un progetto, prepara pochi materiali semplici e create insieme qualcosa che vorranno conservare."
+  },
+  "coloring": {
+    "heading": "Disegni da colorare per bambini",
+    "subtext": "Stampa un disegno, prendi i pastelli e lasciali colorare a modo loro. Trovi animali, natura, mandala, scene fantastiche e disegni di stagione per i momenti tranquilli e i pomeriggi creativi."
+  },
+  "activities": {
+    "heading": "Attività divertenti per bambini",
+    "subtext": "Tieni impegnate manine e menti curiose con attività da stampare per casa o per la classe. Scopri giochi al chiuso e all’aperto, STEM, idee sensoriali, pregrafismo e giochi di gruppo."
+  },
+  "drawing": {
+    "heading": "Idee per disegnare per bambini",
+    "subtext": "Aiuta i bambini a disegnare con sicurezza, una linea semplice alla volta. Scegli animali, persone, natura, cartoni o oggetti di tutti i giorni, poi stampa una pagina e iniziate a disegnare insieme."
+  },
+  "worksheets": {
+    "heading": "Schede didattiche da stampare per bambini",
+    "subtext": "Trasforma l’esercizio in un gioco con le schede didattiche da stampare per bambini. Scopri matematica, lettura e scrittura, scienze, pregrafismo e rompicapi da usare a casa, in classe o nel fine settimana."
+  },
+  "birthday": {
+    "heading": "Lavoretti e stampabili per il compleanno",
+    "subtext": "Rendi il suo compleanno ancora più speciale con lavoretti e stampabili da creare insieme. Trovi idee fatte a mano per decorare, festeggiare e far divertire i piccoli invitati."
+  },
+  "classroom": {
+    "heading": "Lavoretti e stampabili per la classe",
+    "subtext": "Porta più creatività in classe con lavoretti e stampabili pensati per imparare insieme. Trovi idee pratiche per le lezioni, i lavori di gruppo, i cartelloni e i momenti tranquilli."
+  },
+  "parents": {
+    "heading": "Stampabili e idee per i genitori",
+    "subtext": "Rendi le giornate in famiglia un po’ più semplici e molto più creative. Trovi stampabili e idee semplici pensate per i genitori, pronte da usare ogni volta che avete un momento insieme."
+  },
+  "cards": {
+    "heading": "Biglietti fatti a mano dai bambini",
+    "subtext": "Trasforma un pensiero gentile in un biglietto fatto a mano. Stampa, colora, ritaglia e piega i biglietti con il tuo bambino, poi aggiungete un nome, un messaggio e tanto affetto prima di regalarlo."
+  },
+  "diy-paper": {
+    "heading": "Lavoretti di carta per bambini",
+    "subtext": "Trasforma qualche foglio di carta in qualcosa di meraviglioso. Stampa un lavoretto di carta, poi ritaglia, piega e incolla insieme al tuo bambino: un progetto facile per casa o per la classe."
+  },
+  "diy-clay": {
+    "heading": "Lavoretti con la pasta modellabile per bambini",
+    "subtext": "Stendi, pizzica e schiaccia la pasta modellabile fino a creare qualcosa da mostrare con orgoglio. Trovi progetti divertenti per manine piccole, con idee chiare per creare insieme passo dopo passo."
+  },
+  "diy-recycled": {
+    "heading": "Lavoretti con materiali di riciclo per bambini",
+    "subtext": "Dai una seconda vita a scatole, tubi e bottiglie. Trovi lavoretti di riciclo che aiutano i bambini a guardare gli oggetti di tutti i giorni con occhi nuovi e a trasformarli in qualcosa con cui giocare."
+  },
+  "diy-decor": {
+    "heading": "Decorazioni fai da te per bambini",
+    "subtext": "Ravviva una cameretta, una mensola o la tavola di una festa con decorazioni fatte da manine piccole. Trovi decorazioni fai da te da ritagliare, colorare e assemblare, per poi esporle in casa con orgoglio."
+  },
+  "diy-gifts": {
+    "heading": "Regali fatti a mano dai bambini",
+    "subtext": "I regali più dolci sono quelli che fanno da soli. Trovi idee regalo fatte a mano per famiglia, amici e insegnanti, che i bambini possono creare, decorare e donare con un sorriso."
+  },
+  "coloring-animals": {
+    "heading": "Disegni di animali da colorare",
+    "subtext": "Dai vita agli animali preferiti con una manciata di colori. Stampa i disegni di animali da colorare per i bambini che amano cuccioli, fattorie, giungle e oceani, e godetevi un po’ di creatività in tranquillità."
+  },
+  "coloring-nature": {
+    "heading": "Disegni della natura da colorare",
+    "subtext": "Colora la vita all’aria aperta dal tavolo della cucina. Stampa i disegni della natura da colorare, pieni della bellezza di piante, fiori e paesaggi, per una pausa tranquilla e creativa."
+  },
+  "coloring-mandalas": {
+    "heading": "Mandala da colorare",
+    "subtext": "Rallenta e colora una piccola forma alla volta. Stampa i mandala da colorare, con motivi che i bambini possono riempire a modo loro: ideali per i momenti tranquilli e per chiudere la giornata in serenità."
+  },
+  "coloring-fantasy": {
+    "heading": "Disegni fantasy da colorare",
+    "subtext": "Entra in un mondo di magia con i disegni fantasy da colorare per bambini. Stampa quello che preferisci, scegli i colori più vivaci e lascia che immaginino la storia dietro ogni piccola scena."
+  },
+  "coloring-seasonal": {
+    "heading": "Disegni di stagione da colorare",
+    "subtext": "Festeggia l’anno un disegno alla volta. Stampa i disegni da colorare per le feste, i cambi di stagione e le giornate speciali, poi appendi i capolavori dove tutti possono vederli."
+  },
+  "tracing": {
+    "heading": "Attività di pregrafismo per bambini",
+    "subtext": "Allena una mano sicura con tracciati semplici e giocosi. Stampa attività che invitano i bambini a seguire linee e forme, a esercitarsi con la matita e a godersi ogni piccolo successo."
+  },
+  "activities-indoor": {
+    "heading": "Attività al chiuso per bambini",
+    "subtext": "Giornata di pioggia, mattina lenta o troppo caldo per uscire? Stampa un’attività al chiuso e tieni i bambini felicemente impegnati con giochi pratici che richiedono poco spazio e pochi materiali."
+  },
+  "activities-outdoor": {
+    "heading": "Attività all’aperto per bambini",
+    "subtext": "Porta il divertimento all’aperto con attività da stampare per il giardino, il parco o il parco giochi. Trovi idee semplici che invitano i bambini a muoversi, osservare ed esplorare il mondo che li circonda."
+  },
+  "activities-stem": {
+    "heading": "Attività STEM per bambini",
+    "subtext": "Lasciali sperimentare, costruire e chiedere perché. Trovi attività STEM pratiche che avvicinano a scienza, tecnologia, ingegneria e matematica con progetti semplici da provare insieme a te."
+  },
+  "activities-sensory": {
+    "heading": "Attività sensoriali per bambini",
+    "subtext": "Esplora colori, consistenze e movimento attraverso il gioco. Trovi attività sensoriali che offrono ai bambini qualcosa da toccare, osservare e raccontare, con idee semplici da provare a casa."
+  },
+  "activities-group": {
+    "heading": "Attività di gruppo per bambini",
+    "subtext": "Riunisci fratelli, amici o tutta la classe. Trovi attività di gruppo che aiutano i bambini a rispettare i turni, condividere le idee e divertirsi in squadra a casa, a scuola o a una festa."
+  },
+  "drawing-animals": {
+    "heading": "Idee per disegnare animali per bambini",
+    "subtext": "Aiuta i bambini a disegnare gli animali che amano, dai cuccioli pelosi alle creature selvatiche. Stampa una pagina, parti da forme semplici e aggiungi i dettagli che la rendono davvero loro."
+  },
+  "drawing-people": {
+    "heading": "Idee per disegnare persone per bambini",
+    "subtext": "Disegna volti, famiglie e amici con idee semplici per bambini. Stampa una pagina, parti da forme facili e lascia che aggiungano capelli, vestiti e sorrisi che raccontano la loro storia."
+  },
+  "drawing-nature": {
+    "heading": "Idee per disegnare la natura per bambini",
+    "subtext": "Disegna fiori, alberi, cieli e tanto altro con le idee sulla natura per bambini. Stampa una pagina per iniziare, osserva da vicino il mondo là fuori e tracciatene insieme le forme, linea dopo linea."
+  },
+  "drawing-cartoons": {
+    "heading": "Idee per disegnare cartoni per bambini",
+    "subtext": "Occhi grandi, sorrisi buffi e tanta personalità. Trovi idee per disegnare cartoni che aiutano i bambini a creare personaggi divertenti partendo da forme semplici, per poi inventare le loro storie."
+  },
+  "drawing-objects": {
+    "heading": "Idee per disegnare oggetti per bambini",
+    "subtext": "Trasforma gli oggetti di tutti i giorni in esercizi di disegno. Trovi idee semplici che aiutano i bambini a notare forme, linee e dettagli, per poi disegnare con sicurezza quello che vedono."
+  },
+  "worksheets-math": {
+    "heading": "Schede didattiche di matematica per bambini",
+    "subtext": "Aiuta a dare un senso ai numeri con le schede didattiche di matematica da stampare per bambini. Esercitatevi un po’ alla volta con pagine da usare a casa o in classe, al ritmo giusto per il tuo bambino."
+  },
+  "worksheets-literacy": {
+    "heading": "Schede didattiche di lettura e scrittura per bambini",
+    "subtext": "Accompagna i primi passi nella lettura e nella scrittura con le schede didattiche da stampare. Scoprite insieme lettere, suoni e parole con pagine semplici da usare a casa o in classe."
+  },
+  "worksheets-science": {
+    "heading": "Schede didattiche di scienze per bambini",
+    "subtext": "Nutri la loro curiosità con le schede didattiche di scienze da stampare per bambini. Trovi pagine semplici che li aiutano a osservare, fare domande e scoprire come funzionano le cose, a casa o in classe."
+  },
+  "worksheets-tracing": {
+    "heading": "Schede didattiche di pregrafismo per bambini",
+    "subtext": "Preparati alla scrittura con le schede di pregrafismo da stampare. I bambini possono seguire linee, forme e lettere per esercitarsi con la matita, una pagina alla volta e al proprio ritmo."
+  },
+  "worksheets-puzzles": {
+    "heading": "Schede didattiche con rompicapi per bambini",
+    "subtext": "Offri alle menti che crescono qualcosa di divertente da risolvere. Stampa le schede con rompicapi che aiutano i bambini a osservare con attenzione, ragionare e godersi la gioia di aver trovato la soluzione."
+  }
+}

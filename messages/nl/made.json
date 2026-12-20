@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} hebben het gemaakt",
+  "youAndMadeIt": "Jij + {count} hebben het gemaakt",
+  "madeItAsk": "Gemaakt?",
+  "sheetTitle": "We hebben het gemaakt! 🎉",
+  "whoMadeIt": "Wie heeft het gemaakt?",
+  "saveAndCollect": "Opslaan en sticker verdienen",
+  "saveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
+  "signInAgain": "Log opnieuw in.",
+  "chooseWho": "Kies wie het heeft gemaakt.",
+  "photoUploadFailed": "De foto is niet geüpload. Controleer je verbinding en probeer het opnieuw.",
+  "photoNotPrepared": "Deze browser kan geen foto’s voorbereiden.",
+  "photoTooLarge": "Die foto is te groot.",
+  "addChildFirstTitle": "Voeg eerst je kind toe",
+  "addChildFirstBody": "Elk kind krijgt een eigen stickerboek. Voeg je kind toe en tik dan nog een keer op “We hebben het gemaakt!”.",
+  "addChild": "Kind toevoegen",
+  "notNow": "Niet nu",
+  "newStickers": "{count, plural, one {Nieuwe sticker!} other {Nieuwe stickers!}}",
+  "lovelyWork": "Prachtig gedaan!",
+  "intoBook": "Meteen in het stickerboek.",
+  "savedToBook": "Opgeslagen in het stickerboek.",
+  "youAndOthers": "Jij en {count} andere gezinnen hebben dit gemaakt 💜",
+  "oneOfFirst": "Jullie zijn een van de eerste gezinnen die dit maken ✨",
+  "kidEarned": "{count, plural, one {{name} heeft een sticker verdiend!} other {{name} heeft # stickers verdiend!}}",
+  "niceOne": "Goed gedaan, {name}!",
+  "craftsMade": "{count, plural, one {# knutsel gemaakt} other {# knutsels gemaakt}}",
+  "goalLeft": "{left, plural, one {Nog # knutsel} other {Nog # knutsels}} tot {sticker}",
+  "pushOffer": "Elke vrijdag een weekendknutsel voor {name} ontvangen?",
+  "yesPlease": "Ja, graag",
+  "stickerBook": "Stickerboek",
+  "stickerEarned": "{name}, verdiend",
+  "stickerNotEarned": "{name}, nog niet verdiend: {how}",
+  "emptyBookTitle": "Elk kind krijgt een stickerboek",
+  "emptyBookBody": "Voeg je kind toe, maak samen een knutsel en tik dan op “We hebben het gemaakt!” op de pagina van die knutsel.",
+  "chooseChild": "Kies een kind",
+  "kidsStickers": "Stickers van {name}",
+  "bookSummary": "{crafts, plural, one {# knutsel gemaakt} other {# knutsels gemaakt}} · {earned} van {total} stickers",
+  "stickersLabel": "Stickers",
+  "craftsKidMade": "Knutsels die {name} heeft gemaakt",
+  "ourPhoto": "📸 Onze foto",
+  "aCraft": "Een knutsel",
+  "nothingYetTitle": "Hier staat nog niets",
+  "nothingYetBody": "Maak een knutsel met {name} en tik dan op “We hebben het gemaakt!” op de pagina van die knutsel om de eerste sticker te verdienen.",
+  "findCraft": "Knutsel zoeken",
+  "stickers": {
+    "first": {
+      "name": "Eerste knutsel",
+      "how": "Maak je eerste knutsel"
+    },
+    "photo": {
+      "name": "Lach eens",
+      "how": "Voeg een foto van een knutsel toe"
+    },
+    "weekend": {
+      "name": "Weekendknutselaar",
+      "how": "Maak een knutsel in het weekend"
+    },
+    "five": {
+      "name": "High five",
+      "how": "Maak 5 knutsels"
+    },
+    "busy-week": {
+      "name": "Bezige bij",
+      "how": "Maak 3 knutsels in één week"
+    },
+    "ten": {
+      "name": "Knutselster",
+      "how": "Maak 10 knutsels"
+    },
+    "three-weeks": {
+      "name": "Lekker bezig",
+      "how": "Maak 3 weken achter elkaar een knutsel"
+    },
+    "twenty-five": {
+      "name": "Superknutselaar",
+      "how": "Maak 25 knutsels"
+    },
+    "fifty": {
+      "name": "Knutsellegende",
+      "how": "Maak 50 knutsels"
+    }
+  }
+}

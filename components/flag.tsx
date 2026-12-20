@@ -44,8 +44,52 @@ const France = () => (
   </svg>
 );
 
+// Three bands and the wheel in the middle; at this size its 24 spokes are a ring with a dot.
+const India = () => (
+  <svg viewBox="0 0 3 2" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+    <path d="M0,0h3v2h-3z" fill="#fff" />
+    <path d="M0,0h3v.667h-3z" fill="#FF9933" />
+    <path d="M0,1.333h3v.667h-3z" fill="#138808" />
+    <circle cx="1.5" cy="1" r=".24" fill="none" stroke="#000080" strokeWidth=".07" />
+    <circle cx="1.5" cy="1" r=".06" fill="#000080" />
+  </svg>
+);
+
+// The green field, the yellow diamond and the blue globe; at this size the band and stars are left out.
+const Brazil = () => (
+  <svg viewBox="0 0 20 14" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+    <path d="M0,0h20v14h-20z" fill="#009C3B" />
+    <path d="M10,1.7L18.3,7L10,12.3L1.7,7z" fill="#FFDF00" />
+    <circle cx="10" cy="7" r="3.5" fill="#002776" />
+  </svg>
+);
+
+const Russia = () => (
+  <svg viewBox="0 0 3 3" preserveAspectRatio="none" className="h-full w-full">
+    <path d="M0,0h3v1h-3z" fill="#fff" />
+    <path d="M0,1h3v1h-3z" fill="#0039A6" />
+    <path d="M0,2h3v1h-3z" fill="#D52B1E" />
+  </svg>
+);
+
+const Italy = () => (
+  <svg viewBox="0 0 3 2" preserveAspectRatio="none" className="h-full w-full">
+    <path d="M0,0h1v2h-1z" fill="#009246" />
+    <path d="M1,0h1v2h-1z" fill="#fff" />
+    <path d="M2,0h1v2h-1z" fill="#CE2B37" />
+  </svg>
+);
+
+const Netherlands = () => (
+  <svg viewBox="0 0 3 3" preserveAspectRatio="none" className="h-full w-full">
+    <path d="M0,0h3v1h-3z" fill="#AE1C28" />
+    <path d="M0,1h3v1h-3z" fill="#fff" />
+    <path d="M0,2h3v1h-3z" fill="#21468B" />
+  </svg>
+);
+
 /** The flag shown for each language. A new language needs one here. */
-const FLAGS: Record<Locale, () => React.ReactNode> = { en: UnitedStates, es: Spain, de: Germany, ja: Japan, fr: France };
+const FLAGS: Record<Locale, () => React.ReactNode> = { en: UnitedStates, es: Spain, de: Germany, ja: Japan, fr: France, hi: India, pt: Brazil, ru: Russia, it: Italy, nl: Netherlands };
 
 /** The flag that stands for a language, as a small picture with square corners. Decorative: the language's name is always beside it or in the label. */
 export function Flag({ locale, className = "h-3.5 w-[21px]" }: { locale: Locale; className?: string }) {

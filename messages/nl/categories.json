@@ -1,0 +1,14 @@
+{
+  "title": "Categorieën",
+  "description": "Kies een categorie om te openen.",
+  "backToAll": "Terug naar alle categorieën",
+  "allOf": "Alles in {name}",
+  "itemCount": "{count, plural, one {item} other {items}}",
+  "craftCount": "{count, plural, one {# knutsel} other {# knutsels}}",
+  "loadFailed": "De categorieën konden niet worden geladen.",
+  "loading": "Categorieën laden",
+  "tapOutside": "Tik ernaast om te sluiten",
+  "craftClasses": "Knutsellessen",
+  "stories": "Verhalen",
+  "games": "Spellen"
+}

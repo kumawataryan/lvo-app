@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Facturen",
+  "invoiceMetaTitle": "Factuur",
+  "backToProfile": "Terug naar profiel",
+  "backToInvoices": "Terug naar facturen",
+  "title": "Facturen",
+  "intro": "Eén voor elke betaling. Open een factuur om hem als pdf te downloaden.",
+  "unavailable": "Facturen zijn nog niet beschikbaar. Kom binnenkort nog eens kijken.",
+  "empty": "Nog geen facturen. Als je een abonnement koopt, verschijnt de factuur hier.",
+  "listMeta": "{number}, {date}",
+  "ownedBy": "Van {owner}",
+  "heading": "Factuur",
+  "paid": "Betaald",
+  "billedTo": "Gefactureerd aan",
+  "customerFallback": "Lovely-klant",
+  "invoiceDate": "Factuurdatum",
+  "paidOn": "Betaald op",
+  "description": "Omschrijving",
+  "amount": "Bedrag",
+  "totalPaid": "Totaal betaald",
+  "paidInFull": "Volledig betaald met {gateway} op {date}.",
+  "paymentReference": "Betalingskenmerk <ref>{id}</ref>.",
+  "thanks": "Bedankt dat je met Lovely knutselt. Vragen over deze factuur? Schrijf naar {email}.",
+  "lineTitle": {
+    "monthly": "Lovely-maandabonnement",
+    "yearly": "Lovely-jaarabonnement",
+    "lifetime": "Lovely Levenslang"
+  },
+  "lineLifetime": "Levenslang toegang tot alle premiumsjablonen",
+  "lineSubscription": "Abonnement, {start} tot {end}",
+  "lineRenewal": "Verlenging, {start} tot {end}"
+}

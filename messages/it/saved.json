@@ -1,0 +1,14 @@
+{
+  "metaTitle": "Lavoretti salvati e piaciuti",
+  "openNamed": "Apri {name}",
+  "downloadedOn": "Scaricato: {date}",
+  "tabsLabel": "Salvati, piaciuti o download",
+  "tabSaved": "Salvati",
+  "tabLiked": "Piaciuti",
+  "tabDownloads": "Download",
+  "introSaved": "I lavoretti che hai salvato, raggruppati in raccolte.",
+  "noDownloadsTitle": "Ancora nessun download",
+  "noDownloadsBody": "Ogni lavoretto che scarichi resta qui, per riaverlo o ristamparlo.",
+  "noLikedTitle": "Ancora nessun lavoretto piaciuto",
+  "noLikedBody": "Tocca il cuore su un lavoretto per tenerlo qui."
+}

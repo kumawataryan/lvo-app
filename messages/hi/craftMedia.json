@@ -1,0 +1,42 @@
+{
+  "seekLabel": "{name} में आगे-पीछे जाएं",
+  "seekValue": "{total} में से {current}",
+  "timeHoursMinutes": "{hours} घं {minutes} मि",
+  "timeMinutes": "{minutes} मि",
+  "yourAccount": "आपका अकाउंट",
+  "freeAccount": "मुफ़्त अकाउंट",
+  "proMember": "Pro मेंबर",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · {date} को रिन्यू होगा",
+  "planEnds": "Pro · {plan} · {date} को खत्म होगा",
+  "planNames": {
+    "monthly": "मासिक",
+    "yearly": "सालाना",
+    "lifetime": "लाइफ़टाइम"
+  },
+  "underReview": "सब्सक्रिप्शन की जांच चल रही है",
+  "addChild": "उम्र के हिसाब से क्राफ्ट देखने के लिए अपने बच्चे को जोड़ें",
+  "linkProfile": "प्रोफ़ाइल",
+  "linkSaved": "सेव किए गए",
+  "linkDownloads": "डाउनलोड",
+  "subscribeAria": "सब्सक्राइब करें, {price} प्रति माह",
+  "subscribe": "सब्सक्राइब करें",
+  "perMonth": "{price}/माह",
+  "unlockEveryCraft": "हर क्राफ्ट अनलॉक करें",
+  "benefits": {
+    "tag": "Etsy और TPT: सिर्फ़ एक एक्टिविटी के $2.50",
+    "unlimited": "अनलिमिटेड क्राफ्ट, हर दिन",
+    "fresh": "हर महीने 50+ नए क्राफ्ट",
+    "file": "असली फ़ाइलें, सिर्फ़ इमेज नहीं",
+    "ruler": "Illustrator में परखे गए, हमारे डिज़ाइनर के तय किए साइज़ में",
+    "print": "डाउनलोड, प्रिंट और मैनेज करना आसान",
+    "video": "हर क्राफ्ट के लिए वीडियो ट्यूटोरियल"
+  },
+  "seePlans": "{price}/माह से शुरू प्लान देखें",
+  "noFreeLeft": "आज कोई मुफ़्त डाउनलोड नहीं बचा",
+  "freeLeft": "{count, plural, one {मुफ़्त डाउनलोड बचा है} other {मुफ़्त डाउनलोड बचे हैं}}",
+  "freeLeftToday": "{count, plural, one {मुफ़्त डाउनलोड आज बचा है} other {मुफ़्त डाउनलोड आज बचे हैं}}",
+  "moreIn": "{time} में {limit} और",
+  "todayPlusExtra": "आज के {today} + {bonus} अतिरिक्त जो एक्सपायर नहीं होते",
+  "everyDay": "हर दिन {limit} · {time} में रीसेट"
+}

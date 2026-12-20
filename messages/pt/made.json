@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} fizeram",
+  "youAndMadeIt": "Você + {count} fizeram",
+  "madeItAsk": "Já fizeram?",
+  "sheetTitle": "Nós fizemos! 🎉",
+  "whoMadeIt": "Quem fez?",
+  "saveAndCollect": "Salvar e ganhar adesivo",
+  "saveFailed": "Não deu para salvar. Tente de novo.",
+  "signInAgain": "Entre de novo, por favor.",
+  "chooseWho": "Escolha quem fez.",
+  "photoUploadFailed": "A foto não foi enviada. Verifique sua conexão e tente de novo.",
+  "photoNotPrepared": "Este navegador não consegue preparar fotos.",
+  "photoTooLarge": "Essa foto é grande demais.",
+  "addChildFirstTitle": "Primeiro, adicione sua criança",
+  "addChildFirstBody": "Cada criança ganha seu próprio álbum de adesivos. Adicione a criança e toque em “Nós fizemos!” de novo.",
+  "addChild": "Adicionar criança",
+  "notNow": "Agora não",
+  "newStickers": "{count, plural, one {Adesivo novo!} other {Adesivos novos!}}",
+  "lovelyWork": "Que lindo trabalho!",
+  "intoBook": "Direto para o álbum de adesivos.",
+  "savedToBook": "Salvo no álbum de adesivos.",
+  "youAndOthers": "Você e outras {count} famílias fizeram esta atividade 💜",
+  "oneOfFirst": "Vocês são uma das primeiras famílias a fazer esta atividade ✨",
+  "kidEarned": "{count, plural, one {{name} ganhou um adesivo!} other {{name} ganhou # adesivos!}}",
+  "niceOne": "Mandou bem, {name}!",
+  "craftsMade": "{count, plural, one {# atividade feita} other {# atividades feitas}}",
+  "goalLeft": "{left, plural, one {Falta # atividade} other {Faltam # atividades}} para {sticker}",
+  "pushOffer": "Quer receber toda sexta uma atividade de fim de semana escolhida para {name}?",
+  "yesPlease": "Quero sim",
+  "stickerBook": "Álbum de adesivos",
+  "stickerEarned": "{name}, conquistado",
+  "stickerNotEarned": "{name}, ainda não conquistado: {how}",
+  "emptyBookTitle": "Cada criança ganha um álbum de adesivos",
+  "emptyBookBody": "Adicione sua criança, façam uma atividade juntos e toque em “Nós fizemos!” na página dela.",
+  "chooseChild": "Escolha uma criança",
+  "kidsStickers": "Adesivos de {name}",
+  "bookSummary": "{crafts, plural, one {# atividade feita} other {# atividades feitas}} · {earned} de {total} adesivos",
+  "stickersLabel": "Adesivos",
+  "craftsKidMade": "Atividades que {name} fez",
+  "ourPhoto": "📸 Nossa foto",
+  "aCraft": "Uma atividade",
+  "nothingYetTitle": "Nada por aqui ainda",
+  "nothingYetBody": "Faça uma atividade com {name} e toque em “Nós fizemos!” na página dela para ganhar o primeiro adesivo.",
+  "findCraft": "Encontrar uma atividade",
+  "stickers": {
+    "first": {
+      "name": "Primeira atividade",
+      "how": "Faça sua primeira atividade"
+    },
+    "photo": {
+      "name": "Olha o passarinho",
+      "how": "Adicione uma foto de uma atividade"
+    },
+    "weekend": {
+      "name": "Artista de fim de semana",
+      "how": "Faça uma atividade no fim de semana"
+    },
+    "five": {
+      "name": "Toca aqui",
+      "how": "Faça 5 atividades"
+    },
+    "busy-week": {
+      "name": "Abelhinha ocupada",
+      "how": "Faça 3 atividades em uma semana"
+    },
+    "ten": {
+      "name": "Estrela das atividades",
+      "how": "Faça 10 atividades"
+    },
+    "three-weeks": {
+      "name": "No embalo",
+      "how": "Faça uma atividade 3 semanas seguidas"
+    },
+    "twenty-five": {
+      "name": "Superartista",
+      "how": "Faça 25 atividades"
+    },
+    "fifty": {
+      "name": "Lenda das atividades",
+      "how": "Faça 50 atividades"
+    }
+  }
+}

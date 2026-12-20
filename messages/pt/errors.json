@@ -1,0 +1,8 @@
+{
+  "notFoundTitle": "Esta página não existe",
+  "notFoundBody": "O link pode ser antigo ou a página foi removida.",
+  "notFoundMeta": "Página não encontrada",
+  "goHome": "Ir para o início",
+  "loadFailedTitle": "Esta página não carregou",
+  "loadFailedBody": "Geralmente é algo temporário. Tente de novo."
+}

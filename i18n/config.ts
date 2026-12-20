@@ -1,6 +1,6 @@
 // The languages the site speaks. English pages keep their plain addresses ("/sets"); every other language lives
 // under its own prefix ("/es/sets"). next.config.ts maps the plain addresses onto app/[lang] without a proxy call.
-export const locales = ["en", "es", "de", "ja", "fr"] as const;
+export const locales = ["en", "es", "de", "ja", "fr", "hi", "pt", "ru", "it", "nl"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
@@ -8,10 +8,10 @@ export const defaultLocale: Locale = "en";
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 /** The name of each language, written in that language, for the language picker. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: "English", es: "Español", de: "Deutsch", ja: "日本語", fr: "Français" };
+export const LOCALE_NAMES: Record<Locale, string> = { en: "English", es: "Español", de: "Deutsch", ja: "日本語", fr: "Français", hi: "हिन्दी", pt: "Português", ru: "Русский", it: "Italiano", nl: "Nederlands" };
 
 /** The tag Open Graph wants for each language. */
-export const OG_LOCALES: Record<Locale, string> = { en: "en_US", es: "es_ES", de: "de_DE", ja: "ja_JP", fr: "fr_FR" };
+export const OG_LOCALES: Record<Locale, string> = { en: "en_US", es: "es_ES", de: "de_DE", ja: "ja_JP", fr: "fr_FR", hi: "hi_IN", pt: "pt_BR", ru: "ru_RU", it: "it_IT", nl: "nl_NL" };
 
 /** Texts only ever read on the server (the long legal pages). They are not sent to the browser. */
 export const SERVER_ONLY_NAMESPACES: readonly string[] = ["legal"];

@@ -1,0 +1,21 @@
+{
+  "loadFailed": "Não foi possível carregar seu link de convite. Tente de novo.",
+  "shareName": "Vem comigo para o Lovely",
+  "shareText": "Vem comigo para o Lovely, com atividades para imprimir. Você ganha {bonus} downloads grátis extras.",
+  "joinedSummary": "{joined, plural, one {# amigo já criou conta.} other {# amigos já criaram conta.}} Você ganhou {earned} downloads extras.",
+  "maxReached": "Esse é o máximo que você pode ganhar, mas seus amigos continuam ganhando os deles.",
+  "title": "Convidar um amigo",
+  "sheetBodySubscribed": "Ao criar a conta, a pessoa ganha {bonus} downloads extras de atividades grátis.",
+  "sheetBody": "Quando a pessoa criar a conta, vocês dois ganham {bonus} downloads extras de atividades grátis. Eles não expiram.",
+  "cardBodySubscribed": "A pessoa ganha {bonus} downloads grátis extras ao criar a conta.",
+  "cardBody": "Vocês dois ganham {bonus} downloads grátis extras quando a pessoa criar a conta.",
+  "inviteButton": "Convidar",
+  "rowBodySubscribed": "A pessoa ganha {bonus} downloads grátis extras",
+  "rowBody": "Vocês dois ganham {bonus} downloads extras",
+  "metaTitle": "Você recebeu um convite",
+  "metaDescription": "Crie sua conta no Lovely, com atividades para imprimir e vídeos, e ganhe {bonus} downloads grátis extras.",
+  "pageTitle": "Um amigo convidou você para o Lovely",
+  "pageBody": "Atividades para imprimir com vídeos, para casa e para a aula. Crie sua conta grátis e você e seu amigo ganham {bonus} downloads extras cada um.",
+  "joinFree": "Criar conta grátis",
+  "lookAround": "Dar uma olhada antes"
+}

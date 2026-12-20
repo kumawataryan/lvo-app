@@ -1,0 +1,10 @@
+{
+  "sizeLabel": "Papierformaat",
+  "sizes": { "a4": "A4", "letter": "US Letter" },
+  "measures": { "a4": "210 × 297 mm", "letter": "8.5 × 11 in" },
+  "where": { "a4": "India, VK, Europa, Australië en de meeste andere landen", "letter": "Verenigde Staten, Canada en Mexico" },
+  "promptTitle": "Op welk papier print je?",
+  "promptBody": "Alle knutsels worden in dit formaat gedownload en geprint. Je kunt het altijd wijzigen in Profiel.",
+  "suggested": "Aanbevolen",
+  "letterSaveFailed": "Het US Letter-bestand kon niet worden opgeslagen. Verwijder het om de rest op te slaan en probeer het later opnieuw."
+}

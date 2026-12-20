@@ -10,6 +10,11 @@ const MESSAGES: Record<Locale, () => Promise<{ default: unknown }>> = {
   de: () => import("@/messages/de"),
   ja: () => import("@/messages/ja"),
   fr: () => import("@/messages/fr"),
+  hi: () => import("@/messages/hi"),
+  pt: () => import("@/messages/pt"),
+  ru: () => import("@/messages/ru"),
+  it: () => import("@/messages/it"),
+  nl: () => import("@/messages/nl"),
 };
 
 // Tells next-intl which language and texts a request gets. The language is the [lang] part of the address.

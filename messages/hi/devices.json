@@ -1,0 +1,17 @@
+{
+  "metaTitle": "आपके डिवाइस",
+  "browserOnSystem": "{system} पर {browser}",
+  "unknownDevice": "अनजान डिवाइस",
+  "activeNow": "अभी एक्टिव",
+  "activeMinutes": "{count, plural, one {# मिनट} other {# मिनट}} पहले एक्टिव",
+  "activeHours": "{count, plural, one {# घंटा} other {# घंटे}} पहले एक्टिव",
+  "activeOn": "{date} को एक्टिव",
+  "failed": "यह नहीं हो पाया। फिर से कोशिश करें।",
+  "waitingTitle": "आप पहले से 2 डिवाइस पर साइन इन हैं",
+  "waitingSub": "यहां Lovely इस्तेमाल करने के लिए उनमें से किसी एक से साइन आउट करें।",
+  "title": "आपके डिवाइस",
+  "sub": "आपका अकाउंट एक समय में 2 डिवाइस पर साइन इन रह सकता है।",
+  "thisDevice": "यह डिवाइस",
+  "signOutHere": "इस डिवाइस से साइन आउट करें",
+  "signOutHereInstead": "इसके बजाय इस डिवाइस से साइन आउट करें"
+}

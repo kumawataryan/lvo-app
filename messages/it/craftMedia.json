@@ -1,0 +1,42 @@
+{
+  "seekLabel": "Posizione in {name}",
+  "seekValue": "{current} di {total}",
+  "timeHoursMinutes": "{hours} h {minutes} min",
+  "timeMinutes": "{minutes} min",
+  "yourAccount": "Il tuo account",
+  "freeAccount": "Account gratuito",
+  "proMember": "Membro Pro",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · si rinnova il {date}",
+  "planEnds": "Pro · {plan} · termina il {date}",
+  "planNames": {
+    "monthly": "Mensile",
+    "yearly": "Annuale",
+    "lifetime": "A vita"
+  },
+  "underReview": "Abbonamento in verifica",
+  "addChild": "Aggiungi il tuo bambino per vedere i lavoretti adatti alla sua età",
+  "linkProfile": "Profilo",
+  "linkSaved": "Salvati",
+  "linkDownloads": "Download",
+  "subscribeAria": "Abbonati, {price} al mese",
+  "subscribe": "Abbonati",
+  "perMonth": "{price}/mese",
+  "unlockEveryCraft": "Sblocca tutti i lavoretti",
+  "benefits": {
+    "tag": "Etsy e TPT: $2.50 per una sola attività",
+    "unlimited": "Lavoretti illimitati, ogni giorno",
+    "fresh": "Più di 50 nuovi lavoretti ogni mese",
+    "file": "File veri, non semplici immagini",
+    "ruler": "Testati in Illustrator, dimensionati dalla nostra designer",
+    "print": "Facili da scaricare, stampare e organizzare",
+    "video": "Video tutorial per ogni lavoretto"
+  },
+  "seePlans": "Vedi i piani da {price}/mese",
+  "noFreeLeft": "Download gratuiti di oggi esauriti",
+  "freeLeft": "{count, plural, one {Download gratuito rimasto} other {Download gratuiti rimasti}}",
+  "freeLeftToday": "{count, plural, one {Download gratuito rimasto oggi} other {Download gratuiti rimasti oggi}}",
+  "moreIn": "Altri {limit} tra {time}",
+  "todayPlusExtra": "{today} di oggi + {bonus} extra che non scadono",
+  "everyDay": "{limit} ogni giorno · si rinnovano tra {time}"
+}

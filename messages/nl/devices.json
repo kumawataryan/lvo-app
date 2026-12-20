@@ -1,0 +1,17 @@
+{
+  "metaTitle": "Je apparaten",
+  "browserOnSystem": "{browser} op {system}",
+  "unknownDevice": "Onbekend apparaat",
+  "activeNow": "Nu actief",
+  "activeMinutes": "Actief, {count, plural, one {# minuut} other {# minuten}} geleden",
+  "activeHours": "Actief, {count, plural, one {# uur} other {# uur}} geleden",
+  "activeOn": "Actief op {date}",
+  "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+  "waitingTitle": "Je bent al ingelogd op 2 apparaten",
+  "waitingSub": "Log op een van die apparaten uit om Lovely hier te gebruiken.",
+  "title": "Je apparaten",
+  "sub": "Je account kan op 2 apparaten tegelijk ingelogd zijn.",
+  "thisDevice": "Dit apparaat",
+  "signOutHere": "Uitloggen op dit apparaat",
+  "signOutHereInstead": "Toch op dit apparaat uitloggen"
+}

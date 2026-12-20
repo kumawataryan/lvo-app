@@ -1,0 +1,99 @@
+{
+  "button": "Consigli",
+  "title": "Consigli",
+  "description": "Brevi guide su ciò che puoi fare qui.",
+  "allTips": "Tutti i consigli",
+  "position": "{current} di {total}",
+  "nextTip": "Prossimo consiglio",
+  "done": "Fatto",
+  "print": {
+    "title": "{device, select, mouse {Trascina un lavoretto per stamparlo} other {Tieni premuto un lavoretto per stamparlo}}",
+    "short": "Il modo più veloce per stampare",
+    "step1": "{device, select, mouse {Premi su un lavoretto e trascinalo. In fondo allo schermo compare una stampante.} other {Tieni premuto un lavoretto finché in basso non compare una stampante.}}",
+    "step2": "{device, select, mouse {Rilascia il lavoretto sulla stampante.} other {Fai scorrere il lavoretto sulla stampante. Oppure rilascialo e poi tocca Stampa.}}",
+    "step3": "{device, select, mouse {Si apre la finestra di stampa. Scegli la stampante e premi Stampa.} other {Scegli la stampante nella schermata successiva.}}",
+    "note": "Puoi anche aprire un lavoretto e premere il suo pulsante di stampa.",
+    "go": "Provalo su un lavoretto"
+  },
+  "pages": {
+    "title": "Stampa solo le pagine che vuoi",
+    "short": "Risparmia carta e inchiostro",
+    "step1": "Stampa un lavoretto come al solito. Se è possibile scegliere, compaiono le sue pagine.",
+    "step2": "{device, select, mouse {Fai clic su} other {Tocca}} una pagina per escluderla o per rimetterla.",
+    "step3": "Premi Stampa, oppure salva solo quelle pagine.",
+    "note": "Solo alcuni lavoretti lo chiedono. Gli altri stampano tutte le pagine."
+  },
+  "child": {
+    "title": "Vedi i lavoretti per l’età del tuo bambino",
+    "short": "Aggiungi il tuo bambino una volta sola",
+    "step1": "Aggiungi il nome e l’anno di nascita del tuo bambino.",
+    "step2": "La sua immagine compare in cima alla home.",
+    "step3": "{device, select, mouse {Fai clic sull’immagine} other {Tocca l’immagine}} per vedere solo i lavoretti adatti. Ripeti per vedere tutto.",
+    "go": "Aggiungi il tuo bambino"
+  },
+  "find": {
+    "title": "Trova il lavoretto giusto",
+    "short": "Filtra per età, tipo e difficoltà",
+    "step1": "Nella home, usa la fila di pulsanti sopra i lavoretti.",
+    "step2": "Scegli un’età, una categoria o una difficoltà. Puoi usarne più di uno insieme.",
+    "step3": "Premi la ✕ all’inizio della fila per azzerarli.",
+    "go": "Vedi i lavoretti"
+  },
+  "save": {
+    "title": "Salva i lavoretti per dopo",
+    "short": "Tienili nelle raccolte",
+    "step1": "{device, select, mouse {Passa il mouse su un lavoretto, o aprilo, e premi il segnalibro.} other {Apri un lavoretto e tocca il segnalibro.}}",
+    "step2": "Scegli una raccolta o creane una nuova, ad esempio “Giorni di pioggia”.",
+    "step3": "Li trovi tutti nella pagina Salvati.",
+    "go": "Apri Salvati"
+  },
+  "share": {
+    "title": "Condividi una raccolta",
+    "short": "Invia un solo link ad amici o genitori",
+    "step1": "Apri una delle tue raccolte e premi il pulsante di condivisione.",
+    "step2": "Premi Crea link, poi invialo.",
+    "step3": "Per smettere, apri la stessa schermata e premi Interrompi condivisione.",
+    "note": "Gli amici vedono i lavoretti, mai il tuo nome o i dati dei tuoi bambini.",
+    "go": "Le mie raccolte"
+  },
+  "sets": {
+    "title": "Stampa un set intero",
+    "short": "Lavoretti che vanno insieme",
+    "step1": "Apri un set.",
+    "step2": "Togli la spunta ai lavoretti che non vuoi.",
+    "step3": "Premi Scarica o Stampa. Arrivano uno alla volta.",
+    "note": "Con un account gratuito, ogni lavoretto usa uno dei tuoi {count} download gratis al giorno.",
+    "go": "Vedi i set"
+  },
+  "again": {
+    "title": "Scarica di nuovo un lavoretto",
+    "short": "Senza usare un download gratis",
+    "step1": "Apri la pagina Salvati e scegli Download.",
+    "step2": "Trova il lavoretto che avevi già.",
+    "step3": "Scaricalo o stampalo di nuovo.",
+    "go": "Apri Download"
+  },
+  "install": {
+    "title": "Metti Lovely sul tuo telefono",
+    "short": "Aprilo come un’app",
+    "step1": "{system, select, ios {Tocca il pulsante Condividi nel browser.} other {Apri il menu del browser (i tre puntini).}}",
+    "step2": "{system, select, ios {Scegli Aggiungi alla schermata Home.} other {Scegli Aggiungi a schermata Home, oppure Installa app.}}",
+    "step3": "{system, select, ios {Tocca Aggiungi. Ora Lovely è tra le tue app.} other {Ora Lovely è tra le tue app.}}"
+  },
+  "instagram": {
+    "label": "Abbonati a @{handle} su Instagram, inviaci il tuo codice con un messaggio diretto, lo verifichiamo entro poche ore e tutti i lavoretti vengono sbloccati.",
+    "following": "Segui già",
+    "message": "Messaggio",
+    "subscribe": "Abbonati",
+    "subscribed": "Abbonato",
+    "sent": "Inviato",
+    "reviewTitle": "Verifichiamo la tua richiesta",
+    "reviewSub": "Di solito entro poche ore",
+    "checkSubscription": "Abbonamento",
+    "checkCode": "Codice",
+    "caption1": "Abbonati",
+    "caption2": "Codice in DM",
+    "caption3": "Verifichiamo",
+    "caption4": "Sbloccato"
+  }
+}

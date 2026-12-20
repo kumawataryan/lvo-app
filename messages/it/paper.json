@@ -1,0 +1,10 @@
+{
+  "sizeLabel": "Formato carta",
+  "sizes": { "a4": "A4", "letter": "US Letter" },
+  "measures": { "a4": "210 × 297 mm", "letter": "8,5 × 11 in" },
+  "where": { "a4": "India, Regno Unito, Europa, Australia e la maggior parte dei paesi", "letter": "Stati Uniti, Canada e Messico" },
+  "promptTitle": "Su che carta stampi?",
+  "promptBody": "Ogni lavoretto verrà scaricato e stampato in questo formato. Puoi cambiarlo quando vuoi nel Profilo.",
+  "suggested": "Consigliato",
+  "letterSaveFailed": "Impossibile salvare il file US Letter. Rimuovilo per salvare il resto e riprova più tardi."
+}

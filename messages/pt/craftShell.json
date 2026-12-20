@@ -1,0 +1,11 @@
+{
+  "downloadStarted": "Download iniciado",
+  "freeDownloadsLeft": "{count, plural, one {# download grátis disponível hoje} other {# downloads grátis disponíveis hoje}}",
+  "lastFreeDownload": "Esse foi o último download grátis de hoje",
+  "seePlans": "Ver planos",
+  "printableNotAvailable": "O arquivo para imprimir deste molde ainda não está disponível.",
+  "downloadFailed": "Não foi possível baixar o arquivo para imprimir. Tente de novo.",
+  "openFailed": "Não foi possível abrir o arquivo para imprimir. Tente de novo.",
+  "printOpenFailed": "Não foi possível abrir o arquivo para impressão. Baixe o arquivo e imprima a partir dele.",
+  "underReviewBanner": "Assinatura em análise. <link>Ver status</link>"
+}

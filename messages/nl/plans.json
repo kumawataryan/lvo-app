@@ -1,0 +1,66 @@
+{
+  "names": {
+    "monthly": "Maandelijks",
+    "yearly": "Jaarlijks",
+    "lifetime": "Levenslang"
+  },
+  "planNames": {
+    "monthly": "Maandabonnement",
+    "yearly": "Jaarabonnement",
+    "lifetime": "Levenslang"
+  },
+  "periods": {
+    "monthly": "per maand",
+    "yearly": "per jaar",
+    "lifetime": "eenmalig"
+  },
+  "cycles": {
+    "monthly": "Elke maand",
+    "yearly": "Elk jaar",
+    "lifetime": "Eenmalig"
+  },
+  "saveBadge": "Bespaar {percent}%",
+  "benefits": {
+    "tag": "Etsy en TPT: $2.50 voor maar één activiteit.",
+    "unlimited": "Hier: 30 dagen onbeperkt knutsels voor {price}.",
+    "fresh": "Elke maand 50+ nieuwe knutsels, allemaal inbegrepen.",
+    "file": "Pinterest: alleen plaatjes. Hier: echte bestanden.",
+    "ruler": "Elk bestand is op maat gemaakt en getest door onze ontwerper.",
+    "print": "Makkelijk te downloaden, printen en beheren.",
+    "video": "Bij elke knutsel een makkelijke video-uitleg."
+  },
+  "panelBenefits": {
+    "tag": "Etsy en TPT: $2.50 voor maar één activiteit",
+    "fresh": "Elke maand 50+ nieuwe knutsels",
+    "file": "Echte bestanden, niet alleen plaatjes",
+    "ruler": "Getest in Illustrator, op maat gemaakt door onze ontwerper",
+    "print": "Makkelijk te downloaden, printen en beheren",
+    "video": "Video-uitleg bij elke knutsel"
+  },
+  "offer": {
+    "title": "Ontgrendel alle knutsels",
+    "titleFor": "Ontgrendel alle knutsels voor {names}",
+    "twoNames": "{first} en {last}",
+    "planGroup": "Abonnement",
+    "unitMonth": "/maand",
+    "unitOnce": "eenmalig",
+    "billedMonthly": "Maandelijks afgerekend",
+    "billedYearly": "{price} jaarlijks afgerekend",
+    "billedOnce": "Eén keer betalen, voor altijd",
+    "cta": "Kies {plan, select, monthly {Maandelijks} yearly {Jaarlijks} other {Levenslang}} voor {price}",
+    "netbanking": "en netbanking",
+    "otherCards": "en andere kaarten · of betaal met",
+    "instagram": "Of abonneer je op @{handle} op Instagram",
+    "maybeLater": "Misschien later",
+    "needHelp": "Hulp nodig?",
+    "legalOnce": "Eenmalige betaling. Door verder te gaan ga je akkoord met onze <terms>Voorwaarden</terms> en ons <privacy>Privacybeleid</privacy>.",
+    "legalRenews": "Wordt verlengd tot je opzegt. Opzeggen kan altijd. Door verder te gaan ga je akkoord met onze <terms>Voorwaarden</terms> en ons <privacy>Privacybeleid</privacy>."
+  },
+  "checkout": {
+    "unableToStart": "Het afrekenen kon niet worden gestart. Probeer het opnieuw.",
+    "notConfirmed": "We konden je betaling niet bevestigen. Neem contact op met support als er wel geld is afgeschreven.",
+    "failed": "Betaling mislukt. Probeer het opnieuw.",
+    "cancelled": "Het afrekenen is geannuleerd.",
+    "paypalPending": "Bedankt! PayPal is je abonnement nog aan het activeren. Ververs de pagina over een minuutje, dan is alles geregeld."
+  }
+}

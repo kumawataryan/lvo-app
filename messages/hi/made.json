@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} ने बनाया",
+  "youAndMadeIt": "आप + {count} ने बनाया",
+  "madeItAsk": "बना लिया?",
+  "sheetTitle": "हमने बना लिया! 🎉",
+  "whoMadeIt": "किसने बनाया?",
+  "saveAndCollect": "सेव करें और स्टिकर पाएं",
+  "saveFailed": "सेव नहीं हो सका। फिर से कोशिश करें।",
+  "signInAgain": "कृपया फिर से साइन इन करें।",
+  "chooseWho": "चुनें कि किसने बनाया।",
+  "photoUploadFailed": "फ़ोटो अपलोड नहीं हुई। अपना कनेक्शन जांचें और फिर से कोशिश करें।",
+  "photoNotPrepared": "यह ब्राउज़र फ़ोटो तैयार नहीं कर सकता।",
+  "photoTooLarge": "यह फ़ोटो बहुत बड़ी है।",
+  "addChildFirstTitle": "पहले अपना बच्चा जोड़ें",
+  "addChildFirstBody": "हर बच्चे को अपनी स्टिकर बुक मिलती है। उन्हें जोड़ें, फिर “हमने बना लिया!” पर दोबारा टैप करें।",
+  "addChild": "बच्चा जोड़ें",
+  "notNow": "अभी नहीं",
+  "newStickers": "{count, plural, one {नया स्टिकर!} other {नए स्टिकर!}}",
+  "lovelyWork": "बहुत बढ़िया!",
+  "intoBook": "सीधे स्टिकर बुक में।",
+  "savedToBook": "स्टिकर बुक में सेव हो गया।",
+  "youAndOthers": "आपने और {count} और परिवारों ने इसे बनाया 💜",
+  "oneOfFirst": "आप इसे बनाने वाले पहले परिवारों में से हैं ✨",
+  "kidEarned": "{count, plural, one {{name} को एक स्टिकर मिला!} other {{name} को # स्टिकर मिले!}}",
+  "niceOne": "शाबाश, {name}!",
+  "craftsMade": "{count, plural, one {# क्राफ्ट बनाया} other {# क्राफ्ट बनाए}}",
+  "goalLeft": "{sticker} के लिए {left, plural, one {# और क्राफ्ट} other {# और क्राफ्ट}}",
+  "pushOffer": "हर शुक्रवार {name} के लिए चुना गया वीकेंड क्राफ्ट पाना चाहेंगे?",
+  "yesPlease": "हां, ज़रूर",
+  "stickerBook": "स्टिकर बुक",
+  "stickerEarned": "{name}, मिल गया",
+  "stickerNotEarned": "{name}, अभी नहीं मिला: {how}",
+  "emptyBookTitle": "हर बच्चे को एक स्टिकर बुक मिलती है",
+  "emptyBookBody": "अपना बच्चा जोड़ें, साथ मिलकर एक क्राफ्ट बनाएं, फिर उसके पेज पर “हमने बना लिया!” पर टैप करें।",
+  "chooseChild": "बच्चा चुनें",
+  "kidsStickers": "{name} के स्टिकर",
+  "bookSummary": "{crafts, plural, one {# क्राफ्ट बनाया} other {# क्राफ्ट बनाए}} · {total} में से {earned} स्टिकर",
+  "stickersLabel": "स्टिकर",
+  "craftsKidMade": "{name} के बनाए क्राफ्ट",
+  "ourPhoto": "📸 हमारी फ़ोटो",
+  "aCraft": "एक क्राफ्ट",
+  "nothingYetTitle": "यहां अभी कुछ नहीं है",
+  "nothingYetBody": "{name} के साथ एक क्राफ्ट बनाएं, फिर पहला स्टिकर पाने के लिए उसके पेज पर “हमने बना लिया!” पर टैप करें।",
+  "findCraft": "क्राफ्ट खोजें",
+  "stickers": {
+    "first": {
+      "name": "पहला क्राफ्ट",
+      "how": "अपना पहला क्राफ्ट बनाएं"
+    },
+    "photo": {
+      "name": "स्माइल प्लीज़",
+      "how": "किसी क्राफ्ट की फ़ोटो जोड़ें"
+    },
+    "weekend": {
+      "name": "वीकेंड मेकर",
+      "how": "वीकेंड पर एक क्राफ्ट बनाएं"
+    },
+    "five": {
+      "name": "हाई फ़ाइव",
+      "how": "5 क्राफ्ट बनाएं"
+    },
+    "busy-week": {
+      "name": "मेहनती मधुमक्खी",
+      "how": "एक हफ़्ते में 3 क्राफ्ट बनाएं"
+    },
+    "ten": {
+      "name": "क्राफ्ट स्टार",
+      "how": "10 क्राफ्ट बनाएं"
+    },
+    "three-weeks": {
+      "name": "लगातार कमाल",
+      "how": "लगातार 3 हफ़्ते एक क्राफ्ट बनाएं"
+    },
+    "twenty-five": {
+      "name": "सुपर क्राफ्टर",
+      "how": "25 क्राफ्ट बनाएं"
+    },
+    "fifty": {
+      "name": "क्राफ्ट लेजेंड",
+      "how": "50 क्राफ्ट बनाएं"
+    }
+  }
+}
