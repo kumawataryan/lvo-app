@@ -1,0 +1,8 @@
+{
+  "notFoundTitle": "Deze pagina bestaat niet",
+  "notFoundBody": "Misschien is de link oud, of is de pagina verwijderd.",
+  "notFoundMeta": "Pagina niet gevonden",
+  "goHome": "Naar home",
+  "loadFailedTitle": "Deze pagina is niet geladen",
+  "loadFailedBody": "Meestal is dat tijdelijk. Probeer het opnieuw."
+}

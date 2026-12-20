@@ -1,0 +1,53 @@
+{
+  "metaTitle": "बच्चे",
+  "childMetaTitle": "बच्चा",
+  "title": "बच्चे",
+  "intro": "आपके बच्चे, ज़्यादा से ज़्यादा 5। जानकारी बदलने के लिए किसी एक को खोलें।",
+  "backToProfile": "प्रोफ़ाइल पर वापस",
+  "backToKids": "बच्चों पर वापस",
+  "ageUnderOne": "1 साल से कम",
+  "ageYears": "{years, plural, one {# साल} other {# साल}}",
+  "addChild": "बच्चा जोड़ें",
+  "editor": {
+    "removeNamed": "{name} को हटाएं?",
+    "removeUnnamed": "इस बच्चे को हटाएं?",
+    "removeNote": "उनके सेव किए गए क्राफ्ट आपके कलेक्शन में बने रहेंगे।",
+    "removeChild": "बच्चा हटाएं",
+    "editNamed": "{name} की जानकारी बदलें",
+    "editUnnamed": "बच्चे की जानकारी बदलें",
+    "chooseAvatar": "अवतार चुनें",
+    "yourChild": "आपका बच्चा",
+    "born": "जन्म {year}",
+    "addNameAndYear": "उनका नाम और जन्म का साल जोड़ें"
+  },
+  "fields": {
+    "boy": "लड़का",
+    "girl": "लड़की",
+    "boyOrGirl": "लड़का या लड़की",
+    "defaultName": "बच्चा {number}",
+    "avatar": "अवतार",
+    "avatarNumber": "अवतार {number}",
+    "childName": "बच्चे का नाम",
+    "firstName": "पहला नाम",
+    "birthYear": "जन्म का साल",
+    "choose": "चुनें",
+    "chooseBirthYear": "जन्म का साल चुनें",
+    "moreRecentYears": "बाद के साल",
+    "earlier": "पहले के",
+    "saveFailed": "हम आपकी जानकारी सेव नहीं कर सके।",
+    "saveFailedOffline": "हम आपकी जानकारी सेव नहीं कर सके। अपना कनेक्शन जांचें और फिर से कोशिश करें।"
+  },
+  "chip": {
+    "sheetTitle": "आपके बच्चे के लिए चुने गए क्राफ्ट",
+    "sheetBody": "अपने बच्चे का पहला नाम और जन्म का साल जोड़ें। फिर उनकी तस्वीर इस पेज पर सबसे ऊपर दिखेगी, और एक टैप में उनकी उम्र के हिसाब से क्राफ्ट दिखेंगे।",
+    "addYourChild": "अपना बच्चा जोड़ें",
+    "accountFirst": "पहले आपको एक मुफ़्त अकाउंट बनाना होगा।"
+  },
+  "ageRange": {
+    "selectedLabel": "चुनी गई उम्र {min} से {max}",
+    "noneLabel": "कोई उम्र नहीं चुनी गई",
+    "selected": "चुना गया: {min}–{max} साल",
+    "anyAge": "कोई भी उम्र",
+    "clear": "हटाएं"
+  }
+}

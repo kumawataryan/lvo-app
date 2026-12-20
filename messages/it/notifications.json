@@ -1,0 +1,11 @@
+{
+  "on": "Le notifiche sono attive",
+  "blocked": "Le notifiche sono bloccate",
+  "blockedNote": "Consentile per questo sito nelle impostazioni del browser, poi riprova.",
+  "failed": "Impossibile attivare le notifiche. Riprova",
+  "offerTitle": "Vuoi ricevere gli avvisi di Lovely?",
+  "offerNote": "Il venerdì un lavoretto per il weekend dei tuoi bambini, e i promemoria del piano.",
+  "turnOn": "Attiva",
+  "title": "Notifiche",
+  "description": "Lavoretti per il weekend, festività e promemoria del piano"
+}

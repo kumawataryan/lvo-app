@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Categorias",
+  "browseDescription": "Explore moldes de atividades por categoria.",
+  "searchTitle": "Buscar",
+  "searchDescription": "Busque em todos os moldes de atividades do Lovely.",
+  "profileTitle": "Perfil",
+  "tagTitle": "Atividades de {name}",
+  "tagDescription": "Moldes de atividades com a tag {name}.",
+  "tagEmpty": "Nenhum molde usa esta tag ainda.",
+  "tagPages": "Páginas de moldes da tag",
+  "previous": "Anterior",
+  "pageOf": "{page} de {total}",
+  "templateDescription": "{title}: um molde de {category} com passos claros e fáceis.",
+  "homeLabel": "Início do Lovely",
+  "tagline": "Atividades prontas para imprimir<br></br>para qualquer dia."
+}

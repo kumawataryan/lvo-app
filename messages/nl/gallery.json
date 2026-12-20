@@ -1,0 +1,8 @@
+{
+  "label": "Galerij van {name}",
+  "close": "Galerij sluiten",
+  "imageAlt": "{name}, afbeelding {number}",
+  "goToImage": "Naar afbeelding {number}",
+  "photos": "Foto’s",
+  "pages": "Pagina’s"
+}

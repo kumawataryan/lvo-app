@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Assinar",
+    "description": "Desbloqueie todos os moldes de atividades com uma assinatura Lovely."
+  },
+  "manage": {
+    "metaTitle": "Sua assinatura",
+    "title": "Assinatura",
+    "currentPlan": "Plano atual",
+    "statusEnding": "Terminando",
+    "statusLifetime": "Vitalício",
+    "statusActive": "Ativo",
+    "noteLifetime": "Acesso vitalício. Sem cobranças recorrentes.",
+    "accessUntil": "Acesso disponível até {date}.",
+    "accessUntilPeriodEnd": "Acesso disponível até o fim do período de cobrança.",
+    "renewsOn": "Renova em {date}.",
+    "renewsAuto": "Renova automaticamente.",
+    "detailsLabel": "Detalhes da assinatura",
+    "planDetails": "Detalhes do plano",
+    "billingCycle": "Ciclo de cobrança",
+    "accessEnds": "Fim do acesso",
+    "expires": "Expira em",
+    "nextRenewal": "Próxima renovação",
+    "never": "Nunca",
+    "notAvailable": "Não disponível",
+    "memberSince": "Membro desde",
+    "paymentProvider": "Processador de pagamento",
+    "legacy": "Este plano antigo foi ativado manualmente. Fale com a gente para alterar ou cancelar.",
+    "endingNote": "Seu acesso continua ativo até {date}. Depois disso, você pode escolher um novo plano.",
+    "endingNotePeriodEnd": "Seu acesso continua ativo até o fim do período de cobrança. Depois disso, você pode escolher um novo plano.",
+    "cancelImmediate": "Cancelar seu plano {plan, select, monthly {mensal} yearly {anual} other {vitalício}}? O acesso termina na hora — isso não pode ser desfeito.",
+    "cancelAtDate": "Cancelar seu plano {plan, select, monthly {mensal} yearly {anual} other {vitalício}}? Você mantém o acesso até {date}, e depois ele não será renovado.",
+    "cancelAtPeriodEnd": "Cancelar seu plano {plan, select, monthly {mensal} yearly {anual} other {vitalício}}? Você mantém o acesso até o fim do período atual, e depois ele não será renovado.",
+    "keep": "Manter assinatura",
+    "confirmCancel": "Confirmar cancelamento",
+    "cancel": "Cancelar assinatura"
+  },
+  "paywall": {
+    "reviewTitle": "Assinatura em análise",
+    "reviewBody": "Estamos verificando seu Instagram, geralmente em algumas horas. Depois, todas as atividades são desbloqueadas.",
+    "reviewBodyLimit": "Você usou os downloads grátis de hoje. Estamos verificando seu Instagram, geralmente em algumas horas. Depois, todas as atividades são desbloqueadas.",
+    "viewStatus": "Ver status",
+    "keepBrowsing": "Continuar explorando",
+    "setTitle": "Kits completos são para assinantes",
+    "setBody": "Assine para baixar ou imprimir um kit inteiro de uma vez e desbloquear todas as atividades.",
+    "paidTitle": "Esta atividade é para assinantes",
+    "paidBody": "Assine para desbloquear todas as atividades. As grátis continuam grátis, {limit} por dia.",
+    "limitTitle": "Você usou os {limit} downloads grátis de hoje",
+    "limitBodyTomorrow": "Os próximos {limit} chegam amanhã. Assine para desbloquear todas as atividades agora.",
+    "limitBodyIn": "Os próximos {limit} chegam em {duration}. Assine para desbloquear todas as atividades agora.",
+    "hours": "{count, plural, one {# hora} other {# horas}}",
+    "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+    "alreadyHavePlan": "Já tem um plano?",
+    "backToPlans": "Voltar aos planos",
+    "inviteFriend": "Ou convide um amigo: vocês dois ganham {count} downloads extras"
+  },
+  "planLimit": {
+    "title": "Por hoje é só",
+    "moreTomorrow": "Você pode baixar mais atividades {kind, select, free {grátis} other {premium}} amanhã.",
+    "stillToday": "Você ainda pode baixar atividades {kind, select, free {grátis} other {premium}} hoje.",
+    "again": "As atividades que você já tem podem ser baixadas e impressas de novo quando quiser."
+  }
+}

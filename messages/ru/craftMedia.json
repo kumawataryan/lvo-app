@@ -1,0 +1,42 @@
+{
+  "seekLabel": "Перемотка: {name}",
+  "seekValue": "{current} из {total}",
+  "timeHoursMinutes": "{hours} ч {minutes} мин",
+  "timeMinutes": "{minutes} мин",
+  "yourAccount": "Ваш аккаунт",
+  "freeAccount": "Бесплатный аккаунт",
+  "proMember": "Подписка Pro",
+  "planLine": "Pro · {plan}",
+  "planRenews": "Pro · {plan} · продление {date}",
+  "planEnds": "Pro · {plan} · до {date}",
+  "planNames": {
+    "monthly": "Месячный",
+    "yearly": "Годовой",
+    "lifetime": "Навсегда"
+  },
+  "underReview": "Подписка на проверке",
+  "addChild": "Добавьте ребёнка, чтобы видеть поделки для его возраста",
+  "linkProfile": "Профиль",
+  "linkSaved": "Сохранённое",
+  "linkDownloads": "Скачанное",
+  "subscribeAria": "Оформить подписку, {price} в месяц",
+  "subscribe": "Оформить подписку",
+  "perMonth": "{price}/мес.",
+  "unlockEveryCraft": "Откройте доступ ко всем поделкам",
+  "benefits": {
+    "tag": "Etsy и TPT: $2.50 всего за одно занятие",
+    "unlimited": "Поделки без ограничений, каждый день",
+    "fresh": "50+ новых поделок каждый месяц",
+    "file": "Настоящие файлы, а не просто картинки",
+    "ruler": "Проверено в Illustrator, размеры выверены нашим дизайнером",
+    "print": "Легко скачивать, печатать и хранить",
+    "video": "Видеоурок к каждой поделке"
+  },
+  "seePlans": "Тарифы от {price}/мес.",
+  "noFreeLeft": "Бесплатные скачивания на сегодня закончились",
+  "freeLeft": "{count, plural, one {Бесплатное скачивание осталось} few {Бесплатных скачивания осталось} many {Бесплатных скачиваний осталось} other {Бесплатного скачивания осталось}}",
+  "freeLeftToday": "{count, plural, one {Бесплатное скачивание осталось на сегодня} few {Бесплатных скачивания осталось на сегодня} many {Бесплатных скачиваний осталось на сегодня} other {Бесплатного скачивания осталось на сегодня}}",
+  "moreIn": "Ещё {limit} через {time}",
+  "todayPlusExtra": "{today} на сегодня + {bonus} бонусных, которые не сгорают",
+  "everyDay": "{limit} каждый день · обновление через {time}"
+}

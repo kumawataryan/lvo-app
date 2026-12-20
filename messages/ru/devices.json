@@ -1,0 +1,17 @@
+{
+  "metaTitle": "Ваши устройства",
+  "browserOnSystem": "{browser}, {system}",
+  "unknownDevice": "Неизвестное устройство",
+  "activeNow": "Активно сейчас",
+  "activeMinutes": "Активно {count, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}} назад",
+  "activeHours": "Активно {count, plural, one {# час} few {# часа} many {# часов} other {# часа}} назад",
+  "activeOn": "Активно {date}",
+  "failed": "Не получилось. Попробуйте ещё раз.",
+  "waitingTitle": "Вы уже вошли на 2 устройствах",
+  "waitingSub": "Выйдите на одном из них, чтобы пользоваться Lovely здесь.",
+  "title": "Ваши устройства",
+  "sub": "В аккаунт можно войти на 2 устройствах одновременно.",
+  "thisDevice": "Это устройство",
+  "signOutHere": "Выйти на этом устройстве",
+  "signOutHereInstead": "Выйти на этом устройстве"
+}

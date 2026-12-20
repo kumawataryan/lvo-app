@@ -1,0 +1,25 @@
+{
+  "title": "Sjablonen zoeken",
+  "description": "Typ om passende sjablonen te zien. Gebruik de pijltjestoetsen en Enter om er een te openen.",
+  "placeholder": "Zoek knutsels, kleurplaten, werkbladen…",
+  "clear": "Zoekopdracht wissen",
+  "startTyping": "Begin met typen om een sjabloon te vinden.",
+  "failed": "Zoeken werkt nu even niet. Probeer het opnieuw.",
+  "noMatches": "Geen sjablonen gevonden voor “{term}”.",
+  "results": "Zoekresultaten",
+  "minutes": "{count} min",
+  "free": "Gratis",
+  "seeAllFor": "Alle resultaten voor “{term}” bekijken",
+  "recent": "Recente zoekopdrachten",
+  "removeRecent": "\"{term}\" verwijderen uit recente zoekopdrachten",
+  "alerts": {
+    "onNote": "Zoekmeldingen staan aan. We laten het je weten als er iets nieuws bij komt dat past.",
+    "notifyAbout": "Geef me een melding over “{term}”",
+    "settingOn": "Zoekmeldingen: aan",
+    "settingOff": "Zoekmeldingen: uit",
+    "blocked": "Meldingen zijn geblokkeerd. Sta ze toe in de instellingen van je browser.",
+    "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+    "turnOff": "Tik om ze uit te zetten en de opgeslagen zoekopdrachten van dit apparaat te verwijderen.",
+    "explain": "We slaan op dit apparaat op wat je zoekt en geven je een melding als we iets toevoegen dat past. Je kunt het altijd uitzetten in Profiel."
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "address": "Anchal Kharbanda<br></br>Lovely Vibes Only (lovely.diy)<br></br>Jaipur, Rajasthan, India<br></br>E-mail: <mail></mail>",
+  "privacy": {
+    "metaTitle": "Privacybeleid",
+    "metaDescription": "Hoe Lovely je gegevens verzamelt, gebruikt en beschermt.",
+    "title": "Privacybeleid",
+    "updated": "Laatst bijgewerkt: 17 december 2026",
+    "intro1": "Lovely Vibes Only, dat de website lovely.diy exploiteert (de “Dienst”, “wij”, “ons” of “onze”), is eigendom van en wordt beheerd door Anchal Kharbanda, die een eenmanszaak voert en gevestigd is in Jaipur, Rajasthan, India. Dit Privacybeleid legt uit hoe wij persoonsgegevens verzamelen, gebruiken, delen, bewaren en beschermen wanneer je de Dienst gebruikt. Het geldt voor iedereen die lovely.diy gebruikt, ook voor bezoekers die niet zijn ingelogd, en voor gegevens die een ouder of voogd via een Kinderprofiel over een kind verstrekt.",
+    "intro2": "Dit Beleid beschrijft onze werkwijze. Dat je de Dienst gebruikt, betekent op zichzelf niet dat je hebt ingestemd met elke activiteit die hier wordt beschreven. Waar wij ons op jouw toestemming baseren (bijvoorbeeld voor Kinderprofielen of voor promotionele e-mails), geldt die toestemming specifiek voor dat doel en kun je haar op elk moment intrekken. Vragen? Mail naar <mail></mail>.",
+    "sections": {
+      "collect": {
+        "title": "1. Gegevens die wij verzamelen",
+        "account": "<label>a. Accountgegevens.</label> Wanneer je een account aanmaakt, verzamelen wij je e-mailadres en, als je er een gebruikt, een wachtwoord. Wachtwoorden worden door onze authenticatieprovider, Supabase, gehasht voordat ze worden opgeslagen; wij krijgen je wachtwoord nooit in leesbare vorm te zien. Als je inlogt met Google, ontvangen wij de gegevens die Google via die inlog deelt. Dat kunnen je naam, e-mailadres en profielfoto zijn.",
+        "onboarding": "<label>b. Onboarding en profiel.</label> Tijdens de onboarding vragen wij wat jou het best omschrijft (ouder, leerkracht, school of anders) en, als je dat wilt, een weergavenaam (maximaal 60 tekens). Wij slaan ook op hoe ver je in de onboarding bent gekomen, zodat je op een ander apparaat verder kunt gaan.",
+        "kids": "<label>c. Kinderprofielen.</label> Je kunt maximaal 5 kinderprofielen aanmaken om sjablonen voor je kinderen te ordenen. Per profiel slaan wij alleen het volgende op: een voornaam die jij opgeeft (maximaal 40 tekens), een geboortejaar (geen volledige geboortedatum), een geslacht (jongen of meisje) en een avatar die je kiest uit een vaste reeks getekende figuurtjes. Avatars zijn tekeningen die wij aanbieden; je kunt geen foto uploaden. Wij verzamelen geen achternaam, exacte geboortedatum, foto, school, adres of enig ander identificerend gegeven van een kind. Deze gegevens worden alleen door jou ingevoerd, de volwassen accounthouder. Zie artikel 4 (“Privacy van kinderen”).",
+        "activity": "<label>d. Vind-ik-leuks, opgeslagen sjablonen, verzamelingen en downloads.</label> Wij slaan op welke sjablonen je leuk vindt of opslaat, welke verzamelingen je aanmaakt (waaronder de verzameling die voor elk Kinderprofiel wordt aangemaakt) en welke sjablonen je hebt gedownload. Wij gebruiken downloadgegevens om dagelijkse downloadlimieten toe te passen (voor gratis accounts en voor abonnees, zie onze Algemene voorwaarden), om te bepalen of je in aanmerking komt voor een gratis proefperiode en om je abonnement te beheren.",
+        "trials": "<label>e. Gratis proefperiodes, uitnodigingen en extra downloads.</label> Als je een gratis proefperiode start, slaan wij de begin- en einddatum ervan op. Als je een uitnodigingslink deelt en iemand zich via die link aanmeldt, slaan wij op dat de twee accounts met elkaar verbonden zijn, welk soort link is gebruikt en hoeveel extra downloads ieder van jullie nog heeft. Je ziet alleen hoeveel mensen zich hebben aangemeld, niet wie het zijn.",
+        "shared": "<label>f. Gedeelde verzamelingen.</label> Als je ervoor kiest een verzameling te delen, maken wij een link waarmee iedereen die de link heeft de sjablonen in die verzameling en de naam ervan kan zien. Wij tonen je naam niet, en de naam van de verzameling van een Kinderprofiel vervangen wij door een algemene naam. Je kunt het delen op elk moment stoppen; daarmee vervalt de link.",
+        "instagram": "<label>g. Toegang via een Instagram-abonnement.</label> Als je de Dienst ontgrendelt via een betaald abonnement op ons Instagram-account, verzamelen wij je Instagram-gebruikersnaam en een korte code die je ons per privébericht stuurt. Wij controleren met de hand, op Instagram, of het account geabonneerd is en of de code van dat account afkomstig is. Wij slaan de status van het verzoek op, de data waarop je toegang begint en eindigt en, als wij een verzoek afwijzen, de reden daarvoor. Wij ontvangen je Instagram-wachtwoord niet en ook geen gegevens van Instagram via een API; Instagram brengt de kosten rechtstreeks bij jou in rekening.",
+        "emailOnly": "<label>h. Alleen e-mailadres (gratis printables).</label> Als je je e-mailadres invult om zonder account een gratis printable te downloaden, slaan wij dat e-mailadres op, de plek op de site waar je het hebt ingevuld en of je je hebt uitgeschreven. Daarna mailen wij je een klein pakket gratis printables en voegen wij je adres toe aan onze mailinglijst bij onze e-mailprovider, Brevo (zie artikel 13).",
+        "contactForm": "<label>i. Contactformulier.</label> Als je ons contactformulier gebruikt, verzamelen wij je naam, e-mailadres en bericht en laten wij die via Brevo in onze inbox afleveren, zodat wij kunnen antwoorden.",
+        "publicCounts": "<label>j. Openbare tellingen.</label> Bij elk sjabloon staat hoeveel mensen het leuk vonden, deelden, opsloegen, downloadden en afdrukten. Dit zijn alleen totalen; ze laten nooit zien om wie het gaat. Om elke persoon één keer te tellen, slaan wij een onherkenbaar gemaakte code op die wordt gemaakt op basis van je account of, als je bent uitgelogd, op basis van je IP-adres wanneer je een sjabloon deelt.",
+        "searches": "<label>k. Zoekopdrachten.</label> Wij tellen de termen waarop in de Dienst wordt gezocht. Deze tellingen zijn niet gekoppeld aan je account, apparaat of IP-adres. Je eigen recente zoekopdrachten worden alleen in je browser bewaard. Zoektellingen worden na ongeveer 180 dagen verwijderd.",
+        "searchesWithAlerts": "<label>k. Zoekopdrachten.</label> Wij tellen de termen waarop in de Dienst wordt gezocht. Deze tellingen zijn niet gekoppeld aan je account, apparaat of IP-adres. Je eigen recente zoekopdrachten worden alleen in je browser bewaard. Als je zoekmeldingen inschakelt, slaan wij ook het pushabonnement van je browser op en de termen waarop je op dat apparaat zoekt (maximaal de 30 meest recente), gekoppeld aan je account als je bent ingelogd, zodat wij je een melding kunnen sturen wanneer wij een passend sjabloon publiceren. Je kunt meldingen uitschakelen in je Profiel; daarmee worden het abonnement van dat apparaat en de opgeslagen termen ervan verwijderd. Zoektellingen en opgeslagen termen worden na ongeveer 180 dagen verwijderd.",
+        "payment": "<label>l. Betaalgegevens.</label> Betalingen worden rechtstreeks afgehandeld door onze betalingsverwerkers: Razorpay (in India, en overal voor kaartbetalingen), PayPal (buiten India) en Stripe voor abonnementen die via Stripe zijn gestart. Wij zien of bewaren nooit je volledige kaartnummer, CVV, vervaldatum, UPI-pincode of inloggegevens van je bank. Wij slaan alleen op welk abonnement je hebt gekocht, het bedrag en de valuta, de status en data van je abonnement en de order-, abonnements-, klant- en betalings-ID’s die de verwerker ons geeft. Oudere aankopen die via Etsy zijn gedaan, worden alleen als administratie bewaard.",
+        "devices": "<label>m. Ingelogde apparaten.</label> Een account kan op 2 apparaten tegelijk in gebruik zijn. Om dit af te dwingen en om jou op de pagina “Apparaten” je apparaten te laten zien en uit te laten loggen, legt onze authenticatieprovider elke inlogsessie vast, waaronder het moment waarop die begon, het type browser en apparaat en het IP-adres waarvan die afkomstig was.",
+        "location": "<label>n. Locatie bij benadering.</label> Onze hostingprovider, Vercel, laat ons op basis van je IP-adres weten uit welk land je verbinding komt. Wij gebruiken dit alleen om prijzen in de juiste valuta te tonen en de juiste betaalmethode aan te bieden. Wij slaan het niet op bij je account en wij verzamelen geen exacte locatie.",
+        "logs": "<label>o. Technische gegevens en loggegevens.</label> Onze hosting- en authenticatieproviders leggen automatisch standaard technische gegevens vast, zoals IP-adres, type browser en apparaat en tijdstippen van toegang, om de Dienst te laten werken, te beveiligen en problemen op te lossen.",
+        "analytics": "<label>p. Analytics (alleen als je ze accepteert).</label> Als je analytische cookies accepteert, verzamelt Google Analytics gegevens over hoe je de Dienst gebruikt: de pagina’s die je bezoekt en hun adressen (waarin zoektermen kunnen staan), hoe je bij ons terecht bent gekomen, handelingen zoals scrollen, klikken op links naar andere sites, bestanden downloaden, video’s afspelen en formulieren gebruiken, het type browser en apparaat en je locatie bij benadering. Het gebruikt een willekeurige ID die in een cookie is opgeslagen om je browser te herkennen. Als je ze accepteert, noteren wij ook hoe je Lovely voor het eerst hebt gevonden (bijvoorbeeld via een link op Instagram of een zoekopdracht in Google, en de pagina die je als eerste opende) en bewaren wij dat, als je daarna een account aanmaakt, bij je account, zodat wij kunnen zien welke manieren om ons te vinden het nuttigst zijn."
+      },
+      "cookies": {
+        "title": "2. Cookies en browseropslag",
+        "intro": "Wij gebruiken geen advertentiecookies. Analytische cookies gebruiken wij alleen als je ze accepteert. Wij gebruiken:",
+        "signIn": "<label>Inlogcookies</label> die door Supabase worden geplaatst, om je ingelogd te houden.",
+        "deviceCheck": "<label>Een cookie voor de apparaatcontrole</label> die ongeveer een minuut onthoudt dat je apparaat binnen de limiet van 2 apparaten valt, zodat wij dat niet op elke pagina hoeven te controleren.",
+        "invite": "<label>Een uitnodigingscookie</label> die maximaal 30 dagen een gedeelde link onthoudt die je hebt geopend, zodat jij en degene die de link deelde jullie extra downloads krijgen als je je aanmeldt. De cookie wordt verwijderd zodra je je hebt aangemeld.",
+        "storage": "<label>Browseropslag</label> (alleen op je apparaat, nooit naar ons verzonden) voor voorkeuren zoals je papierformaat, recente zoekopdrachten, de inlogmethode die je het laatst hebt gebruikt, tips die je al hebt gezien, je antwoord over analytische cookies en je voortgang in de stappen voor toegang via Instagram.",
+        "analytics": "<label>Analytische cookies, alleen als je ze accepteert.</label> Google Analytics plaatst cookies waarvan de naam begint met “_ga” en die maximaal 2 jaar blijven staan. Wij laden het via Google Tag Manager, en geen van beide wordt geladen tenzij je ze accepteert. Wij plaatsen ook onze eigen cookie “lv_src”, voor maximaal 90 dagen, die onthoudt hoe je Lovely voor het eerst hebt gevonden totdat je een account aanmaakt. De Dienst werkt hetzelfde als je weigert, en door te weigeren wordt die cookie verwijderd.",
+        "payment": "<label>Een betalingscookie</label> die tot maximaal 5 minuten nadat je met PayPal hebt betaald blijft staan, zodat de volgende pagina de aankoop aan Google Analytics kan doorgeven als je analytische cookies hebt geaccepteerd. Anders wordt de cookie genegeerd en verloopt die vanzelf.",
+        "choice": "<label>Je keuze wijzigen.</label> <choice></choice> Als je ze uitschakelt, stopt Google Analytics in deze browser en worden de cookies ervan verwijderd.",
+        "embedded": "Ingesloten video’s en de winkels waarnaar wij linken, kunnen hun eigen cookies plaatsen; zie artikel 12."
+      },
+      "use": {
+        "title": "3. Hoe wij je gegevens gebruiken",
+        "account": "Om je account aan te maken en te onderhouden en je in te loggen.",
+        "kids": "Om je via Kinderprofielen en verzamelingen sjablonen te laten ordenen voor jezelf en voor elk van je kinderen.",
+        "payments": "Om betalingen te verwerken, je abonnement, gratis proefperiode of toegang via Instagram uit te voeren en downloadlimieten en extra downloads toe te passen.",
+        "devices": "Om de limiet van 2 apparaten af te dwingen en je je ingelogde apparaten te laten beheren.",
+        "emails": "Om e-mails over je account en abonnement te sturen en, waar dat is toegestaan, promotionele e-mails (zie artikel 13).",
+        "searches": "Om te begrijpen waar mensen naar zoeken.",
+        "searchesWithAlerts": "Om te begrijpen waar mensen naar zoeken en, als je zoekmeldingen inschakelt, om je te informeren over nieuwe sjablonen die bij je zoekopdrachten passen.",
+        "analytics": "Als je analytische cookies accepteert, om te begrijpen hoe mensen de Dienst gebruiken en om de Dienst te verbeteren.",
+        "totals": "Om openbare totalen te tonen van vind-ik-leuks, opgeslagen sjablonen, deelacties, downloads en afdrukken.",
+        "messages": "Om berichten te beantwoorden die je ons stuurt.",
+        "security": "Om de Dienst veilig te houden, fraude en misbruik te voorkomen en onze Algemene voorwaarden te handhaven.",
+        "legal": "Om te voldoen aan wettelijke, fiscale en boekhoudkundige verplichtingen.",
+        "noSale": "Wij verkopen je gegevens niet, tonen je geen advertenties en bouwen geen advertentieprofielen op."
+      },
+      "children": {
+        "title": "4. Privacy van kinderen",
+        "noDirectUse": "<label>a. Geen rechtstreeks gebruik door kinderen.</label> De Dienst is bedoeld voor volwassenen. Kinderen maken geen accounts aan, hebben geen inloggegevens en kunnen de Dienst niet zelfstandig gebruiken. Wij verzamelen niet bewust persoonsgegevens rechtstreeks van een kind.",
+        "enteredByParent": "<label>b. Kinderprofielen worden ingevoerd door een ouder of voogd.</label> Een ouder of wettelijke voogd kan maximaal 5 Kinderprofielen aanmaken die alleen een voornaam, geboortejaar, geslacht (jongen of meisje) en een getekende avatar bevatten, om sjablonen per kind te ordenen. Er worden geen andere gegevens over een kind verzameld.",
+        "howUsed": "<label>c. Hoe de gegevens van een kind worden gebruikt.</label> Wij gebruiken de gegevens van een kind alleen om sjablonen voor dat kind te ordenen en om de Dienst en de e-mails die wij aan jou, de ouder, sturen persoonlijker te maken (bijvoorbeeld door de voornaam van je kind te noemen). Omdat die e-mails worden bezorgd door onze e-mailprovider, Brevo, gaat de voornaam van een kind als onderdeel van de e-mail via Brevo. Wij nemen nooit contact op met een kind, tonen de naam van een kind nooit aan andere gebruikers en gebruiken de gegevens van een kind nooit voor reclame, tracking of het volgen van gedrag.",
+        "authorization": "<label>d. Verklaring en machtiging van de ouder.</label> Door een Kinderprofiel aan te maken, bevestig je dat je de ouder of wettelijke voogd van het kind bent en machtig je ons om de beperkte gegevens die je verstrekt te verwerken voor de doeleinden in onderdeel (c). Je kunt dit intrekken door het Kinderprofiel te verwijderen.",
+        "india": "<label>e. India — Wet bescherming digitale persoonsgegevens 2023 (Digital Personal Data Protection Act, 2023).</label> Waar de DPDP Act van toepassing is, verwerken wij de persoonsgegevens van een kind alleen met toestemming van de ouder of wettelijke voogd van het kind, zoals hierboven beschreven, en doen wij bij kinderen niet aan tracking, het volgen van gedrag of gerichte reclame. De Regels bescherming digitale persoonsgegevens 2025 (Digital Personal Data Protection Rules, 2025) bevatten aanvullende eisen voor verifieerbare ouderlijke toestemming die gefaseerd in werking treden; wij zullen onze aanmeldprocedure, de procedure voor Kinderprofielen en dit Beleid aanpassen om eraan te voldoen naarmate ze van kracht worden.",
+        "otherJurisdictions": "<label>f. Andere rechtsgebieden.</label> Waar andere wetten over de privacy van kinderen van toepassing zijn, zoals COPPA in de Verenigde Staten of de AVG (GDPR)/UK GDPR, volgen wij hetzelfde principe: gegevens over een kind worden alleen verstrekt door, en alleen gebruikt met machtiging van, de ouder of voogd van het kind.",
+        "directContact": "<label>g. Als een kind rechtstreeks contact met ons opneemt.</label> Als wij te weten komen dat wij gegevens rechtstreeks van een kind hebben ontvangen, verwijderen wij die onmiddellijk. Neem contact op via <mail></mail> als je denkt dat dit is gebeurd.",
+        "managing": "<label>h. Gegevens van een Kinderprofiel beheren of verwijderen.</label> Je kunt elk Kinderprofiel op elk moment bekijken, bewerken of verwijderen. Als je er een verwijdert, worden de naam, het geboortejaar, het geslacht en de avatar van dat kind verwijderd, maar blijft de bijbehorende verzameling bewaard, zodat je geen opgeslagen knutsels kwijtraakt. Je kunt ons vragen die verzameling ook te verwijderen door te mailen naar <mail></mail>."
+      },
+      "legalBasis": {
+        "title": "5. Onze rechtsgrond voor het verwerken van je gegevens",
+        "intro": "Wij werken vanuit India en bedienen mensen in veel landen, dus welke regels gelden, hangt af van waar je bent.",
+        "india": "<label>Als je in India bent (DPDP Act, 2023):</label> wij verwerken je persoonsgegevens met je toestemming (bijvoorbeeld wanneer je een account of een Kinderprofiel aanmaakt, je aanmeldt voor onze mailinglijst of analytische cookies accepteert) en voor andere legitieme doeleinden die de wet toestaat, zoals het afhandelen van een verzoek dat je hebt gedaan of het voldoen aan een wettelijke verplichting. Je kunt je toestemming op elk moment intrekken door te mailen naar <mail></mail>; dit heeft geen gevolgen voor verwerking die al heeft plaatsgevonden.",
+        "europe": "<label>Als je in de Europese Economische Ruimte, het Verenigd Koninkrijk of een vergelijkbaar rechtsgebied bent (AVG/UK GDPR):</label> wij baseren ons op de uitvoering van een overeenkomst (je account, abonnement, proefperiode en downloads), toestemming (Kinderprofielen, promotionele e-mails en analytische cookies), gerechtvaardigde belangen (beveiliging, fraudepreventie, de apparaatlimiet, openbare tellingen en service-e-mails zoals herinneringen voordat je toegang afloopt) en wettelijke verplichting (fiscale en boekhoudkundige administratie)."
+      },
+      "sharing": {
+        "title": "6. Met wie wij je gegevens delen",
+        "intro": "Wij verkopen je persoonsgegevens niet en delen ze niet met datahandelaren of adverteerders. Wij delen ze alleen met de volgende dienstverleners, en alleen voor zover dat nodig is om de Dienst te laten werken:",
+        "supabase": "<label>Supabase</label> — inloggen, database en bestandsopslag.",
+        "vercel": "<label>Vercel</label> — hosting van de website, en je land bij benadering voor de prijzen.",
+        "brevo": "<label>Brevo</label> — e-mails versturen en onze mailinglijst bijhouden.",
+        "payments": "<label>Razorpay, PayPal en Stripe</label> — betalingsverwerking.",
+        "dropbox": "<label>Dropbox</label> — sjabloonbestanden opslaan en leveren.",
+        "google": "<label>Google</label> — als je ervoor kiest in te loggen met Google, en, als je analytische cookies accepteert, Google Analytics en Google Tag Manager.",
+        "instagram": "<label>Instagram (Meta)</label> — alleen als je ervoor kiest toegang te ontgrendelen via een Instagram-abonnement; je deelt je gebruikersnaam en code met ons via Instagram.",
+        "video": "<label>Vimeo en YouTube</label> — ingesloten knutselvideo’s (zie artikel 12).",
+        "push": "<label>De pushdienst van je browser</label> (zoals Google, Apple, Mozilla of Microsoft) — zoekmeldingen afleveren, als je die inschakelt.",
+        "outro": "Elke dienstverlener behandelt gegevens volgens zijn eigen privacybeleid en alleen om zijn dienst aan ons te leveren. Wij kunnen gegevens ook verstrekken als de wet of een geldig juridisch verzoek dat vereist, of om de rechten, eigendommen of veiligheid van lovely.diy, onze gebruikers of anderen te beschermen. Als ons bedrijf wordt verkocht, gefuseerd of overgedragen, kunnen je gegevens als onderdeel daarvan worden overgedragen, met inachtneming van dit Beleid."
+      },
+      "transfers": {
+        "title": "7. Internationale doorgifte van gegevens",
+        "body": "Wij en onze dienstverleners zijn actief in verschillende landen, waaronder India, de Verenigde Staten en de Europese Unie, dus je gegevens kunnen worden verwerkt of opgeslagen buiten het land waar je woont. Waar dit gebeurt, vertrouwen wij op de contractuele en beveiligingsverplichtingen van onze dienstverleners om ze te beschermen in overeenstemming met dit Beleid en het toepasselijke recht."
+      },
+      "retention": {
+        "title": "8. Hoelang wij gegevens bewaren",
+        "active": "<label>Actieve accounts.</label> Accountgegevens, Kinderprofielen, verzamelingen en aankoopgegevens worden bewaard zolang je account actief is.",
+        "cancelling": "<label>Als je een abonnement opzegt,</label> worden je account en de gegevens ervan niet verwijderd; alleen je toegang verandert.",
+        "downloads": "<label>Dagelijkse downloadgegevens</label> worden gebruikt voor de limiet van die dag; wij kunnen ze gedurende een beperkte tijd bewaren om misbruik te voorkomen.",
+        "mailingList": "<label>Mailinglijst.</label> Als je je uitschrijft, bewaren wij je e-mailadres met de markering dat je bent uitgeschreven, zodat wij je niet opnieuw mailen. Laat het ons weten als je wilt dat het volledig wordt verwijderd.",
+        "contact": "<label>Contactberichten</label> blijven in onze inbox staan zolang dat nodig is om je te helpen en het gesprek vast te leggen.",
+        "searches": "<label>Zoekopdrachten.</label> Zoektellingen worden na ongeveer 180 dagen verwijderd.",
+        "searchesWithAlerts": "<label>Zoekopdrachten.</label> Zoektellingen en opgeslagen meldingstermen worden na ongeveer 180 dagen verwijderd.",
+        "source": "<label>Hoe je ons hebt gevonden.</label> Wordt bij je account bewaard zolang het actief is en wordt samen met je account verwijderd.",
+        "analytics": "<label>Analytics.</label> Google Analytics bewaart gegevens die aan de willekeurige ID van je browser zijn gekoppeld maximaal 14 maanden. Totalen waarmee niemand kan worden geïdentificeerd, kunnen langer worden bewaard.",
+        "deletion": "<label>Verwijdering van je account.</label> Als je ons vraagt je account te verwijderen (artikel 9), beginnen wij daarmee zodra wij het verzoek hebben geverifieerd en streven wij ernaar het binnen 30 dagen af te ronden.",
+        "tax": "<label>Transactie- en belastinggegevens</label> worden bewaard zolang de wet dat vereist, ook nadat je account is verwijderd.",
+        "backups": "<label>Back-ups.</label> Verwijderde gegevens kunnen gedurende een beperkte tijd in back-ups blijven staan totdat die worden vervangen.",
+        "fraud": "<label>Gegevens over fraude en beveiliging</label> kunnen worden bewaard zolang dat redelijkerwijs nodig is om misbruik te onderzoeken of te voorkomen."
+      },
+      "deletion": {
+        "title": "9. Verwijdering van je account",
+        "how": "Wij bieden nog geen knop “verwijder mijn account” aan. Om je account, Kinderprofielen, verzamelingen en bijbehorende persoonsgegevens te verwijderen, mail je naar <mail></mail> vanaf je geregistreerde e-mailadres. Wij verifiëren het verzoek en handelen het af zoals beschreven in artikel 8.",
+        "after": "Zodra je account is verwijderd, verlies je de toegang tot het account, de verzamelingen, de Kinderprofielen en de extra downloads ervan en tot elk abonnement, elke proefperiode of elke toegang via Instagram die eraan gekoppeld is. Verwijdering geeft je geen recht op terugbetaling en heeft geen gevolgen voor gegevens die wij volgens de wet moeten bewaren. Als je een actief abonnement hebt, zeg dat dan eerst op, zodat er niet opnieuw kosten bij je in rekening worden gebracht."
+      },
+      "rights": {
+        "title": "10. Je privacyrechten",
+        "intro": "Afhankelijk van waar je woont, kun je de onderstaande rechten hebben. Om er gebruik van te maken, mail je naar <mail></mail>. Wij reageren binnen de termijn die de wet voorschrijft, en streven er anders naar binnen 30 dagen te reageren. Het kan zijn dat wij eerst je identiteit moeten bevestigen.",
+        "india": "<label>Als je in India bent (DPDP Act, 2023):</label> je kunt vragen om een samenvatting van je persoonsgegevens en van de manier waarop wij ze verwerken; ons vragen ze te corrigeren, aan te vullen, bij te werken of te wissen; je toestemming intrekken; je klacht laten behandelen; en iemand aanwijzen die deze rechten uitoefent als je overlijdt of daartoe niet meer in staat bent. Als wij je klacht niet oplossen, kun je een klacht indienen bij de Indiase Raad voor gegevensbescherming (Data Protection Board of India).",
+        "europe": "<label>Als je in de Europese Economische Ruimte of het Verenigd Koninkrijk bent (AVG/UK GDPR):</label> je kunt je persoonsgegevens inzien, corrigeren of wissen; onze verwerking beperken of er bezwaar tegen maken; een kopie in een overdraagbaar formaat ontvangen; je toestemming op elk moment intrekken; en een klacht indienen bij je lokale gegevensbeschermingsautoriteit.",
+        "california": "<label>Als je in Californië woont:</label> voor zover de CCPA/CPRA van toepassing is, kun je vragen welke persoonsgegevens wij verzamelen en hoe wij ze gebruiken, ons vragen ze te verwijderen of te corrigeren, en mag je niet anders worden behandeld omdat je dat doet. Wij verkopen of delen geen persoonsgegevens voor contextoverschrijdende gedragsgerichte reclame."
+      },
+      "security": {
+        "title": "11. Gegevensbeveiliging",
+        "body": "Wij gebruiken versleutelde verbindingen (HTTPS), hashing van wachtwoorden door Supabase, toegang tot gevoelige gegevens die alleen via de server mogelijk is, en downloadlinks met een korte geldigheidsduur om je gegevens te beschermen. Geen enkel systeem is volledig veilig en wij kunnen geen absolute veiligheid garanderen, maar wij nemen redelijke maatregelen om je gegevens te beschermen. Als een inbreuk gevolgen heeft voor je persoonsgegevens, stellen wij jou en de bevoegde autoriteiten op de hoogte waar de wet dat vereist."
+      },
+      "embeds": {
+        "title": "12. Ingesloten video’s en links naar andere sites",
+        "videos": "<label>Video’s.</label> Op pagina’s van sjablonen en knutsellessen zijn video’s van Vimeo en YouTube ingesloten. Als een video wordt geladen of afgespeeld, maakt je browser rechtstreeks verbinding met die diensten, die cookies kunnen plaatsen of gegevens kunnen verzamelen volgens hun eigen privacybeleid, buiten onze controle.",
+        "shopping": "<label>Winkellinks.</label> Op sommige sjabloonpagina’s worden knutselmaterialen aangeraden met links naar andere winkels. Sommige daarvan zijn affiliatelinks: als je iets koopt, kunnen wij een kleine commissie verdienen zonder extra kosten voor jou. Wij delen je gegevens niet met deze winkels, maar zodra je doorklikt, gelden het eigen privacybeleid en de eigen cookies van de winkel."
+      },
+      "emails": {
+        "title": "13. E-mails die wij sturen",
+        "account": "<label>Account-e-mails.</label> Wij sturen e-mails die je nodig hebt om je account te gebruiken, zoals de bevestiging van je e-mailadres, inloglinks en e-mails om je wachtwoord opnieuw in te stellen. Je kunt je hiervoor niet afmelden zolang je een account hebt.",
+        "service": "<label>Service-e-mails.</label> Wij sturen e-mails over je account en toegang, zoals een welkomstmail, het begin en einde van een gratis proefperiode, herinneringen voordat je abonnement of toegang via Instagram afloopt, en berichten wanneer een betaling mislukt.",
+        "promotional": "<label>Promotionele e-mails.</label> Wij kunnen je mailen over nieuwe sjablonen, bijvoorbeeld nadat een gratis proefperiode of abonnement is afgelopen, of omdat je je hebt aangemeld voor onze mailinglijst om een gratis printable te krijgen. E-mails van onze mailinglijst bevatten een uitschrijflink. Om een andere e-mail te stoppen die geen account-e-mail is, beantwoord je die e-mail of mail je naar <mail></mail>, en dan sturen wij die niet meer.",
+        "through": "E-mails worden verstuurd via Supabase en Brevo. Daarin kunnen de voornamen van je kinderen worden genoemd om ze persoonlijker te maken (artikel 4c)."
+      },
+      "changes": {
+        "title": "14. Wijzigingen in dit Privacybeleid",
+        "body": "Wij kunnen dit Beleid bijwerken om wijzigingen in onze werkwijze of in de wet te verwerken. Wij plaatsen het bijgewerkte Beleid hier met een nieuwe datum bij “Laatst bijgewerkt”. Als een wijziging ingrijpend is, laten wij je dat ook per e-mail of met een melding op de website weten voordat de wijziging ingaat."
+      },
+      "contact": {
+        "title": "15. Contact en klachten",
+        "intro": "Voor vragen, verzoeken of klachten over dit Beleid of je persoonsgegevens, waaronder klachten op grond van de Indiase DPDP Act, neem je contact op met:"
+      }
+    }
+  },
+  "terms": {
+    "metaTitle": "Algemene voorwaarden",
+    "metaDescription": "De voorwaarden voor het gebruik van Lovely en de knutselsjablonen.",
+    "title": "Algemene voorwaarden",
+    "updated": "Laatst bijgewerkt: 15 december 2026",
+    "intro": "Deze Algemene voorwaarden (“Voorwaarden”) gelden voor je gebruik van lovely.diy (de “Dienst”), beheerd door Anchal Kharbanda, die een eenmanszaak voert onder de naam “Lovely Vibes Only”, gevestigd in Jaipur, Rajasthan, India (“wij”, “ons” of “onze”). Door een account aan te maken, sjablonen te downloaden of een abonnement te kopen, ga je akkoord met deze Voorwaarden en met ons <privacy>Privacybeleid</privacy>. Ga je niet akkoord, gebruik de Dienst dan niet.",
+    "sections": {
+      "eligibility": {
+        "title": "1. Wie de Dienst mag gebruiken en accounts",
+        "age": "Je moet minstens 18 jaar oud zijn, of meerderjarig volgens de regels van de plaats waar je woont, om een account aan te maken of een abonnement te kopen. De Dienst is bedoeld voor volwassenen, zoals ouders, voogden en leerkrachten. Kinderen maken geen account aan, loggen niet in en gebruiken de Dienst niet zelfstandig.",
+        "accuracy": "Geef juiste gegevens op wanneer je je aanmeldt en houd je inloggegevens voor jezelf. Je bent verantwoordelijk voor alles wat er onder je account gebeurt, of je nu inlogt met je e-mail of met Google. Laat het ons meteen weten via <mail></mail> als je denkt dat iemand anders je account heeft gebruikt.",
+        "deviceLimit": "<label>Limiet voor apparaten.</label> Een account kan op 2 apparaten tegelijk in gebruik zijn. Als je op een derde apparaat inlogt, kun je dat apparaat pas gebruiken nadat je op een van de andere bent uitgelogd. Dat kan op de pagina “Apparaten”."
+      },
+      "kidsProfiles": {
+        "title": "2. Kinderprofielen",
+        "limit": "Je account kan maximaal 5 Kinderprofielen bevatten om sjablonen voor je kinderen te ordenen. Elk profiel bevat alleen een voornaam, een geboortejaar, een geslacht (jongen of meisje) en een getekende avatar die je zelf kiest. Kinderprofielen zijn geen aparte accounts en een kind kan er niet mee inloggen.",
+        "confirm": "Door een Kinderprofiel aan te maken, bevestig je dat je de ouder of wettelijke voogd van het kind bent en dat je deze gegevens mag verstrekken. Je bent verantwoordelijk voor de juistheid ervan en voor het toevoegen, bewerken of verwijderen van Kinderprofielen. In artikel 4 van ons Privacybeleid lees je hoe we met deze gegevens omgaan."
+      },
+      "freeAccess": {
+        "title": "3. Gratis toegang",
+        "templates": "<label>Gratis sjablonen.</label> Sommige sjablonen zijn als gratis gemarkeerd. Met een gratis account kun je maximaal {freeDaily} gratis sjablonen per dag downloaden; de teller begint elke dag opnieuw om middernacht Indiase tijd (IST). Als je hetzelfde sjabloon op dezelfde dag nog een keer downloadt, kost dat geen extra download. Bezoekers zonder account kunnen een gratis sjabloon downloaden door hun e-mailadres op te geven. Daarmee komen ze op onze mailinglijst te staan (ze kunnen zich op elk moment uitschrijven).",
+        "invites": "<label>Uitnodigingen en extra downloads.</label> Als een nieuw iemand zich aanmeldt via jouw uitnodiging of gedeelde link en het instellen van het account afrondt, krijgen jullie allebei {inviteBonus} extra downloads, tot een maximum van {inviteMax} beloningen voor degene die heeft uitgenodigd. Extra downloads worden gebruikt nadat de gratis downloads van die dag op zijn, verlopen niet, hebben geen geldwaarde en kunnen niet worden overgedragen. Jezelf uitnodigen, valse of dubbele accounts gebruiken of op een andere manier misbruik maken van het programma is niet toegestaan, en we kunnen extra downloads die op die manier zijn verdiend intrekken. We kunnen het uitnodigingsprogramma op elk moment wijzigen of beëindigen; extra downloads die je al hebt, blijven bruikbaar zolang de Dienst gratis downloads aanbiedt.",
+        "trial": "<label>Gratis proefperiode.</label> We kunnen accounts die daarvoor in aanmerking komen eenmalig een gratis maand met volledige toegang aanbieden. Wij bepalen wie daarvoor in aanmerking komt (bijvoorbeeld op basis van het aantal gratis sjablonen dat je hebt gedownload en of je al eerder hebt betaald of een proefperiode hebt gehad), en elk account kan maar één proefperiode krijgen. Voor een proefperiode zijn geen betaalgegevens nodig, er wordt nooit iets in rekening gebracht en de proefperiode eindigt gewoon na 30 dagen, tenzij je een abonnement koopt."
+      },
+      "billing": {
+        "title": "4. Abonnementen, prijzen en facturering",
+        "plans": "We bieden een Maandabonnement en een Jaarabonnement aan, die automatisch worden verlengd, en het abonnement Levenslang, dat uit één betaling bestaat en niet wordt verlengd. In India zijn de prijzen in Indiase roepies en betaal je via Razorpay. Elders zijn de prijzen in Amerikaanse dollars en betaal je met een kaart via Razorpay of via PayPal. Welke van de twee geldt, bepalen we aan de hand van het land waar je verbinding vandaan lijkt te komen. Voor sommige bestaande abonnementen wordt Stripe gebruikt. Prijzen kunnen inclusief of exclusief belastingen zijn, zoals bij het afrekenen wordt getoond, en je bank kan kosten voor valutaomrekening of buitenlandse transacties in rekening brengen.",
+        "renewal": "<label>Automatische verlenging.</label> Door een Maandabonnement of Jaarabonnement te kopen, machtig je ons en onze betalingsverwerker om aan het begin van elke verlengingsperiode de dan geldende prijs via je betaalmethode in rekening te brengen, totdat je opzegt. Voor terugkerende betalingen kan extra goedkeuring of authenticatie nodig zijn van je bank, betaalprovider of kaartnetwerk, of op grond van het toepasselijke recht (waaronder de regels van de Reserve Bank of India voor terugkerende betalingen), en het kan zijn dat je deze stappen moet doorlopen om je abonnement actief te houden.",
+        "priceChanges": "<label>Prijswijzigingen.</label> Als de prijs van je abonnement omhooggaat, laten we je dat weten vóór de verlenging waarbij de nieuwe prijs ingaat, wanneer de wet of de regels van de betaalprovider dat vereisen.",
+        "lifetime": "<label>Abonnement Levenslang.</label> “Levenslang” betekent toegang zolang wij de Dienst aanbieden en je account in goede staat blijft. Het is niet gekoppeld aan je eigen levensduur en het kan niet worden overgedragen naar een ander account.",
+        "limits": "<label>Dagelijkse downloadlimieten bij abonnementen.</label> Om downloaden in bulk en het delen van accounts te voorkomen, kun je met elk abonnement, ook met Levenslang en tijdens gratis proefperiodes, maximaal {planDaily} premiumsjablonen en, apart geteld, {planDaily} gratis sjablonen per dag downloaden. Deze limieten beginnen elke dag opnieuw om middernacht Indiase tijd (IST). Sjablonen die je al eerder hebt gedownload, kun je op elk moment opnieuw downloaden; ze tellen niet mee voor de limiet. Binnen deze limieten heb je toegang tot elk sjabloon in de bibliotheek.",
+        "failed": "<label>Mislukte betalingen.</label> Als een betaling voor een verlenging mislukt, sturen we je een e-mail. Je toegang kan worden stopgezet totdat de betaling is gelukt of je je betaalgegevens hebt bijgewerkt."
+      },
+      "instagram": {
+        "title": "5. Toegang via een Instagram-abonnement",
+        "unlock": "Je kunt de Dienst ook ontgrendelen door je te abonneren op ons Instagram-account, @{handle}, via de functie voor betaalde abonnementen van Instagram. Dat abonnement wordt verkocht, gefactureerd, verlengd, opgezegd en terugbetaald door Instagram (Meta) volgens de eigen voorwaarden van Instagram, niet door ons.",
+        "link": "Om het te koppelen, geef je ons je Instagram-gebruikersnaam en stuur je ons vanaf dat account in een privébericht de code die we je laten zien. We controleren elk verzoek handmatig, wat enige tijd kan duren. We kunnen een verzoek afwijzen als we geen actief abonnement kunnen bevestigen, als we de code niet hebben ontvangen of als de gebruikersnaam niet overeenkomt. Elke goedkeuring geeft 35 dagen toegang, die we verlengen zolang je Instagram-abonnement actief blijft. Eén Instagram-account kan maar één lovely.diy-account ontgrendelen. Als je Instagram-abonnement eindigt, eindigt je toegang hier wanneer de lopende periode afloopt."
+      },
+      "cancellation": {
+        "title": "6. Opzeggen",
+        "intro": "Je kunt een Maandabonnement of Jaarabonnement op elk moment opzeggen via het scherm “Abonnement beheren” in je account. Door op te zeggen stoppen toekomstige afschrijvingen; al betaalde bedragen worden niet terugbetaald (zie artikel 7). Wanneer je toegang eindigt, hangt af van hoe je hebt betaald:",
+        "razorpay": "<label>Razorpay of Stripe:</label> je houdt toegang tot het einde van de periode waarvoor je al hebt betaald.",
+        "paypal": "<label>PayPal:</label> PayPal beëindigt het abonnement meteen, dus je toegang eindigt op het moment dat je opzegt.",
+        "outro": "Voordat je bevestigt, laten we je zien welke van de twee voor jou geldt. Instagram-abonnementen zeg je op bij Instagram (artikel 5). Door op te zeggen wordt je account niet verwijderd; zie artikel 18 als je het wilt verwijderen."
+      },
+      "refunds": {
+        "title": "7. Terugbetalingen",
+        "body": "Omdat sjablonen digitale inhoud zijn die je kunt downloaden zodra je hebt betaald, zijn alle aankopen, waaronder de betalingen voor het Maandabonnement en het Jaarabonnement en het abonnement Levenslang, definitief en worden ze niet terugbetaald, behalve wanneer de wet een terugbetaling vereist en van dat recht geen afstand kan worden gedaan, onder meer op grond van het Indiase consumentenbeschermingsrecht. Als je denkt dat er ten onrechte of twee keer een bedrag bij je in rekening is gebracht, of dat je geen toegang kreeg tot waarvoor je hebt betaald, stuur dan binnen 30 dagen na de afschrijving een e-mail naar <mail></mail>. We zoeken het dan uit en zetten het recht waar dat op zijn plaats is. Neem alsjeblieft eerst contact met ons op voordat je een afschrijving bij je bank betwist."
+      },
+      "downloading": {
+        "title": "8. Downloaden en printen",
+        "files": "Sjablonen zijn digitale bestanden. Je toegang hangt af van een gratis sjabloon, een actief abonnement of een actieve proefperiode, goedgekeurde toegang via Instagram of extra downloads. Bestanden worden geleverd via downloadlinks die kort geldig zijn; als een link is verlopen, vraag je hem opnieuw aan via de Dienst.",
+        "kept": "Bestanden die je hebt gedownload, kunnen op je apparaat blijven staan nadat je abonnement is geëindigd of je account is verwijderd, maar je recht om ze te gebruiken blijft beperkt door artikel 9 en gaat niet verder dan dat artikel."
+      },
+      "license": {
+        "title": "9. Licentie voor het gebruik van sjablonen",
+        "grant": "Zolang je je aan deze Voorwaarden houdt, geven we je een beperkte, niet-exclusieve, niet-overdraagbare, herroepbare licentie om sjablonen te downloaden en te printen voor je eigen persoonlijke, niet-commerciële gebruik binnen je Huishouden. “Huishouden” betekent de mensen die gewoonlijk bij jou thuis wonen, onder wie je kinderen.",
+        "restrictions": "Je mag het volgende niet doen en ook niemand anders laten doen: sjabloonbestanden (digitaal of geprint) verkopen, verder verspreiden, in sublicentie geven of delen met iemand buiten je Huishouden; sjablonen uploaden naar andere websites, marktplaatsen of diensten voor het delen van bestanden; sjablonen gebruiken in een commercieel product of een commerciële dienst; beweren dat jij een sjabloon hebt gemaakt; of een merkaanduiding of naamsvermelding op een sjabloon verwijderen of wijzigen. Een link naar een sjabloon of verzameling delen via de eigen deelfuncties van de Dienst is toegestaan."
+      },
+      "intellectualProperty": {
+        "title": "10. Intellectueel eigendom",
+        "body": "Alle sjablonen, ontwerpen, video’s, teksten, afbeeldingen en software, en de namen en logo’s “Lovely” en “Lovely Vibes Only”, zijn eigendom van ons of van onze makers en licentiegevers en worden beschermd door het auteursrecht, het merkenrecht en andere wetten. Afgezien van de licentie in artikel 9 geven deze Voorwaarden je geen eigendomsrechten of intellectuele-eigendomsrechten."
+      },
+      "contributors": {
+        "title": "11. Inhoud van makers",
+        "agreement": "Sommige sjablonen worden gemaakt door geautoriseerde makers op grond van een aparte overeenkomst met ons (een “Makersovereenkomst”), waarin het eigendom, de aan ons verleende licentie, de oorspronkelijkheid, het gebruik van materiaal van derden of van door AI gegenereerd materiaal, vrijwaringen en een eventuele betaling zijn geregeld. Deze Voorwaarden verlenen geen rechten als maker en bepalen niet wat makers betaald krijgen. Beschrijvingen van sjablonen en andere teksten kunnen met behulp van AI-tools zijn opgesteld en worden door ons nagekeken voordat ze worden gepubliceerd.",
+        "confirm": "Door een sjabloon in te dienen, bevestigt een maker dat hij of zij de eigenaar ervan is of de rechten erop heeft en dat het geen inbreuk maakt op de rechten van iemand anders. We kunnen inhoud verwijderen, bewerken of weigeren als we van mening zijn dat die inbreuk maakt op iemands rechten of in strijd is met deze Voorwaarden of een Makersovereenkomst."
+      },
+      "copyright": {
+        "title": "12. Klachten over auteursrecht",
+        "body": "Als je denkt dat iets op de Dienst inbreuk maakt op je auteursrecht of andere rechten, stuur dan een e-mail naar <mail></mail> met een beschrijving van je werk, de plek waar de inhoud op de Dienst staat en je contactgegevens. We onderzoeken het en verwijderen de inhoud of blokkeren de toegang ertoe waar dat op zijn plaats is."
+      },
+      "acceptableUse": {
+        "title": "13. Toegestaan gebruik",
+        "body": "Je gaat ermee akkoord dat je het volgende niet doet: sjablonen of gegevens scrapen, in bulk downloaden of met geautomatiseerde tools benaderen; je inloggegevens delen met iemand buiten je Huishouden; downloadlimieten, de limiet voor apparaten, abonnementscontroles of downloadlinks omzeilen; meerdere accounts aanmaken om extra gratis downloads, proefperiodes of beloningen voor uitnodigingen te krijgen; de beveiliging of systemen van de Dienst reverse-engineeren of verstoren; kwaadaardige code uploaden; de zoekfunctie, vind-ik-leuks, deelfuncties, verzamelingen of het contactformulier misbruiken; of je voordoen als iemand anders, ook op Instagram wanneer je toegang aanvraagt."
+      },
+      "safety": {
+        "title": "14. Knutselen en veiligheid",
+        "activity": "Sjablonen zijn bedoeld om te printen en te gebruiken bij knutselwerk zoals knippen, vouwen, plakken en kleuren. Daarbij kunnen scharen, kleine onderdelen of andere materialen worden gebruikt die verstikking of letsel kunnen veroorzaken, vooral bij jonge kinderen. Knutselen moet worden gedaan door, of onder nauw toezicht van, een verantwoordelijke volwassene, en knutsels zijn niet geschikt voor kinderen jonger dan 3 jaar, tenzij bij een sjabloon iets anders staat. Aanbevolen leeftijden, moeilijkheidsgraden, tijden en benodigdhedenlijsten zijn alleen richtlijnen; beoordeel zelf wat geschikt is voor jouw kind.",
+        "liability": "Voor zover de wet dat toestaat, zijn wij niet verantwoordelijk voor letsel, verlies of schade door het gebruik van sjablonen of materialen die via de Dienst zijn verkregen, behalve wanneer dit is veroorzaakt door onze nalatigheid of opzet, of wanneer aansprakelijkheid wettelijk niet kan worden uitgesloten."
+      },
+      "shopping": {
+        "title": "15. Winkellinks",
+        "body": "Op sommige sjabloonpagina’s staan suggesties voor knutselmaterialen met links naar andere winkels. Sommige daarvan zijn affiliatelinks. Dat betekent dat wij een kleine commissie kunnen verdienen als je iets koopt, zonder extra kosten voor jou. Wij verkopen deze producten niet en zijn niet verantwoordelijk voor de producten, de prijzen, de levering of de voorwaarden van de winkels. Vergelijkingen die we maken met andere marktplaatsen beschrijven gangbare prijzen en dienen als algemene informatie."
+      },
+      "serviceChanges": {
+        "title": "16. Wijzigingen in de Dienst",
+        "body": "We kunnen onderdelen van de Dienst toevoegen, wijzigen, opschorten of verwijderen, waaronder sjablonen, functies, categorieën, downloadlimieten, aanbiedingen en betaalmethoden, met inachtneming van het toepasselijke recht. We proberen actieve betaalde abonnementen niet te verstoren, en als we een wijziging doorvoeren die aanzienlijk beperkt wat een betaald abonnement omvat, laten we je dat vooraf weten. We garanderen niet dat een bepaald sjabloon of een bepaalde functie altijd beschikbaar blijft."
+      },
+      "thirdParty": {
+        "title": "17. Diensten van derden",
+        "body": "De Dienst maakt gebruik van andere aanbieders, waaronder Supabase (accounts, database en opslag), Vercel (hosting), Brevo (e-mail), Razorpay, PayPal en Stripe (betalingen), Dropbox (levering van bestanden), Google (optioneel inloggen), Instagram (optionele toegang via een abonnement) en Vimeo en YouTube (video’s). Als je functies gebruikt waarbij zij betrokken zijn, gelden ook hun voorwaarden. Wij zijn niet verantwoordelijk voor hun handelen, hun storingen of hun beschikbaarheid."
+      },
+      "termination": {
+        "title": "18. Opschorting, beëindiging en verwijdering van je account",
+        "suspend": "We kunnen je account opschorten of sluiten, zonder al betaalde bedragen terug te betalen, als je deze Voorwaarden overtreedt, fraude pleegt of misbruik maakt van terugboekingen, of de Dienst misbruikt. Waar dat redelijk is, vertellen we je waarom en geven we je de kans om te reageren. Je kunt op elk moment stoppen met het gebruik van de Dienst en je abonnement opzeggen (artikel 6).",
+        "deletion": "Je kunt ons op elk moment vragen je account te verwijderen door een e-mail te sturen naar <mail></mail>, zoals beschreven in ons Privacybeleid. Na de verwijdering heb je geen toegang meer tot je account, je verzamelingen, je Kinderprofielen, je extra downloads en elk abonnement, elke proefperiode of elke toegang via Instagram die eraan gekoppeld is. Verwijdering geeft je geen recht op een terugbetaling. Zeg een actief abonnement eerst op, zodat er niet opnieuw een bedrag bij je in rekening wordt gebracht."
+      },
+      "warranties": {
+        "title": "19. Uitsluiting van garanties",
+        "body": "Behalve voor zover de wet iets anders vereist, worden de Dienst en alle sjablonen aangeboden “zoals ze zijn” en “zoals beschikbaar”, zonder enige garantie, uitdrukkelijk of stilzwijgend, waaronder garanties van verhandelbaarheid, geschiktheid voor een bepaald doel en het niet maken van inbreuk. We beloven niet dat de Dienst altijd beschikbaar of vrij van fouten zal zijn, of dat sjablonen er op elke printer of elk papierformaat hetzelfde uit zullen komen."
+      },
+      "liability": {
+        "title": "20. Beperking van aansprakelijkheid",
+        "limit": "Voor zover de wet dat toestaat, zijn wij niet aansprakelijk voor indirecte schade, incidentele schade, bijzondere schade, gevolgschade of schadevergoeding met een bestraffend karakter die voortvloeit uit je gebruik van de Dienst. Onze totale aansprakelijkheid voor een vordering in verband met deze Voorwaarden of de Dienst is beperkt tot het bedrag dat je ons hebt betaald in de 12 maanden vóór de gebeurtenis die tot de vordering heeft geleid.",
+        "exceptions": "Niets in deze Voorwaarden beperkt aansprakelijkheid die wettelijk niet kan worden beperkt, waaronder aansprakelijkheid voor fraude, opzet, overlijden of lichamelijk letsel veroorzaakt door onze nalatigheid, of je wettelijke consumentenrechten."
+      },
+      "indemnification": {
+        "title": "21. Vrijwaring",
+        "body": "Je gaat ermee akkoord dat je onze verliezen, schade en redelijke juridische kosten vergoedt die voortvloeien uit je overtreding van deze Voorwaarden, je misbruik van de Dienst of je schending van de rechten van iemand anders."
+      },
+      "communications": {
+        "title": "22. Elektronische communicatie",
+        "body": "Je gaat ermee akkoord dat we elektronisch met je kunnen communiceren over je account, aankopen, abonnementen, beveiliging en de Dienst, per e-mail of binnen de Dienst, en dat deze communicatie voldoet aan elke wettelijke eis dat communicatie schriftelijk moet plaatsvinden. Je kunt je afmelden voor promotionele e-mails zoals beschreven in ons Privacybeleid."
+      },
+      "forceMajeure": {
+        "title": "23. Gebeurtenissen buiten onze macht",
+        "body": "Wij zijn niet verantwoordelijk voor vertragingen of storingen die worden veroorzaakt door gebeurtenissen waarop wij redelijkerwijs geen invloed hebben, zoals internet- of hostingstoringen, storingen bij betaalproviders, natuurrampen of overheidsmaatregelen."
+      },
+      "assignment": {
+        "title": "24. Overdracht",
+        "body": "Je mag je rechten of verplichtingen uit deze Voorwaarden niet overdragen zonder onze schriftelijke toestemming. Wij mogen deze Voorwaarden overdragen als onderdeel van een verkoop, fusie, herstructurering of overdracht van de Dienst of de bijbehorende activa."
+      },
+      "law": {
+        "title": "25. Toepasselijk recht en geschillen",
+        "body": "Op deze Voorwaarden is het recht van India van toepassing. Neem alsjeblieft eerst contact met ons op via <mail></mail>, zodat we kunnen proberen een probleem informeel op te lossen. Onder voorbehoud van de rechten op consumentenbescherming die je hebt volgens het recht van de plaats waar je woont, zijn de rechtbanken in Jaipur, Rajasthan, India exclusief bevoegd voor geschillen over deze Voorwaarden of de Dienst."
+      },
+      "termsChanges": {
+        "title": "26. Wijzigingen in deze Voorwaarden",
+        "body": "We kunnen deze Voorwaarden van tijd tot tijd bijwerken en plaatsen de nieuwe versie dan hier met een nieuwe datum bij “Laatst bijgewerkt”. Als een wijziging ingrijpend is, laten we je dat per e-mail of met een melding op de website weten voordat ze ingaat. Als je de Dienst blijft gebruiken nadat de wijziging is ingegaan, aanvaard je de bijgewerkte Voorwaarden. Ga je niet akkoord, dan kun je stoppen met het gebruik van de Dienst en je abonnement opzeggen."
+      },
+      "general": {
+        "title": "27. Algemeen",
+        "body": "Als een onderdeel van deze Voorwaarden niet afdwingbaar blijkt te zijn, blijft de rest van kracht. Als wij een bepaling niet afdwingen, hebben we daarmee geen afstand gedaan van die bepaling. Deze Voorwaarden en ons Privacybeleid vormen de volledige overeenkomst tussen jou en ons over de Dienst."
+      },
+      "contact": {
+        "title": "28. Contact",
+        "intro": "Vragen over deze Voorwaarden kun je sturen naar:"
+      }
+    }
+  }
+}

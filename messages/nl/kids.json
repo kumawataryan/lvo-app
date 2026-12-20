@@ -1,0 +1,53 @@
+{
+  "metaTitle": "Kinderen",
+  "childMetaTitle": "Kind",
+  "title": "Kinderen",
+  "intro": "Je kinderen, maximaal 5. Open een kind om de gegevens te wijzigen.",
+  "backToProfile": "Terug naar profiel",
+  "backToKids": "Terug naar kinderen",
+  "ageUnderOne": "Jonger dan 1",
+  "ageYears": "{years, plural, one {# jaar} other {# jaar}}",
+  "addChild": "Kind toevoegen",
+  "editor": {
+    "removeNamed": "{name} verwijderen?",
+    "removeUnnamed": "Dit kind verwijderen?",
+    "removeNote": "De opgeslagen knutsels blijven in je verzamelingen staan.",
+    "removeChild": "Kind verwijderen",
+    "editNamed": "{name} bewerken",
+    "editUnnamed": "Kind bewerken",
+    "chooseAvatar": "Kies een avatar",
+    "yourChild": "Je kind",
+    "born": "Geboren in {year}",
+    "addNameAndYear": "Voeg naam en geboortejaar toe"
+  },
+  "fields": {
+    "boy": "Jongen",
+    "girl": "Meisje",
+    "boyOrGirl": "Jongen of meisje",
+    "defaultName": "Kind {number}",
+    "avatar": "Avatar",
+    "avatarNumber": "Avatar {number}",
+    "childName": "Naam van het kind",
+    "firstName": "Voornaam",
+    "birthYear": "Geboortejaar",
+    "choose": "Kies",
+    "chooseBirthYear": "Kies geboortejaar",
+    "moreRecentYears": "Latere jaren",
+    "earlier": "Eerder",
+    "saveFailed": "We konden je gegevens niet opslaan.",
+    "saveFailedOffline": "We konden je gegevens niet opslaan. Controleer je verbinding en probeer het opnieuw."
+  },
+  "chip": {
+    "sheetTitle": "Knutsels uitgekozen voor je kind",
+    "sheetBody": "Voeg de voornaam en het geboortejaar van je kind toe. Het plaatje van je kind staat dan bovenaan deze pagina, en met één tik zie je de knutsels die bij de leeftijd passen.",
+    "addYourChild": "Kind toevoegen",
+    "accountFirst": "Je maakt eerst een gratis account aan."
+  },
+  "ageRange": {
+    "selectedLabel": "Gekozen leeftijd: {min} tot {max}",
+    "noneLabel": "Geen leeftijd gekozen",
+    "selected": "Gekozen: {min}–{max} jaar",
+    "anyAge": "Elke leeftijd",
+    "clear": "Wissen"
+  }
+}

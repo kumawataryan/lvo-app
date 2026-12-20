@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "Entre para imprimir",
+    "signInArmed": "Solte para entrar",
+    "signInSubArmed": "Você volta direto para cá",
+    "signInSub": "Criar conta é grátis e rapidinho",
+    "paidTitle": "Para imprimir esta, é preciso um plano",
+    "limitTitle": "Os downloads grátis de hoje acabaram",
+    "limitSub": "Volte amanhã, ou tenha mais com um plano",
+    "plansArmed": "Solte para ver os planos",
+    "seePlans": "Ver planos",
+    "cannotTitle": "Esta atividade não pode ser impressa",
+    "cannotSub": "Abra para baixar os arquivos",
+    "printTitle": "Solte aqui para imprimir",
+    "printArmed": "Solte para imprimir",
+    "printSpends": "{left, plural, one {Usa 1 de # download grátis restante hoje} other {Usa 1 de # downloads grátis restantes hoje}}",
+    "print": "Imprimir",
+    "buttonLabel": "{action}: {name}",
+    "close": "Fechar"
+  },
+  "status": {
+    "printed": "Aberto para impressão",
+    "busy": "Imprimindo estas primeiro",
+    "busySub": "Solte de novo daqui a pouco",
+    "cannotPrintFiles": "Este navegador não imprime arquivos",
+    "downloadInstead": "Baixar em vez disso",
+    "couldNotGet": "Não deu para obter {name}",
+    "couldNotPrint": "Não deu para imprimir {name}",
+    "tryAgain": "Tentar de novo",
+    "gettingReady": "Preparando {name}…",
+    "moreWaiting": "{count, plural, one {mais # na fila} other {mais # na fila}}",
+    "tipTouch": "Dica: toque e segure uma atividade para imprimir",
+    "tipMouse": "Dica: arraste qualquer atividade até a parte de baixo para imprimir",
+    "gotIt": "Entendi"
+  },
+  "say": {
+    "cannot": "Esta atividade não pode ser impressa",
+    "signIn": "Levando você para entrar",
+    "busy": "Imprimindo estas primeiro",
+    "gettingReady": "Preparando {name} para imprimir",
+    "printed": "{name} aberto para impressão",
+    "cannotPrintFiles": "Este navegador não imprime arquivos",
+    "couldNotPrint": "Não deu para imprimir {name}"
+  },
+  "sheet": {
+    "title": "Pronto para imprimir",
+    "bodySheet": "“{name}” está pronto. Toque em Imprimir e depois escolha Imprimir ou a sua impressora na lista que abrir.",
+    "bodyOpen": "“{name}” está pronto. Ele abre em uma nova aba, onde você pode imprimir.",
+    "print": "Imprimir",
+    "openToPrint": "Abrir para imprimir",
+    "cancel": "Cancelar"
+  },
+  "picker": {
+    "title": "Escolha as páginas para imprimir",
+    "selected": "{picked} de {count} selecionadas",
+    "clear": "Limpar",
+    "selectAll": "Selecionar tudo",
+    "page": "Página {number}",
+    "nextStep": {
+      "dialog": "Em seguida, a janela de impressão abre. Escolha sua impressora e pressione Imprimir.",
+      "page": "Em seguida, a tela de impressão abre. Escolha sua impressora no topo e toque no botão de imprimir.",
+      "sheet": "Em seguida, uma lista abre. Escolha Imprimir e depois a sua impressora.",
+      "open": "Em seguida, suas páginas abrem em uma nova aba. Pressione o botão de imprimir ali.",
+      "none": "Este navegador não imprime. Salve as páginas e imprima a partir dos seus arquivos, ou envie para uma gráfica."
+    },
+    "printPages": "{count, plural, =0 {Imprimir} one {Imprimir # página} other {Imprimir # páginas}}",
+    "savePages": "{count, plural, one {Salvar esta página} other {Salvar estas páginas}}",
+    "saved": "{count, plural, one {# página salva} other {# páginas salvas}}",
+    "prepareFailed": "Não foi possível preparar estas páginas. Tente de novo ou escolha todas as páginas.",
+    "opening": "Abrindo as páginas…"
+  },
+  "cannotPrintHere": "Este navegador não imprime arquivos. Baixe o arquivo e imprima a partir dele, ou abra esta página no Chrome ou no Safari.",
+  "downloadPdf": "Baixar PDF",
+  "unlockSheets": "{count, plural, one {Desbloquear esta folha} other {Desbloquear as # folhas}}",
+  "previews": {
+    "label": "Prévias das páginas",
+    "making": "Criando prévias: {at} de {total}",
+    "missing": "{count, plural, one {# atividade sem prévias das páginas} other {# atividades sem prévias das páginas}}",
+    "allDone": "Todas as atividades mostram suas páginas",
+    "keepOpen": "Mantenha esta página aberta até terminar.",
+    "what": "Mostra páginas pequenas, com marca-d'água, em cada atividade.",
+    "updated": "{count, plural, one {# atividade atualizada.} other {# atividades atualizadas.}}",
+    "stop": "Parar",
+    "tryAgain": "Tentar de novo",
+    "make": "Criar prévias",
+    "failed": "Não deu para criar: {names}"
+  },
+  "pagePickerSaveFailed": "Não deu para ativar “Escolha as páginas para imprimir”. Desative para salvar o resto e tente de novo mais tarde."
+}

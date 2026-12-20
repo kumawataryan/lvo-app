@@ -1,0 +1,20 @@
+{
+  "metaTitle": "Contact",
+  "metaDescription": "Vragen, hulp bij een sjabloon of een verzoek op maat: stuur Lovely een bericht.",
+  "title": "Contact",
+  "intro": "Heb je een vraag, hulp nodig bij een sjabloon of wil je er een op maat laten maken? Stuur ons een bericht en we antwoorden binnen 24 uur.",
+  "sentTitle": "Bedankt, je bericht is verstuurd.",
+  "sentBody": "Je hoort binnen 24 uur van ons.",
+  "sendAnother": "Nog een bericht sturen",
+  "name": "Naam",
+  "namePlaceholder": "Je naam",
+  "email": "E-mail",
+  "emailPlaceholder": "jij@voorbeeld.nl",
+  "message": "Bericht",
+  "messagePlaceholder": "Waarmee kunnen we je helpen?",
+  "sending": "Versturen…",
+  "send": "Bericht versturen",
+  "sendFailed": "We konden je bericht niet versturen. Probeer het opnieuw.",
+  "connectionFailed": "We konden je bericht niet versturen. Controleer je verbinding en probeer het opnieuw.",
+  "emailDirect": "Of mail ons direct via <mail></mail>."
+}

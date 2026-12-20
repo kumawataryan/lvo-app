@@ -1,0 +1,21 @@
+{
+  "loadFailed": "Non è stato possibile caricare il tuo link di invito. Riprova.",
+  "shareName": "Unisciti a me su Lovely",
+  "shareText": "Unisciti a me su Lovely per lavoretti da stampare. Ricevi {bonus} download gratis in più.",
+  "joinedSummary": "{joined, plural, one {Si è registrato # amico.} other {Si sono registrati # amici.}} Hai guadagnato {earned} download in più.",
+  "maxReached": "È il massimo che puoi guadagnare, ma i tuoi amici ricevono comunque i loro.",
+  "title": "Invita un amico",
+  "sheetBodySubscribed": "Quando si registra, riceve {bonus} download in più di lavoretti gratis.",
+  "sheetBody": "Quando si registra, ricevete entrambi {bonus} download in più di lavoretti gratis. Non scadono.",
+  "cardBodySubscribed": "Riceve {bonus} download gratis in più quando si registra.",
+  "cardBody": "Ricevete entrambi {bonus} download gratis in più quando si registra.",
+  "inviteButton": "Invita",
+  "rowBodySubscribed": "Riceve {bonus} download gratis in più",
+  "rowBody": "Ricevete entrambi {bonus} download in più",
+  "metaTitle": "Hai ricevuto un invito",
+  "metaDescription": "Registrati su Lovely per lavoretti da stampare con video e ricevi {bonus} download gratis in più.",
+  "pageTitle": "Un amico ti invita su Lovely",
+  "pageBody": "Lavoretti da stampare con video, per casa e per la classe. Registrati gratis: tu e il tuo amico ricevete {bonus} download in più ciascuno.",
+  "joinFree": "Registrati gratis",
+  "lookAround": "Prima do un’occhiata"
+}

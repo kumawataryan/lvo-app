@@ -1,0 +1,32 @@
+{
+  "metaTitle": "इनवॉइस",
+  "invoiceMetaTitle": "इनवॉइस",
+  "backToProfile": "प्रोफ़ाइल पर वापस",
+  "backToInvoices": "इनवॉइस पर वापस",
+  "title": "इनवॉइस",
+  "intro": "हर पेमेंट का एक इनवॉइस। PDF डाउनलोड करने के लिए कोई भी खोलें।",
+  "unavailable": "इनवॉइस अभी उपलब्ध नहीं हैं। कृपया थोड़ी देर बाद देखें।",
+  "empty": "अभी कोई इनवॉइस नहीं है। जब आप कोई प्लान खरीदेंगे, उसका इनवॉइस यहां दिखेगा।",
+  "listMeta": "{number}, {date}",
+  "ownedBy": "मालिक: {owner}",
+  "heading": "इनवॉइस",
+  "paid": "पेमेंट हो गया",
+  "billedTo": "बिल किसके नाम",
+  "customerFallback": "Lovely ग्राहक",
+  "invoiceDate": "इनवॉइस की तारीख",
+  "paidOn": "पेमेंट की तारीख",
+  "description": "विवरण",
+  "amount": "रकम",
+  "totalPaid": "कुल पेमेंट",
+  "paidInFull": "{date} को {gateway} से पूरा पेमेंट हो गया।",
+  "paymentReference": "पेमेंट रेफ़रेंस <ref>{id}</ref>।",
+  "thanks": "Lovely के साथ चीज़ें बनाने के लिए धन्यवाद। इस इनवॉइस के बारे में कोई सवाल है? {email} पर लिखें।",
+  "lineTitle": {
+    "monthly": "Lovely मासिक प्लान",
+    "yearly": "Lovely सालाना प्लान",
+    "lifetime": "Lovely लाइफ़टाइम प्लान"
+  },
+  "lineLifetime": "हर प्रीमियम टेम्पलेट का लाइफ़टाइम एक्सेस",
+  "lineSubscription": "सब्सक्रिप्शन, {start} से {end}",
+  "lineRenewal": "रिन्यूअल, {start} से {end}"
+}

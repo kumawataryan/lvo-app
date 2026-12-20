@@ -1,0 +1,16 @@
+{
+  "browseTitle": "कैटेगरी",
+  "browseDescription": "कैटेगरी के हिसाब से क्राफ्ट टेम्पलेट देखें।",
+  "searchTitle": "खोजें",
+  "searchDescription": "Lovely का हर क्राफ्ट टेम्पलेट खोजें।",
+  "profileTitle": "प्रोफ़ाइल",
+  "tagTitle": "{name} क्राफ्ट",
+  "tagDescription": "{name} टैग वाले क्राफ्ट टेम्पलेट।",
+  "tagEmpty": "इस टैग वाला अभी कोई टेम्पलेट नहीं है।",
+  "tagPages": "टैग वाले टेम्पलेट के पेज",
+  "previous": "पिछला",
+  "pageOf": "{total} में से {page}",
+  "templateDescription": "{title}: साफ़ और आसान स्टेप वाला एक {category} टेम्पलेट।",
+  "homeLabel": "Lovely होम",
+  "tagline": "प्रिंट के लिए तैयार क्राफ्ट<br></br>हर दिन के लिए।"
+}

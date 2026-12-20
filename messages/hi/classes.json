@@ -1,0 +1,21 @@
+{
+  "metaTitle": "क्राफ्ट क्लास",
+  "searchPlaceholder": "क्राफ्ट क्लास खोजें",
+  "clearSearch": "खोज साफ़ करें",
+  "watch": "{title} देखें",
+  "empty": "अभी कोई क्लास नहीं है",
+  "emptySearchHint": "कुछ और खोजकर देखें।",
+  "emptyHint": "जल्द ही फिर देखें।",
+  "notFound": "क्लास नहीं मिली",
+  "backToClasses": "क्लास पर वापस",
+  "playVideo": "वीडियो चलाएं",
+  "pauseVideo": "वीडियो रोकें",
+  "play": "चलाएं",
+  "pause": "रोकें",
+  "progress": "वीडियो की प्रोग्रेस",
+  "mute": "म्यूट करें",
+  "unmute": "अनम्यूट करें",
+  "exitFullscreen": "फ़ुलस्क्रीन से बाहर निकलें",
+  "viewHorizontally": "आड़ा करके देखें",
+  "nowPlaying": "अभी चल रहा है"
+}

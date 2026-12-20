@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Abbonati",
+    "description": "Sblocca tutti i modelli di lavoretti con un abbonamento Lovely."
+  },
+  "manage": {
+    "metaTitle": "Il tuo abbonamento",
+    "title": "Abbonamento",
+    "currentPlan": "Piano attuale",
+    "statusEnding": "In scadenza",
+    "statusLifetime": "A vita",
+    "statusActive": "Attivo",
+    "noteLifetime": "Accesso a vita. Nessun addebito ricorrente.",
+    "accessUntil": "Accesso disponibile fino al {date}.",
+    "accessUntilPeriodEnd": "Accesso disponibile fino alla fine del periodo di fatturazione.",
+    "renewsOn": "Prossimo rinnovo: {date}.",
+    "renewsAuto": "Si rinnova automaticamente.",
+    "detailsLabel": "Dettagli dell’abbonamento",
+    "planDetails": "Dettagli del piano",
+    "billingCycle": "Ciclo di fatturazione",
+    "accessEnds": "Fine dell’accesso",
+    "expires": "Scadenza",
+    "nextRenewal": "Prossimo rinnovo",
+    "never": "Mai",
+    "notAvailable": "Non disponibile",
+    "memberSince": "Con Lovely dal",
+    "paymentProvider": "Fornitore di pagamento",
+    "legacy": "Questo piano precedente è stato attivato manualmente. Contattaci per modificarlo o annullarlo.",
+    "endingNote": "Il tuo accesso resta attivo fino al {date}. Dopo potrai scegliere un nuovo piano.",
+    "endingNotePeriodEnd": "Il tuo accesso resta attivo fino alla fine del periodo di fatturazione. Dopo potrai scegliere un nuovo piano.",
+    "cancelImmediate": "Annullare il tuo piano {plan, select, monthly {mensile} yearly {annuale} other {a vita}}? L’accesso termina subito e non si può tornare indietro.",
+    "cancelAtDate": "Annullare il tuo piano {plan, select, monthly {mensile} yearly {annuale} other {a vita}}? Manterrai l’accesso fino al {date}, poi non si rinnoverà.",
+    "cancelAtPeriodEnd": "Annullare il tuo piano {plan, select, monthly {mensile} yearly {annuale} other {a vita}}? Manterrai l’accesso fino alla fine del periodo in corso, poi non si rinnoverà.",
+    "keep": "Mantieni l’abbonamento",
+    "confirmCancel": "Conferma annullamento",
+    "cancel": "Annulla abbonamento"
+  },
+  "paywall": {
+    "reviewTitle": "Abbonamento in verifica",
+    "reviewBody": "Stiamo verificando il tuo Instagram, di solito entro poche ore. Poi tutti i lavoretti si sbloccano.",
+    "reviewBodyLimit": "Hai usato i download gratis di oggi. Stiamo verificando il tuo Instagram, di solito entro poche ore. Poi tutti i lavoretti si sbloccano.",
+    "viewStatus": "Vedi lo stato",
+    "keepBrowsing": "Continua a sfogliare",
+    "setTitle": "I set completi sono per gli abbonati",
+    "setBody": "Abbonati per scaricare o stampare un intero set in una volta sola e sbloccare tutti i lavoretti.",
+    "paidTitle": "Questo lavoretto è per gli abbonati",
+    "paidBody": "Abbonati per sbloccare tutti i lavoretti. Quelli gratis restano gratis, {limit} al giorno.",
+    "limitTitle": "Hai usato i {limit} download gratis di oggi",
+    "limitBodyTomorrow": "I prossimi {limit} arrivano domani. Abbonati per sbloccare subito tutti i lavoretti.",
+    "limitBodyIn": "I prossimi {limit} arrivano tra {duration}. Abbonati per sbloccare subito tutti i lavoretti.",
+    "hours": "{count, plural, one {# ora} other {# ore}}",
+    "minutes": "{count, plural, one {# minuto} other {# minuti}}",
+    "alreadyHavePlan": "Hai già un piano?",
+    "backToPlans": "Torna ai piani",
+    "inviteFriend": "Oppure invita un amico: ricevete entrambi {count} download in più"
+  },
+  "planLimit": {
+    "title": "Per oggi è tutto",
+    "moreTomorrow": "Domani potrai scaricare altri lavoretti {kind, select, free {gratis} other {premium}}.",
+    "stillToday": "Oggi puoi ancora scaricare lavoretti {kind, select, free {gratis} other {premium}}.",
+    "again": "I lavoretti che hai già si possono scaricare e stampare di nuovo in qualsiasi momento."
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "button": "Dicas",
+  "title": "Dicas",
+  "description": "Guias rápidos sobre o que você pode fazer aqui.",
+  "allTips": "Todas as dicas",
+  "position": "{current} de {total}",
+  "nextTip": "Próxima dica",
+  "done": "Pronto",
+  "print": {
+    "title": "{device, select, mouse {Arraste uma atividade para imprimir} other {Segure uma atividade para imprimir}}",
+    "short": "O jeito mais rápido de imprimir",
+    "step1": "{device, select, mouse {Pressione uma atividade e arraste. Uma impressora aparece na parte de baixo da tela.} other {Toque e segure uma atividade até aparecer uma impressora na parte de baixo.}}",
+    "step2": "{device, select, mouse {Solte a atividade sobre a impressora.} other {Deslize a atividade até a impressora. Ou apenas solte e toque em Imprimir.}}",
+    "step3": "{device, select, mouse {A janela de impressão abre. Escolha sua impressora e pressione Imprimir.} other {Escolha sua impressora na tela seguinte.}}",
+    "note": "Você também pode abrir uma atividade e pressionar o botão de imprimir.",
+    "go": "Testar em uma atividade"
+  },
+  "pages": {
+    "title": "Imprima só as páginas que quiser",
+    "short": "Economize papel e tinta",
+    "step1": "Imprima uma atividade normalmente. Se ela permitir escolher, as páginas aparecem.",
+    "step2": "{device, select, mouse {Clique} other {Toque}} em uma página para deixá-la de fora ou para incluí-la de novo.",
+    "step3": "Pressione Imprimir ou salve só essas páginas.",
+    "note": "Só algumas atividades perguntam isso. As outras imprimem todas as páginas."
+  },
+  "child": {
+    "title": "Veja atividades para a idade da sua criança",
+    "short": "Adicione sua criança uma vez só",
+    "step1": "Adicione o primeiro nome e o ano de nascimento da sua criança.",
+    "step2": "A foto dela aparece no topo da página inicial.",
+    "step3": "{device, select, mouse {Clique} other {Toque}} nela para ver só as atividades ideais para a criança. Repita para ver tudo.",
+    "go": "Adicionar sua criança"
+  },
+  "find": {
+    "title": "Encontre a atividade certa",
+    "short": "Filtre por idade, tipo e dificuldade",
+    "step1": "Na página inicial, use a fileira de botões acima das atividades.",
+    "step2": "Escolha uma idade, uma categoria ou uma dificuldade. Dá para usar várias juntas.",
+    "step3": "Pressione o ✕ no início da fileira para limpar.",
+    "go": "Ver atividades"
+  },
+  "save": {
+    "title": "Salve atividades para depois",
+    "short": "Guarde em coleções",
+    "step1": "{device, select, mouse {Passe o mouse sobre uma atividade, ou abra, e pressione o marcador.} other {Abra uma atividade e toque no marcador.}}",
+    "step2": "Escolha uma coleção ou crie uma nova, como “Dias de chuva”.",
+    "step3": "Encontre todas na sua página Salvos.",
+    "go": "Abrir Salvos"
+  },
+  "share": {
+    "title": "Compartilhe uma coleção",
+    "short": "Envie um link para amigos ou pais",
+    "step1": "Abra uma das suas coleções e pressione o botão de compartilhar.",
+    "step2": "Pressione Criar link e envie.",
+    "step3": "Para encerrar, abra a mesma tela e pressione Parar de compartilhar.",
+    "note": "Seus amigos veem as atividades, nunca seu nome nem os dados das suas crianças.",
+    "go": "Minhas coleções"
+  },
+  "sets": {
+    "title": "Imprima um kit inteiro",
+    "short": "Atividades que combinam entre si",
+    "step1": "Abra um kit.",
+    "step2": "Desmarque as atividades que você não quer.",
+    "step3": "Pressione Baixar ou Imprimir. Elas vêm uma a uma.",
+    "note": "Na conta grátis, cada atividade usa um dos seus {count} downloads grátis por dia.",
+    "go": "Ver os kits"
+  },
+  "again": {
+    "title": "Pegue uma atividade de novo",
+    "short": "Sem gastar um download grátis",
+    "step1": "Abra sua página Salvos e escolha Downloads.",
+    "step2": "Encontre a atividade que você já baixou.",
+    "step3": "Baixe ou imprima de novo.",
+    "go": "Abrir Downloads"
+  },
+  "install": {
+    "title": "Coloque o Lovely no seu celular",
+    "short": "Abra como um app",
+    "step1": "{system, select, ios {Toque no botão Compartilhar do seu navegador.} other {Abra o menu do seu navegador (os três pontinhos).}}",
+    "step2": "{system, select, ios {Escolha Adicionar à Tela de Início.} other {Escolha Adicionar à tela inicial ou Instalar app.}}",
+    "step3": "{system, select, ios {Toque em Adicionar. O Lovely agora fica junto com seus apps.} other {O Lovely agora fica junto com seus apps.}}"
+  },
+  "instagram": {
+    "label": "Assine @{handle} no Instagram, envie seu código por mensagem direta, nós analisamos em algumas horas e todas as atividades são desbloqueadas.",
+    "following": "Seguindo",
+    "message": "Mensagem",
+    "subscribe": "Assinar",
+    "subscribed": "Assinante",
+    "sent": "Enviado",
+    "reviewTitle": "Analisamos seu pedido",
+    "reviewSub": "Geralmente em algumas horas",
+    "checkSubscription": "Assinatura",
+    "checkCode": "Código",
+    "caption1": "Assine",
+    "caption2": "Código por DM",
+    "caption3": "Analisamos",
+    "caption4": "Desbloqueado"
+  }
+}

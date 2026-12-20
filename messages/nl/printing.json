@@ -1,0 +1,89 @@
+{
+  "dock": {
+    "signInTitle": "Log in om te printen",
+    "signInArmed": "Laat los om in te loggen",
+    "signInSubArmed": "Je komt meteen hier terug",
+    "signInSub": "Gratis aanmelden, zo gebeurd",
+    "paidTitle": "Hiervoor heb je een abonnement nodig",
+    "limitTitle": "De gratis downloads van vandaag zijn op",
+    "limitSub": "Morgen weer, of krijg meer met een abonnement",
+    "plansArmed": "Laat los voor de abonnementen",
+    "seePlans": "Abonnementen bekijken",
+    "cannotTitle": "Deze knutsel kan niet worden geprint",
+    "cannotSub": "Open de knutsel om de bestanden te downloaden",
+    "printTitle": "Sleep hierheen om te printen",
+    "printArmed": "Laat los om te printen",
+    "printSpends": "{left, plural, one {Kost de # gratis download die je vandaag nog hebt} other {Kost 1 van de # gratis downloads die je vandaag nog hebt}}",
+    "print": "Printen",
+    "buttonLabel": "{action}: {name}",
+    "close": "Sluiten"
+  },
+  "status": {
+    "printed": "Geopend om te printen",
+    "busy": "Eerst worden deze geprint",
+    "busySub": "Sleep hem zo nog een keer hierheen",
+    "cannotPrintFiles": "Deze browser kan geen bestanden printen",
+    "downloadInstead": "Toch downloaden",
+    "couldNotGet": "{name} ophalen is niet gelukt",
+    "couldNotPrint": "{name} printen is niet gelukt",
+    "tryAgain": "Opnieuw proberen",
+    "gettingReady": "{name} wordt klaargemaakt…",
+    "moreWaiting": "{count, plural, one {Nog # in de wachtrij} other {Nog # in de wachtrij}}",
+    "tipTouch": "Tip: houd een knutsel ingedrukt om hem te printen",
+    "tipMouse": "Tip: sleep een knutsel naar beneden om hem te printen",
+    "gotIt": "Begrepen"
+  },
+  "say": {
+    "cannot": "Deze knutsel kan niet worden geprint",
+    "signIn": "Je gaat naar inloggen",
+    "busy": "Eerst worden deze geprint",
+    "gettingReady": "{name} wordt klaargemaakt om te printen",
+    "printed": "{name} is geopend om te printen",
+    "cannotPrintFiles": "Deze browser kan geen bestanden printen",
+    "couldNotPrint": "{name} printen is niet gelukt"
+  },
+  "sheet": {
+    "title": "Klaar om te printen",
+    "bodySheet": "“{name}” is klaar. Tik op Printen en kies dan Afdrukken of je printer in de lijst die opent.",
+    "bodyOpen": "“{name}” is klaar. Het opent in een nieuw tabblad, waar je het kunt printen.",
+    "print": "Printen",
+    "openToPrint": "Openen om te printen",
+    "cancel": "Annuleren"
+  },
+  "picker": {
+    "title": "Kies de pagina’s om te printen",
+    "selected": "{picked} van {count} gekozen",
+    "clear": "Wissen",
+    "selectAll": "Alles selecteren",
+    "page": "Pagina {number}",
+    "nextStep": {
+      "dialog": "Hierna opent je printvenster. Kies je printer en klik op Afdrukken.",
+      "page": "Hierna opent je printscherm. Kies bovenaan je printer en tik op de printknop.",
+      "sheet": "Hierna opent er een lijst. Kies Afdrukken en dan je printer.",
+      "open": "Hierna openen je pagina’s in een nieuw tabblad. Druk daar op de printknop.",
+      "none": "Deze browser kan niet printen. Sla de pagina’s op en print ze dan vanuit je bestanden, of stuur ze naar een printshop."
+    },
+    "printPages": "{count, plural, =0 {Printen} one {# pagina printen} other {# pagina’s printen}}",
+    "savePages": "{count, plural, one {Deze pagina opslaan} other {Deze pagina’s opslaan}}",
+    "saved": "{count, plural, one {# pagina opgeslagen} other {# pagina’s opgeslagen}}",
+    "prepareFailed": "Deze pagina’s konden niet worden klaargemaakt. Probeer het opnieuw, of kies alle pagina’s.",
+    "opening": "De pagina’s worden geopend…"
+  },
+  "cannotPrintHere": "Deze browser kan geen bestanden printen. Download het bestand en print het van daaruit, of open deze pagina in Chrome of Safari.",
+  "downloadPdf": "Pdf downloaden",
+  "unlockSheets": "{count, plural, one {Dit vel ontgrendelen} other {Alle # vellen ontgrendelen}}",
+  "previews": {
+    "label": "Paginavoorbeelden",
+    "making": "Voorbeelden maken: {at} van {total}",
+    "missing": "{count, plural, one {# knutsel zonder paginavoorbeelden} other {# knutsels zonder paginavoorbeelden}}",
+    "allDone": "Alle knutsels laten hun pagina’s zien",
+    "keepOpen": "Houd deze pagina open tot het klaar is.",
+    "what": "Toont bij elke knutsel kleine pagina’s met een watermerk.",
+    "updated": "{count, plural, one {# knutsel bijgewerkt.} other {# knutsels bijgewerkt.}}",
+    "stop": "Stoppen",
+    "tryAgain": "Opnieuw proberen",
+    "make": "Voorbeelden maken",
+    "failed": "Niet gelukt: {names}"
+  },
+  "pagePickerSaveFailed": "“Kies de pagina’s om te printen” kon niet worden aangezet. Zet het uit om de rest op te slaan en probeer het later opnieuw."
+}

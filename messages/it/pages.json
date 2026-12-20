@@ -1,0 +1,16 @@
+{
+  "browseTitle": "Categorie",
+  "browseDescription": "Sfoglia i modelli di lavoretti per categoria.",
+  "searchTitle": "Cerca",
+  "searchDescription": "Cerca tra tutti i modelli di lavoretti su Lovely.",
+  "profileTitle": "Profilo",
+  "tagTitle": "Lavoretti: {name}",
+  "tagDescription": "Modelli di lavoretti con il tag {name}.",
+  "tagEmpty": "Nessun modello usa ancora questo tag.",
+  "tagPages": "Pagine dei modelli del tag",
+  "previous": "Precedente",
+  "pageOf": "{page} di {total}",
+  "templateDescription": "{title}: un modello della categoria {category}, con passaggi chiari e semplici.",
+  "homeLabel": "Home di Lovely",
+  "tagline": "Lavoretti pronti da stampare<br></br>per ogni giorno."
+}

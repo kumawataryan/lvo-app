@@ -1,0 +1,66 @@
+{
+  "names": {
+    "monthly": "Mensile",
+    "yearly": "Annuale",
+    "lifetime": "A vita"
+  },
+  "planNames": {
+    "monthly": "Piano mensile",
+    "yearly": "Piano annuale",
+    "lifetime": "Piano a vita"
+  },
+  "periods": {
+    "monthly": "al mese",
+    "yearly": "all’anno",
+    "lifetime": "una tantum"
+  },
+  "cycles": {
+    "monthly": "Ogni mese",
+    "yearly": "Ogni anno",
+    "lifetime": "Una tantum"
+  },
+  "saveBadge": "Risparmia il {percent}%",
+  "benefits": {
+    "tag": "Etsy e TPT: $2.50 per una sola attività.",
+    "unlimited": "Qui: lavoretti illimitati per 30 giorni a {price}.",
+    "fresh": "Più di 50 nuovi lavoretti ogni mese, tutti inclusi.",
+    "file": "Pinterest: solo immagini. Qui: file veri.",
+    "ruler": "Ogni file è dimensionato e testato dalla nostra designer.",
+    "print": "Facile da scaricare, stampare e organizzare.",
+    "video": "Un video tutorial semplice per ogni lavoretto."
+  },
+  "panelBenefits": {
+    "tag": "Etsy e TPT: $2.50 per una sola attività",
+    "fresh": "Più di 50 nuovi lavoretti ogni mese",
+    "file": "File veri, non semplici immagini",
+    "ruler": "Testati in Illustrator, dimensionati dalla nostra designer",
+    "print": "Facili da scaricare, stampare e organizzare",
+    "video": "Video tutorial per ogni lavoretto"
+  },
+  "offer": {
+    "title": "Sblocca tutti i lavoretti",
+    "titleFor": "Sblocca tutti i lavoretti per {names}",
+    "twoNames": "{first} e {last}",
+    "planGroup": "Piano",
+    "unitMonth": "/mese",
+    "unitOnce": "una volta",
+    "billedMonthly": "Addebito mensile",
+    "billedYearly": "{price} con addebito annuale",
+    "billedOnce": "Paghi una volta, è tuo per sempre",
+    "cta": "Scegli {plan, select, monthly {Mensile} yearly {Annuale} other {A vita}} a {price}",
+    "netbanking": "e netbanking",
+    "otherCards": "e altre carte · oppure paga con",
+    "instagram": "Oppure abbonati a @{handle} su Instagram",
+    "maybeLater": "Magari più tardi",
+    "needHelp": "Serve aiuto?",
+    "legalOnce": "Pagamento una tantum. Continuando, accetti i nostri <terms>Termini</terms> e l’<privacy>Informativa sulla privacy</privacy>.",
+    "legalRenews": "Si rinnova finché non annulli. Puoi annullare in qualsiasi momento. Continuando, accetti i nostri <terms>Termini</terms> e l’<privacy>Informativa sulla privacy</privacy>."
+  },
+  "checkout": {
+    "unableToStart": "Impossibile avviare il pagamento. Riprova.",
+    "notConfirmed": "Non siamo riusciti a confermare il pagamento. Contatta l’assistenza se ti è stato addebitato l’importo.",
+    "failed": "Pagamento non riuscito. Riprova.",
+    "cancelled": "Il pagamento è stato annullato.",
+    "paypalPending": "Grazie! PayPal sta ancora attivando il tuo abbonamento. Aggiorna la pagina tra un minuto e sarà tutto pronto."
+  }
+}

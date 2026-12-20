@@ -1,0 +1,66 @@
+{
+  "names": {
+    "monthly": "Mensal",
+    "yearly": "Anual",
+    "lifetime": "Vitalício"
+  },
+  "planNames": {
+    "monthly": "Plano mensal",
+    "yearly": "Plano anual",
+    "lifetime": "Plano vitalício"
+  },
+  "periods": {
+    "monthly": "por mês",
+    "yearly": "por ano",
+    "lifetime": "pagamento único"
+  },
+  "cycles": {
+    "monthly": "Todo mês",
+    "yearly": "Todo ano",
+    "lifetime": "Pagamento único"
+  },
+  "saveBadge": "Economize {percent}%",
+  "benefits": {
+    "tag": "Etsy e TPT: $2.50 por uma única atividade.",
+    "unlimited": "Aqui: atividades ilimitadas por 30 dias por {price}.",
+    "fresh": "Mais de 50 atividades novas todo mês, tudo incluído.",
+    "file": "Pinterest: só imagens. Aqui: arquivos de verdade.",
+    "ruler": "Cada arquivo é dimensionado e testado pela nossa designer.",
+    "print": "Fácil de baixar, imprimir e organizar.",
+    "video": "Tutorial em vídeo fácil para cada atividade."
+  },
+  "panelBenefits": {
+    "tag": "Etsy e TPT: $2.50 por uma única atividade",
+    "fresh": "Mais de 50 atividades novas todo mês",
+    "file": "Arquivos de verdade, não só imagens",
+    "ruler": "Testado no Illustrator, dimensionado pela nossa designer",
+    "print": "Fácil de baixar, imprimir e organizar",
+    "video": "Tutorial em vídeo para cada atividade"
+  },
+  "offer": {
+    "title": "Desbloqueie todas as atividades",
+    "titleFor": "Desbloqueie todas as atividades para {names}",
+    "twoNames": "{first} e {last}",
+    "planGroup": "Plano",
+    "unitMonth": "/mês",
+    "unitOnce": "uma vez",
+    "billedMonthly": "Cobrado mensalmente",
+    "billedYearly": "{price} cobrados anualmente",
+    "billedOnce": "Pague uma vez, é seu para sempre",
+    "cta": "Obter o {plan, select, monthly {Mensal} yearly {Anual} other {Vitalício}} por {price}",
+    "netbanking": "e netbanking",
+    "otherCards": "e outros cartões · ou pague com",
+    "instagram": "Ou assine @{handle} no Instagram",
+    "maybeLater": "Talvez depois",
+    "needHelp": "Precisa de ajuda?",
+    "legalOnce": "Pagamento único. Ao continuar, você concorda com nossos <terms>Termos</terms> e nossa <privacy>Política de Privacidade</privacy>.",
+    "legalRenews": "Renova até você cancelar. Cancele quando quiser. Ao continuar, você concorda com nossos <terms>Termos</terms> e nossa <privacy>Política de Privacidade</privacy>."
+  },
+  "checkout": {
+    "unableToStart": "Não foi possível iniciar o pagamento. Tente de novo.",
+    "notConfirmed": "Não conseguimos confirmar seu pagamento. Fale com o suporte se você foi cobrado.",
+    "failed": "O pagamento falhou. Tente de novo.",
+    "cancelled": "O pagamento foi cancelado.",
+    "paypalPending": "Obrigado! O PayPal ainda está ativando sua assinatura. Atualize a página em um minuto e tudo estará pronto."
+  }
+}

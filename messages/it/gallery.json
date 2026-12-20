@@ -1,0 +1,8 @@
+{
+  "label": "Galleria di {name}",
+  "close": "Chiudi galleria",
+  "imageAlt": "{name}, immagine {number}",
+  "goToImage": "Vai all’immagine {number}",
+  "photos": "Foto",
+  "pages": "Pagine"
+}

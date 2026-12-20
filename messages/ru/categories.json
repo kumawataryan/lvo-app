@@ -1,0 +1,14 @@
+{
+  "title": "Категории",
+  "description": "Выберите категорию, чтобы открыть её.",
+  "backToAll": "Назад ко всем категориям",
+  "allOf": "Всё: {name}",
+  "itemCount": "{count, plural, one {элемент} few {элемента} many {элементов} other {элемента}}",
+  "craftCount": "{count, plural, one {# поделка} few {# поделки} many {# поделок} other {# поделки}}",
+  "loadFailed": "Не удалось загрузить категории.",
+  "loading": "Загрузка категорий",
+  "tapOutside": "Нажмите снаружи, чтобы закрыть",
+  "craftClasses": "Мастер-классы",
+  "stories": "Сказки",
+  "games": "Игры"
+}

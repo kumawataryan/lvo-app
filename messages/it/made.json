@@ -1,0 +1,83 @@
+{
+  "madeItCount": "{count} l’hanno fatto",
+  "youAndMadeIt": "Tu + {count} l’avete fatto",
+  "madeItAsk": "Fatto?",
+  "sheetTitle": "L’abbiamo fatto! 🎉",
+  "whoMadeIt": "Chi l’ha fatto?",
+  "saveAndCollect": "Salva e ricevi l’adesivo",
+  "saveFailed": "Salvataggio non riuscito. Riprova.",
+  "signInAgain": "Accedi di nuovo.",
+  "chooseWho": "Scegli chi l’ha fatto.",
+  "photoUploadFailed": "La foto non è stata caricata. Controlla la connessione e riprova.",
+  "photoNotPrepared": "Questo browser non riesce a preparare le foto.",
+  "photoTooLarge": "Questa foto è troppo grande.",
+  "addChildFirstTitle": "Prima aggiungi il tuo bambino",
+  "addChildFirstBody": "Ogni bambino ha il suo album degli adesivi. Aggiungilo, poi tocca di nuovo “L’abbiamo fatto!”.",
+  "addChild": "Aggiungi bambino",
+  "notNow": "Non ora",
+  "newStickers": "{count, plural, one {Nuovo adesivo!} other {Nuovi adesivi!}}",
+  "lovelyWork": "Che bel lavoro!",
+  "intoBook": "Dritto nell’album degli adesivi.",
+  "savedToBook": "Salvato nell’album degli adesivi.",
+  "youAndOthers": "Tu e altre {count} famiglie l’avete fatto 💜",
+  "oneOfFirst": "Siete tra le prime famiglie a farlo ✨",
+  "kidEarned": "{count, plural, one {{name} ha ottenuto un adesivo!} other {{name} ha ottenuto # adesivi!}}",
+  "niceOne": "Grande, {name}!",
+  "craftsMade": "{count, plural, one {# lavoretto fatto} other {# lavoretti fatti}}",
+  "goalLeft": "{left, plural, one {Ancora # lavoretto} other {Ancora # lavoretti}} per {sticker}",
+  "pushOffer": "Vuoi ricevere ogni venerdì un lavoretto per il weekend scelto per {name}?",
+  "yesPlease": "Sì, grazie",
+  "stickerBook": "Album degli adesivi",
+  "stickerEarned": "{name}, ottenuto",
+  "stickerNotEarned": "{name}, non ancora ottenuto: {how}",
+  "emptyBookTitle": "Ogni bambino ha un album degli adesivi",
+  "emptyBookBody": "Aggiungi il tuo bambino, fate un lavoretto insieme, poi tocca “L’abbiamo fatto!” nella sua pagina.",
+  "chooseChild": "Scegli un bambino",
+  "kidsStickers": "Gli adesivi di {name}",
+  "bookSummary": "{crafts, plural, one {# lavoretto fatto} other {# lavoretti fatti}} · {earned} adesivi su {total}",
+  "stickersLabel": "Adesivi",
+  "craftsKidMade": "I lavoretti fatti da {name}",
+  "ourPhoto": "📸 La nostra foto",
+  "aCraft": "Un lavoretto",
+  "nothingYetTitle": "Ancora niente qui",
+  "nothingYetBody": "Fai un lavoretto con {name}, poi tocca “L’abbiamo fatto!” nella sua pagina per ricevere il primo adesivo.",
+  "findCraft": "Trova un lavoretto",
+  "stickers": {
+    "first": {
+      "name": "Primo lavoretto",
+      "how": "Fai il tuo primo lavoretto"
+    },
+    "photo": {
+      "name": "Cheese!",
+      "how": "Aggiungi la foto di un lavoretto"
+    },
+    "weekend": {
+      "name": "Weekend creativo",
+      "how": "Fai un lavoretto nel weekend"
+    },
+    "five": {
+      "name": "Batti cinque",
+      "how": "Fai 5 lavoretti"
+    },
+    "busy-week": {
+      "name": "Ape operosa",
+      "how": "Fai 3 lavoretti in una settimana"
+    },
+    "ten": {
+      "name": "Stella dei lavoretti",
+      "how": "Fai 10 lavoretti"
+    },
+    "three-weeks": {
+      "name": "Senza sosta",
+      "how": "Fai un lavoretto per 3 settimane di fila"
+    },
+    "twenty-five": {
+      "name": "Super talento",
+      "how": "Fai 25 lavoretti"
+    },
+    "fifty": {
+      "name": "Leggenda dei lavoretti",
+      "how": "Fai 50 lavoretti"
+    }
+  }
+}

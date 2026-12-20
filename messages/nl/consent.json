@@ -1,0 +1,10 @@
+{
+  "label": "Cookiekeuze",
+  "title": "We gebruiken cookies",
+  "body": "Sommige zorgen dat Lovely werkt. Andere helpen ons begrijpen hoe het wordt gebruikt, zodat we het kunnen verbeteren. Die blijven uit, tenzij je ze accepteert. <link>Privacybeleid</link>",
+  "decline": "Weigeren",
+  "accept": "Accepteren",
+  "status": "Analytische cookies staan in deze browser nu <b>{state, select, on {aan} other {uit}}</b>.",
+  "turnOff": "Uitzetten",
+  "turnOn": "Aanzetten"
+}

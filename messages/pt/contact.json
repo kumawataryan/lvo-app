@@ -1,0 +1,20 @@
+{
+  "metaTitle": "Fale com a gente",
+  "metaDescription": "Dúvidas, ajuda com um molde ou um pedido personalizado: envie uma mensagem para o Lovely.",
+  "title": "Fale com a gente",
+  "intro": "Tem alguma dúvida, precisa de ajuda com um molde ou quer um feito sob medida? Envie uma mensagem e respondemos em até 24 horas.",
+  "sentTitle": "Obrigado, sua mensagem foi enviada.",
+  "sentBody": "Vamos responder em até 24 horas.",
+  "sendAnother": "Enviar outra mensagem",
+  "name": "Nome",
+  "namePlaceholder": "Seu nome",
+  "email": "E-mail",
+  "emailPlaceholder": "voce@exemplo.com",
+  "message": "Mensagem",
+  "messagePlaceholder": "Como podemos ajudar?",
+  "sending": "Enviando…",
+  "send": "Enviar mensagem",
+  "sendFailed": "Não conseguimos enviar sua mensagem. Tente de novo.",
+  "connectionFailed": "Não conseguimos enviar sua mensagem. Confira sua conexão e tente de novo.",
+  "emailDirect": "Ou escreva direto para <mail></mail>."
+}

@@ -1,0 +1,14 @@
+{
+  "metaTitle": "Atividades salvas e curtidas",
+  "openNamed": "Abrir {name}",
+  "downloadedOn": "Baixado em {date}",
+  "tabsLabel": "Salvos, curtidos ou downloads",
+  "tabSaved": "Salvos",
+  "tabLiked": "Curtidos",
+  "tabDownloads": "Downloads",
+  "introSaved": "As atividades que você salvou, agrupadas em coleções.",
+  "noDownloadsTitle": "Nenhum download ainda",
+  "noDownloadsBody": "Toda atividade que você baixa fica guardada aqui, para baixar ou imprimir de novo.",
+  "noLikedTitle": "Nenhuma atividade curtida ainda",
+  "noLikedBody": "Toque no coração de uma atividade para guardá-la aqui."
+}

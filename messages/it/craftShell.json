@@ -1,0 +1,11 @@
+{
+  "downloadStarted": "Download avviato",
+  "freeDownloadsLeft": "{count, plural, one {# download gratuito rimasto oggi} other {# download gratuiti rimasti oggi}}",
+  "lastFreeDownload": "Era l’ultimo download gratuito di oggi",
+  "seePlans": "Vedi i piani",
+  "printableNotAvailable": "Il file da stampare per questo modello non è ancora disponibile.",
+  "downloadFailed": "Non siamo riusciti a scaricare il file da stampare. Riprova.",
+  "openFailed": "Non siamo riusciti ad aprire il file da stampare. Riprova.",
+  "printOpenFailed": "Non siamo riusciti ad aprire il file per la stampa. Scaricalo e stampalo dal file.",
+  "underReviewBanner": "Abbonamento in verifica. <link>Vedi lo stato</link>"
+}

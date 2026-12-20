@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "title": "Abonneren",
+    "description": "Ontgrendel alle knutselsjablonen met een Lovely-abonnement."
+  },
+  "manage": {
+    "metaTitle": "Je abonnement",
+    "title": "Abonnement",
+    "currentPlan": "Huidig abonnement",
+    "statusEnding": "Loopt af",
+    "statusLifetime": "Levenslang",
+    "statusActive": "Actief",
+    "noteLifetime": "Levenslang toegang. Geen terugkerende kosten.",
+    "accessUntil": "Toegang tot {date}.",
+    "accessUntilPeriodEnd": "Toegang tot het einde van de factuurperiode.",
+    "renewsOn": "Wordt verlengd op {date}.",
+    "renewsAuto": "Wordt automatisch verlengd.",
+    "detailsLabel": "Gegevens van je abonnement",
+    "planDetails": "Gegevens van je abonnement",
+    "billingCycle": "Factuurperiode",
+    "accessEnds": "Toegang eindigt",
+    "expires": "Verloopt",
+    "nextRenewal": "Volgende verlenging",
+    "never": "Nooit",
+    "notAvailable": "Niet beschikbaar",
+    "memberSince": "Lid sinds",
+    "paymentProvider": "Betaalprovider",
+    "legacy": "Dit oudere abonnement is handmatig geactiveerd. Neem contact met ons op om het te wijzigen of op te zeggen.",
+    "endingNote": "Je toegang blijft actief tot {date}. Daarna kun je een nieuw abonnement kiezen.",
+    "endingNotePeriodEnd": "Je toegang blijft actief tot het einde van de factuurperiode. Daarna kun je een nieuw abonnement kiezen.",
+    "cancelImmediate": "Je {plan, select, monthly {maandabonnement} yearly {jaarabonnement} other {levenslange abonnement}} opzeggen? Je toegang stopt meteen. Dit kan niet ongedaan worden gemaakt.",
+    "cancelAtDate": "Je {plan, select, monthly {maandabonnement} yearly {jaarabonnement} other {levenslange abonnement}} opzeggen? Je houdt toegang tot {date}; daarna wordt het niet verlengd.",
+    "cancelAtPeriodEnd": "Je {plan, select, monthly {maandabonnement} yearly {jaarabonnement} other {levenslange abonnement}} opzeggen? Je houdt toegang tot het einde van je huidige periode; daarna wordt het niet verlengd.",
+    "keep": "Abonnement houden",
+    "confirmCancel": "Opzeggen bevestigen",
+    "cancel": "Abonnement opzeggen"
+  },
+  "paywall": {
+    "reviewTitle": "Abonnement wordt gecontroleerd",
+    "reviewBody": "We controleren je Instagram, meestal binnen een paar uur. Daarna zijn alle knutsels ontgrendeld.",
+    "reviewBodyLimit": "Je hebt de gratis downloads van vandaag gebruikt. We controleren je Instagram, meestal binnen een paar uur. Daarna zijn alle knutsels ontgrendeld.",
+    "viewStatus": "Status bekijken",
+    "keepBrowsing": "Verder kijken",
+    "setTitle": "Hele sets zijn voor abonnees",
+    "setBody": "Abonneer je om een hele set in één keer te downloaden of te printen, en ontgrendel alle knutsels.",
+    "paidTitle": "Deze knutsel is voor abonnees",
+    "paidBody": "Abonneer je om alle knutsels te ontgrendelen. Gratis knutsels blijven gratis, {limit} per dag.",
+    "limitTitle": "Je hebt de {limit} gratis downloads van vandaag gebruikt",
+    "limitBodyTomorrow": "Morgen krijg je er weer {limit}. Abonneer je om nu alle knutsels te ontgrendelen.",
+    "limitBodyIn": "Over {duration} krijg je er weer {limit}. Abonneer je om nu alle knutsels te ontgrendelen.",
+    "hours": "{count, plural, one {# uur} other {# uur}}",
+    "minutes": "{count, plural, one {# minuut} other {# minuten}}",
+    "alreadyHavePlan": "Heb je al een abonnement?",
+    "backToPlans": "Terug naar abonnementen",
+    "inviteFriend": "Of nodig een vriend uit: jullie krijgen allebei {count} extra downloads"
+  },
+  "planLimit": {
+    "title": "Dat was het voor vandaag",
+    "moreTomorrow": "Morgen kun je weer {kind, select, free {gratis knutsels} other {premiumknutsels}} downloaden.",
+    "stillToday": "Vandaag kun je nog wel {kind, select, free {gratis knutsels} other {premiumknutsels}} downloaden.",
+    "again": "Knutsels die je al hebt, kun je altijd opnieuw downloaden en printen."
+  }
+}
