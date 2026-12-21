@@ -19,14 +19,22 @@ export function teamRoleOf(user: Pick<User, "app_metadata">): TeamRole | null {
   return user.app_metadata?.can_add_templates === true ? "template_editor" : null;
 }
 
-/** Every account, a thousand at a time (the auth API's page limit). */
-export async function listAllAuthUsers() {
+/**
+ * A test account made by scripts/seed-test-users.mjs. Its likes, saves and downloads count on the pages people see,
+ * but the admin dashboard leaves it out, and no email goes to it.
+ */
+export function isTestAccount(user: Pick<User, "app_metadata">) {
+  return user.app_metadata?.seed === true;
+}
+
+/** Every account, a thousand at a time (the auth API's page limit). Test accounts are left out unless asked for. */
+export async function listAllAuthUsers({ includeTest = false }: { includeTest?: boolean } = {}) {
   const supabase = createSupabaseServiceRoleClient();
   const users: User[] = [];
   for (let page = 1; ; page += 1) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw new Error(`Unable to load users: ${error.message}`);
-    users.push(...data.users);
+    users.push(...(includeTest ? data.users : data.users.filter((user) => !isTestAccount(user))));
     if (data.users.length < 1000) return users;
   }
 }

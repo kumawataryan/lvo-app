@@ -1,15 +1,14 @@
 import "server-only";
 
+import { listAllAuthUsers } from "@/lib/admin/users";
 import { sendToDevices, type PushMessage } from "@/lib/push/send";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 
 export type AdminPushMessage = PushMessage;
 
 async function adminUserIds() {
-  const supabase = createSupabaseServiceRoleClient();
-  const { data, error } = await supabase.auth.admin.listUsers({ perPage: 1000 });
-  if (error) throw new Error(`Unable to list users: ${error.message}`);
-  return data.users.filter((user) => user.app_metadata?.role === "admin").map((user) => user.id);
+  // Every page of accounts: admins are not always among the first thousand.
+  return (await listAllAuthUsers()).filter((user) => user.app_metadata?.role === "admin").map((user) => user.id);
 }
 
 /**

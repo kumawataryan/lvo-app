@@ -106,16 +106,16 @@ export async function getOverview(rangeDays: RangeDays) {
   const [purchases, activity, top, usersTotal, usersNew, usersPrevious, trialsActive, instagramActive, instagramPending, published, drafts, downloadsTotal] = await Promise.all([
     listAllPurchases(supabase),
     supabase.rpc("admin_daily_activity", { p_since: sinceIso }),
-    supabase.rpc("get_top_downloaded_templates", { p_since: sinceIso, p_limit: 8 }),
-    countRows(supabase.from("user_profiles").select("user_id", { count: "exact", head: true })),
-    countRows(supabase.from("user_profiles").select("user_id", { count: "exact", head: true }).gte("created_at", sinceIso)),
-    countRows(supabase.from("user_profiles").select("user_id", { count: "exact", head: true }).gte("created_at", new Date(previousSince).toISOString()).lt("created_at", sinceIso)),
+    supabase.rpc("admin_top_downloaded_templates", { p_since: sinceIso, p_limit: 8 }),
+    countRows(supabase.from("user_profiles").select("user_id", { count: "exact", head: true }).eq("is_test", false)),
+    countRows(supabase.from("user_profiles").select("user_id", { count: "exact", head: true }).eq("is_test", false).gte("created_at", sinceIso)),
+    countRows(supabase.from("user_profiles").select("user_id", { count: "exact", head: true }).eq("is_test", false).gte("created_at", new Date(previousSince).toISOString()).lt("created_at", sinceIso)),
     countRows(supabase.from("free_trials").select("user_id", { count: "exact", head: true }).gt("ends_at", nowIso)),
     countRows(supabase.from("instagram_subscriptions").select("user_id", { count: "exact", head: true }).gt("access_until", nowIso)),
     countRows(supabase.from("instagram_subscriptions").select("user_id", { count: "exact", head: true }).eq("status", "pending")),
     countRows(supabase.from("templates").select("id", { count: "exact", head: true }).eq("status", "published")),
     countRows(supabase.from("templates").select("id", { count: "exact", head: true }).eq("status", "draft")),
-    countRows(supabase.from("template_download_events").select("id", { count: "exact", head: true }).gte("created_at", sinceIso)),
+    countRows(supabase.from("template_download_events").select("id", { count: "exact", head: true }).eq("is_test", false).gte("created_at", sinceIso)),
   ]);
 
   // Revenue counts each purchase once, on the day it was first paid. Renewals of a subscription aren't stored as
@@ -240,11 +240,11 @@ export function paymentsMade(row: PurchaseRow) {
   return Math.max(1, Math.round(covered / days));
 }
 
-/** How many different crafts each person has downloaded, by user id. */
+/** How many different crafts each person has downloaded, by user id. Test accounts are left out. */
 export async function downloadsByUser(supabase: SupabaseClient = createSupabaseServiceRoleClient()) {
   const counts = new Map<string, number>();
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from("template_downloads").select("user_id").order("created_at").range(from, from + 999);
+    const { data, error } = await supabase.from("template_downloads").select("user_id").eq("is_test", false).order("created_at").range(from, from + 999);
     if (error) throw new Error(`Unable to load downloads: ${error.message}`);
     for (const row of data ?? []) counts.set(row.user_id, (counts.get(row.user_id) ?? 0) + 1);
     if (!data || data.length < 1000) return counts;

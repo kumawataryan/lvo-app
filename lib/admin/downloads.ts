@@ -31,7 +31,8 @@ async function pageAll<T>(read: (from: number, to: number) => PromiseLike<{ data
 /**
  * Download activity for the last `days` days. Totals, the daily chart and the craft ranking come from every download
  * and print (which aren't tied to a person). Who downloaded what comes from the first time each person got each craft:
- * repeat downloads of the same craft count in the totals but not again under the person.
+ * repeat downloads of the same craft count in the totals but not again under the person. Test accounts
+ * (scripts/seed-test-users.mjs) and what they downloaded are left out of all of it.
  */
 export async function loadDownloadActivity(days: number, page: number) {
   const supabase = createSupabaseServiceRoleClient();
@@ -40,10 +41,10 @@ export async function loadDownloadActivity(days: number, page: number) {
   const previousSince = new Date(now - 2 * days * DAY_MS).toISOString();
 
   const [events, previous, people, feed, purchases, trials] = await Promise.all([
-    pageAll<EventRow>((from, to) => supabase.from("template_download_events").select("template_id, kind, paper_size, created_at").gte("created_at", since).order("created_at", { ascending: false }).range(from, to), EVENT_CAP),
-    supabase.from("template_download_events").select("kind").gte("created_at", previousSince).lt("created_at", since).limit(EVENT_CAP),
-    pageAll<PersonRow>((from, to) => supabase.from("template_downloads").select("user_id, template_id, created_at").gte("created_at", since).order("created_at", { ascending: false }).range(from, to), EVENT_CAP),
-    supabase.from("template_downloads").select("user_id, template_id, created_at", { count: "exact" }).gte("created_at", since).order("created_at", { ascending: false }).range((page - 1) * FEED_SIZE, page * FEED_SIZE - 1),
+    pageAll<EventRow>((from, to) => supabase.from("template_download_events").select("template_id, kind, paper_size, created_at").eq("is_test", false).gte("created_at", since).order("created_at", { ascending: false }).range(from, to), EVENT_CAP),
+    supabase.from("template_download_events").select("kind").eq("is_test", false).gte("created_at", previousSince).lt("created_at", since).limit(EVENT_CAP),
+    pageAll<PersonRow>((from, to) => supabase.from("template_downloads").select("user_id, template_id, created_at").eq("is_test", false).gte("created_at", since).order("created_at", { ascending: false }).range(from, to), EVENT_CAP),
+    supabase.from("template_downloads").select("user_id, template_id, created_at", { count: "exact" }).eq("is_test", false).gte("created_at", since).order("created_at", { ascending: false }).range((page - 1) * FEED_SIZE, page * FEED_SIZE - 1),
     listAllPurchases(supabase),
     supabase.from("free_trials").select("user_id, ends_at").gt("ends_at", new Date(now).toISOString()),
   ]);
