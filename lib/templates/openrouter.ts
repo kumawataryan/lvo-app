@@ -2,11 +2,17 @@
 // Never import this from a client component: it reads the API keys from the server environment.
 
 // Tried in order by OpenRouter (max 3). Free models get retired or rate-limited without notice, so never rely on one.
-// Each must accept images and allow reasoning to be turned off.
+// Each must allow reasoning to be turned off. Drafts are text only: no photos are sent.
 export const DEFAULT_OPENROUTER_MODELS = [
   "nvidia/nemotron-3.5-super-vl:free",
   "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
+];
+// Used when the main list fails. Checked on 2026-12-23: all three returned a complete draft.
+export const BACKUP_OPENROUTER_MODELS = [
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
 ];
 const MAX_MODELS = 3;
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
@@ -42,6 +48,7 @@ export function openRouterConfig() {
   return {
     keys: openRouterKeys(),
     models,
+    backupModels: BACKUP_OPENROUTER_MODELS.filter((model) => !models.includes(model)).slice(0, MAX_MODELS),
   };
 }
 
@@ -73,7 +80,8 @@ async function callOnce(
       reasoning: { enabled: false },
       response_format: { type: "json_object" },
     }),
-    signal: AbortSignal.timeout(90_000),
+    // A draft normally takes 5 to 15 seconds. A short limit leaves time for the backup models.
+    signal: AbortSignal.timeout(45_000),
     cache: "no-store",
   });
 }

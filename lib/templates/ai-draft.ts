@@ -14,8 +14,6 @@ export type AiDraftInput = {
   durationMinutes: number;
   // Extra facts typed by the author. These count as facts the draft may use.
   notes: string;
-  // Up to three photos as https URLs or small JPEG/PNG/WebP data URLs. The featured photo comes first.
-  imageUrls: string[];
 };
 
 export type AiDraftSuggestion = {
@@ -45,11 +43,10 @@ Readers are parents, grandparents, caregivers and teachers. They skim on a phone
 Brand voice: calm, warm, honest and specific, like someone who has actually made this with a child. No emojis, no exclamation marks, no sales language.`;
 
 const GROUNDING_RULES = `Grounding rules (most important):
-- Use only facts you can see in the title, the categories, the ages, the difficulty, the time, the author's extra context, or the attached photos.
+- Use only facts you can see in the title, the categories, the ages, the difficulty, the time, or the author's extra context.
 - Never invent an occasion, setting, season, weather, holiday, place, person, brand, price, subscription, video, or print size. If a fact is not given, leave it out.
 - Do not state a purpose, a recipient, a gift, or an occasion (for example "a decorative gift" or "for a party") unless the title says so.
-- If photos are attached, base the description and supplies on what they show. Do not describe anything a photo does not show.
-- With no photos, name only the materials the craft cannot be done without, and never name decorative extras (eyes, felt, glitter, ribbon) unless the title says so. Keep the rest of the copy about the steps.
+- You cannot see the craft. Name only the materials the craft cannot be done without, and never name decorative extras (eyes, felt, glitter, ribbon) unless the title says so. Keep the rest of the copy about the steps.
 
 Write for people first (Google's guidance on helpful content):
 - Answer the question a parent asks: what will my child make, how hard is it, how long, what do I need.
@@ -69,7 +66,7 @@ tags (search terms, not repeats of the title):
 - Each tag has at least 2 words, and most have 3 or more. Single words are not allowed.
 - Each tag must add a new search angle that the title does not already cover. Do not repeat the title or its words in the same order. Do not write a tag that is the title, or that only rearranges it.
 - Never use age-related words in tags: no ages, age numbers, "aged", "year-old", "preschool", "preschooler", "toddler", "baby", "infant", "teen", "kids", "children", "child". Age is shown elsewhere on the listing.
-- Good angles, when supported by the input: skill level ("easy paper craft for beginners"), materials visible in the photos ("coloured paper flower craft"), category with the craft ("diy paper craft project"), what the child practises ("hand cutting and folding practice").
+- Good angles, when supported by the input: skill level ("easy paper craft for beginners"), materials named in the input ("coloured paper flower craft"), category with the craft ("diy paper craft project"), what the child practises ("hand cutting and folding practice").
 - Use lowercase. Up to 10 tags. No generic filler such as "kids activity", "simple craft", or "fun craft".
 
 Do not contradict the given ages, difficulty and time.`;
@@ -78,7 +75,7 @@ const SEO_RULES = `Title ideas (search-optimised, people first):
 - Return exactly 5 titles. Each is 35 to 65 characters.
 - Put the craft noun first, the way a parent would type it into search. Keep the subject of the original title.
 - Each title must differ from the others in wording, not just punctuation. No keyword lists, no "|" separators, no repeated words across titles.
-- Stay grounded: only the facts from the input and photos, no occasions or gifts.
+- Stay grounded: only the facts from the input, no occasions or gifts.
 - Title case is not required. Write like a page title a person would click.
 
 Meta title and meta description (search results):
@@ -88,7 +85,7 @@ Meta title and meta description (search results):
 
 File names:
 - Return exactly 10 names. Lowercase, words joined with hyphens, no spaces, no extension.
-- 3 to 6 words each. Use the craft and the main materials or steps from the title and photos.
+- 3 to 6 words each. Use the craft and the main materials or steps from the title and the author's extra context.
 - Each name must be distinct. No age words, no occasions, no gifts.
 
 Vimeo description:
@@ -107,13 +104,7 @@ ${SEO_RULES}
 
 Output rules: reply with one JSON object and nothing else. No markdown, no code fence, no commentary. Use exactly these keys: description (string), supplies (array of strings), tags (array of strings), durationMinutes (integer), difficulty ("easy" | "medium" | "advanced"), titleIdeas (array of exactly 5 strings), vimeoDescription (string), filenameIdeas (array of exactly 10 strings), metaTitle (string), metaDescription (string). Do not include any other keys.`;
 
-export type DraftMessageContent = string | Array<{ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } }>;
-
-export function buildDraftMessages(input: AiDraftInput): Array<{ role: "system" | "user"; content: DraftMessageContent }> {
-  const hasImages = input.imageUrls.length > 0;
-  const photoNote = hasImages
-    ? `Photos attached: ${input.imageUrls.length}. The first is the featured image. Describe only what these photos show.`
-    : "Photos attached: none. Write only from the title, categories, ages, difficulty and time.";
+export function buildDraftMessages(input: AiDraftInput): Array<{ role: "system" | "user"; content: string }> {
   const notes = input.notes.trim();
   const user = `Template title: "${input.title}"
 Categories: ${input.categoryNames.join(", ") || "not chosen yet"}
@@ -121,20 +112,12 @@ Ages: ${input.minimumAge} to ${input.maximumAge}
 Difficulty: ${input.difficulty}
 Time needed: ${input.durationMinutes} minutes
 Author's extra context: ${notes ? `"${notes}"` : "none"}
-${photoNote}
 
 Return only the JSON object.`;
 
-  const content: DraftMessageContent = hasImages
-    ? [
-      { type: "text", text: user },
-      ...input.imageUrls.map((url) => ({ type: "image_url" as const, image_url: { url } })),
-    ]
-    : user;
-
   return [
     { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content },
+    { role: "user", content: user },
   ];
 }
 
