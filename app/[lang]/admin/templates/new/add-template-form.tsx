@@ -340,7 +340,6 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
       difficulty: difficulty as "easy" | "medium" | "advanced",
       durationMinutes: Number(duration) || 15,
     },
-    images,
     onWrite: writeAi,
     onPickTitle: (next) => { setTitle(next); if (!slugTouched) setSlug(slugify(next)); setError(""); },
     onSuggestion: setAiSuggestion,

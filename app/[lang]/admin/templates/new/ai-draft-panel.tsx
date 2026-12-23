@@ -4,11 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Check, LoaderCircle, Sparkles } from "lucide-react";
 
 import type { AiDifficulty, AiDraftField, AiDraftSuggestion } from "@/lib/templates/ai-draft";
-import { toAiContextUrl } from "@/lib/templates/ai-image-context";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import type { TemplateImage } from "./image-reorder-field";
 
-const MAX_CONTEXT_IMAGES = 3;
 const MAX_NOTES = 500;
 const TYPE_SPEED = { description: 13, supplies: 10, tags: 12, metaTitle: 14, metaDescription: 11 };
 
@@ -36,9 +33,8 @@ export type AiWrite = {
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 // Shared AI state. The trigger (button + context popup) and the results are rendered in different places in the form.
-export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion }: {
+export function useAiFill({ context, onWrite, onPickTitle, onSuggestion }: {
   context: AiDraftContext;
-  images: TemplateImage[];
   onWrite: (update: AiWrite) => void;
   onPickTitle: (title: string) => void;
   onSuggestion: (suggestion: AiDraftSuggestion | null) => void;
@@ -49,12 +45,12 @@ export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion 
   const [error, setError] = useState("");
   const [suggestion, setSuggestion] = useState<AiDraftSuggestion | null>(null);
   const [visibleTitles, setVisibleTitles] = useState(0);
-  const latest = useRef({ context, images, onWrite, onSuggestion });
+  const latest = useRef({ context, onWrite, onSuggestion });
   const runRef = useRef(0);
   const skipRef = useRef(false);
 
   useEffect(() => {
-    latest.current = { context, images, onWrite, onSuggestion };
+    latest.current = { context, onWrite, onSuggestion };
   });
   // Cancel any running animation when the form unmounts.
   useEffect(() => () => {
@@ -131,7 +127,7 @@ export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion 
   };
 
   const generate = async (extraNotes: string) => {
-    const { context: current, images: currentImages } = latest.current;
+    const { context: current } = latest.current;
     if (!titleReady) {
       setError("Type a title first (at least 3 letters).");
       return;
@@ -147,14 +143,10 @@ export function useAiFill({ context, images, onWrite, onPickTitle, onSuggestion 
     setPhase("thinking");
 
     try {
-      const imageUrls = (await Promise.all(currentImages.slice(0, MAX_CONTEXT_IMAGES).map((image) => toAiContextUrl(
-        image.kind === "new" ? { kind: "new", file: image.file } : { kind: "existing", url: image.url },
-      )))).filter((url): url is string => Boolean(url));
-
       const response = await fetch("/api/templates/ai-draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...current, title: current.title.trim(), notes: extraNotes.trim(), imageUrls }),
+        body: JSON.stringify({ ...current, title: current.title.trim(), notes: extraNotes.trim() }),
       });
       const result = await response.json() as { suggestion?: AiDraftSuggestion; error?: string };
       if (!response.ok || !result.suggestion) throw new Error(result.error || "Could not fill this template.");

@@ -4,15 +4,9 @@ import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { openRouterConfig, requestOpenRouterText } from "@/lib/templates/openrouter";
 
 const DIFFICULTIES: AiDifficulty[] = ["easy", "medium", "advanced"];
-const MAX_IMAGES = 3;
-const MAX_IMAGE_URL_LENGTH = 600_000;
 
-// Only https links or small inline JPEG/PNG/WebP data URLs reach the model.
-function isAllowedImageUrl(value: unknown): value is string {
-  return typeof value === "string"
-    && value.length <= MAX_IMAGE_URL_LENGTH
-    && (/^https:\/\/[^\s]+$/.test(value) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value));
-}
+// Up to two model calls of 45 seconds each.
+export const maxDuration = 100;
 
 function clampInteger(value: unknown, min: number, max: number, fallback: number) {
   const number = Number(value);
@@ -46,26 +40,38 @@ export async function POST(request: Request) {
     difficulty: DIFFICULTIES.includes(body.difficulty as AiDifficulty) ? body.difficulty as AiDifficulty : "easy",
     durationMinutes: clampInteger(body.durationMinutes, 1, 1440, 15),
     notes: typeof body.notes === "string" ? body.notes.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 500) : "",
-    imageUrls: Array.isArray(body.imageUrls) ? body.imageUrls.filter(isAllowedImageUrl).slice(0, MAX_IMAGES) : [],
   };
 
-  const { keys, models } = openRouterConfig();
+  const { keys, models, backupModels } = openRouterConfig();
   if (!keys.length) return Response.json({ error: "AI drafts are not configured yet." }, { status: 503 });
 
-  const messages = buildDraftMessages(input);
   const fallback = { title: input.title, durationMinutes: input.durationMinutes, difficulty: input.difficulty };
 
-  try {
-    // One retry: free models sometimes return prose or a truncated object.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const raw = await requestOpenRouterText(messages, { keys, models });
+  // Tried in order until one gives a complete draft. Free models hit rate limits, go offline or return
+  // broken JSON without notice, so a failed step moves on to the backup models.
+  const steps = [
+    { name: "main models", models },
+    ...(backupModels.length ? [{ name: "backup models", models: backupModels }] : []),
+  ];
+  const messages = buildDraftMessages(input);
+
+  let reachedAi = false;
+  for (const step of steps) {
+    try {
+      const raw = await requestOpenRouterText(messages, { keys, models: step.models });
+      reachedAi = true;
       const suggestion = parseAiDraft(raw, fallback);
       if (suggestion) return Response.json({ suggestion });
+      console.error(`AI draft incomplete (${step.name}).`);
+    } catch (error) {
+      // Log the real reason on the server; the author only sees the friendly message.
+      console.error(`AI draft failed (${step.name}):`, error);
     }
-    return Response.json({ error: "The AI draft came back incomplete. Try again." }, { status: 502 });
-  } catch (error) {
-    // Log the real reason on the server; the author only sees the friendly message.
-    console.error("AI draft failed:", error);
-    return Response.json({ error: "Could not reach the AI service. Try again in a moment." }, { status: 502 });
   }
+
+  return Response.json({
+    error: reachedAi
+      ? "The AI draft came back incomplete. Try again."
+      : "The free AI models are busy or unavailable right now. Try again in a few minutes.",
+  }, { status: 502 });
 }
