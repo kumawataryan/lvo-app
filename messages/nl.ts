@@ -6,6 +6,7 @@ import categories from "./nl/categories.json";
 import categoriesCopy from "./nl/categoriesCopy.json";
 import classes from "./nl/classes.json";
 import collections from "./nl/collections.json";
+import coloring from "./nl/coloring.json";
 import common from "./nl/common.json";
 import consent from "./nl/consent.json";
 import contact from "./nl/contact.json";
@@ -45,6 +46,6 @@ import subscription from "./nl/subscription.json";
 import tiles from "./nl/tiles.json";
 import tips from "./nl/tips.json";
 
-const messages = { api, apiAccount, auth, categories, categoriesCopy, classes, collections, common, consent, contact, craftBrowse, craftCard, craftDetail, craftHome, craftMedia, craftProfile, craftShell, devices, errors, gallery, games, holidays, instagram, install, invite, invoices, kids, legal, made, making, notifications, onboarding, pages, paper, plans, play, printing, saved, search, sets, sharing, stories, subscription, tiles, tips };
+const messages = { api, apiAccount, auth, categories, categoriesCopy, classes, collections, coloring, common, consent, contact, craftBrowse, craftCard, craftDetail, craftHome, craftMedia, craftProfile, craftShell, devices, errors, gallery, games, holidays, instagram, install, invite, invoices, kids, legal, made, making, notifications, onboarding, pages, paper, plans, play, printing, saved, search, sets, sharing, stories, subscription, tiles, tips };
 
 export default messages;

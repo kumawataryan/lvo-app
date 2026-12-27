@@ -47,5 +47,8 @@
   "seeAllSaved": "保存済みをすべて見る",
   "newThisWeek": "{count, plural, one {今週の新しい工作#点} other {今週の新しい工作#点}}",
   "seeWhatsNew": "新着を見る",
-  "weeksFavourites": "今週の人気"
+  "weeksFavourites": "今週の人気",
+  "colorOnline": "オンラインでぬる",
+  "colorOnlineHint": "プリンターはいりません",
+  "colorOnlinePick": "ぬりえをえらぼう"
 }

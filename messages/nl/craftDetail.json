@@ -32,6 +32,8 @@
   "downloadFree": "Gratis downloaden",
   "freeTag": "Gratis",
   "pagesCount": "{count, plural, one {# pagina} other {# pagina’s}}",
+  "colorOnline": "Online inkleuren",
+  "colorOnlineHint": "Geen printer nodig",
   "printHint": "Klaar in een paar seconden",
   "print": "Printen",
   "gettingReady": "Wordt klaargezet…",

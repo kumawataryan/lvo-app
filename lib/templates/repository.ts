@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import type { AffiliateProductOption } from "@/lib/templates/affiliate";
 import type { SimilarTemplateOption } from "@/lib/templates/similar";
 import { readTranslations, type ContentI18n } from "@/lib/content/localize";
@@ -231,6 +231,8 @@ const cardSelection = `
 `;
 // A second, separate join to filter by, so the filter doesn't hide a template's other categories.
 const categoryFilterJoin = ", in_category:template_category_assignments!inner(category_id)";
+// Leaves only the crafts that can be colored online.
+const coloringFilterJoin = ", coloring:template_coloring!inner(template_id)";
 
 function mapCard(row: Partial<TemplateRow>): PublishedTemplate {
   return mapTemplate({ short_description: "", template_supplies: [], ...row } as TemplateRow);
@@ -246,14 +248,17 @@ type CardQueryOptions = {
 
 /** One page of published cards, with the total number that match. */
 export async function queryCards(query: TemplateQuery, { offset, limit, categoryIds, popularIds }: CardQueryOptions) {
-  const supabase = createSupabaseServerClient();
+  // Only the server may read which crafts can be colored. Its key passes over the rules of the tables, so what those
+  // hold back from visitors is left out by hand: unpublished crafts, as always here, and hidden categories.
+  const supabase = query.color ? createSupabaseServiceRoleClient() : createSupabaseServerClient();
   const now = new Date().toISOString();
   const build = () => {
     let request = supabase
       .from("templates")
-      .select(cardSelection + (categoryIds ? categoryFilterJoin : ""), { count: "exact" })
+      .select(cardSelection + (categoryIds ? categoryFilterJoin : "") + (query.color ? coloringFilterJoin : ""), { count: "exact" })
       .eq("status", "published")
       .lte("published_at", now);
+    if (query.color) request = request.eq("category_assignments.category.is_active", true);
     if (categoryIds) request = request.in("in_category.category_id", categoryIds);
     if (query.free) request = request.eq("is_free", true);
     if (query.difficulty) request = request.eq("difficulty", query.difficulty);

@@ -708,6 +708,31 @@ html[data-print-dock] .mobile-nav {
     cursor: pointer;
   }
 }
+/* The crayons and the brush side by side (components/coloring/color-online.tsx). A unit is 1/78 of the row's width; --lift is how many units they stand higher. */
+.tool-row { position: absolute; container-type: inline-size; pointer-events: none; }
+.tool-row > img {
+  --u: calc(100cqw / 78);
+  position: absolute;
+  bottom: calc(var(--u) * (var(--lift, 0) - var(--low)));
+  width: auto;
+  max-width: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.22));
+}
+.tool-row > :nth-child(1) { --low: 14; left: calc(var(--u) * 1); height: calc(var(--u) * 52); rotate: -10deg; }
+.tool-row > :nth-child(2) { --low: 13; left: calc(var(--u) * 19); height: calc(var(--u) * 56); rotate: -3deg; transition-delay: 35ms; }
+.tool-row > :nth-child(3) { --low: 13; left: calc(var(--u) * 36); height: calc(var(--u) * 52); rotate: 4deg; transition-delay: 70ms; }
+.tool-row > :nth-child(4) { --low: 16; left: calc(var(--u) * 50); height: calc(var(--u) * 60); rotate: 12deg; transition-delay: 105ms; }
+/* They rise under a finger or a mouse, and stay up while the filter is on. */
+@media (prefers-reduced-motion: no-preference) {
+  .tool-row > img { transition-property: translate; transition-duration: 0.35s; transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+}
+:is(a, button):active > .tool-row > img,
+[aria-pressed="true"] > .tool-row > img { translate: 0 calc(var(--u) * -3); }
+@media (hover: hover) {
+  :is(a, button):hover > .tool-row > img { translate: 0 calc(var(--u) * -3); }
+}
+
 .template-card-desktop-actions {
   display: none;
 }
@@ -987,6 +1012,91 @@ html[data-print-drag] .cookie-banner { visibility: hidden; }
   44% { transform: translateY(-1px); }
   54%, 100% { transform: translateY(0); opacity: 1; }
 }
+
+/* The crayons and the brush on the "Color online" button (components/coloring/button-tools.tsx). They stand in the room the
+   words leave, cut off by the button's lower edge, with their tips over the upper one. All is measured in --u: --full where
+   there is room, down to --least where there is not. Where even that is too wide, the crayons on the left wrap to a second
+   row, which is out of sight. */
+.button-tools {
+  --full: 1px;
+  --least: 0.86px;
+  position: relative;
+  container-type: inline-size;
+  flex: 1 1 0;
+  align-self: stretch;
+  min-width: calc(var(--full) * 55);
+  margin: -0.375rem -0.5rem -0.375rem 0; /* Over the button's padding, up to its edges. */
+}
+.button-tools > span {
+  --u: clamp(var(--least), 100cqw / 166, var(--full));
+  position: absolute;
+  inset: calc(var(--u) * -26) 0 0;
+  display: flex;
+  flex-flow: row-reverse wrap;
+  align-items: flex-start;
+  overflow: hidden;
+  border-bottom-right-radius: 1rem;
+  pointer-events: none;
+}
+.button-tools img {
+  flex: none;
+  width: calc(var(--u) * 46);
+  max-width: none;
+  height: calc(var(--u) * 118);
+  transform-origin: 50% 3%; /* Its tip. */
+  translate: 0 calc(var(--u) * var(--rise, 0) * -1);
+  rotate: var(--lean);
+  pointer-events: auto;
+}
+.button-tools:not([data-loaded]) img { visibility: hidden; }
+/* The pictures overlap, for they are empty at the sides: with its margins each takes as much room as is seen of it. */
+.button-tools [data-tool="red"] { --turn: 0; --lean: -8deg; margin: calc(var(--u) * 20) calc(var(--u) * -8) 0 calc(var(--u) * -5); }
+.button-tools [data-tool="sky"] { --turn: 1; --lean: -2deg; margin: calc(var(--u) * 13) calc(var(--u) * -8) 0 calc(var(--u) * -6); }
+.button-tools [data-tool="pink"] { --turn: 2; --lean: 4deg; margin: calc(var(--u) * 19) calc(var(--u) * -2) 0 calc(var(--u) * -7); }
+/* It leans so much that an empty corner of its picture would lie on what is above the button, and take the clicks there. */
+.button-tools [data-tool="paintbrush"] { --turn: 3; --lean: calc(-29deg - var(--rise, 0) * 1deg); z-index: 1; width: calc(var(--u) * 64); height: calc(var(--u) * 150); margin: calc(var(--u) * 11) calc(var(--u) * 25) 0 calc(var(--u) * -27); clip-path: polygon(30% 0, 70% 0, 100% 22%, 100% 100%, 0 100%, 0 22%); }
+.button-tools [data-tool="scribble"] { position: absolute; right: calc(var(--u) * 4); bottom: calc(var(--full) * 4); width: min(var(--u) * 150, 100% - 0.875rem); height: calc(var(--full) * 52); translate: none; rotate: none; opacity: 0.7; pointer-events: none; }
+@media (min-width: 900px) {
+  .button-tools { --full: 1.26px; --least: 0.92px; }
+}
+/* When the page opens the scribble is drawn and the tools come up one after another. Under a mouse or a finger they rise. */
+@media (prefers-reduced-motion: no-preference) {
+  .button-tools img { transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.35s ease; transition-delay: calc(var(--turn, 0) * 35ms); }
+  .button-tools[data-loaded] img { animation: button-tool-up 0.6s cubic-bezier(0.34, 1.35, 0.64, 1) calc(0.35s + var(--turn, 0) * 90ms) backwards; }
+  .button-tools[data-loaded] [data-tool="scribble"] { animation: button-scribble 0.5s ease-out 0.2s backwards; }
+  a:active > .button-tools { --rise: 5; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  a:hover > .button-tools { --rise: 5; }
+}
+@keyframes button-tool-up { from { translate: 0 100%; } }
+/* Its edge slants like the strokes. */
+@keyframes button-scribble { from { clip-path: polygon(0 0, 0 0, -11% 100%, -11% 100%); } to { clip-path: polygon(0 0, 111% 0, 100% 100%, -11% 100%); } }
+
+/* The pages to choose from (components/coloring/pages.tsx). As wide as the screen, and all cards the same size. How many stand
+   side by side (--across), and how many rows share the height of the screen, is in lib/coloring/picture-wall.ts. */
+.picture-wall { --gap: 1.25rem; --rows: 1; --stretch: 1; display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); gap: var(--gap); }
+@media (min-width: 768px) {
+  .picture-wall { --gap: 1.5rem; }
+}
+.picture-wall > * {
+  --wide: calc((100cqw - (var(--across) - 1) * var(--gap)) / var(--across));
+  height: min((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows), var(--wide) / var(--shape) * var(--stretch));
+}
+/* The drawing in the middle of its card. It shows once its place on the page is known; should that take too long, the whole page shows. */
+.page-drawing { --margin: 26cqmin; position: absolute; top: 50%; left: 50%; width: min(100cqw - var(--margin), (100cqh - var(--margin)) * var(--ratio)); aspect-ratio: var(--ratio); translate: -50% -50%; animation: page-drawing-late 0.3s ease-out 1.5s backwards; }
+.page-drawing[data-placed] { animation: page-drawing 0.3s ease-out backwards; }
+/* The crayon, or brush, of a card. It waits under the card's edge, and comes up into the corner under a mouse, a finger or the keyboard. */
+.page-tool { position: absolute; right: 3cqmin; bottom: -16cqmin; width: auto; height: 47cqmin; rotate: 14deg; transform-origin: 50% 100%; translate: 0 45cqmin; }
+a:active .page-tool, a:focus-visible .page-tool { translate: none; }
+@media (hover: hover) {
+  a:hover .page-tool { translate: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-tool { transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+}
+@keyframes page-drawing-late { from { opacity: 0; } }
+@keyframes page-drawing { from { opacity: 0; } }
 
 /* Buttons over a craft's video: on phones only the icon, with a shadow of its own. Print keeps a see-through dark tile. */
 @media (max-width: 899px) {

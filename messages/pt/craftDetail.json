@@ -32,6 +32,8 @@
   "downloadFree": "Baixar grátis",
   "freeTag": "Grátis",
   "pagesCount": "{count, plural, one {# página} other {# páginas}}",
+  "colorOnline": "Colorir online",
+  "colorOnlineHint": "Não precisa de impressora",
   "printHint": "Pronto em segundos",
   "print": "Imprimir",
   "gettingReady": "Preparando…",

@@ -10,7 +10,7 @@ export default async function AddTemplatePage() {
   const [{ data: categories }, affiliateOptions] = await Promise.all([
     supabase
       .from("template_categories")
-      .select("id, name, parent_id")
+      .select("id, name, slug, parent_id")
       .eq("is_active", true)
       .order("sort_order"),
     listActiveAffiliateProducts().catch(() => []),
@@ -20,6 +20,7 @@ export default async function AddTemplatePage() {
     categories={(categories ?? []).map((category) => ({
       id: category.id,
       name: category.name,
+      slug: category.slug,
       parentId: category.parent_id,
     }))}
     affiliateOptions={affiliateOptions}

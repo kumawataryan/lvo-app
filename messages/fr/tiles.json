@@ -47,5 +47,8 @@
   "seeAllSaved": "Voir tous les enregistrements",
   "newThisWeek": "{count, plural, one {# nouvelle activité cette semaine} other {# nouvelles activités cette semaine}}",
   "seeWhatsNew": "Voir les nouveautés",
-  "weeksFavourites": "Les favoris de la semaine"
+  "weeksFavourites": "Les favoris de la semaine",
+  "colorOnline": "Colorier en ligne",
+  "colorOnlineHint": "Sans imprimante",
+  "colorOnlinePick": "Choisis un dessin"
 }

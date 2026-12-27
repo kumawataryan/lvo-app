@@ -47,5 +47,8 @@
   "seeAllSaved": "सभी सेव किए गए देखें",
   "newThisWeek": "{count, plural, one {इस हफ़्ते # नया क्राफ्ट} other {इस हफ़्ते # नए क्राफ्ट}}",
   "seeWhatsNew": "देखें क्या नया है",
-  "weeksFavourites": "इस हफ़्ते के पसंदीदा"
+  "weeksFavourites": "इस हफ़्ते के पसंदीदा",
+  "colorOnline": "ऑनलाइन रंग भरें",
+  "colorOnlineHint": "प्रिंटर की ज़रूरत नहीं",
+  "colorOnlinePick": "तस्वीर चुनें"
 }

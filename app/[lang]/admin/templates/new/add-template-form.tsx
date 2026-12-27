@@ -2,6 +2,8 @@
 
 import { syncTranslations } from "@/lib/content/browser-translator";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { isColoringCategory } from "@/lib/templates/coloring-shared";
+import { removeColoringPages, saveColoringPages, type ColoringDrawing } from "@/lib/templates/make-coloring";
 import { makePreviews } from "@/lib/templates/make-previews";
 import { Check, ChevronDown, FileText, Link2, LoaderCircle, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -12,6 +14,7 @@ import type { AffiliateProductOption } from "@/lib/templates/affiliate";
 import type { SimilarTemplateOption } from "@/lib/templates/similar";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { ColoringField, useColoring } from "./coloring-field";
 import { ImportTemplatesPanel } from "./import-templates-panel";
 import { ImageReorderField, type TemplateImage } from "./image-reorder-field";
 import { useAiFill, type AiWrite } from "./ai-draft-panel";
@@ -19,7 +22,7 @@ import type { AiDraftField, AiDraftSuggestion } from "@/lib/templates/ai-draft";
 import { FilenameCopy, VimeoCopy } from "./vimeo-copy";
 import { useEagerUploads, type UploadStatus } from "./use-eager-uploads";
 
-type Category = { id: string; name: string; parentId: string | null };
+type Category = { id: string; name: string; slug: string; parentId: string | null };
 
 export type InitialTemplateData = {
   metaTitle: string;
@@ -37,6 +40,8 @@ export type InitialTemplateData = {
   videoUrl: string;
   isFree: boolean;
   pagePicker: boolean;
+  /** The pages that can be colored online, or null when it is off. */
+  coloringPages: number[] | null;
   gender: "boy" | "girl" | null;
   supplies: string[];
   specs: Array<{ label: string; value: string }>;
@@ -204,6 +209,10 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
   const [existingLetterPath, setExistingLetterPath] = useState(initialData?.letterPath ?? "");
   const [isFree, setIsFree] = useState(initialData?.isFree ?? false);
   const [pagePicker, setPagePicker] = useState(initialData?.pagePicker ?? false);
+  const coloringAllowed = isColoringCategory(categories, categoryIds[0]);
+  const coloring = useColoring({ allowed: coloringAllowed, file: printable, templateId: initialData?.id ?? null, saved: initialData?.coloringPages ?? null });
+  /** The craft is saved, but its coloring pages are not: only they are tried again. */
+  const [unsaved, setUnsaved] = useState<{ id: string; next: string; pages: ColoringDrawing[] | null } | null>(null);
   const [gender, setGender] = useState<"boy" | "girl" | null>(initialData?.gender ?? null);
   const [images, setImages] = useState<TemplateImage[]>(
     () => initialData?.images.map((image) => ({ id: crypto.randomUUID(), kind: "existing" as const, path: image.path, url: image.url })) ?? [],
@@ -345,6 +354,23 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
     onSuggestion: setAiSuggestion,
   });
 
+  /** Stores the drawings, or takes them away when it was switched off. The template itself is saved by now. */
+  const finishColoring = async ({ id, next, pages }: { id: string; next: string; pages: ColoringDrawing[] | null }, doneStatus: string) => {
+    try {
+      if (pages) await saveColoringPages(id, pages, (done) => setStatus(`Saving coloring page ${done} of ${pages.length}…`));
+      else if (initialData?.coloringPages && coloring.off) await removeColoringPages(id);
+    } catch (coloringError) {
+      setUnsaved({ id, next, pages });
+      setError(`The template is saved, but not its coloring pages. ${coloringError instanceof Error ? coloringError.message : ""}`);
+      setStatus("");
+      setSubmitting(false);
+      return;
+    }
+    setStatus(doneStatus);
+    // replace() already renders the destination fresh; a separate refresh() would re-render everything a second time.
+    router.replace(next);
+  };
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     // Enter key, double clicks and slow responses can all fire submit again; only one save runs.
@@ -361,6 +387,8 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
     try {
       // Files have been uploading in the background since they were picked; usually this is instant.
       const waiting = uploads.pendingCount;
+      if (coloring.on && !coloring.kept) setStatus("Reading the pages…");
+      const coloringPages = await coloring.finish();
       setStatus(waiting ? `Finishing ${waiting} upload${waiting === 1 ? "" : "s"}…` : asDraft ? "Saving draft…" : editing ? "Saving…" : "Publishing…");
       const [printablePath, letterPath, mediaPaths] = await Promise.all([
         printable ? uploads.ensure("printable", "printable", printable, slugify(slug) || slugify(title) || "printable") : Promise.resolve(existingPrintablePath),
@@ -431,10 +459,8 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
         await makePreviews(result.id, printable, AbortSignal.timeout(60_000)).catch((previewError: unknown) => console.error("Unable to make page previews", previewError));
       }
 
-      setStatus(asDraft ? "Draft saved" : editing ? "Saved" : "Published");
-      // replace() already renders the destination fresh; a separate refresh() would re-render everything a second time.
       // Drafts are hidden from the site, so they go back to the manage list instead of their public page.
-      router.replace(asDraft || editing ? "/admin/templates" : `/t/${result.slug ?? result.id}`);
+      await finishColoring({ id: result.id, next: asDraft || editing ? "/admin/templates" : `/t/${result.slug ?? result.id}`, pages: coloringPages }, asDraft ? "Draft saved" : editing ? "Saved" : "Published");
     } catch (caughtError) {
       // Uploaded files are kept, so pressing save again doesn't upload anything twice.
       setError(saveErrorMessage(caughtError));
@@ -854,6 +880,9 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
             />
             {letter || existingLetterPath ? <button type="button" onClick={removeLetter} className="mt-2 text-xs font-semibold text-red-600 underline-offset-2 hover:underline">Remove the US Letter file</button> : null}
           </Field>
+
+          {/* Only for templates whose main category is Coloring, or one of its types. */}
+          {coloringAllowed ? <Field label="Coloring tool"><ColoringField coloring={coloring} busy={submitting} /></Field> : null}
         </div>
 
         <div className="mt-6">
@@ -878,6 +907,12 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
 
         {error ? <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
 
+        {unsaved ? (
+          <div className="mt-7 flex gap-3">
+            <button type="button" disabled={submitting} onClick={() => router.replace(unsaved.next)} className="flex h-13 flex-1 items-center justify-center rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.99] disabled:text-black/30">Leave them for later</button>
+            <button type="button" disabled={submitting} onClick={() => { setError(""); setSubmitting(true); setStatus("Saving coloring pages…"); void finishColoring(unsaved, "Saved"); }} className="flex h-13 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-brand text-sm font-semibold text-white transition active:scale-[0.99] disabled:bg-black/20">{submitting ? <><LoaderCircle className="h-5 w-5 animate-spin" />{status}</> : "Try again"}</button>
+          </div>
+        ) : (
         <div className="mt-7 flex gap-3">
           <button type="submit" value="draft" disabled={submitting || slugTaken || !mediaReady || !hasPrintable || !title.trim() || !categoryIds.length || !ageRangeValid} className="flex h-13 flex-1 items-center justify-center gap-2 rounded-xl bg-[#f2f2f2] text-sm font-semibold text-black transition active:scale-[0.99] disabled:text-black/30">
             Save as draft
@@ -886,6 +921,7 @@ export function AddTemplateForm({ categories, initialData, affiliateOptions = []
             {submitting ? <><LoaderCircle className="h-5 w-5 animate-spin" />{status}</> : editing && initialData?.status !== "draft" ? <><Check className="h-4 w-4" />Save changes</> : <><Plus className="h-4 w-4" />Publish template</>}
           </button>
         </div>
+        )}
         </form>
         )}
       </div>

@@ -11,7 +11,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getFamilyOnboarding } from "@/lib/onboarding/server";
 import { hasActiveSubscription } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { getCachedCategoryPage, getCachedCategoryTrail, getFirstPage } from "@/lib/templates/cached";
+import { getCachedCategoryPage, getCachedCategoryTrail, getColorOnline, getFirstPage } from "@/lib/templates/cached";
 import { categoryCopy } from "@/lib/templates/category-copy";
 import { categoryPath, categorySegment } from "@/lib/templates/category-path";
 import { resolveSlugRedirect } from "@/lib/templates/repository";
@@ -111,6 +111,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     if (!match.templateCount) redirect(await localHref(categoryPath(slug)));
   }
 
+  const { categories: toColor } = await getColorOnline();
   const shown = subcategories.find((subcategory) => segment && categorySegment(slug, subcategory.slug) === segment) ?? category;
   return <CategoryDetailScreen
     key={category.id}
@@ -118,6 +119,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     types={subcategories.filter((subcategory) => subcategory.templateCount)}
     initialCategory={shown.slug}
     initialPage={await localized(getFirstPage(shown.slug))}
+    colorOnline={Object.fromEntries([category, ...subcategories].flatMap(({ id }) => (toColor[id] ? [[id, toColor[id]]] : [])))}
     subscribed={subscribed}
     kids={kids}
   />;

@@ -32,6 +32,8 @@
   "downloadFree": "無料ダウンロード",
   "freeTag": "無料",
   "pagesCount": "{count, plural, other {#ページ}}",
+  "colorOnline": "オンラインでぬる",
+  "colorOnlineHint": "プリンターはいりません",
   "printHint": "数秒で印刷",
   "print": "印刷",
   "gettingReady": "準備中…",

@@ -124,10 +124,43 @@ export function DifficultyStepsIcon({ className = "h-5 w-5 shrink-0" }: IconProp
   );
 }
 
-/** The flame on the cards of the week's most downloaded crafts, filled in so it shows on any picture. */
-export function FlameSolidIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
-  return <Flame aria-hidden="true" className={className} fill="currentColor" strokeWidth={2} />;
+/* The marks on a template's card, drawn for this site as one set: solid shapes with soft corners, so that they read when small and on any picture. */
+function SolidSvg({ className = "h-4 w-4 shrink-0", children }: IconProps & { children: React.ReactNode }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" strokeLinejoin="round" className={className}>{children}</svg>;
 }
+/** One of the week's most downloaded crafts. */
+export const FlameSolidIcon = (props: IconProps) => (
+  <SolidSvg {...props}>
+    <path fillRule="evenodd" d="M12.8 1.9c.5 3-.9 4.8-2.8 6.9-2.3 2.5-5 4.3-5 7.2a7 6.5 0 0 0 14 0c0-2.6-1-4.6-2.5-6.2-.3 1.1-.9 1.8-1.8 2.2.4-4.1-.1-7.7-1.9-10.1ZM12 20.3c-1.7 0-3-1.1-3-2.7s1.4-2.6 3-4.2c1.6 1.6 3 2.6 3 4.2s-1.3 2.7-3 2.7Z" />
+  </SolidSvg>
+);
+/** A free craft. */
+export const GiftSolidIcon = (props: IconProps) => (
+  <SolidSvg {...props}>
+    <path d="M11.1 7.3C10.3 4.7 9 3 7.3 3a2.15 2.15 0 0 0 0 4.3ZM12.9 7.3C13.7 4.7 15 3 16.7 3a2.15 2.15 0 0 1 0 4.3Z" />
+    <path d="M4.7 8.5h6.4v3.9H3.2V10a1.5 1.5 0 0 1 1.5-1.5ZM12.9 8.5h6.4a1.5 1.5 0 0 1 1.5 1.5v2.4h-7.9ZM4.5 14h6.6v7H6.7a2.2 2.2 0 0 1-2.2-2.2ZM12.9 14h6.6v4.8a2.2 2.2 0 0 1-2.2 2.2h-4.4Z" />
+  </SolidSvg>
+);
+/** Popular this month. */
+export const StarSolidIcon = (props: IconProps) => (
+  <SolidSvg {...props}>
+    <path stroke="currentColor" strokeWidth={2.2} d="m12 4 2.35 5.05 5.5.7-4.05 3.8 1.05 5.45L12 16.3 7.15 19l1.05-5.45-4.05-3.8 5.5-.7Z" />
+  </SolidSvg>
+);
+/** It has a video. */
+export const PlaySolidIcon = (props: IconProps) => (
+  <SolidSvg {...props}>
+    <path stroke="currentColor" strokeWidth={2.6} d="M8.5 5.8v12.4l9.8-6.2Z" />
+  </SolidSvg>
+);
+/** More to do with it. */
+export const MoreSolidIcon = (props: IconProps) => (
+  <SolidSvg {...props}>
+    <circle cx="5.2" cy="12" r="2.1" />
+    <circle cx="12" cy="12" r="2.1" />
+    <circle cx="18.8" cy="12" r="2.1" />
+  </SolidSvg>
+);
 
 /* Drawn for the filter row, in the same line weight as the other icons. */
 /** The "new" sticker from a shop shelf: a burst with an N in it. */

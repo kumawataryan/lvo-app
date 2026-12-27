@@ -12,6 +12,8 @@ import { createContext, forwardRef, Fragment, startTransition, useCallback, useC
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { BackButton } from "@/components/back-button";
+import { ButtonTools } from "@/components/coloring/button-tools";
+import { ToolRow } from "@/components/coloring/color-online";
 import { KidAvatar } from "@/components/kid-avatar";
 import Avatar from "boring-avatars";
 import { AVATAR_COLORS, UserAvatar } from "@/components/user-avatar";
@@ -23,14 +25,14 @@ import { LanguageButton, LanguageChip, LanguageSwitcher } from "@/components/lan
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LoaderCircle, Lock, LogOut, MoonStar, MoreHorizontal, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, TrendingUp, Volume1, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CirclePlay, Clock3, Compass, Download, FastForward,  Folder, FolderPlus, GripVertical, Heart, Image as ImageIcon, LoaderCircle, Lock, LogOut, MoonStar, Palette, Pause, Play, Printer, Puzzle, Quote,   Search, Share2, Shapes, Volume1, Volume2, VolumeX, X } from "lucide-react";
 import { AgeRangeSelector } from "@/components/age-range-selector";
 import { SearchAlerts } from "@/components/search-alerts";
 import { SEARCH_ALERTS_ENABLED } from "@/lib/search/config";
 import { rememberSearch } from "@/lib/search/recent";
 import { trackSearch } from "@/lib/search/client";
 import { RecentSearches } from "@/components/recent-searches";
-import { BoyFaceIcon, CakeIcon, CategoriesIcon, CategoryOutlineIcon, CraftShapesIcon, CrownIcon, DifficultyIcon, FlameIcon, FlameSolidIcon, GiftIcon, GirlFaceIcon, HomeIcon, MoonIcon, NewStickerIcon, ProfileIcon, SavedIcon, SearchIcon } from "@/components/app-icons";
+import { BoyFaceIcon, CakeIcon, CategoriesIcon, CategoryOutlineIcon, CraftShapesIcon, CrownIcon, DifficultyIcon, FlameIcon, FlameSolidIcon, GiftIcon, GiftSolidIcon, MoreSolidIcon, PlaySolidIcon, StarSolidIcon, GirlFaceIcon, HomeIcon, MoonIcon, NewStickerIcon, ProfileIcon, SavedIcon, SearchIcon } from "@/components/app-icons";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
 import { choosePages } from "@/lib/printing/page-choice";
@@ -60,9 +62,10 @@ import { LoginSheetBody } from "@/app/[lang]/login/login-form";
 import { warmUpVimeo } from "@/lib/vimeo/player-api";
 import { hasInteracted, subscribeToInteraction } from "@/lib/navigation/interaction";
 import { AddChildChip } from "@/components/add-child-chip";
-import { AddChildTile, ChildTile, CommunityTile, FavouritesTile, HolidayTile, MonthTile, NewThisWeekTile, RequestTile, SavedTile, SurpriseTile } from "@/components/home-tiles";
+import { AddChildTile, ChildTile, ColorOnlineTile, CommunityTile, FavouritesTile, HolidayTile, MonthTile, NewThisWeekTile, RequestTile, SavedTile, SurpriseTile } from "@/components/home-tiles";
 import { setCover } from "@/lib/sets/types";
 import type { HolidayCountdown } from "@/lib/holidays";
+import type { ColorOnline } from "@/lib/templates/coloring-shared";
 import type { CraftMonth, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
 // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
 // import { InviteCard, InviteFriendRow } from "@/components/invite-friend";
@@ -614,6 +617,7 @@ export function useTemplateInteractions(): TemplateInteractions {
 
 const EMPTY_SETS: TemplateSetSummary[] = [];
 const EMPTY_SAVED: SavedPeek[] = [];
+const NO_COLORING: ColorOnline = { count: 0, covers: [] };
 
 type AppShellContextValue = {
   initialPage: TemplatePage | null;
@@ -621,6 +625,8 @@ type AppShellContextValue = {
   /** The holiday to count down to, when one with a set is near. */
   holiday: HolidayCountdown | null;
   highlights: HomeHighlights | null;
+  /** The crafts that can be colored online. */
+  colorOnline: ColorOnline;
   /** The crafts this person downloaded last, newest first. */
   /** Crafts they saved but never downloaded. */
   savedNotPrinted: SavedPeek[];
@@ -672,7 +678,7 @@ export function tabRoute(tab: Tab): string {
   return TAB_ROUTES[tab] ?? "/";
 }
 
-function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, instagram = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; instagram?: InstagramSummary | null; profileKids?: ProfileKidSummary[] }) {
+function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holiday = null, highlights = null, colorOnline = NO_COLORING, savedNotPrinted = EMPTY_SAVED, craftMonth = null, initialCategories = DEFAULT_TEMPLATE_CATEGORIES, canAddTemplates = false, isAdmin = false, trialOffer = false, currency = "INR", subscribed = false, parentName = "", subscription = null, instagram = null, profileKids = [] }: { children: ReactNode; initialPage?: TemplatePage | null; holiday?: HolidayCountdown | null; highlights?: HomeHighlights | null; colorOnline?: ColorOnline; savedNotPrinted?: SavedPeek[]; craftMonth?: CraftMonth | null; /** The sets shown between the crafts of the home feed. */ initialSets?: TemplateSetSummary[]; initialCategories?: TemplateCategory[]; canAddTemplates?: boolean; isAdmin?: boolean; trialOffer?: boolean; currency?: "INR" | "USD"; subscribed?: boolean; parentName?: string; subscription?: SubscriptionSummary | null; instagram?: InstagramSummary | null; profileKids?: ProfileKidSummary[] }) {
   const t = useTranslations("craftShell");
   const router = useRouter();
   const pathname = usePathname();
@@ -713,7 +719,7 @@ function AppShell({ children, initialPage = null, initialSets = EMPTY_SETS, holi
   };
 
   const contextValue: AppShellContextValue = {
-    initialPage, sets: initialSets, holiday, highlights, savedNotPrinted, craftMonth, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
+    initialPage, sets: initialSets, holiday, highlights, colorOnline, savedNotPrinted, craftMonth, categories, subcategories, interactions, subscribed, canAddTemplates, isAdmin, trialOffer, currency,
     parentName, subscription, instagram, profileKids, activeTab, goToTab, openTemplate,
   };
 
@@ -765,11 +771,12 @@ type HomeFilters = {
   category: string | null;
   gender: "boy" | "girl" | null;
   freeOnly: boolean;
+  colorOnline: boolean;
   difficulty: Template["difficulty"] | null;
   sort: "popular" | "new" | null;
 };
 
-const EMPTY_HOME_FILTERS: HomeFilters = { ageMin: null, ageMax: null, category: null, gender: null, freeOnly: false, difficulty: null, sort: null };
+const EMPTY_HOME_FILTERS: HomeFilters = { ageMin: null, ageMax: null, category: null, gender: null, freeOnly: false, colorOnline: false, difficulty: null, sort: null };
 
 function homeQuery(filters: HomeFilters, category: string | undefined) {
   return templateQueryString({
@@ -778,6 +785,7 @@ function homeQuery(filters: HomeFilters, category: string | undefined) {
     ageMax: filters.ageMax ?? undefined,
     difficulty: filters.difficulty ? (filters.difficulty.toLowerCase() as PublishedTemplate["difficulty"]) : undefined,
     free: filters.freeOnly || undefined,
+    color: filters.colorOnline || undefined,
     gender: filters.gender ?? undefined,
     sort: filters.sort ?? undefined,
   });
@@ -790,12 +798,15 @@ function useTemplateFeed(query: string, initialQuery: string, initialPage: Templ
   return { templates, total, paging: { loading: items === null, hasMore, failed, onRetry: retry, onEndReached: loadMore } };
 }
 
+/** The tile about coloring shows three crafts. With fewer, there is only the filter. */
+const showsColorTile = (colorOnline: ColorOnline | undefined) => colorOnline?.covers.length === 3;
+
 /** Which craft a home tile comes before: the first after two crafts, the rest four crafts apart. */
 const homeTilePlace = (index: number) => (index ? 1 + index * 4 : 2);
 
 export function TemplatesTabContent() {
   const router = useRouter();
-  const { initialPage, sets, holiday, highlights, savedNotPrinted, craftMonth, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids, instagram } = useAppShell();
+  const { initialPage, sets, holiday, highlights, colorOnline, savedNotPrinted, craftMonth, categories, subcategories, subscribed, trialOffer, currency, interactions, activeTab, goToTab, openTemplate, profileKids, instagram } = useAppShell();
   // Someone waiting for us to check their Instagram has a banner saying so (AppShell), so no plan cards between the crafts.
   const underReview = !subscribed && instagram?.status === "pending";
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_HOME_FILTERS);
@@ -815,12 +826,14 @@ export function TemplatesTabContent() {
   // A few crafts from further down the feed, so the pile does not repeat the pictures right beside it.
   const surpriseCovers = (initialPage?.data ?? []).slice(-3).flatMap((template) => setCover(template) ?? []);
   const setTiles = sets.map((set, index) => <SetCard key={set.id} set={set} subscribed={subscribed} eager={index === 0 && !holiday} />);
+  const seasonTile = holiday ? <HolidayTile holiday={holiday} subscribed={subscribed} /> : setTiles.shift();
+  const planTile = subscribed || underReview ? null : <PlanCard currency={currency} templates={feedCrafts} />;
   // The tiles between the crafts, most useful first. One with nothing to show is left out and the next takes its place.
   const tiles: ReactNode[] = [
     // TODAY'S PICK HIDDEN for now: uncomment (and import TodayPickTile from home-tiles) to bring it back, first in the list.
     // profileKids.length ? <TodayPickTile kids={profileKids} /> : null,
-    holiday ? <HolidayTile holiday={holiday} subscribed={subscribed} /> : setTiles.shift(),
-    subscribed || underReview ? null : <PlanCard currency={currency} templates={feedCrafts} />,
+    // Coloring takes the first place, not the one of the plans.
+    ...(showsColorTile(colorOnline) ? [<ColorOnlineTile key="color" covers={colorOnline.covers} />, planTile, seasonTile] : [seasonTile, planTile]),
     profileKids.length ? <ChildTile kids={profileKids} onSeeAll={(kid) => setFilters({ ...EMPTY_HOME_FILTERS, ...kidFilters(kid) })} /> : <AddChildTile signedIn={signedIn} />,
     savedNotPrinted.length ? <SavedTile crafts={savedNotPrinted} saved={interactions.collections.length ? interactions.saved : null} /> : null,
     craftMonth ? <MonthTile month={craftMonth} kids={profileKids} /> : null,
@@ -841,7 +854,7 @@ export function TemplatesTabContent() {
   return (
     <section className="m-0 flex min-h-0 flex-1 flex-col bg-white p-0">
       <TemplateTopBar subscribed={subscribed} activeCategory="" onCategoryChange={() => undefined} categoriesOverride={[]} activeTab={activeTab} onTabChange={goToTab} />
-      <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} kids={profileKids} addChild={!profileKids.length} tight={signedIn} />
+      <HomeFilterBar filters={filters} onChange={setFilters} categoryGroups={categoryGroups} active={filtersActive} colorOnline={colorOnline.count ? "page" : undefined} kids={profileKids} addChild={!profileKids.length} tight={signedIn} />
       {/* Below the last crafts: the height of the bottom menu (58px and its own margin) and a 56px gap above it. No menu on wide screens. */}
       <TemplateFeed topPadding="pt-2 min-[1033px]:pt-6" bottomPadding="pb-[calc(114px+max(0.625rem,env(safe-area-inset-bottom)))] min-[1033px]:pb-24" templates={templates} paging={paging} scrollResetKey={JSON.stringify(filters)} empty={filtersActive ? <EmptyFilterResults onClear={() => setFilters(EMPTY_HOME_FILTERS)} /> : undefined} leading={trialOffer && !filtersActive ? <TrialOfferCard /> : null} inserts={inserts} onOpenDetail={openTemplate} subscribed={subscribed} interactions={interactions} />
     </section>
@@ -874,7 +887,7 @@ function kidFilters(kid: ProfileKidSummary): Pick<HomeFilters, "ageMin" | "ageMa
   return { ageMin: age, ageMax: age, gender: kid.gender === "boy" || kid.gender === "girl" ? kid.gender : null };
 }
 
-function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabel, kids = [], addChild = false, tight = false }: { /** Home: offers to add a child, for visitors who have none yet. */ addChild?: boolean; /** Home, for signed-in visitors: the row sits closer to the crafts below. */ tight?: boolean; /** The signed-in person's children: each gets a chip that shows crafts for their age. */ kids?: ProfileKidSummary[]; /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
+function HomeFilterBar({ filters, onChange, categoryGroups, active, colorOnline, categoryLabel, kids = [], addChild = false, tight = false }: { /** Home: offers to add a child, for visitors who have none yet. */ addChild?: boolean; /** Home, for signed-in visitors: the row sits closer to the crafts below. */ tight?: boolean; /** Given when there are crafts to color online: a category shows only those of it, home opens the page with all of them. */ colorOnline?: "filter" | "page"; /** The signed-in person's children: each gets a chip that shows crafts for their age. */ kids?: ProfileKidSummary[]; /** Name of the category menu; the category page uses it to list types. */ categoryLabel?: string; filters: HomeFilters; onChange: (filters: HomeFilters) => void; categoryGroups: CategoryFilterGroup[]; active: boolean }) {
   const t = useTranslations("craftHome");
   // Home names the menu "Category"; the category page passes its own name for it.
   const categoryMenuLabel = categoryLabel ?? t("category");
@@ -884,13 +897,16 @@ function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabe
     ? t("age")
     : filters.ageMin === filters.ageMax ? t("ageExact", { age: filters.ageMin }) : t("ageRange", { min: filters.ageMin, max: filters.ageMax });
   const toggle = <K extends keyof HomeFilters>(key: K, value: HomeFilters[K]) => update({ [key]: filters[key] === value ? EMPTY_HOME_FILTERS[key] : value } as Partial<HomeFilters>);
+  const colorChip = `${filterChipClass(filters.colorOnline, true)} relative overflow-hidden pr-[6rem] min-[1033px]:pr-[7rem]`;
+  const colorChipInside = <>{t("colorOnline")}<ToolRow className="inset-y-0 right-1.5 w-[4.875rem] min-[1033px]:w-[5.6875rem]" /></>;
 
   return (
     <div role="toolbar" aria-label={t("filterToolbar")} className={`flex shrink-0 items-center gap-2 overflow-x-auto px-3 pt-0 min-[1033px]:pt-0.5 [scrollbar-width:none] md:px-4 lg:px-5 [&::-webkit-scrollbar]:hidden ${tight ? "pb-1.5" : "pb-3"}`}>
-      {active ? (
-        <button type="button" aria-label={t("clearAllFilters")} onClick={() => onChange(EMPTY_HOME_FILTERS)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-[18px]">
-          <X className="h-5 w-5" strokeWidth={2.25} />
-        </button>
+      {/* The brightest of the row, with the crayons of the button it leads to. */}
+      {colorOnline === "page" ? (
+        <Link prefetch={false} href="/color-online" onNavigate={() => { triggerHaptic(); startNavigationProgress("/color-online"); }} className={colorChip}>{colorChipInside}</Link>
+      ) : colorOnline || filters.colorOnline ? (
+        <button type="button" aria-pressed={filters.colorOnline} onClick={() => { triggerHaptic(); update({ colorOnline: !filters.colorOnline }); }} className={colorChip}>{colorChipInside}</button>
       ) : null}
 
       {kids.map((kid) => {
@@ -925,6 +941,12 @@ function HomeFilterBar({ filters, onChange, categoryGroups, active, categoryLabe
       {addChild ? <AddChildChip signedIn={tight} /> : null}
       {/* Phones have no top bar for the language button, so the language is chosen here, at the end of the row. */}
       <LanguageChip className="flex min-[1033px]:hidden" />
+      {/* Last, so that no chip moves when the first filter is chosen. */}
+      {active ? (
+        <button type="button" aria-label={t("clearAllFilters")} onClick={() => onChange(EMPTY_HOME_FILTERS)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f2f2f2] text-black transition active:scale-95 hover:bg-[#e9e9e9] min-[1033px]:h-14 min-[1033px]:w-14 min-[1033px]:rounded-[18px]">
+          <X className="h-5 w-5" strokeWidth={2.25} />
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -951,9 +973,10 @@ function EmptyFilterResults({ onClear }: { onClear: () => void }) {
   );
 }
 
-export function filterChipClass(selected: boolean) {
+/** `bright` is for the one that should be seen first. */
+export function filterChipClass(selected: boolean, bright = false) {
   // Same size, shape and colors as the navbar buttons above.
-  return `flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 text-[15px] font-medium transition active:scale-95 min-[1033px]:h-14 min-[1033px]:rounded-[18px] min-[1033px]:px-5 min-[1033px]:text-sm ${selected ? "bg-brand text-white" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`;
+  return `flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 text-[15px] ${bright ? "font-semibold" : "font-medium"} transition active:scale-95 min-[1033px]:h-14 min-[1033px]:rounded-[18px] min-[1033px]:px-5 min-[1033px]:text-sm ${selected ? "bg-brand text-white" : bright ? "bg-[#ffd23f] text-black hover:bg-[#ffc91f]" : "bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]"}`;
 }
 
 function FilterMenu({ icon, label, selected, title, className = "w-56", children }: { icon: ReactNode; label: string; selected: boolean; title: string; className?: string; children: ReactNode }) {
@@ -1363,7 +1386,7 @@ function SearchField({ dark, onOpen, className = "" }: { dark: boolean; onOpen: 
   );
 }
 
-export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false, hideDesktopActions = false, leading, onBack }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean; /** Wide screens: leaves out search, Categories and Subscribe, keeping the logo and profile. */ hideDesktopActions?: boolean; /** Replaces the logo on the left, e.g. with a back button and page title. */ leading?: ReactNode; /** Shows a back button on the left, below 900px only: wider pages have it on the video. */ onBack?: () => void }) {
+export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false, subscribed = false, categoriesOverride, categoryOptions, activeTab, onTabChange, alwaysShowNav = false, hideDesktopActions = false, hideSearch = false, leading, onBack }: { activeCategory: string; onCategoryChange: (category: string) => void; dark?: boolean; subscribed?: boolean; categoriesOverride?: string[]; categoryOptions?: TemplateCategory[]; activeTab?: Tab; onTabChange?: (tab: Tab) => void; alwaysShowNav?: boolean; /** Wide screens: leaves out search, Categories and Subscribe, keeping the logo and profile. */ hideDesktopActions?: boolean; /** Leaves out only the search field. */ hideSearch?: boolean; /** Replaces the logo on the left, e.g. with a back button and page title. */ leading?: ReactNode; /** Shows a back button on the left, below 900px only: wider pages have it on the video. */ onBack?: () => void }) {
   // Pages with the bottom navigation (no back button, no nav in the bar): on phones and tablets the logo and Subscribe
   // live down there, so the bar has nothing to show and shrinks to a little room above the page.
   const t = useTranslations("craftBrowse");
@@ -1447,7 +1470,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
         </div>}
         {onBack ? <BackButton onClick={onBack} className="shrink-0 min-[900px]:hidden" /> : null}
         {/* Wide screens: search is always open in the bar, as wide as the bar allows. */}
-        {currentTab === "search" || hideDesktopActions ? null : <SearchField dark={dark} onOpen={openSearch} className="hidden h-14 min-w-0 flex-1 min-[1033px]:flex" />}
+        {currentTab === "search" || hideDesktopActions || hideSearch ? null : <SearchField dark={dark} onOpen={openSearch} className="hidden h-14 min-w-0 flex-1 min-[1033px]:flex" />}
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <nav aria-label={t("mainNav")} className={`shrink-0 items-center gap-1 sm:gap-2 ${alwaysShowNav ? "flex" : "hidden"} ${hideDesktopActions ? "min-[1033px]:hidden" : "min-[1033px]:flex"}`}>
               {desktopNavItems.filter(({ tab }) => tab !== "profile").map(({ tab, label, icon: Icon }) => (
@@ -1541,7 +1564,7 @@ export function TemplateTopBar({ activeCategory, onCategoryChange, dark = false,
   );
 }
 
-export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, subscribed = false, kids = [] }: { /** The signed-in person's children, for the "crafts for this child" filter chips. */ kids?: ProfileKidSummary[]; category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
+export function CategoryDetailScreen({ category, types: typeOptions, initialCategory, initialPage, colorOnline = {}, subscribed = false, kids = [] }: { /** The crafts that can be colored online, of the category and of each type that has any (by id). */ colorOnline?: Record<string, ColorOnline>; /** The signed-in person's children, for the "crafts for this child" filter chips. */ kids?: ProfileKidSummary[]; category: TemplateCategory; /** Subcategories that have templates. */ types: TemplateCategory[]; /** Slug the server-rendered first page belongs to. */ initialCategory: string; initialPage: TemplatePage | null; subscribed?: boolean }) {
   const t = useTranslations("craftBrowse");
   const underReview = useUnderReview();
   const router = useRouter();
@@ -1562,6 +1585,7 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
   const interactions = useTemplateInteractions();
   // The chosen type has its own heading and subtext; otherwise the category's are shown.
   const shownCategory = typeOptions.find((subcategory) => subcategory.slug === activeSubcategory) ?? category;
+  const toColor = colorOnline[shownCategory.id];
   const tCopy = useTranslations("categoriesCopy");
   const { heading, subtext } = categoryCopy(shownCategory, tCopy);
 
@@ -1629,12 +1653,15 @@ export function CategoryDetailScreen({ category, types: typeOptions, initialCate
             header={intro}
             // No padding above: a sticky row stops below it, which would let cards show through under the top bar.
             topPadding="pt-0"
-            stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel={t("type")} active={filtersActive} kids={kids} /> : undefined}
+            stickyHeader={hasTemplates ? <HomeFilterBar filters={filters} onChange={changeFilters} categoryGroups={typeGroups} categoryLabel={t("type")} active={filtersActive} colorOnline={toColor ? "filter" : undefined} kids={kids} /> : undefined}
             templates={templates}
             paging={paging}
             // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
             // Was: ...(signedIn && templates.length >= 4 ? [{ at: Math.min(INVITE_TILE_INDEX, templates.length - 1), node: <InviteCard subscribed={subscribed} /> }] : [])
-            inserts={filtersActive ? undefined : [...(subscribed || underReview ? [] : planInsert(templates))]}
+            inserts={filtersActive ? undefined : [
+              ...(toColor && showsColorTile(toColor) ? [{ at: homeTilePlace(0), node: <ColorOnlineTile covers={toColor.covers} onOpen={() => changeFilters({ ...EMPTY_HOME_FILTERS, colorOnline: true })} /> }] : []),
+              ...(subscribed || underReview ? [] : planInsert(templates)),
+            ]}
             scrollResetKey={JSON.stringify(filters)}
             onOpenDetail={(template) => navigate(`/t/${template.slug}`)}
             subscribed={subscribed}
@@ -2098,12 +2125,12 @@ export function TemplateCard({
     >
       <ReelMedia template={template} eager={eager} lead={lead} hovered={hovered} />
       {/* Along the top: the flame, then the play icon (in ReelMedia, only where there is a mouse), then words. */}
-      {template.topTen ? <span role="img" aria-label={t("topTen")} className="pointer-events-none absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md"><FlameSolidIcon className="h-3.5 w-3.5" /></span> : null}
+      {template.topTen ? <span role="img" aria-label={t("topTen")} className={`pointer-events-none absolute left-2 top-2 z-10 ${cardMark}`}><FlameSolidIcon /></span> : null}
       {template.badge || (template.isFree && !subscribed) ? (
         <span className={`pointer-events-none absolute z-10 flex min-h-7 flex-wrap items-center gap-1 pr-2 top-2 ${template.topTen ? "left-10" : "left-2"} ${hasVideo ? (template.topTen ? "[@media(hover:hover)]:left-[72px]" : "[@media(hover:hover)]:left-10") : ""}`}>
-          {/* Icons only, like the flame: a gift for a free craft, a rising line for one that is popular this month. */}
-          {template.isFree && !subscribed ? <span role="img" aria-label={t("free")} title={t("free")} className={cardMark}><GiftIcon className="h-3.5 w-3.5" /></span> : null}
-          {template.badge ? <span role="img" aria-label={t("popularMonth")} title={t("popularMonth")} className={cardMark}><TrendingUp className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" /></span> : null}
+          {/* Icons only, like the flame: a gift for a free craft, a star for one that is popular this month. */}
+          {template.isFree && !subscribed ? <span role="img" aria-label={t("free")} title={t("free")} className={cardMark}><GiftSolidIcon /></span> : null}
+          {template.badge ? <span role="img" aria-label={t("popularMonth")} title={t("popularMonth")} className={cardMark}><StarSolidIcon /></span> : null}
         </span>
       ) : null}
       {onOpenDetail ? (
@@ -2179,7 +2206,7 @@ export function TemplateCard({
           // The small dot, with an invisible ring around it that makes it an easy 48px target.
           className="template-card-actions-trigger absolute bottom-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition after:absolute after:-inset-2 after:content-[''] active:scale-90"
         >
-          {menuOpen ? <X className="h-4 w-4" strokeWidth={2.2} /> : <MoreHorizontal className="h-4 w-4" strokeWidth={2.2} />}
+          {menuOpen ? <X className="h-4 w-4" strokeWidth={2.2} /> : <MoreSolidIcon />}
         </button>
       )}
 
@@ -2319,7 +2346,7 @@ function ActionSheet({ onClose, children }: { onClose: () => void; children: Rea
 }
 
 // The round marks along the top of a craft's card.
-const cardMark = "flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md";
+export const cardMark = "flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md";
 
 function ShareSheet({ template, onClose }: { template: Template; onClose: () => void }) {
   const t = useTranslations("craftCard");
@@ -2615,12 +2642,11 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
   );
 }
 
-export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, askProfile = false, interactions, categoryTrail = null, previews = null }: { categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; /** Signed in, with no profile yet: offered after a download, never before. */ askProfile?: boolean; interactions: TemplateInteractions }) {
+export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, askProfile = false, interactions, categoryTrail = null, previews = null, coloring = null }: { /** It can also be colored on the site: by this visitor, or only with a plan. */ coloring?: "open" | "plan" | null; categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; /** Signed in, with no profile yet: offered after a download, never before. */ askProfile?: boolean; interactions: TemplateInteractions }) {
   const router = useRouter();
   const t = useTranslations("craftDetail");
   const galleryT = useTranslations("gallery");
   const unlockLabel = useUnlockLabel();
-  const tCommon = useTranslations("common");
   const [heartBurst, setHeartBurst] = useState(false);
   const [detailsOpenFor, setDetailsOpenFor] = useState<string | null>(null);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
@@ -2716,6 +2742,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // Opened from a set's page, the craft shows that set as a strip to move through. Opened any other way, it shows no set.
   const templateSet = useTemplateSet(template.slug, useSearchParams().get("set"));
   const setStrip = templateSet ? <SetStrip set={templateSet} currentSlug={template.slug} subscribed={subscribed} /> : null;
+  const mayColor = coloring === "open";
+  // A link straight to the tool, for a craft that needs a plan, leads here and asks for one.
+  const askedToColor = useSearchParams().get("color") === "1";
+  const answerColor = useEffectEvent(() => { if (mayColor) router.replace(`/color-online/${template.slug}`); else openDownloadLimit("paid"); });
+  useEffect(() => { if (coloring && askedToColor) queueMicrotask(answerColor); }, [coloring, askedToColor]);
   // Placeholders only while the related cards are on their way.
   const discoverySlots: Array<Template | null> = related ?? Array.from({ length: DISCOVERY_PLACEHOLDERS }, () => null);
 
@@ -2895,21 +2926,39 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   const actionButton = "flex min-h-[60px] min-[900px]:min-h-[76px] min-[900px]:gap-3 min-[900px]:pl-4 cursor-pointer touch-manipulation select-none items-center justify-start gap-2.5 rounded-2xl py-1.5 pl-3.5 pr-2 text-left transition active:scale-[0.98] disabled:opacity-90";
   // The icon stands at the left edge with nothing behind it, and the words start beside it, in line in both buttons.
   // Short names (English, Spanish) leave room for a smaller icon in a narrow row too, as on a laptop, where the card's side
-  // is slim. Long names (German, French) and wide letters (Japanese) need that room for themselves.
-  const nameWidth = (name: string) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.56), 0);
-  const roomForIcons = Math.max(nameWidth(t("download")), nameWidth(t("print"))) <= 5.2;
-  const actionIcon = `flex shrink-0 items-center justify-center [&>svg]:h-6 [&>svg]:w-6 min-[900px]:[&>svg]:h-7 min-[900px]:[&>svg]:w-7 ${roomForIcons ? "@max-[16.5rem]:hidden @max-[19.5rem]:[&>svg]:h-[22px]! @max-[19.5rem]:[&>svg]:w-[22px]!" : "@max-[19.5rem]:hidden"}`;
-  const actionTight = roomForIcons ? "@min-[16.5rem]:@max-[19.5rem]:gap-2! @min-[16.5rem]:@max-[19.5rem]:pl-2.5! @min-[16.5rem]:@max-[19.5rem]:pr-1!" : "";
+  // is slim. Long names (German, French) and wide letters (Japanese) need that room for themselves. (Signs that stand on a
+  // letter, as in Hindi, take no room.)
+  const nameWidth = (name: string) => [...name.replace(/\p{M}/gu, "")].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.56), 0);
+  const longestName = Math.max(nameWidth(t("download")), nameWidth(t("print")));
+  const roomForIcons = longestName <= 5.2;
+  // The longer a name, the wider the row in which the icon and its line already make way for it, or its last letters would be cut off.
+  const gone = longestName > 7 ? "@max-[21.5rem]:hidden min-[900px]:@max-[24.5rem]:hidden" : "@max-[19.5rem]:hidden min-[900px]:@max-[22.5rem]:hidden";
+  const actionIcon = `flex shrink-0 items-center justify-center [&>svg]:h-6 [&>svg]:w-6 min-[900px]:[&>svg]:h-7 min-[900px]:[&>svg]:w-7 ${roomForIcons ? "@max-[16.5rem]:hidden @max-[19.5rem]:[&>svg]:h-[22px]! @max-[19.5rem]:[&>svg]:w-[22px]!" : gone}`;
+  const actionTight = roomForIcons ? "@min-[16.5rem]:@max-[19.5rem]:gap-2! @min-[16.5rem]:@max-[19.5rem]:pl-2.5!" : "";
+  // Only Download and Print: the crayons on Color online reach over its padding, up to its edge.
+  const actionEndTight = roomForIcons ? "@min-[16.5rem]:@max-[19.5rem]:pr-1!" : "";
   const actionNameTight = roomForIcons ? "@min-[16.5rem]:@max-[19.5rem]:text-[15px]!" : "";
   // A thin line stands between the icon and the words.
-  const actionDivider = "h-7 min-[900px]:h-9 w-px shrink-0 @max-[19.5rem]:hidden";
+  const actionDivider = `h-7 min-[900px]:h-9 w-px shrink-0 ${roomForIcons ? "@max-[19.5rem]:hidden" : gone}`;
   const actionName = "block text-[15px] font-semibold leading-[1.15] min-[900px]:text-[17px]";
   const actionHint = "mt-0.5 block text-[10px] font-medium leading-[1.15] min-[900px]:mt-1 min-[900px]:text-xs";
   // The same row is used twice: under the video on phones (actionBar), and at the foot of the card on wide screens.
   const actionRow = (
     <div role="group" aria-label={t("getThisCraft")} data-keep-clear="" className="@container">
+      {/* Coloring sheets only, and the brightest of the three: a paid one asks for a plan instead of opening. */}
+      {coloring ? (
+        <Link prefetch={false} href={`/color-online/${template.slug}`} aria-haspopup={mayColor ? undefined : "dialog"} onNavigate={(event) => { if (mayColor) startNavigationProgress(`/color-online/${template.slug}`); else { event.preventDefault(); openDownloadLimit("paid"); } }} className={`${actionButton} ${actionTight} mb-2 w-full bg-[#ffd23f] text-black hover:bg-[#ffc91f]`}>
+          <span aria-hidden="true" className={actionIcon}><Palette strokeWidth={2.25} /></span>
+          <span aria-hidden="true" className={`${actionDivider} bg-black/15`} />
+          <span className="min-w-0">
+            <span className={actionName}>{t("colorOnline")}</span>
+            <span className={`${actionHint} text-black/65`}>{t("colorOnlineHint")}</span>
+          </span>
+          <ButtonTools />
+        </Link>
+      ) : null}
       <div className="flex gap-2">
-      <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${actionButton} ${actionTight} relative min-w-0 flex-1 basis-0 bg-brand text-white hover:bg-[#8721d9] ${highlightDownload ? "attention-download" : ""}`}>
+      <button type="button" onClick={requestDownload} disabled={downloading} aria-busy={downloading} className={`${actionButton} ${actionTight} ${actionEndTight} relative min-w-0 flex-1 basis-0 bg-brand text-white hover:bg-[#8721d9] ${highlightDownload ? "attention-download" : ""}`}>
         {freeTag("-top-2 right-2")}
         <span aria-hidden="true" className={actionIcon}>
           {downloading ? <DownloadingIcon /> : downloadDone ? <Check className="animate-icon-pop" strokeWidth={2.5} /> : <Download strokeWidth={2.25} />}
@@ -2921,7 +2970,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
         </span>
       </button>
       {template.canPrint ? (
-        <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className={`${actionButton} ${actionTight} min-w-0 flex-1 basis-0 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`}>
+        <button type="button" onClick={requestPrint} disabled={printing} aria-busy={printing} className={`${actionButton} ${actionTight} ${actionEndTight} min-w-0 flex-1 basis-0 bg-[#f2f2f2] text-black hover:bg-[#e9e9e9]`}>
           <span aria-hidden="true" className={actionIcon}>
             {printing ? <PrintingIcon /> : <Printer strokeWidth={2.25} />}
           </span>
@@ -2982,7 +3031,7 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
       render: (
         // Like a pin opened on a board: the video on one side, everything about the craft on the other, and more crafts
         // around it. On phones and portrait tablets it is one column, no wider than a portrait video that fits the screen.
-        <article className="mx-auto w-full max-[899px]:max-w-[max(16rem,calc((100svh-12.75rem)*0.5625))] min-[900px]:grid min-[900px]:grid-cols-[minmax(0,min(55%,calc((100svh-6.5rem)*0.5625)))_minmax(0,1fr)] min-[1536px]:grid-cols-[minmax(0,min(50%,calc((100svh-11rem)*0.5625)))_minmax(0,1fr)] min-[900px]:overflow-clip min-[900px]:rounded-3xl min-[900px]:bg-white min-[900px]:shadow-[0_0_0_1px_rgba(0,0,0,0.1)]">
+        <article className={`mx-auto w-full ${coloring ? "max-[899px]:max-w-[max(16rem,calc((100svh-17rem)*0.5625))]" : "max-[899px]:max-w-[max(16rem,calc((100svh-12.75rem)*0.5625))]"} min-[900px]:grid min-[900px]:grid-cols-[minmax(0,min(55%,calc((100svh-6.5rem)*0.5625)))_minmax(0,1fr)] min-[1536px]:grid-cols-[minmax(0,min(50%,calc((100svh-11rem)*0.5625)))_minmax(0,1fr)] min-[900px]:overflow-clip min-[900px]:rounded-3xl min-[900px]:bg-white min-[900px]:shadow-[0_0_0_1px_rgba(0,0,0,0.1)]`}>
           {/* Edge to edge: the full width of a phone's screen, and the whole side of the card on wide screens. It takes the
               video's own shape, so there are no bands around it, and stays in view while a longer card scrolls. */}
           <div className="relative min-[900px]:overflow-clip">
@@ -3038,11 +3087,6 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
             </div>
 
             {shopSupplies || setStrip ? <div className={`flex flex-col gap-5 ${folded} max-[899px]:px-4 max-[899px]:pb-4`}>{shopSupplies}{setStrip}</div> : null}
-            </div>
-            {/* Below 1033px there is no top bar with the language button: the language is chosen here, under the craft's details. */}
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#f2f2f2] py-2 pl-4 pr-2 min-[900px]:bg-transparent min-[900px]:p-0 min-[1033px]:hidden">
-              <span className="text-sm font-medium text-black/70">{tCommon("language")}</span>
-              <LanguageSwitcher className="bg-white min-[900px]:bg-[#f2f2f2]" />
             </div>
             </div>
 
@@ -4196,9 +4240,9 @@ function ReelMedia({ template, eager = false, lead = false, hovered = false }: {
       {/* A plain play mark for mouse users: it says "video" (a preview starts on hover), circles while one is on its way, and steps aside once it plays.
           Touch screens have no mark: a tap opens the craft, and its video plays there. */}
       {canHover ? (
-        <span aria-hidden="true" className={`pointer-events-none absolute top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-opacity duration-200 ${template.topTen ? "left-10" : "left-2"} ${showingVideo ? "opacity-0" : "opacity-100"}`}>
+        <span aria-hidden="true" className={`pointer-events-none absolute top-2 z-10 ${cardMark} transition-opacity duration-200 ${template.topTen ? "left-10" : "left-2"} ${showingVideo ? "opacity-0" : "opacity-100"}`}>
           {showSpinner ? <span className="absolute inset-0 animate-spin rounded-full border-2 border-white/25 border-t-white" /> : null}
-          <Play className="ml-px h-2.5 w-2.5" fill="currentColor" strokeWidth={0} />
+          <PlaySolidIcon />
         </span>
       ) : null}
     </div>

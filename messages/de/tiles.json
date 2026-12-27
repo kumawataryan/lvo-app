@@ -47,5 +47,8 @@
   "seeAllSaved": "Alle gemerkten ansehen",
   "newThisWeek": "{count, plural, one {# neue Bastelidee diese Woche} other {# neue Bastelideen diese Woche}}",
   "seeWhatsNew": "Neues entdecken",
-  "weeksFavourites": "Favoriten der Woche"
+  "weeksFavourites": "Favoriten der Woche",
+  "colorOnline": "Online ausmalen",
+  "colorOnlineHint": "Ohne Drucker",
+  "colorOnlinePick": "Wähle ein Bild"
 }

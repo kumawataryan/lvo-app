@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getAdminViewer } from "@/lib/admin/access";
 import { canManageTemplate } from "@/lib/auth/permissions";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { readColoring } from "@/lib/templates/coloring";
 import { getLetterPath } from "@/lib/templates/letter-printable";
 import { getPagePicker } from "@/lib/templates/page-picker";
 import { listActiveAffiliateProducts, publicMediaUrl } from "@/lib/templates/repository";
@@ -43,7 +44,7 @@ export default async function EditTemplatePage({ params }: PageProps<"/[lang]/ad
 
   const supabase = createSupabaseServiceRoleClient();
 
-  const [{ data: templateRow, error: templateError }, { data: categories }, affiliateOptions, pagePicker, letterPath] = await Promise.all([
+  const [{ data: templateRow, error: templateError }, { data: categories }, affiliateOptions, pagePicker, letterPath, coloring] = await Promise.all([
     supabase
       .from("templates")
       .select(`
@@ -59,10 +60,11 @@ export default async function EditTemplatePage({ params }: PageProps<"/[lang]/ad
       `)
       .eq("id", templateId)
       .maybeSingle(),
-    supabase.from("template_categories").select("id, name, parent_id").eq("is_active", true).order("sort_order"),
+    supabase.from("template_categories").select("id, name, slug, parent_id").eq("is_active", true).order("sort_order"),
     listActiveAffiliateProducts().catch(() => []),
     getPagePicker(templateId),
     getLetterPath(templateId),
+    readColoring(templateId),
   ]);
 
   // A failed query is a real error (e.g. a missing column), not a missing template: don't disguise it as a 404.
@@ -95,6 +97,7 @@ export default async function EditTemplatePage({ params }: PageProps<"/[lang]/ad
     videoUrl: template.video_embed_url ?? "",
     isFree: template.is_free,
     pagePicker,
+    coloringPages: coloring?.pages.map(({ page }) => page) ?? null,
     gender: template.gender === "boy" || template.gender === "girl" ? template.gender : null,
     supplies: [...(template.template_supplies ?? [])]
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -119,7 +122,7 @@ export default async function EditTemplatePage({ params }: PageProps<"/[lang]/ad
 
   return (
     <AddTemplateForm
-      categories={(categories ?? []).map((category) => ({ id: category.id, name: category.name, parentId: category.parent_id }))}
+      categories={(categories ?? []).map((category) => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parent_id }))}
       affiliateOptions={affiliateOptions}
       initialData={initialData}
     />

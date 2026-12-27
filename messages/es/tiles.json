@@ -47,5 +47,8 @@
   "seeAllSaved": "Ver todos los guardados",
   "newThisWeek": "{count, plural, one {# manualidad nueva esta semana} other {# manualidades nuevas esta semana}}",
   "seeWhatsNew": "Ver las novedades",
-  "weeksFavourites": "Las favoritas de la semana"
+  "weeksFavourites": "Las favoritas de la semana",
+  "colorOnline": "Colorear online",
+  "colorOnlineHint": "Sin impresora",
+  "colorOnlinePick": "Elige un dibujo"
 }

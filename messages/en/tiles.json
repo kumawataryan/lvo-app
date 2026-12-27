@@ -47,5 +47,8 @@
   "seeAllSaved": "See all saved",
   "newThisWeek": "{count, plural, one {# new craft this week} other {# new crafts this week}}",
   "seeWhatsNew": "See what’s new",
-  "weeksFavourites": "This week’s favourites"
+  "weeksFavourites": "This week’s favourites",
+  "colorOnline": "Color online",
+  "colorOnlineHint": "No printer needed",
+  "colorOnlinePick": "Pick a picture"
 }

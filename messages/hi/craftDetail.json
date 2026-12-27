@@ -32,6 +32,8 @@
   "downloadFree": "मुफ़्त डाउनलोड करें",
   "freeTag": "मुफ़्त",
   "pagesCount": "{count, plural, one {# पेज} other {# पेज}}",
+  "colorOnline": "ऑनलाइन रंग भरें",
+  "colorOnlineHint": "प्रिंटर की ज़रूरत नहीं",
   "printHint": "कुछ ही सेकंड में तैयार",
   "print": "प्रिंट करें",
   "gettingReady": "तैयार हो रहा है…",

@@ -3,6 +3,10 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
+import { setCover } from "@/lib/sets/types";
+
+import { loadColoring } from "./coloring";
+import type { ColorOnline } from "./coloring-shared";
 import { getTemplateBadgeMap } from "./downloads";
 import { PAGE_SIZE, type TemplateQuery } from "./page-query";
 import { rankSimilarTemplates } from "./similar";
@@ -61,6 +65,28 @@ export const getCategoriesWithCounts = cache(async (): Promise<TemplateCategory[
   const countById = new Map(counts);
   return rows.map((row) => ({ ...row, templateCount: countById.get(row.id) ?? 0 }));
 });
+
+type ColorOnlineLists = { everywhere: ColorOnline; /** By category id. */ categories: Record<string, ColorOnline> };
+const loadColorOnline = unstable_cache(async (): Promise<ColorOnlineLists> => {
+  const everywhere: ColorOnline = { count: 0, covers: [] };
+  const categories: ColorOnlineLists["categories"] = {};
+  for (const template of await listCardsByIds(Object.keys(await loadColoring()))) {
+    const cover = setCover(template);
+    // A craft counts for its categories and for the main ones above them.
+    const own = [...new Set([...template.categoryIds, ...template.categoryRootIds])].map((id) => (categories[id] ??= { count: 0, covers: [] }));
+    for (const list of [everywhere, ...own]) {
+      list.count++;
+      if (cover && list.covers.length < 3) list.covers.push(cover);
+    }
+  }
+  return { everywhere, categories };
+}, ["color-online-v1"], options);
+
+/** The published crafts that can be colored online, on the whole site and in each category. */
+export const getColorOnline = cache((): Promise<ColorOnlineLists> => loadColorOnline().catch((error: unknown) => {
+  console.error("Failed to count the crafts to color", error);
+  return { everywhere: { count: 0, covers: [] }, categories: {} };
+}));
 
 const loadCategoryCovers = unstable_cache(async () => {
   const rows = await getCategoryRows();

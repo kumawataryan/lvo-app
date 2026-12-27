@@ -11,7 +11,7 @@ import type { PublishedTemplate } from "@/lib/templates/types";
 
 const RELATED_RETRIES = 8;
 
-export function TemplateDetailClient({ subscribed, signedIn = false, askProfile = false, canAddTemplates = false, initialTemplate, categoryTrail = null, previews = null }: { previews?: SheetPreviews | null; subscribed: boolean; signedIn?: boolean; /** Signed in, with no profile yet: the page offers it after a download. */ askProfile?: boolean; canAddTemplates?: boolean; initialTemplate: PublishedTemplate; categoryTrail?: TemplateCategoryTrail | null }) {
+export function TemplateDetailClient({ subscribed, signedIn = false, askProfile = false, canAddTemplates = false, initialTemplate, categoryTrail = null, previews = null, coloring = null }: { /** It can be colored on the site: by this visitor, or only with a plan. */ coloring?: "open" | "plan" | null; previews?: SheetPreviews | null; subscribed: boolean; signedIn?: boolean; /** Signed in, with no profile yet: the page offers it after a download. */ askProfile?: boolean; canAddTemplates?: boolean; initialTemplate: PublishedTemplate; categoryTrail?: TemplateCategoryTrail | null }) {
   const router = useRouter();
   const interactions = useTemplateInteractions();
   const template = useMemo(() => mapPublishedTemplate(initialTemplate), [initialTemplate]);
@@ -34,5 +34,5 @@ export function TemplateDetailClient({ subscribed, signedIn = false, askProfile 
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [template.slug]);
 
-  return <TemplateDetail previews={previews} template={template} related={related?.slug === template.slug ? related.items : null} onBack={() => goBack(router)} subscribed={subscribed} signedIn={signedIn} askProfile={askProfile} canAddTemplates={canAddTemplates} interactions={interactions} categoryTrail={categoryTrail} />;
+  return <TemplateDetail coloring={coloring} previews={previews} template={template} related={related?.slug === template.slug ? related.items : null} onBack={() => goBack(router)} subscribed={subscribed} signedIn={signedIn} askProfile={askProfile} canAddTemplates={canAddTemplates} interactions={interactions} categoryTrail={categoryTrail} />;
 }

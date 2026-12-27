@@ -12,7 +12,7 @@ import { isTrialOfferEligible } from "@/lib/trials/server";
 import { nextHoliday } from "@/lib/holidays";
 import { getCachedSets } from "@/lib/sets/server";
 import { createSupabaseAuthServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { getCachedCategories, getFirstPage } from "@/lib/templates/cached";
+import { getCachedCategories, getColorOnline, getFirstPage } from "@/lib/templates/cached";
 import { getCraftMonth, getHomeHighlights, getSavedNotPrinted } from "@/lib/templates/highlights";
 import { DEFAULT_TEMPLATE_CATEGORIES } from "@/lib/templates/types";
 
@@ -33,7 +33,7 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
   // Shown in the profile and on home while an Instagram request is being checked.
   const instagramPromise = userPromise.then((user) => (user ? getInstagramForPage(user.id) : null));
   const headersPromise = headers();
-  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, savedNotPrinted, craftMonth, instagram] = await Promise.all([
+  const [initialPage, initialCategories, sets, user, access, onboarding, trialOffer, headerStore, highlights, savedNotPrinted, craftMonth, instagram, colorOnline] = await Promise.all([
     localized(getFirstPage()).catch(() => null),
     localized(getCachedCategories()),
     // The home feed shows a few sets between the crafts. Sent with the page, so they don't pop in afterwards and push the cards down.
@@ -47,6 +47,7 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
     savedNotPrintedPromise,
     craftMonthPromise,
     instagramPromise,
+    getColorOnline(),
   ]);
   const purchase = access?.purchase ?? null;
   const subscribed = access?.subscribed ?? false;
@@ -74,6 +75,7 @@ export default async function TabsLayout({ children }: { children: ReactNode }) 
       initialSets={sets.filter((set) => set.id !== holiday?.set.id).slice(0, 3)}
       holiday={holiday}
       highlights={highlights}
+      colorOnline={colorOnline.everywhere}
       savedNotPrinted={savedNotPrinted}
       craftMonth={craftMonth}
       canAddTemplates={canUserAddTemplates(user)}

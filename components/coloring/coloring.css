@@ -1,0 +1,594 @@
+/* The coloring tool: the look that its editor and what opens over it share, and the layout of the editor. */
+
+/* --- The look --------------------------------------------------------------------------------------------------------- */
+
+.coloring-look {
+  /* What is chosen. This one line changes it everywhere: Lovely's purple is #992bf1. */
+  --accent: #1c1c21;
+  --on-accent: #fff;
+  --ink: #1c1c21;
+  --quiet: #5a606b;
+  --soft: #f1f2f4;
+  --tile: #f7f8f9;
+  --line: #e4e6ea;
+  --edge: #dfe1e6;
+  --pale: #cdd2da;
+  --float: 0 0 0 1px var(--edge), 0 10px 30px rgb(28 28 33 / 0.22);
+  --pill: 0 0 0 1px var(--edge), 0 4px 14px rgb(28 28 33 / 0.18);
+  /* How far a button gives way under the finger. */
+  --press: 0.95;
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color: var(--ink);
+  font-family: var(--font-lexend), var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: auto;
+}
+.coloring-look :is(button, a) { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.coloring-look :is(button, a):active:not(:disabled) { scale: var(--press); }
+.coloring-look button:disabled { opacity: 0.35; cursor: default; }
+.coloring-look :focus-visible { outline: 3px solid #992bf1; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .coloring-look :is(button, a) { transition: scale 160ms var(--glide), opacity 200ms, background-color 160ms, color 160ms, box-shadow 160ms; }
+}
+
+/* A round-cornered grey button with an icon in it. */
+.coloring-key { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; border-radius: 20px; background: var(--soft); }
+
+/* What opens over the tool: from the bottom edge on phones, a card in the middle of larger screens. */
+.coloring-shade { position: fixed; inset: 0; z-index: 2100; min-height: 100dvh; background: rgb(28 28 33 / 0.45); transition: opacity 260ms ease-out; }
+.coloring-shade[data-starting-style], .coloring-shade[data-ending-style] { opacity: 0; }
+.coloring-sheet-place { position: fixed; inset: 0; z-index: 2101; display: flex; align-items: flex-end; justify-content: center; }
+.coloring-sheet {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 28px 28px 0 0;
+  outline: none !important;
+  background: #fff;
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1), opacity 220ms;
+}
+.coloring-sheet[data-swiping] { transition-duration: 0ms; }
+/* Two fingers here would enlarge the whole site, and the coloring page, where they zoom the picture, could not undo it. */
+.coloring-shade, .coloring-sheet-place, .coloring-sheet, .coloring-sheet button { touch-action: pan-x pan-y; }
+.coloring-sheet[data-starting-style], .coloring-sheet[data-ending-style] { transform: translateY(100%); }
+.coloring-sheet-close { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--soft); }
+@media (min-width: 560px) {
+  .coloring-sheet-place { align-items: center; padding: 12px; }
+  .coloring-sheet { border-radius: 28px; }
+  .coloring-sheet[data-starting-style], .coloring-sheet[data-ending-style] { transform: scale(0.95); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coloring-sheet, .coloring-shade { transition-duration: 1ms; }
+}
+
+/* --- The editor's layout ------------------------------------------------------------------------------------------------
+   Phones: buttons on top, then the page at its full width, the colors, the tools and the photo within reach of the thumbs.
+   Tablets and computers: buttons and tools on one side, the photo and undo in the corner across, sliders below them. The colors
+   have the whole width of the screen.
+   Phones on their side: like tablets, a size smaller. */
+
+.coloring {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: "top" auto "stage" minmax(0, 1fr) "strip" auto "tools" auto / minmax(0, 1fr);
+  padding: max(10px, env(safe-area-inset-top)) env(safe-area-inset-right) max(20px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  overflow: hidden;
+  background: #fff;
+  /* Two fingers beside the page, or a quick double tap on a button, must not zoom the whole site. */
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.coloring-side { display: contents; }
+.coloring-nav, .coloring-history { display: flex; gap: 8px; }
+.coloring-nav { grid-area: top; justify-self: start; margin: 0 12px 6px; }
+.coloring-history { grid-area: top; justify-self: end; margin: 0 12px 6px; }
+.coloring-top-key { width: 60px; height: 54px; }
+.coloring-word { display: none; }
+.coloring-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; }
+.coloring-paper { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.coloring-colors { grid-area: strip; position: relative; display: flex; align-items: flex-end; min-width: 0; margin-top: 4px; padding-left: 12px; }
+/* The three tools and the photo share the row evenly. */
+.coloring { --quarter: calc((100% - 48px) / 4); }
+.coloring-tools { grid-area: tools; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 8px calc(20px + var(--quarter)) 0 12px; }
+.coloring-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 68px; padding-top: 5px; border-radius: 20px; font-size: 15px; }
+.coloring-tool[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.coloring-tool-art { position: relative; display: block; width: 40px; height: 40px; margin: -2px 0; }
+.coloring-tool-word { line-height: 1.2; }
+.coloring-photo { grid-area: tools; justify-self: end; gap: 2px; width: var(--quarter); height: 68px; margin: 8px 12px 0 0; padding-top: 5px; background: none; font-size: 15px; line-height: 1.2; }
+.coloring-photo > .coloring-icon { width: 40px; height: 40px; margin: -2px 0; }
+.coloring-photo > .coloring-word { display: block; }
+/* One of the three places is used at a time: beside the page, below it, or in the tool's tray. */
+.coloring-sliders { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 10px; }
+.coloring-sliders:is([data-place="beside"], [data-place="below"]) { display: none; }
+
+/* Small phones. */
+@media (max-width: 359px) {
+  .coloring-nav, .coloring-history { gap: 6px; }
+  .coloring-nav, .coloring-history { margin-inline: 8px; }
+  .coloring-top-key { width: 50px; height: 50px; border-radius: 18px; }
+  .coloring-tool, .coloring-photo { font-size: 13px; }
+}
+/* Tall phones have room between the page at its full width and the colors: the sliders lie there, always at hand. */
+@media (max-width: 699px) and (max-aspect-ratio: 48/100) {
+  .coloring { grid-template: "top" auto "stage" minmax(0, 1fr) "sliders" auto "strip" auto "tools" auto / minmax(0, 1fr); }
+  .coloring-sliders[data-place="below"] { grid-area: sliders; display: grid; margin: 2px 12px 4px; }
+  .coloring-sliders[data-place="tray"] { display: none; }
+}
+/* On all others the height limits the page (short phones, and browsers that keep their bars). The page gets the room between the
+   rows; the buttons stay as large as they are. */
+@media (max-width: 699px) and (min-aspect-ratio: 48/100) {
+  .coloring { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .coloring-nav, .coloring-history { margin-bottom: 3px; }
+  .coloring-colors { margin-top: 0; }
+  .coloring-tools, .coloring-photo { margin-top: 5px; }
+}
+
+@media (min-width: 700px) and (min-height: 560px) {
+  .coloring {
+    --left: max(12px, env(safe-area-inset-left));
+    --right: max(16px, env(safe-area-inset-right));
+    grid-template: "side stage" minmax(0, 1fr) "strip strip" auto / 80px minmax(0, 1fr);
+    row-gap: 8px;
+    padding: max(16px, env(safe-area-inset-top)) var(--right) max(12px, env(safe-area-inset-bottom)) var(--left);
+  }
+  .coloring-side { grid-area: side; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 0; }
+  /* As high as the buttons above, so the tools are in the middle; on a low screen it gives way. */
+  .coloring-side::after { content: ""; flex: 0 1 170px; }
+  .coloring-nav { flex-direction: column; gap: 10px; margin: 0; }
+  .coloring-top-key { gap: 4px; width: 80px; height: 80px; font-size: 15px; }
+  .coloring-word { display: block; }
+  /* "Настройки" is a hair too wide. */
+  .coloring-word:lang(ru) { letter-spacing: -0.03em; }
+  .coloring-stage { margin: -10px 0 0 12px; }
+  /* Where the page is so wide that it would reach the buttons in the corner (tablets held upright), it begins below them. */
+  .coloring-paper { inset: clamp(0px, ((100dvh - 114px) * var(--ratio) - 100vw + 524px) * 999, 78px) 64px 0 0; }
+  .coloring-history, .coloring-photo { grid-area: stage; z-index: 2; align-self: start; justify-self: end; margin: 0; }
+  .coloring-photo { margin-right: 156px; padding: 0; background: var(--soft); }
+  .coloring-photo > .coloring-icon { width: 44px; height: 44px; }
+  :is(.coloring-history .coloring-top-key, .coloring-photo) { gap: 1px; width: 68px; height: 68px; font-size: 13px; }
+  .coloring-colors { margin: 0 calc(-1 * var(--right)) 0 calc(-1 * var(--left)); padding-left: var(--left); }
+  .coloring-tools { grid-template-columns: minmax(0, 1fr); margin: 0; }
+  .coloring-tool { gap: 4px; height: 84px; padding-top: 7px; }
+  .coloring-tool-art { width: 46px; height: 46px; margin: -5px 0; }
+  /* Beside the page and never over it. */
+  .coloring-sliders[data-place="beside"] { position: absolute; inset: 84px 0 4px auto; display: flex; flex-direction: column; justify-content: center; gap: 18px; --wide: 54px; --knob: 46px; }
+  .coloring-sliders[data-place="beside"] > div { flex: 1; min-height: 0; max-height: 270px; }
+}
+
+@media (min-width: 560px) and (max-height: 559px) {
+  .coloring {
+    --left: max(8px, env(safe-area-inset-left));
+    --right: max(8px, env(safe-area-inset-right));
+    grid-template: "side stage" minmax(0, 1fr) "strip strip" auto / 60px minmax(0, 1fr);
+    row-gap: 4px;
+    padding: max(8px, env(safe-area-inset-top)) var(--right) max(6px, env(safe-area-inset-bottom)) var(--left);
+  }
+  .coloring-side { grid-area: side; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+  /* The page is so small here that there is room beside it: the two buttons stand in a row, over the edge of the column. */
+  .coloring-nav { position: relative; z-index: 2; gap: 6px; margin: 0; }
+  .coloring-top-key, .coloring-photo { width: 52px; height: 48px; border-radius: 17px; }
+  .coloring-stage { margin: 0 0 0 8px; }
+  .coloring-paper { inset: clamp(0px, ((100dvh - 80px) * var(--ratio) - 100vw + 332px) * 999, 52px) 104px 0 0; }
+  .coloring-history, .coloring-photo { grid-area: stage; z-index: 2; align-self: start; justify-self: end; margin: 0; }
+  .coloring-history { gap: 6px; }
+  .coloring-photo { margin-right: 120px; padding: 0; background: var(--soft); }
+  .coloring-photo > .coloring-icon { width: 44px; height: 44px; margin: 0; }
+  .coloring-photo > .coloring-word { display: none; }
+  .coloring-colors { margin: 0 calc(-1 * var(--right)) 0 calc(-1 * var(--left)); padding-left: var(--left); }
+  .coloring-tools { grid-template-columns: minmax(0, 1fr); gap: 5px; margin: 0; }
+  .coloring-tool { height: 58px; padding-top: 0; border-radius: 19px; }
+  .coloring-tool-word { display: none; }
+  .coloring-sliders[data-place="beside"] { position: absolute; inset: 56px 0 4px auto; display: flex; gap: 8px; --wide: 44px; --knob: 38px; }
+}
+/* So low that the column has no room above the tools: the two buttons stand beside it, and the tools keep their size. */
+@media (min-width: 560px) and (max-height: 299px) {
+  .coloring-nav { position: absolute; top: max(8px, env(safe-area-inset-top)); left: calc(var(--left) + 66px); }
+  .coloring-tools { margin-top: auto; }
+}
+
+/* Hidden controls leave the whole screen to the picture. */
+.coloring[data-hidden="true"] > :not(.coloring-stage), .coloring[data-hidden="true"] .coloring-sliders { visibility: hidden; }
+.coloring[data-hidden="true"] .coloring-stage { grid-area: 1 / 1 / -1 / -1; margin: 0; }
+.coloring[data-hidden="true"] .coloring-paper { inset: 0; }
+
+/* --- On and over the page ----------------------------------------------------------------------------------------------- */
+
+.coloring-page { position: absolute; top: 50%; left: 50%; border-radius: 4px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--edge), 0 4px 16px rgb(28 28 33 / 0.12); }
+.coloring-page :is(canvas, div) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The tool in the hand is longer than its place: its end fades before it would be cut off. */
+.coloring-hand { mask-image: linear-gradient(to top, transparent, #000 18px); }
+.coloring-whole { position: absolute; top: 14px; left: 50%; z-index: 2; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 18px 0 14px; border-radius: 26px; background: #fff; box-shadow: var(--pill); font-size: 16px; white-space: nowrap; transform: translateX(-50%); }
+/* Two fingers turning: how to zoom. */
+.coloring-hint { position: absolute; top: calc(50% - 150px); left: calc(50% - 150px); z-index: 2; pointer-events: none; }
+/* Before the picture can be colored, and when it could not be opened. */
+.coloring-opening { position: absolute; inset: 5px 6px; width: calc(100% - 12px); height: calc(100% - 10px); }
+.coloring-notice { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; text-align: center; }
+.coloring-notice .coloring-wide { width: auto; margin-top: 20px; padding: 0 28px; }
+.coloring-show { position: absolute; top: 10px; right: 10px; z-index: 4; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; box-shadow: var(--pill); }
+@media (min-width: 700px) and (min-height: 560px) {
+  .coloring-whole { top: 20px; right: 240px; left: auto; transform: none; }
+  .coloring-show { top: 16px; right: 16px; }
+}
+
+/* --- The tray with a tool's kinds ------------------------------------------------------------------------------------------
+   All of them are in view at once: nobody has to find out that there are more. */
+
+.coloring-tray { position: absolute; right: 8px; bottom: 4px; left: 8px; z-index: 3; display: flex; flex-direction: column; max-height: calc(100% - 4px); border-radius: 26px; background: #fff; box-shadow: var(--float); }
+.coloring-kinds { display: grid; flex: 0 1 auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 0; padding: 10px; overflow-y: auto; scrollbar-width: none; }
+/* Safari starts afresh with everything that scrolls: without this, two fingers here would enlarge the whole site. */
+.coloring-kinds, .coloring-kinds button { touch-action: pan-y; }
+/* Under them on short phones: how large, and how strong. */
+.coloring-tray > .coloring-sliders { flex: none; padding: 0 10px 10px; }
+.coloring-tray[data-tool="eraser"] > .coloring-sliders { padding-top: 10px; }
+.coloring-tray[data-tool="fill"] .coloring-kinds { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.coloring-tile { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; border-radius: 18px; background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); }
+.coloring-tile[aria-pressed="true"], .coloring-palette[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 3px var(--accent); }
+.coloring-tile-name { max-width: 100%; padding: 5px 2px 7px; overflow: hidden; font-size: 13px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+/* "Wasserfarbe" is a hair too wide. */
+.coloring-tile-name:lang(de) { font-size: 12px; }
+/* A brush, with its tip on the line it draws. */
+.coloring-tile-brush { position: relative; display: block; width: 100%; height: 100px; overflow: hidden; border-radius: 18px 18px 0 0; }
+/* White has to be seen as well. */
+.coloring-tile-brush[data-light="true"] { background: #d9dde4; }
+.coloring-tile-brush > canvas { position: absolute; top: 0; left: 0; width: 100%; height: auto; aspect-ratio: 1 / 2; transform: translateY(20%); transition: transform 320ms var(--spring); }
+.coloring-tile[aria-pressed="true"] .coloring-tile-brush > canvas { transform: translateY(13%); }
+.coloring-look .coloring-tile-brush > .coloring-line { top: 3px; left: 5%; width: 90%; height: 44px; aspect-ratio: auto; transform: none; }
+.coloring-tile-fill { position: relative; display: block; width: calc(100% - 6px); aspect-ratio: 1; margin: 3px; }
+/* On phones the picture says it; the name is read aloud. */
+.coloring-tray[data-tool="fill"] .coloring-tile-name { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); }
+/* The two colors of a blend, in the corner that the fills leave free. */
+.coloring-slots { position: relative; display: flex; grid-column: 4 / -1; align-items: center; justify-content: space-between; }
+.coloring-slots > .coloring-icon { position: absolute; top: calc(50% - 13px); left: calc(50% - 13px); }
+.coloring-slot { width: calc(50% - 18px); height: 100%; min-height: 44px; border-radius: 16px; font-size: 21px; font-weight: 600; }
+.coloring-slot[data-light="true"] { box-shadow: inset 0 0 0 1.5px var(--pale); }
+.coloring-slot[aria-pressed="true"] { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5.5px var(--accent); }
+
+/* Long names on narrow phones. */
+@media (max-width: 389px) {
+  .coloring-tile-name { font-size: 12px; letter-spacing: -0.02em; }
+  .coloring-tile-name:is(:lang(de), :lang(nl), :lang(fr), :lang(it), :lang(ru)) { font-size: 11px; }
+}
+@media (max-width: 359px) {
+  .coloring-tile-name { font-size: 11px; }
+  .coloring-tile-name:is(:lang(de), :lang(nl), :lang(fr), :lang(it), :lang(ru), :lang(pt)) { font-size: 10px; }
+}
+/* In wider windows the tiles would grow until not all of them fit. */
+@media (max-width: 699px) {
+  .coloring-tray { max-width: 440px; margin-inline: auto; }
+}
+@media (max-width: 699px) and (max-height: 620px) {
+  .coloring-kinds { gap: 6px; padding: 8px; }
+  .coloring-tray > .coloring-sliders { padding: 0 8px 8px; }
+  .coloring-tile-brush { height: 82px; }
+  .coloring-look .coloring-tile-brush > .coloring-line { height: 36px; }
+}
+@media (min-width: 700px) and (min-height: 560px) {
+  /* It ends before the sliders. */
+  .coloring-tray { right: auto; bottom: 14px; max-width: calc(100% - 70px); border-radius: 24px; }
+  .coloring-sliders[data-place="tray"], .coloring-tray[data-tool="eraser"] { display: none; }
+  .coloring-kinds { grid-template-columns: repeat(4, 104px); }
+  .coloring-tray[data-tool="fill"] .coloring-kinds { grid-template-columns: repeat(7, minmax(0, 72px)); gap: 8px; }
+  .coloring-tile-name { font-size: 14px; }
+  .coloring-tile-brush { height: 126px; }
+  .coloring-look .coloring-tile-brush > .coloring-line { height: 54px; }
+  .coloring-tray[data-tool="fill"] .coloring-tile-name { position: static; width: auto; height: auto; padding: 0 2px 6px; clip-path: none; font-size: 12px; }
+  .coloring-slots { grid-column: 1 / -1; justify-self: center; width: 260px; height: 56px; margin: 4px 0; }
+  .coloring-slot { width: 104px; }
+}
+@media (min-width: 700px) and (max-width: 753px) and (min-height: 600px) {
+  .coloring-tray[data-tool="fill"] .coloring-kinds { grid-template-columns: repeat(6, 72px); }
+}
+@media (min-width: 960px) and (min-height: 560px) {
+  .coloring-tray[data-tool="fill"] .coloring-kinds { grid-template-columns: repeat(7, 84px); }
+  .coloring-tray[data-tool="fill"] .coloring-tile-name { font-size: 13px; }
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  .coloring-tray[data-tool="brush"] .coloring-kinds { grid-template-columns: repeat(8, minmax(0, 96px)); }
+}
+@media (min-width: 560px) and (max-height: 559px) {
+  .coloring-tray { right: auto; bottom: 4px; max-width: calc(100% - 112px); border-radius: 20px; }
+  .coloring-sliders[data-place="tray"], .coloring-tray[data-tool="eraser"] { display: none; }
+  .coloring-kinds { grid-template-columns: repeat(8, minmax(0, 76px)); gap: 6px; padding: 8px; }
+  .coloring-tray[data-tool="fill"] .coloring-kinds { grid-template-columns: repeat(8, 56px); }
+  .coloring-tile-name { font-size: 12px; }
+  .coloring-tile-name:lang(de) { font-size: 11px; }
+  .coloring-tile-brush { height: 100px; }
+  .coloring-slots { grid-column: 6 / -1; }
+}
+/* In one row the names of the brushes would be cut. */
+@media (min-width: 560px) and (max-width: 839px) and (max-height: 559px) {
+  .coloring-kinds { grid-template-columns: repeat(4, minmax(0, 92px)); }
+  .coloring-tile-brush { height: 84px; }
+  .coloring-look .coloring-tile-brush > .coloring-line { height: 38px; }
+}
+@media (min-width: 560px) and (max-width: 739px) and (max-height: 559px) {
+  .coloring-tray[data-tool="fill"] .coloring-kinds { grid-template-columns: repeat(8, minmax(0, 52px)); }
+}
+@media (min-width: 560px) and (max-width: 839px) and (max-height: 316px) {
+  .coloring-tile-brush { height: 64px; }
+}
+@media (min-width: 560px) and (max-height: 274px) {
+  .coloring-tray[data-tool="fill"] .coloring-kinds { grid-template-columns: repeat(8, minmax(0, 52px)); }
+}
+@media (min-width: 560px) and (max-width: 839px) and (max-height: 274px) {
+  .coloring-tile-brush { height: 56px; }
+}
+
+/* A picture of a tool or a fill. Until it is drawn a simple one stands in for it. */
+:is(.coloring-tool-art, .coloring-tile-fill, .coloring-knob-fill) > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.coloring-stand-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.coloring-stand-in > canvas { width: 93%; height: 93%; border-radius: 50%; }
+.coloring-icon { display: block; flex: none; -webkit-user-drag: none; }
+
+/* --- Sliders ------------------------------------------------------------------------------------------------------------ */
+
+.coloring-slider { position: relative; box-sizing: border-box; width: 100%; height: var(--wide); border-radius: calc(var(--wide) / 2); background: var(--soft); box-shadow: inset 0 1px 4px rgb(28 28 33 / 0.13); cursor: pointer; touch-action: none; --wide: 46px; --knob: 38px; --edge-room: calc((var(--wide) - var(--knob)) / 2); }
+.coloring-slider[aria-orientation="vertical"] { width: var(--wide); height: 100%; }
+.coloring-sliders[data-place="beside"] .coloring-slider { --wide: inherit; --knob: inherit; }
+.coloring-slider-bar { position: absolute; inset: 11px 15px; }
+.coloring-slider[aria-orientation="vertical"] > .coloring-slider-bar { inset: 14px 10px; }
+.coloring-slider-knob { position: absolute; top: var(--edge-room); left: calc(var(--edge-room) + var(--at) * (100% - var(--wide))); display: flex; align-items: center; justify-content: center; width: var(--knob); height: var(--knob); border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 45%, #e6e8ed); box-shadow: 0 0 0 1px rgb(28 28 33 / 0.1), 0 3px 7px rgb(28 28 33 / 0.3), inset 0 -2px 3px rgb(28 28 33 / 0.08); }
+.coloring-slider[aria-orientation="vertical"] > .coloring-slider-knob { top: auto; bottom: calc(var(--edge-room) + var(--at) * (100% - var(--wide))); left: var(--edge-room); }
+.coloring-tones { position: absolute; inset: 0; border-radius: 9px; }
+/* From thin to thick, and from hardly there to strong. */
+.coloring-wedge { position: absolute; inset: 0; filter: drop-shadow(0 0 0.6px rgb(28 28 33 / 0.55)); }
+.coloring-wedge > span { position: absolute; inset: 0; border-radius: 2px 12px 12px 2px; clip-path: polygon(0 calc(50% - 2px), 100% 0, 100% 100%, 0 calc(50% + 2px)); background: linear-gradient(rgb(255 255 255 / 0.4), transparent 45%, rgb(0 0 0 / 0.16)), var(--color); }
+.coloring-slider[aria-orientation="vertical"] .coloring-wedge > span { border-radius: 12px 12px 2px 2px; clip-path: polygon(0 0, 100% 0, calc(50% + 2px) 100%, calc(50% - 2px) 100%); background: linear-gradient(90deg, rgb(255 255 255 / 0.4), transparent 45%, rgb(0 0 0 / 0.16)), var(--color); }
+.coloring-through, .coloring-glass { --checks: repeating-conic-gradient(#cfd3db 0 25%, #fff 0 50%) 50% 0 / 12px 12px; }
+.coloring-through { position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(to right, transparent, var(--color)), var(--checks); box-shadow: 0 0 0 1px rgb(28 28 33 / 0.14); }
+.coloring-slider[aria-orientation="vertical"] .coloring-through { background: linear-gradient(to top, transparent, var(--color)), var(--checks); }
+.coloring-bead, .coloring-glass, .coloring-knob-fill { position: relative; display: block; width: calc(var(--knob) - 10px); height: calc(var(--knob) - 10px); border-radius: 50%; }
+.coloring-bead { background: var(--color, #fff); box-shadow: 0 0 0 1px rgb(28 28 33 / 0.12), inset 0 -3px 5px rgb(0 0 0 / 0.2), inset 0 3px 4px rgb(255 255 255 / 0.4); }
+.coloring-sliders[data-light="true"] .coloring-bead { box-shadow: 0 0 0 2px #8a909b; }
+.coloring-glass { overflow: hidden; background: var(--checks); box-shadow: 0 0 0 1px rgb(28 28 33 / 0.18); }
+.coloring-glass > span { position: absolute; inset: 0; background: var(--color); }
+
+/* While sliding: the next stroke at its real size, a little above the finger so that the hand does not cover it. */
+.coloring-preview { position: absolute; bottom: calc(100% + 12px); left: clamp(0px, calc(var(--at) * (100% - var(--wide)) + var(--wide) / 2 - 66px), calc(100% - 132px)); z-index: 5; box-sizing: border-box; width: 132px; height: 132px; overflow: hidden; border: 5px solid #fff; border-radius: 30px; background: #fff; box-shadow: var(--float); pointer-events: none; }
+.coloring-slider[aria-orientation="vertical"] > .coloring-preview { right: calc(100% + 14px); bottom: clamp(0px, calc(var(--at) * (100% - var(--wide)) - 24px), calc(100% - 132px)); left: auto; }
+.coloring-preview > canvas { display: block; width: 100%; height: 100%; border-radius: 25px; }
+@media (min-width: 700px) and (min-height: 560px) {
+  .coloring-preview { width: 160px; height: 160px; }
+}
+
+/* --- Colors --------------------------------------------------------------------------------------------------------------- */
+
+/* All palettes: the first in the row of their colors, which pass under it. --lead brings a row that fits into the middle. */
+.coloring-palettes { position: relative; z-index: 1; display: flex; flex: none; align-items: center; justify-content: center; width: var(--pitch, 50px); height: 54px; margin-left: var(--lead, 0px); border-radius: 14px 14px 0 0; background: var(--soft); box-shadow: var(--open, 0 0 #0000), var(--over, 0 0 #0000); }
+.coloring-palettes[aria-expanded="true"] { --open: inset 0 0 0 2.5px var(--accent); }
+.coloring-colors[data-before="true"] > .coloring-palettes { --over: 5px 0 8px -3px rgb(28 28 33 / 0.45); }
+.coloring-strip { position: relative; display: flex; flex: 1; align-items: flex-end; min-width: 0; height: 72px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
+.coloring-strip button { touch-action: pan-x; }
+/* Beside the last color there is room for the arrow. */
+.coloring-strip::after { content: ""; flex: none; width: calc(100% - var(--whole, 6) * var(--pitch, 50px)); }
+.coloring-strip::-webkit-scrollbar { display: none; }
+.coloring-tab { flex: none; width: var(--pitch, 50px); height: 54px; border-radius: 14px 14px 0 0; scroll-snap-align: start; }
+.coloring-look :is(.coloring-tab, .coloring-palettes):focus-visible { outline-offset: -4px; }
+.coloring-tab[data-light="true"] { box-shadow: inset 0 0 0 1.5px var(--pale); }
+.coloring-shades { display: flex; flex: none; align-items: flex-end; }
+.coloring-shade-tab { display: flex; align-items: center; justify-content: center; height: 60px; }
+.coloring-shade-tab[aria-pressed="true"] { height: 70px; }
+/* A phone has room for three shades, and for the one in use. */
+.coloring-shade-tab[data-between="true"]:not([aria-pressed="true"]) { display: none; }
+/* On to more colors, and from the last ones back to the first. It lies over the half color at the end. */
+.coloring-more { position: absolute; right: 0; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: center; width: 32px; height: 54px; }
+.coloring-more > .coloring-icon { padding: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(28 28 33 / 0.1), 0 2px 6px rgb(28 28 33 / 0.3); }
+.coloring-more[data-back="true"] > .coloring-icon { transform: scaleX(-1); }
+.coloring-popover { position: absolute; right: 8px; bottom: calc(100% + 6px); left: 8px; z-index: 5; display: flex; padding: 10px; border-radius: 24px; background: #fff; box-shadow: var(--float); }
+.coloring-all-palettes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.coloring-palette { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 10px 2px 8px; border-radius: 16px; background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.coloring-dots { display: grid; grid-template-columns: repeat(3, var(--dot, 15px)); grid-auto-rows: var(--dot, 15px); gap: 3px; height: 44px; align-content: center; }
+.coloring-dots > span { border-radius: 50%; }
+.coloring-dots > span[data-light="true"] { box-shadow: inset 0 0 0 1.5px var(--pale); }
+.coloring-picker { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; padding: 2px 4px; }
+
+@media (max-width: 359px) {
+  .coloring-all-palettes { gap: 5px; padding: 8px; }
+  .coloring-palette { padding-inline: 0; font-size: 11px; letter-spacing: -0.02em; }
+  .coloring-dots { --dot: 13px; }
+}
+@media (max-width: 699px) and (min-aspect-ratio: 48/100) {
+  .coloring-strip { height: 62px; }
+  .coloring-tab, .coloring-palettes, .coloring-more { height: 48px; }
+  .coloring-shade-tab { height: 53px; }
+  .coloring-shade-tab[aria-pressed="true"] { height: 60px; }
+}
+@media (min-width: 560px) {
+  .coloring-shade-tab[data-between="true"]:not([aria-pressed="true"]) { display: flex; }
+}
+@media (min-width: 700px) and (min-height: 560px) {
+  .coloring-strip { height: 76px; }
+  .coloring-tab, .coloring-palettes, .coloring-more { height: 58px; }
+  .coloring-shade-tab { height: 64px; }
+  .coloring-shade-tab[aria-pressed="true"] { height: 74px; }
+  /* Over its button, and between the tools and the sliders, never over them. */
+  .coloring-popover { --from: calc(var(--left) + max(92px, var(--lead, 0px))); right: auto; bottom: calc(100% + 10px); left: var(--from); max-width: calc(100% - var(--from) - var(--right) - 62px); }
+  .coloring-all-palettes { grid-template-columns: repeat(5, minmax(0, 112px)); }
+  .coloring-palette { padding: 13px 4px 11px; font-size: 14px; }
+  .coloring-dots { --dot: 21px; }
+  .coloring-picker { width: 440px; }
+}
+@media (min-width: 560px) and (max-height: 559px) {
+  .coloring-strip { height: 50px; }
+  .coloring-tab, .coloring-palettes, .coloring-more { height: 38px; }
+  .coloring-tab, .coloring-palettes { border-radius: 11px 11px 0 0; }
+  .coloring-palettes > .coloring-tool-art { width: 34px; height: 34px; }
+  .coloring-shade-tab { height: 42px; }
+  .coloring-shade-tab[aria-pressed="true"] { height: 49px; }
+  .coloring-popover { --from: calc(var(--left) + max(68px, var(--lead, 0px))); right: auto; bottom: calc(100% + 6px); left: var(--from); max-width: calc(100% - var(--from) - var(--right) - 104px); }
+  .coloring-all-palettes { grid-template-columns: repeat(5, minmax(0, 92px)); }
+  .coloring-picker { width: 400px; }
+}
+
+.coloring-round { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--soft); }
+.coloring-mixed { flex: 1; height: 48px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px rgb(28 28 33 / 0.14); }
+
+/* --- Settings --------------------------------------------------------------------------------------------------------------- */
+
+.coloring-settings { gap: 10px; padding: 18px 16px max(28px, env(safe-area-inset-bottom)); }
+.coloring-settings h2, .coloring-gate h2 { font-size: 22px; font-weight: 600; line-height: 1.25; }
+.coloring-settings h3 { margin: 6px 2px 0; color: var(--quiet); font-size: 15px; line-height: 1.25; }
+.coloring-settings-head { display: flex; align-items: center; gap: 8px; }
+.coloring-settings-head > h2 { flex: 1; min-width: 0; margin: 0 2px; }
+.coloring-square { width: 54px; height: 54px; }
+.coloring-switches { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
+.coloring-switch { gap: 6px; min-height: 92px; padding: 8px 4px; font-size: 15px; line-height: 1.2; text-align: center; hyphens: auto; }
+.coloring-switch > span { max-width: 100%; overflow-wrap: break-word; }
+.coloring-switch[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.coloring-again { flex-direction: row; gap: 10px; height: 64px; margin-top: 6px; font-size: 16px; }
+@media (min-width: 560px) {
+  .coloring-settings { width: 480px; padding: 20px 20px 22px; }
+}
+@media (max-width: 359px) {
+  .coloring-switch { font-size: 13px; }
+}
+@media (max-height: 460px) {
+  .coloring-settings { gap: 8px; }
+  .coloring-switch { min-height: 76px; }
+  .coloring-again { height: 54px; }
+}
+/* A phone on its side: both questions side by side, so that all of it is in view. */
+@media (min-width: 560px) and (max-height: 460px) {
+  .coloring-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; width: 640px; padding: 14px 18px 16px; }
+  .coloring-settings-head, .coloring-again { grid-column: 1 / -1; }
+  .coloring-settings > h3 { grid-row: 2; margin-top: 0; }
+  .coloring-settings > .coloring-switches { grid-row: 3; }
+  .coloring-again { margin-top: 2px; }
+}
+@media (min-width: 560px) and (max-height: 316px) {
+  .coloring-settings { row-gap: 5px; padding-block: 6px 8px; }
+  .coloring-again { height: 48px; margin-top: 0; }
+}
+
+/* --- The photo of the finished picture ----------------------------------------------------------------------------------------- */
+
+.coloring-finished {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  /* Below the buttons in the corner. */
+  padding: calc(62px + max(10px, env(safe-area-inset-top))) 16px max(16px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  outline: none !important;
+  touch-action: pan-x pan-y;
+  background: var(--soft);
+  /* The picture is as large as the screen lets it be. `--ratio` is its width for each unit of height. */
+  --shot: min(270px, calc((100dvh - 372px) * var(--ratio)));
+}
+.coloring-shot { flex: none; padding: 12px 12px 40px; border-radius: 6px; background: #fff; box-shadow: 0 14px 40px rgb(28 28 33 / 0.22); transform: rotate(-2.5deg); }
+.coloring-shot > :is(img, span) { display: block; width: var(--shot); height: calc(var(--shot) / var(--ratio)); -webkit-touch-callout: default; }
+.coloring-shot > span { background: var(--soft); }
+.coloring-shot-side { display: flex; flex-direction: column; gap: 12px; width: 250px; }
+.coloring-shot-side > h1 { margin-bottom: 6px; font-size: 28px; font-weight: 600; line-height: 1.2; text-align: center; }
+.coloring-wide { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 68px; padding: 8px 14px; border-radius: 24px; background: #fff; font-size: 19px; line-height: 1.2; }
+.coloring-wide[data-main="true"] { background: var(--accent); color: var(--on-accent); }
+.coloring-corner { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px; }
+.coloring-corner > .coloring-key { background: #fff; }
+.coloring-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* Only its look: with less movement the site leaves it out. */
+.coloring-confetti > span { width: 8px; height: 12px; border-radius: 2px; }
+/* The camera's flash. */
+.coloring-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+@media (min-width: 700px), (min-width: 560px) and (max-height: 559px) {
+  .coloring-finished { flex-direction: row; gap: 64px; padding-top: max(16px, env(safe-area-inset-top)); --shot: min(470px * var(--ratio), (100dvh - 116px) * var(--ratio), 100vw - 410px); }
+}
+@media (min-width: 560px) and (max-height: 559px) {
+  .coloring-finished { gap: 48px; }
+  .coloring-shot { padding: 8px 8px 26px; }
+  .coloring-wide { min-height: 58px; }
+}
+/* Here the buttons in the corner reach the end of the title's line. */
+@media (min-width: 560px) and (max-width: 699px) and (max-height: 307px) {
+  .coloring-shot-side > h1 { font-size: 22px; text-align: start; }
+}
+
+/* --- Ask a grown-up -------------------------------------------------------------------------------------------------------------- */
+
+.coloring-gate { align-items: center; padding: 26px 20px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+/* Beside the cross, in every language. */
+.coloring-gate h2 { padding-inline: 48px; text-wrap: balance; }
+.coloring-gate p { margin-top: 4px; color: var(--quiet); font-size: 15px; }
+.coloring-gate .coloring-sum { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; color: var(--ink); font-size: 32px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.coloring-sum > output { display: flex; align-items: center; justify-content: center; min-width: 84px; height: 58px; padding: 0 12px; border-radius: 18px; box-shadow: 0 0 0 3px var(--accent); }
+.coloring-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; margin-top: 20px; }
+.coloring-pad > button { height: 58px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.coloring-pad > .coloring-zero { grid-column: 2; }
+@media (min-width: 560px) {
+  .coloring-gate { width: 400px; }
+}
+@media (max-height: 460px) {
+  .coloring-gate { padding-block: 16px; }
+  .coloring-gate .coloring-sum { margin-top: 6px; }
+  .coloring-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: none; margin-top: 12px; }
+  .coloring-pad > button { height: 50px; }
+  .coloring-pad > .coloring-zero { grid-column: auto; }
+}
+@media (min-width: 560px) and (max-height: 316px) {
+  .coloring-gate { width: 480px; padding-block: 10px; }
+  .coloring-gate .coloring-sum { margin-top: 2px; }
+  .coloring-sum > output { height: 48px; }
+  .coloring-pad { margin-top: 10px; }
+}
+
+/* --- Movement --------------------------------------------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .coloring-tray { animation: coloring-rise 240ms var(--glide); }
+  .coloring-popover { animation: coloring-rise 220ms var(--glide); }
+  .coloring-whole, .coloring-show { animation: coloring-appear 200ms ease-out; }
+  .coloring-preview { animation: coloring-pop 160ms var(--glide); }
+  .coloring-shade-tab { animation: coloring-grow 220ms var(--glide); transition: height 200ms var(--spring); }
+  .coloring-hint { animation: coloring-appear 300ms ease-out, coloring-twist 1.5s ease-in-out infinite alternate; }
+  .coloring-shot { animation: coloring-land 620ms var(--spring) 120ms both; }
+  .coloring-shot-side { animation: coloring-rise 420ms var(--glide) 320ms both; }
+  .coloring-flash { animation: coloring-flash 520ms ease-out; }
+  .coloring-finished { transition: opacity 200ms ease-out; }
+  .coloring-finished[data-ending-style] { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coloring-tile-brush > canvas { transition: none; }
+}
+@keyframes coloring-rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes coloring-pop { from { opacity: 0; scale: 0.8; } }
+@keyframes coloring-appear { from { opacity: 0; } }
+@keyframes coloring-grow { from { height: 54px; } }
+@keyframes coloring-twist { from { transform: rotate(-12deg) scale(0.88); } to { transform: rotate(12deg) scale(1.04); } }
+@keyframes coloring-land { from { opacity: 0; transform: translateY(-36px) rotate(7deg) scale(1.16); } }
+@keyframes coloring-flash { 0%, 18% { opacity: 1; } }
+
+/* While coloring, the cookie question waits: it would lie over the tools. Nothing is measured until it is answered. */
+body:has(.coloring) .cookie-banner { display: none; }
+/* Messages stay above the colors and the tools, and lie over the photo. */
+body:has(.coloring) [data-slot="toast-viewport"] { bottom: calc(224px + env(safe-area-inset-bottom)); z-index: 2200; }
+@media (min-width: 700px) and (min-height: 560px) {
+  body:has(.coloring) [data-slot="toast-viewport"] { bottom: 112px; }
+}
+@media (min-width: 560px) and (max-height: 559px) {
+  body:has(.coloring) [data-slot="toast-viewport"] { bottom: 72px; }
+}
+body:has(.coloring-finished) [data-slot="toast-viewport"] { bottom: max(16px, env(safe-area-inset-bottom)); }
+
+/* Contrast themes take all backgrounds away: the colors stay, and what is chosen gets a frame. */
+@media (forced-colors: active) {
+  .coloring-look :is(.coloring-tab, .coloring-slot, .coloring-dots > span, .coloring-mixed, .coloring-tones, .coloring-bead, .coloring-wedge > span, .coloring-through, .coloring-glass > span) { forced-color-adjust: none; }
+  .coloring-look [aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .coloring-slider, .coloring-slider-knob, .coloring-key, .coloring-tile, .coloring-palette { border: 1px solid ButtonBorder; }
+}

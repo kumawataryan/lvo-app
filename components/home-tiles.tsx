@@ -10,6 +10,7 @@ import { Check, Dices, LoaderCircle, MonitorOff, PencilLine, Plus, Share2 } from
 
 import { localizeHref, type Locale } from "@/i18n/config";
 import { EmptyAvatar } from "@/components/add-child-chip";
+import { ToolRow } from "@/components/coloring/color-online";
 import type { ProfileKidSummary } from "@/components/craft-app";
 import { ShareLinkGrid } from "@/components/share-options";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
@@ -395,6 +396,31 @@ export function SavedTile({ crafts, saved }: { crafts: SavedPeek[]; /** What is 
       <Link prefetch={false} href="/saved" onClick={() => startNavigationProgress("/saved")} className={`${BUTTON} mt-3 bg-black text-white`}>{t("seeAllSaved")}</Link>
     </ListTile>
   );
+}
+
+/** Leads to the page with all that can be colored on the screen. Between the crafts of a category (CategoryDetailScreen) it shows only those of them instead. */
+export function ColorOnlineTile({ covers, onOpen }: { /** The pictures of three of them. */ covers: string[]; /** In a category. */ onOpen?: () => void }) {
+  const t = useTranslations("tiles");
+  const look = "group relative block w-full overflow-hidden rounded-[22px] bg-[#ffd23f] p-4 text-left text-black transition active:scale-[0.98]";
+  const inside = (
+    <>
+      <span className="block text-xl font-bold leading-[1.15] tracking-tight">{t("colorOnline")}</span>
+      <span className="mt-1 block text-[13px] leading-snug text-black/70">{t("colorOnlineHint")}</span>
+      <span aria-hidden="true" className="relative mx-auto mb-[13%] mt-5 block aspect-[4/5] w-[62%]">
+        {[covers[2], covers[1], covers[0]].map((cover, index) => (
+          <span key={cover} className={`absolute inset-0 overflow-hidden rounded-xl bg-white ring-2 ring-white transition-transform duration-300 ${index === 0 ? "-translate-x-[17%] -rotate-[10deg] group-hover:-translate-x-[21%] group-hover:-rotate-[13deg]" : index === 1 ? "translate-x-[17%] rotate-[10deg] group-hover:translate-x-[21%] group-hover:rotate-[13deg]" : ""}`}>
+            <Image src={cover} alt="" fill sizes={PICTURE_SIZES} className="object-cover" />
+          </span>
+        ))}
+      </span>
+      {/* In front of the pictures, behind the button. */}
+      <ToolRow className="inset-0 [--lift:8]" />
+      <span className={`${BUTTON} relative text-balance bg-black px-2 text-center leading-[1.15] text-white`}>{t("colorOnlinePick")}</span>
+    </>
+  );
+  return onOpen
+    ? <button type="button" onClick={onOpen} className={look}>{inside}</button>
+    : <Link prefetch={false} href="/color-online" onNavigate={() => startNavigationProgress("/color-online")} className={look}>{inside}</Link>;
 }
 
 export function NewThisWeekTile({ fresh, onSeeAll }: { fresh: NonNullable<HomeHighlights["fresh"]>; onSeeAll: () => void }) {

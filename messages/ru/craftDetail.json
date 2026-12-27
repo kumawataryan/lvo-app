@@ -32,6 +32,8 @@
   "downloadFree": "Скачать бесплатно",
   "freeTag": "Бесплатно",
   "pagesCount": "{count, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}",
+  "colorOnline": "Раскрасить онлайн",
+  "colorOnlineHint": "Принтер не нужен",
   "printHint": "Готово за секунды",
   "print": "Печать",
   "gettingReady": "Готовим…",

@@ -12,6 +12,7 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: "daily" |
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/browse", priority: 0.9, changeFrequency: "daily" },
   { path: "/sets", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/color-online", priority: 0.8, changeFrequency: "weekly" },
   { path: "/games", priority: 0.6, changeFrequency: "weekly" },
   { path: "/stories", priority: 0.6, changeFrequency: "weekly" },
   { path: "/craft-classes", priority: 0.6, changeFrequency: "weekly" },

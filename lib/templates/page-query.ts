@@ -7,6 +7,8 @@ const SORTS = ["popular", "new"] as const;
 /** What a list of template cards is filtered and sorted by. Used by the browser, the API and the database query. */
 export type TemplateQuery = {
   category?: string;
+  /** Only crafts that can be colored on the site. */
+  color?: true;
   ageMin?: number;
   ageMax?: number;
   difficulty?: TemplateDifficulty;
@@ -18,7 +20,7 @@ export type TemplateQuery = {
 /** Always the same text for the same filters, so every visitor shares one cached response. */
 export function templateQueryString(query: TemplateQuery) {
   const params = new URLSearchParams();
-  for (const key of ["ageMax", "ageMin", "category", "difficulty", "free", "gender", "sort"] as const) {
+  for (const key of ["ageMax", "ageMin", "category", "color", "difficulty", "free", "gender", "sort"] as const) {
     const value = query[key];
     if (value !== undefined) params.set(key, value === true ? "1" : String(value));
   }
@@ -48,6 +50,7 @@ export function parseTemplateQuery(params: URLSearchParams): { query: TemplateQu
       if (!/^\d{1,2}$/.test(value) || Number(value) > 16) return null;
       query[key] = Number(value);
     } else if (key === "difficulty" && (value === "easy" || value === "medium" || value === "advanced")) query.difficulty = value;
+    else if (key === "color" && value === "1") query.color = true;
     else if (key === "free" && value === "1") query.free = true;
     else if (key === "gender" && (value === "boy" || value === "girl")) query.gender = value;
     else if (key === "sort" && (value === "popular" || value === "new")) query.sort = value;

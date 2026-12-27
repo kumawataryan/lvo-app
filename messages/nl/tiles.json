@@ -47,5 +47,8 @@
   "seeAllSaved": "Alles bekijken",
   "newThisWeek": "{count, plural, one {# nieuwe knutsel deze week} other {# nieuwe knutsels deze week}}",
   "seeWhatsNew": "Bekijk wat er nieuw is",
-  "weeksFavourites": "Favorieten van deze week"
+  "weeksFavourites": "Favorieten van deze week",
+  "colorOnline": "Online inkleuren",
+  "colorOnlineHint": "Geen printer nodig",
+  "colorOnlinePick": "Kies een kleurplaat"
 }

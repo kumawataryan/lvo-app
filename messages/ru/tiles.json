@@ -47,5 +47,8 @@
   "seeAllSaved": "Смотреть всё сохранённое",
   "newThisWeek": "{count, plural, one {# новая поделка на этой неделе} few {# новые поделки на этой неделе} many {# новых поделок на этой неделе} other {# новой поделки на этой неделе}}",
   "seeWhatsNew": "Смотреть новинки",
-  "weeksFavourites": "Любимое на этой неделе"
+  "weeksFavourites": "Любимое на этой неделе",
+  "colorOnline": "Раскрасить онлайн",
+  "colorOnlineHint": "Принтер не нужен",
+  "colorOnlinePick": "Что раскрасим?"
 }

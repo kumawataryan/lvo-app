@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { canManageTemplate, canUserAddTemplates } from "@/lib/auth/permissions";
 import { deleteDropboxFile } from "@/lib/dropbox/server";
 import { createSupabaseAuthServerClient, createSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { clearColoring, hasColoringCategory } from "@/lib/templates/coloring";
 import { clearPreviews } from "@/lib/templates/previews";
 import { getLetterPath, saveLetterPath } from "@/lib/templates/letter-printable";
 import { savePagePicker } from "@/lib/templates/page-picker";
@@ -57,7 +58,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const { data: existing, error: existingError } = await supabase
     .from("templates")
-    .select("id, created_by, slug, status, published_at, printable_path")
+    .select("id, created_by, slug, status, published_at, printable_path, thumbnail_path, gallery_images:template_gallery_images(storage_path)")
     .eq("id", templateId)
     .maybeSingle();
   if (existingError) return Response.json({ error: existingError.message }, { status: 500 });
@@ -106,7 +107,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     : [];
   const dropboxOwnedPrefix = `/lvo-files/${user.id}/`;
   const mediaOwnedPrefix = `${user.id}/`;
-  const isOwnedMediaPath = (path: string) => path.startsWith(dropboxOwnedPrefix) || path.startsWith(mediaOwnedPrefix);
+  // Files this template already has stay valid whoever uploaded them: an admin also edits templates made by someone else.
+  const savedMedia = new Set([existing.thumbnail_path, ...(existing.gallery_images ?? []).map((image) => image.storage_path)]);
+  const isAllowedMediaPath = (path: string) => savedMedia.has(path) || path.startsWith(dropboxOwnedPrefix) || path.startsWith(mediaOwnedPrefix);
 
   if (!title || title.length > 120) return Response.json({ error: "Add a title under 120 characters." }, { status: 400 });
   if (typeof body.slug === "string" && body.slug.trim() && !requestedSlug) return Response.json({ error: "Enter a slug with letters or numbers." }, { status: 400 });
@@ -119,12 +122,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!DIFFICULTIES.has(difficulty)) return Response.json({ error: "Choose a difficulty." }, { status: 400 });
   if (!videoUrl && !thumbnailPath && !galleryPaths.length) return Response.json({ error: "Add a template video or a featured image." }, { status: 400 });
   if (videoUrl && !parseVideoEmbedUrl(videoUrl)) return Response.json({ error: VIDEO_LINK_ERROR }, { status: 400 });
-  if (thumbnailPath && !isOwnedMediaPath(thumbnailPath)) return Response.json({ error: "Upload a featured image." }, { status: 400 });
-  if (!printablePath.startsWith(dropboxOwnedPrefix)) return Response.json({ error: "Upload a printable PDF." }, { status: 400 });
+  if (thumbnailPath && !isAllowedMediaPath(thumbnailPath)) return Response.json({ error: "Upload a featured image." }, { status: 400 });
+  if (!printablePath || (printablePath !== existing.printable_path && !printablePath.startsWith(dropboxOwnedPrefix))) return Response.json({ error: "Upload a printable PDF." }, { status: 400 });
   // The US Letter file is the one already saved, or one this person just uploaded.
   const existingLetterPath = await getLetterPath(templateId);
   if (letterPath && letterPath !== existingLetterPath && !letterPath.startsWith(dropboxOwnedPrefix)) return Response.json({ error: "Upload the US Letter file again." }, { status: 400 });
-  if (galleryPaths.some((path) => !isOwnedMediaPath(path))) return Response.json({ error: "Invalid gallery file." }, { status: 400 });
+  if (galleryPaths.some((path) => !isAllowedMediaPath(path))) return Response.json({ error: "Invalid gallery file." }, { status: 400 });
 
   // Independent checks run together to keep saving fast.
   const [{ data: validCategories, error: categoriesError }, slugCheck] = await Promise.all([
@@ -267,7 +270,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   revalidateTag("templates", { expire: 0 });
   // Another file has other pages. The form then draws the new ones.
-  if (printablePath !== existing.printable_path) await clearPreviews(templateId);
+  const newFile = printablePath !== existing.printable_path;
+  if (newFile) await clearPreviews(templateId);
+  // Nor can the old pages be colored online any more, or those of a craft that has left the Coloring category.
+  await (async () => { if (newFile || !(await hasColoringCategory(templateId))) await clearColoring(templateId); })().catch((error: unknown) => console.error("Unable to check the coloring pages", { templateId, error }));
   // Keep the stored printable named after the slug (also renames older "printable.pdf" files) after responding.
   after(() => renamePrintableToSlug(templateId, printablePath, nextSlug));
   return Response.json({ id: templateId, slug: nextSlug }, { status: 200 });
@@ -294,6 +300,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
   const letterPath = await getLetterPath(templateId);
   await clearPreviews(templateId);
+  await clearColoring(templateId).catch((error: unknown) => console.error("Unable to remove the coloring pages", { templateId, error }));
   const { error: deleteError } = await supabase.from("templates").delete().eq("id", templateId);
   if (deleteError) return Response.json({ error: deleteError.message }, { status: 400 });
 

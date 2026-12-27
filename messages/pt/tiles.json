@@ -47,5 +47,8 @@
   "seeAllSaved": "Ver todas as salvas",
   "newThisWeek": "{count, plural, one {# atividade nova esta semana} other {# atividades novas esta semana}}",
   "seeWhatsNew": "Ver as novidades",
-  "weeksFavourites": "Favoritas da semana"
+  "weeksFavourites": "Favoritas da semana",
+  "colorOnline": "Colorir online",
+  "colorOnlineHint": "Não precisa de impressora",
+  "colorOnlinePick": "Escolha um desenho"
 }
