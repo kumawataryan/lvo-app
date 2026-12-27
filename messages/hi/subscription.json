@@ -15,6 +15,7 @@
     "accessUntilPeriodEnd": "एक्सेस बिलिंग अवधि के अंत तक रहेगा।",
     "renewsOn": "{date} को रिन्यू होगा।",
     "renewsAuto": "अपने आप रिन्यू होता है।",
+    "included": "आपके प्लान में शामिल",
     "detailsLabel": "सब्सक्रिप्शन की जानकारी",
     "planDetails": "प्लान की जानकारी",
     "billingCycle": "बिलिंग साइकल",

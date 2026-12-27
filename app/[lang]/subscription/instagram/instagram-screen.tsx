@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { InstagramScene } from "@/components/tip-scenes";
 import { AuthShell } from "@/components/auth-shell";
+import { ColoringInPlan } from "@/components/coloring/in-plan";
 import { translator } from "@/i18n/outside-react";
 import { ErrorNote, PrimaryButton, TextButton, Title } from "@/components/step-ui";
 import {
@@ -273,6 +274,7 @@ function Pending({ state, onChangeUsername }: { state: InstagramState; onChangeU
       <p className="mt-5 text-sm font-medium text-black/60">{t("notSentYet")}</p>
       <div className="-mt-3"><CodeBox code={state.code} /></div>
       <Link prefetch={false} href="/" className={`${primaryLink} mt-3`}>{t("browseFree")}</Link>
+      {state.active ? <ColoringInPlan className="mt-3" /> : null}
       <div className="mt-1 flex justify-center gap-6">
         <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" className={smallLink}>{t("openDm")}</a>
         <button type="button" onClick={onChangeUsername} className={smallLink}>{t("changeUsername")}</button>
@@ -316,6 +318,7 @@ function Approved({ state, onChangeUsername, onSubmitted }: { state: InstagramSt
       ) : (
         <Link prefetch={false} href="/" className={`${primaryLink} mt-5`}>{t("browse")}</Link>
       )}
+      {state.active ? <ColoringInPlan className="mt-3" /> : null}
       {!state.active ? <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer" className={`${secondaryButton} mt-2`}>{t("subscribeAgain")}</a> : null}
 
       <div className="mt-1 flex justify-center gap-6">

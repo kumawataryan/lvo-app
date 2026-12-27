@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import type { Gateway, PlanId } from "@/lib/payments/plans";
 import { AccountPage } from "@/components/account-page";
+import { ColoringInPlan } from "@/components/coloring/in-plan";
 
 type Purchase = {
   id: string;
@@ -79,6 +80,8 @@ export function ManageSubscriptionScreen({ purchase }: { purchase: Purchase }) {
           <p className="mt-6 text-2xl font-semibold tracking-tight">{formatAmount(purchase.amount, purchase.currency)} <span className="text-sm font-normal text-white/50">{purchase.billing_type === "one_time" ? tPlans("periods.lifetime") : tPlans(`periods.${planId}`)}</span></p>
           <p className="mt-2 text-xs text-white/50">{purchase.billing_type === "one_time" ? t("manage.noteLifetime") : purchase.cancel_at_period_end ? (renewsOn ? t("manage.accessUntil", { date: renewsOn }) : t("manage.accessUntilPeriodEnd")) : renewsOn ? t("manage.renewsOn", { date: renewsOn }) : t("manage.renewsAuto")}</p>
         </section>
+
+        <ColoringInPlan className="mt-3" />
 
         <section className="mt-8" aria-label={t("manage.detailsLabel")}>
           <h2 className="text-sm font-semibold">{t("manage.planDetails")}</h2>

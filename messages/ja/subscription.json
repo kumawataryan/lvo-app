@@ -15,6 +15,7 @@
     "accessUntilPeriodEnd": "請求期間の終了までご利用いただけます。",
     "renewsOn": "{date}に更新されます。",
     "renewsAuto": "自動で更新されます。",
+    "included": "プランに含まれています",
     "detailsLabel": "サブスクリプションの詳細",
     "planDetails": "プランの詳細",
     "billingCycle": "請求サイクル",

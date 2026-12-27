@@ -15,6 +15,7 @@
     "accessUntilPeriodEnd": "Accès disponible jusqu'à la fin de la période de facturation.",
     "renewsOn": "Renouvellement le {date}.",
     "renewsAuto": "Renouvellement automatique.",
+    "included": "Inclus dans votre formule",
     "detailsLabel": "Détails de l'abonnement",
     "planDetails": "Détails de la formule",
     "billingCycle": "Cycle de facturation",

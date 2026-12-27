@@ -89,18 +89,18 @@ export function PlanOffer({ kids = [], inIndia, initialPlan = "yearly", notice =
       {kids.length ? <div className={`mb-3 flex -space-x-4 min-[1033px]:mb-0 ${NOT_ON_SHORT}`} aria-hidden>{kids.slice(0, 3).map((kid, index) => <span key={kid.id ?? index} className="rounded-full border-4 border-white bg-white"><KidAvatar avatar={kid.avatar} size={72} /></span>)}</div> : null}
       <div><Title>{kidNames.length ? t("offer.titleFor", { names: shownNames }) : t("offer.title")}</Title></div>
       {/* What a plan gives, each point with its icon. Smaller on phones. */}
-      <ul className="mt-3 space-y-2 [@media(max-width:1032px)_and_(max-height:799px)]:mt-2 [@media(max-width:1032px)_and_(max-height:799px)]:space-y-1.5 min-[1033px]:mt-5 min-[1033px]:space-y-2.5 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:space-y-1.5">
+      <ul className="mt-3 space-y-1.5 [@media(max-width:1032px)_and_(max-height:799px)]:mt-2 [@media(max-width:1032px)_and_(max-height:799px)]:space-y-1 min-[1033px]:mt-4 min-[1033px]:space-y-2 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:space-y-1">
         {planBenefits(priceOf("monthly")).map((benefit) => (
           <li key={benefit.icon} className="flex items-start gap-3 text-sm font-medium leading-5 text-black min-[1033px]:gap-3.5 min-[1033px]:text-base min-[1033px]:leading-6">
             {/* Lined up with the first line of text, since the longer points wrap. */}
-            <BenefitGlyph icon={benefit.icon} className="-mt-1 h-7 w-7 rounded-[9px] min-[1033px]:h-8 min-[1033px]:w-8 min-[1033px]:rounded-[10px]" glyphClassName="h-4 w-4 min-[1033px]:h-[18px] min-[1033px]:w-[18px]" />
+            <BenefitGlyph icon={benefit.icon} className="-mt-0.5 h-6 w-6 rounded-lg min-[1033px]:h-7 min-[1033px]:w-7 min-[1033px]:rounded-[9px]" glyphClassName="h-3.5 w-3.5 min-[1033px]:h-4 min-[1033px]:w-4" />
             {t(`benefits.${benefit.icon}`, { price: priceOf("monthly") })}
           </li>
         ))}
       </ul>
 
       {/* The plans: the only choice on the screen. */}
-      <div className={`grid grid-cols-3 mt-4 min-[1033px]:mt-6 [@media(max-width:1032px)_and_(max-height:799px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3 gap-2 min-[1033px]:gap-2.5`} role="radiogroup" aria-label={t("offer.planGroup")}>
+      <div className={`grid grid-cols-3 mt-4 min-[1033px]:mt-5 [@media(max-width:1032px)_and_(max-height:799px)]:mt-3 [@media(min-width:1033px)_and_(max-height:759px)]:mt-3 gap-2 min-[1033px]:gap-2.5`} role="radiogroup" aria-label={t("offer.planGroup")}>
         {PLAN_ORDER.map((id) => {
           const selected = plan === id;
           return (

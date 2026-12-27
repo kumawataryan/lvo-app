@@ -15,6 +15,7 @@
     "accessUntilPeriodEnd": "Toegang tot het einde van de factuurperiode.",
     "renewsOn": "Wordt verlengd op {date}.",
     "renewsAuto": "Wordt automatisch verlengd.",
+    "included": "Inbegrepen bij je abonnement",
     "detailsLabel": "Gegevens van je abonnement",
     "planDetails": "Gegevens van je abonnement",
     "billingCycle": "Factuurperiode",

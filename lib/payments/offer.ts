@@ -20,7 +20,7 @@ export function yearlySavingPercent(inIndia: boolean) {
 }
 
 /** Which icon goes with a point (see components/benefit-icons.tsx). */
-export type BenefitIcon = "tag" | "unlimited" | "fresh" | "file" | "ruler" | "print" | "video";
+export type BenefitIcon = "tag" | "unlimited" | "color" | "fresh" | "file" | "ruler" | "print" | "video";
 
 export type Benefit = { icon: BenefitIcon; text: string };
 
@@ -29,6 +29,7 @@ export function planBenefits(monthlyPrice: string): Benefit[] {
   return [
     { icon: "tag", text: "Etsy & TPT: $2.50 for just one activity." },
     { icon: "unlimited", text: `Here: Unlimited crafts for 30 days at ${monthlyPrice}.` },
+    { icon: "color", text: "Unlimited online coloring, no printer needed." },
     { icon: "fresh", text: "50+ new crafts every month, all included." },
     { icon: "file", text: "Pinterest: only pictures. Here: real files." },
     { icon: "ruler", text: "Every file is sized and tested by our designer." },
@@ -40,6 +41,7 @@ export function planBenefits(monthlyPrice: string): Benefit[] {
 /** The same points, short: in the top bar's Subscribe panel. */
 export const PANEL_BENEFITS: Benefit[] = [
   { icon: "tag", text: "Etsy & TPT: $2.50 for just one activity" },
+  { icon: "color", text: "Unlimited online coloring" },
   { icon: "fresh", text: "50+ new crafts every month" },
   { icon: "file", text: "Real files, not just images" },
   { icon: "ruler", text: "Tested in Illustrator, sized by our designer" },

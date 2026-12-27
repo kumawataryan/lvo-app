@@ -15,6 +15,7 @@
     "accessUntilPeriodEnd": "Zugang bis zum Ende des Abrechnungszeitraums.",
     "renewsOn": "Verlängert sich am {date}.",
     "renewsAuto": "Verlängert sich automatisch.",
+    "included": "In deinem Abo enthalten",
     "detailsLabel": "Abo-Details",
     "planDetails": "Tarifdetails",
     "billingCycle": "Abrechnung",

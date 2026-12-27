@@ -8,6 +8,8 @@ const GLYPHS: Record<BenefitIcon, ReactNode> = {
   tag: <><path d="M3 11.2V4.5A1.5 1.5 0 0 1 4.5 3h6.7l9.3 9.3-8.2 8.2z" /><circle cx="7.8" cy="7.8" r="1.2" /></>,
   // Infinity: unlimited crafts.
   unlimited: <path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z" />,
+  // A crayon that draws a line: coloring on the screen.
+  color: <path d="M16 3l5 5-8 8-5-5zM8 11l-1.8 5.2 1.6 1.6L13 16M13.5 5.5l5 5M3 21c2-1.5 3.5-1.5 5.2-.5s3.3 1 5.3-.5" />,
   // A sparkle: something new.
   fresh: <path d="M12 3l2 6.5L20.5 12 14 14l-2 6.5-2-6.5L3.5 12 10 9.5z" />,
   // A page with a folded corner: a real file.
