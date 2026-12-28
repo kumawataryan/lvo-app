@@ -20,10 +20,12 @@ import { TWICE_MS } from "@/lib/coloring/taps";
 import type { FillKind } from "@/lib/coloring/textures";
 import type { Thing, Workshop } from "@/lib/coloring/things";
 import { readWork, type Sheet } from "@/lib/coloring/works";
+import { useDownloadLimitOpen } from "@/lib/downloads/quota-client";
 import { goBack } from "@/lib/go-back";
 
 import { ColorStrip, hexOf, Mixer, Palettes, PLAIN, swatchesOf, type AnyPalette, type ChosenColor } from "./colors";
 import { lexend } from "./font";
+import { GoldenTicket } from "./golden-ticket";
 import { BrushIcon, EraserIcon, FillIcon, Icon, PaletteIcon } from "./icons";
 import { Photo } from "./photo";
 import { Settings } from "./settings";
@@ -52,7 +54,7 @@ const NONE: OpenPicture = { id: "", name: "", src: "", width: 3, height: 4, craf
 type Opened = { engine: ColoringEngine; stage: ColoringStage; keeper: Keeper };
 
 /** The coloring page: the picture, a row of colors and three tools. Everything else opens over it and goes away by itself. */
-export function ColoringEditor({ picture: asked, work }: { /** Null when only this device still has it: then the work brings its own. */ picture: OpenPicture | null; /** The one from "My art" to go on with. */ work: string | null }) {
+export function ColoringEditor({ picture: asked, work, subscribed }: { /** Without a plan there is a golden ticket that leads to them. */ subscribed: boolean; /** Null when only this device still has it: then the work brings its own. */ picture: OpenPicture | null; /** The one from "My art" to go on with. */ work: string | null }) {
   const t = useTranslations("coloring");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -90,6 +92,7 @@ export function ColoringEditor({ picture: asked, work }: { /** Null when only th
   const [hidden, setHidden] = useState(false);
   const [hint, setHint] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const plansOpen = useDownloadLimitOpen() !== null;
 
   const [opened, setOpened] = useState<Opened | null>(null);
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
@@ -317,7 +320,7 @@ export function ColoringEditor({ picture: asked, work }: { /** Null when only th
   };
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (settings || photo) return;
+    if (settings || photo || plansOpen) return;
     const key = event.key.toLowerCase();
     if (event.ctrlKey || event.metaKey) {
       if (key === "z") { if (event.shiftKey) redo(); else undo(); }
@@ -355,6 +358,7 @@ export function ColoringEditor({ picture: asked, work }: { /** Null when only th
           <div className="coloring-nav">
             <button type="button" aria-label={t("editor.backToPictures")} disabled={leaving} onClick={() => { playTap(); void leave(); }} className="coloring-key coloring-top-key"><Icon name="back" /><span className="coloring-word">{t("editor.back")}</span></button>
             <button type="button" aria-label={t("editor.settings")} onClick={() => { playTap(); clearAway(); setSettings(true); }} className="coloring-key coloring-top-key"><Icon name="settings" /><span className="coloring-word">{t("editor.settings")}</span></button>
+            {subscribed ? null : <GoldenTicket onOpen={clearAway} />}
           </div>
           <div role="group" aria-label={t("tools.label")} className="coloring-tools">
             {TOOLS.map((id) => (

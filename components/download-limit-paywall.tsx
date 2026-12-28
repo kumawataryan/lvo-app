@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/navigation";
 import { Clock3, Gift, Lock, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { CrownIcon } from "@/components/app-icons";
 import { InvitePanel } from "@/components/invite-friend";
 import { useSignedInHint, useUnderReviewHint } from "@/components/phone-hint";
 import { PlanLimitSheet } from "@/components/plan-limit-sheet";
@@ -106,10 +107,10 @@ function LimitSheet({ reason }: { reason: PaywallReason }) {
       <div role="dialog" aria-modal="true" aria-labelledby="download-limit-title" className="relative mt-auto flex max-h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-[28px] bg-white px-5 pt-3 [&>section]:mt-4 min-[1033px]:[&>section]:mt-5 shadow-[0_-12px_40px_rgba(0,0,0,0.25)] duration-300 animate-in slide-in-from-bottom min-[1033px]:mt-0 min-[1033px]:max-h-[min(92vh,860px)] min-[1033px]:max-w-[460px] min-[1033px]:rounded-[28px] min-[1033px]:px-7 min-[1033px]:pt-6 min-[1033px]:zoom-in-95 min-[1033px]:slide-in-from-bottom-4 min-[1033px]:[&>section>div:last-child]:sticky min-[1033px]:[&>section>div:last-child]:mt-4 min-[1033px]:[&>section>div:last-child]:bg-white min-[1033px]:[&>section>div:last-child]:pb-6 min-[1033px]:[&>section>div:last-child]:pt-3">
         <span aria-hidden className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-black/15 min-[1033px]:hidden" />
         <div className="flex shrink-0 items-start gap-3 rounded-2xl bg-[#fff1e0] p-3.5 text-[#7c3d06]">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#b45309] text-white">{paid ? <Lock className="h-4 w-4" strokeWidth={2.4} /> : <Clock3 className="h-4.5 w-4.5" strokeWidth={2.2} />}</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#b45309] text-white">{reason === "ticket" ? <CrownIcon className="h-4.5 w-4.5" /> : paid ? <Lock className="h-4 w-4" strokeWidth={2.4} /> : <Clock3 className="h-4.5 w-4.5" strokeWidth={2.2} />}</span>
           <p className="min-w-0 flex-1 text-[13px] leading-5">
-            <span id="download-limit-title" className="block text-sm font-semibold text-[#5c2d04]">{reason === "set" ? t("paywall.setTitle") : paid ? t("paywall.paidTitle") : t("paywall.limitTitle", { limit })}</span>
-            {reason === "set" ? t("paywall.setBody") : paid ? t("paywall.paidBody", { limit }) : limitBody}
+            <span id="download-limit-title" className="block text-sm font-semibold text-[#5c2d04]">{reason === "ticket" ? t("paywall.ticketTitle") : reason === "set" ? t("paywall.setTitle") : paid ? t("paywall.paidTitle") : t("paywall.limitTitle", { limit })}</span>
+            {reason === "ticket" ? t("paywall.ticketBody") : reason === "set" ? t("paywall.setBody") : paid ? t("paywall.paidBody", { limit }) : limitBody}
           </p>
           <button type="button" aria-label={tCommon("close")} onClick={closeDownloadLimit} className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#7c3d06] transition hover:bg-black/5 active:scale-90"><X className="h-4.5 w-4.5" /></button>
         </div>

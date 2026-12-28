@@ -138,7 +138,38 @@ const cone = (): Part[] => [
 export const pageWith = (paint: Paint, wide: number, high: number, fine = 6) => ({ pattern: { width: wide, height: high, fine, paint } });
 export const flat = (wide: number, high: number, thick: number, round: number, square = 7) => turnedForm([[0, 0], [wide / 2, 0, round], [wide / 2, high, round], [0, high]], { slice: plank(thick, square), columns: 96, wrap: ([x, y]) => [(x + wide / 2) / wide, -y / high] });
 
+/** A flat piece with any outline that can be seen whole from its middle. Its front looks at us, `thick` above its back. */
+const cutout = (outline: Spot[], thick: number, soft = 3) => {
+  const reachAt = (x: number, y: number) => {
+    let reach = 0;
+    outline.forEach(([ax, ay], index) => {
+      const [bx, by] = outline[(index + 1) % outline.length], wide = bx - ax, high = by - ay, cross = x * high - y * wide;
+      if (Math.abs(cross) < 1e-9) return;
+      const away = (ax * high - ay * wide) / cross, along = (ax * y - ay * x) / cross;
+      if (away > 0 && along >= -1e-6 && along <= 1 + 1e-6) reach = Math.max(reach, away);
+    });
+    return reach;
+  };
+  // 100 is the outline itself, and the rounded edge begins at `flatTo`.
+  const flatTo = 100 - soft * 2;
+  const slice: Slice = (angle, half) => { const x = Math.sin(angle), y = Math.cos(angle), reach = reachAt(x, y), long = half < flatTo ? ((reach - soft * 2) * half) / flatTo : reach - (100 - half); return [x * long, y * long]; };
+  return turnedForm([[0, 0], [flatTo, 0], [100, 0, soft], [100, thick, soft], [flatTo, thick], [0, thick]], { slice, columns: 480 });
+};
+const GOLD = "#FFCE3D";
+/** The outline of a ticket: round corners, and a bite out of each side. */
+const ticketShape = (wide: number, high: number, round: number, bite: number): Spot[] => {
+  const arc = (x: number, y: number, radius: number, from: number, to: number) => Array.from({ length: 13 }, (_, step): Spot => { const at = between(from, to, step / 12); return [x + radius * Math.cos(at), y + radius * Math.sin(at)]; });
+  const right = wide / 2, top = high / 2, quarter = Math.PI / 2;
+  return [
+    ...arc(right, 0, bite, 3 * quarter, quarter), ...arc(right - round, top - round, round, 0, quarter), ...arc(round - right, top - round, round, quarter, 2 * quarter),
+    ...arc(-right, 0, bite, quarter, -quarter), ...arc(round - right, round - top, round, 2 * quarter, 3 * quarter), ...arc(right - round, round - top, round, 3 * quarter, 4 * quarter),
+  ];
+};
+/** The golden ticket of components/coloring/golden-ticket.tsx, which writes the price on it. Its picture is 216 wide, and cut to the middle 150 of its height. */
+const ticket = (): Icon => ({ layers: [[{ ...enamel(cutout(ticketShape(100, 64, 11, 8), 9, 2.6), GOLD), turn: FACE }]], turn: [-0.14, 0, 0], fill: 95 });
+
 export const ICONS = {
+  ticket,
   back: (): Icon => ({ layers: [[enamel(arrow(way([[-46, 0], [45, 0]]), { head: 37, long: 43, half: 15.5, thick: 14, point: 8 }))]], turn: BACK }),
   settings,
   undo: () => bent(1),

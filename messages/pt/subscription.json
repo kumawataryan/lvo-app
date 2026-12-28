@@ -44,6 +44,8 @@
     "keepBrowsing": "Continuar explorando",
     "setTitle": "Kits completos são para assinantes",
     "setBody": "Assine para baixar ou imprimir um kit inteiro de uma vez e desbloquear todas as atividades.",
+    "ticketTitle": "Seu bilhete dourado",
+    "ticketBody": "Assine para colorir todos os desenhos e desbloquear todas as atividades.",
     "paidTitle": "Esta atividade é para assinantes",
     "paidBody": "Assine para desbloquear todas as atividades. As grátis continuam grátis, {limit} por dia.",
     "limitTitle": "Você usou os {limit} downloads grátis de hoje",

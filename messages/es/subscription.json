@@ -44,6 +44,8 @@
     "keepBrowsing": "Seguir explorando",
     "setTitle": "Los sets completos son para suscriptores",
     "setBody": "Suscríbete para descargar o imprimir un set entero de una vez y desbloquear todas las manualidades.",
+    "ticketTitle": "Tu billete dorado",
+    "ticketBody": "Suscríbete para colorear todos los dibujos y desbloquear todas las manualidades.",
     "paidTitle": "Esta manualidad es para suscriptores",
     "paidBody": "Suscríbete para desbloquear todas las manualidades. Las gratis siguen siendo gratis, {limit} al día.",
     "limitTitle": "Ya usaste las {limit} descargas gratis de hoy",

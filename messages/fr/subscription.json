@@ -44,6 +44,8 @@
     "keepBrowsing": "Continuer à explorer",
     "setTitle": "Les packs complets sont réservés aux abonnements",
     "setBody": "Abonnez-vous pour télécharger ou imprimer un pack entier en une fois, et débloquer toutes les activités.",
+    "ticketTitle": "Votre ticket d’or",
+    "ticketBody": "Abonnez-vous pour colorier tous les dessins et débloquer toutes les activités.",
     "paidTitle": "Cette activité est réservée aux abonnements",
     "paidBody": "Abonnez-vous pour débloquer toutes les activités. Les activités gratuites le restent, {limit} par jour.",
     "limitTitle": "Vous avez utilisé vos {limit} téléchargements gratuits du jour",

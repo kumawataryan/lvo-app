@@ -44,6 +44,8 @@
     "keepBrowsing": "Keep browsing",
     "setTitle": "Full sets are for subscribers",
     "setBody": "Subscribe to download or print a whole set in one go, and unlock every craft.",
+    "ticketTitle": "Your golden ticket",
+    "ticketBody": "Subscribe to color every picture and unlock every craft.",
     "paidTitle": "This craft is for subscribers",
     "paidBody": "Subscribe to unlock every craft. Free crafts stay free, {limit} a day.",
     "limitTitle": "You’ve used today’s {limit} free downloads",

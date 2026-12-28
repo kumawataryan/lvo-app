@@ -34,16 +34,16 @@ export default async function ColorPicturePage({ params, searchParams }: Props) 
   const { picture: slug } = await params;
   const asked = await searchParams, work = typeof asked.work === "string" ? asked.work : null;
 
+  const [sheet, access] = await Promise.all([openSheet(slug), coloringAccess()]);
   // What they colored before is theirs: it opens from their device, whatever has become of the craft or their plan.
-  const fromDevice = work ? <ColoringEditor key={work} picture={null} work={work} /> : null;
-  const sheet = await openSheet(slug);
+  const fromDevice = work ? <ColoringEditor key={work} picture={null} work={work} subscribed={access.subscribed} /> : null;
   if (!sheet) {
     if (fromDevice) return fromDevice;
     const now = await resolveSlugRedirect("template", slug);
     if (now) permanentRedirect(await localHref(`/color-online/${now}${typeof asked.page === "string" ? `?page=${encodeURIComponent(asked.page)}` : ""}`));
     notFound();
   }
-  const { template, coloring } = sheet, access = await coloringAccess();
+  const { template, coloring } = sheet;
   if (!template.isFree && !access.paid) return fromDevice ?? redirect(await localHref(`/t/${template.slug}?color=1`));
 
   const only = coloring.pages.length === 1;
@@ -59,5 +59,5 @@ export default async function ColorPicturePage({ params, searchParams }: Props) 
     );
   }
   const id = pictureIdOf(template.id, page.page);
-  return <ColoringEditor key={id} picture={{ id, name: template.title, src: drawingAddress(template.id, coloring, page.page), width: page.width, height: page.height, craft: { slug: template.slug, page: page.page, only } }} work={work} />;
+  return <ColoringEditor key={id} picture={{ id, name: template.title, src: drawingAddress(template.id, coloring, page.page), width: page.width, height: page.height, craft: { slug: template.slug, page: page.page, only } }} work={work} subscribed={access.subscribed} />;
 }

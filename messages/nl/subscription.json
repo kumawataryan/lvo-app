@@ -44,6 +44,8 @@
     "keepBrowsing": "Verder kijken",
     "setTitle": "Hele sets zijn voor abonnees",
     "setBody": "Abonneer je om een hele set in één keer te downloaden of te printen, en ontgrendel alle knutsels.",
+    "ticketTitle": "Je gouden ticket",
+    "ticketBody": "Abonneer je om alle platen in te kleuren en alle knutsels te ontgrendelen.",
     "paidTitle": "Deze knutsel is voor abonnees",
     "paidBody": "Abonneer je om alle knutsels te ontgrendelen. Gratis knutsels blijven gratis, {limit} per dag.",
     "limitTitle": "Je hebt de {limit} gratis downloads van vandaag gebruikt",

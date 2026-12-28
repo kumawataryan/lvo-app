@@ -29,8 +29,8 @@ let planDay: PlanDay | null = null;
 export const getPlanDay = () => planDay;
 const isPlanDay = (value: unknown): value is PlanDay => Boolean(value) && typeof (value as PlanDay).premiumLeft === "number" && typeof (value as PlanDay).freeLeft === "number";
 
-/** Why the plan screen is showing: today's free downloads are used up ("limit"), the craft is a paid one ("paid"), or a whole set was asked for ("set"). Null while closed. */
-export type PaywallReason = "limit" | "paid" | "set";
+/** Why the plan screen is showing: today's free downloads are used up ("limit"), the craft is a paid one ("paid"), a whole set was asked for ("set"), or the coloring tool's golden ticket was tapped ("ticket"). Null while closed. */
+export type PaywallReason = "limit" | "paid" | "set" | "ticket";
 let limitOpen: PaywallReason | null = null;
 export function openDownloadLimit(reason: PaywallReason = "limit") { limitOpen = reason; listeners.forEach((listener) => listener()); }
 export function closeDownloadLimit() { limitOpen = null; listeners.forEach((listener) => listener()); }

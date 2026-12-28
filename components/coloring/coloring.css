@@ -96,6 +96,13 @@
 .coloring-history { grid-area: top; justify-self: end; margin: 0 12px 6px; }
 .coloring-top-key { width: 60px; height: 54px; }
 .coloring-word { display: none; }
+/* The golden ticket of those without a plan: on phones in the middle of the top row, on larger screens under the settings. */
+.coloring-ticket { --wide: 56px; position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 27px); left: 50%; width: var(--wide); border-radius: 12px; translate: -50% -50%; }
+/* A finger needs more room than the ticket takes. */
+.coloring-ticket::after { content: ""; position: absolute; inset: -7px -4px; }
+.coloring-ticket > img { display: block; width: 100%; height: auto; }
+.coloring-ticket-price { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #553400; font-size: calc(var(--wide) * 0.175); line-height: 1.02; white-space: nowrap; }
+.coloring-ticket-price > b { font-size: calc(var(--wide) * 0.255); font-weight: 700; letter-spacing: -0.02em; }
 .coloring-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; }
 .coloring-paper { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 .coloring-colors { grid-area: strip; position: relative; display: flex; align-items: flex-end; min-width: 0; margin-top: 4px; padding-left: 12px; }
@@ -131,6 +138,7 @@
 @media (max-width: 699px) and (min-aspect-ratio: 48/100) {
   .coloring { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .coloring-nav, .coloring-history { margin-bottom: 3px; }
+  .coloring-ticket { top: calc(max(6px, env(safe-area-inset-top)) + 27px); }
   .coloring-colors { margin-top: 0; }
   .coloring-tools, .coloring-photo { margin-top: 5px; }
 }
@@ -147,6 +155,7 @@
   /* As high as the buttons above, so the tools are in the middle; on a low screen it gives way. */
   .coloring-side::after { content: ""; flex: 0 1 170px; }
   .coloring-nav { flex-direction: column; gap: 10px; margin: 0; }
+  .coloring-ticket { --wide: 62px; position: relative; top: auto; left: auto; align-self: center; translate: none; }
   .coloring-top-key { gap: 4px; width: 80px; height: 80px; font-size: 15px; }
   .coloring-word { display: block; }
   /* "Настройки" is a hair too wide. */
@@ -167,6 +176,12 @@
   .coloring-sliders[data-place="beside"] > div { flex: 1; min-height: 0; max-height: 270px; }
 }
 
+/* Too low for a third in the column: it stands beside the first button, where the page never reaches. */
+@media (min-width: 700px) and (min-height: 560px) and (max-height: 659px) {
+  .coloring-nav { position: relative; z-index: 2; }
+  .coloring-ticket { position: absolute; top: 40px; left: calc(100% + 14px); translate: 0 -50%; }
+}
+
 @media (min-width: 560px) and (max-height: 559px) {
   .coloring {
     --left: max(8px, env(safe-area-inset-left));
@@ -178,9 +193,12 @@
   .coloring-side { grid-area: side; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
   /* The page is so small here that there is room beside it: the two buttons stand in a row, over the edge of the column. */
   .coloring-nav { position: relative; z-index: 2; gap: 6px; margin: 0; }
+  /* The third in the row. The page begins below the row where it would touch it. */
+  .coloring-ticket { --wide: 54px; position: relative; top: auto; left: auto; flex: none; align-self: center; margin-left: 2px; translate: none; }
   .coloring-top-key, .coloring-photo { width: 52px; height: 48px; border-radius: 17px; }
   .coloring-stage { margin: 0 0 0 8px; }
   .coloring-paper { inset: clamp(0px, ((100dvh - 80px) * var(--ratio) - 100vw + 332px) * 999, 52px) 104px 0 0; }
+  .coloring:has(.coloring-ticket) .coloring-paper { inset: clamp(0px, ((100dvh - 80px) * var(--ratio) - 100vw + 408px) * 999, 52px) 104px 0 0; }
   .coloring-history, .coloring-photo { grid-area: stage; z-index: 2; align-self: start; justify-self: end; margin: 0; }
   .coloring-history { gap: 6px; }
   .coloring-photo { margin-right: 120px; padding: 0; background: var(--soft); }
