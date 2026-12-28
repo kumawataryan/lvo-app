@@ -14,6 +14,7 @@ import Image from "next/image";
 import { BackButton } from "@/components/back-button";
 import { ButtonTools } from "@/components/coloring/button-tools";
 import { ToolRow } from "@/components/coloring/color-online";
+import { ColorPageCard } from "@/components/coloring/color-page-card";
 import { KidAvatar } from "@/components/kid-avatar";
 import Avatar from "boring-avatars";
 import { AVATAR_COLORS, UserAvatar } from "@/components/user-avatar";
@@ -65,7 +66,8 @@ import { AddChildChip } from "@/components/add-child-chip";
 import { AddChildTile, ChildTile, ColorOnlineTile, CommunityTile, FavouritesTile, HolidayTile, MonthTile, NewThisWeekTile, RequestTile, SavedTile, SurpriseTile } from "@/components/home-tiles";
 import { setCover } from "@/lib/sets/types";
 import type { HolidayCountdown } from "@/lib/holidays";
-import type { ColorOnline } from "@/lib/templates/coloring-shared";
+import { colorPath } from "@/lib/coloring/pictures";
+import type { ColorOnline, CraftColoring } from "@/lib/templates/coloring-shared";
 import type { CraftMonth, HomeHighlights, SavedPeek } from "@/lib/templates/highlights-shared";
 // INVITE FEATURE HIDDEN (see docs/invite-discount-plan.md): uncomment to bring it back.
 // import { InviteCard, InviteFriendRow } from "@/components/invite-friend";
@@ -2642,7 +2644,7 @@ function MasonryGrid({ tiles }: { tiles: MasonryTile[] }) {
   );
 }
 
-export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, askProfile = false, interactions, categoryTrail = null, previews = null, coloring = null }: { /** It can also be colored on the site: by this visitor, or only with a plan. */ coloring?: "open" | "plan" | null; categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; /** Signed in, with no profile yet: offered after a download, never before. */ askProfile?: boolean; interactions: TemplateInteractions }) {
+export function TemplateDetail({ template, related, onBack, subscribed = false, signedIn = false, askProfile = false, interactions, categoryTrail = null, previews = null, coloring = null }: { /** It can also be colored on the site. */ coloring?: CraftColoring | null; categoryTrail?: { category: TemplateCategory; parent: TemplateCategory | null } | null; previews?: SheetPreviews | null; template: Template; related: Template[] | null; onBack: () => void; subscribed?: boolean; canAddTemplates?: boolean; signedIn?: boolean; /** Signed in, with no profile yet: offered after a download, never before. */ askProfile?: boolean; interactions: TemplateInteractions }) {
   const router = useRouter();
   const t = useTranslations("craftDetail");
   const galleryT = useTranslations("gallery");
@@ -2742,11 +2744,11 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
   // Opened from a set's page, the craft shows that set as a strip to move through. Opened any other way, it shows no set.
   const templateSet = useTemplateSet(template.slug, useSearchParams().get("set"));
   const setStrip = templateSet ? <SetStrip set={templateSet} currentSlug={template.slug} subscribed={subscribed} /> : null;
-  const mayColor = coloring === "open";
+  const canBeColored = Boolean(coloring), mayColor = coloring?.access === "open";
   // A link straight to the tool, for a craft that needs a plan, leads here and asks for one.
   const askedToColor = useSearchParams().get("color") === "1";
   const answerColor = useEffectEvent(() => { if (mayColor) router.replace(`/color-online/${template.slug}`); else openDownloadLimit("paid"); });
-  useEffect(() => { if (coloring && askedToColor) queueMicrotask(answerColor); }, [coloring, askedToColor]);
+  useEffect(() => { if (canBeColored && askedToColor) queueMicrotask(answerColor); }, [canBeColored, askedToColor]);
   // Placeholders only while the related cards are on their way.
   const discoverySlots: Array<Template | null> = related ?? Array.from({ length: DISCOVERY_PLACEHOLDERS }, () => null);
 
@@ -3098,6 +3100,12 @@ export function TemplateDetail({ template, related, onBack, subscribed = false, 
         </article>
       ),
     },
+    // A coloring craft's own pages come first, in the colors its admin saw, and then the related crafts.
+    ...(coloring?.pages ?? []).map((page, index): MasonryTile => ({
+      key: `color-page-${page.page}`,
+      span: 1,
+      render: <ColorPageCard page={page} name={template.name} href={colorPath({ slug: template.slug, page: page.page, only: coloring?.pages.length === 1 })} eager={index < 4} onLocked={mayColor ? undefined : () => openDownloadLimit("paid")} />,
+    })),
     ...discoverySlots.map((item, index): MasonryTile => ({
       key: item?.id ?? `placeholder-${index}`,
       span: 1,

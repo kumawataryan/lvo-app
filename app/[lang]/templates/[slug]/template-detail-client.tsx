@@ -5,13 +5,14 @@ import { useRouter } from "@/i18n/navigation";
 import { TemplateDetail, mapPublishedTemplate, useTemplateInteractions, type Template } from "@/components/craft-app";
 import { goBack } from "@/lib/go-back";
 import { fetchRelatedTemplates } from "@/lib/templates/client";
+import type { CraftColoring } from "@/lib/templates/coloring-shared";
 import type { TemplateCategoryTrail } from "@/lib/templates/repository";
 import type { SheetPreviews } from "@/lib/templates/previews-shared";
 import type { PublishedTemplate } from "@/lib/templates/types";
 
 const RELATED_RETRIES = 8;
 
-export function TemplateDetailClient({ subscribed, signedIn = false, askProfile = false, canAddTemplates = false, initialTemplate, categoryTrail = null, previews = null, coloring = null }: { /** It can be colored on the site: by this visitor, or only with a plan. */ coloring?: "open" | "plan" | null; previews?: SheetPreviews | null; subscribed: boolean; signedIn?: boolean; /** Signed in, with no profile yet: the page offers it after a download. */ askProfile?: boolean; canAddTemplates?: boolean; initialTemplate: PublishedTemplate; categoryTrail?: TemplateCategoryTrail | null }) {
+export function TemplateDetailClient({ subscribed, signedIn = false, askProfile = false, canAddTemplates = false, initialTemplate, categoryTrail = null, previews = null, coloring = null }: { /** It can be colored on the site. */ coloring?: CraftColoring | null; previews?: SheetPreviews | null; subscribed: boolean; signedIn?: boolean; /** Signed in, with no profile yet: the page offers it after a download. */ askProfile?: boolean; canAddTemplates?: boolean; initialTemplate: PublishedTemplate; categoryTrail?: TemplateCategoryTrail | null }) {
   const router = useRouter();
   const interactions = useTemplateInteractions();
   const template = useMemo(() => mapPublishedTemplate(initialTemplate), [initialTemplate]);

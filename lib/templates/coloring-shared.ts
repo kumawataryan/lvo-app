@@ -14,6 +14,12 @@ export type ColorOnline = { count: number; covers: string[] };
 /** Where the site gives out a drawing (app/api/coloring). */
 export const drawingAddress = (templateId: string, { set, type }: Coloring, page: number, small = false) => `/api/coloring/${templateId}/${set}/${page}${small ? "-small" : ""}.${type}`;
 
+/** The same page with every part in a color of its own, as the admin sees it (lib/templates/coloring-colors.ts). For everyone. */
+export const colorsAddress = (templateId: string, { set }: Coloring, page: number) => `/api/coloring/${templateId}/${set}/${page}-colors.webp`;
+
+/** What a craft's page knows about its coloring pages: whether this visitor may color them or needs a plan, and a picture of each. */
+export type CraftColoring = { access: "open" | "plan"; pages: Array<ColoringPage & { picture: string }> };
+
 /** The address (slug) of the Coloring category. */
 export const COLORING_CATEGORY = "coloring";
 

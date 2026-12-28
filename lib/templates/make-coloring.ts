@@ -1,4 +1,5 @@
 import { canvasBlob, dropCanvas, makeCanvas } from "@/lib/coloring/canvas";
+import { colorParts } from "@/lib/coloring/color-map";
 import { darknessAt, FAINTEST, findPageShapes, inkOf, isLine, pageScale } from "@/lib/coloring/lines";
 import type { Coloring } from "@/lib/templates/coloring-shared";
 
@@ -24,11 +25,6 @@ export class ColoringProblem extends Error {
   final: boolean;
   constructor(message: string, final = false) { super(message); this.final = final; }
 }
-
-const softColor = (id: number) => {
-  const hue = (id * 137.508) % 360, channel = (shift: number) => { const k = (shift + hue / 30) % 12; return Math.round(255 * (0.8 - 0.17 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
-  return [channel(0), channel(8), channel(4)];
-};
 
 async function readPage(page: number, canvas: HTMLCanvasElement): Promise<ColoringDrawing> {
   const { width, height } = canvas, context = canvas.getContext("2d", { willReadFrequently: true });
@@ -57,12 +53,8 @@ async function readPage(page: number, canvas: HTMLCanvasElement): Promise<Colori
     // 1 is without any loss. (Safari can't write WebP, and gives a PNG.)
     const drawing = await canvasBlob(canvas, "image/webp", 1), small = await smaller(SMALL_WIDTH);
     const map = await smaller(MAP_WIDTH, (tile, across, down) => {
-      const colors = tile.createImageData(across, down), paper = ids[3 * width + 3];
-      for (let y = 0, at = 0; y < down; y++) for (let x = 0; x < across; x++, at += 4) {
-        const id = ids[Math.floor(((y + 0.5) * height) / down) * width + Math.floor(((x + 0.5) * width) / across)];
-        const [red, green, blue] = !id || id === paper ? [255, 255, 255] : softColor(id);
-        colors.data.set([red, green, blue, 255], at);
-      }
+      const colors = tile.createImageData(across, down);
+      colors.data.set(colorParts(ids, width, height, across, down));
       tile.putImageData(colors, 0, 0);
     });
     return { page, width, height, drawing, small, map, parts, fits: parts > 3 && lines / wall.length < 0.35 };

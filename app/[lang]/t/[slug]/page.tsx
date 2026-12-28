@@ -13,6 +13,7 @@ import { hasActiveSubscription } from "@/lib/payments/repository";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { getCachedTemplateContent, getCachedTemplateSlugById } from "@/lib/templates/cached";
 import { getColoring } from "@/lib/templates/coloring";
+import { colorsAddress, type CraftColoring } from "@/lib/templates/coloring-shared";
 import { getSheetPreviews } from "@/lib/templates/previews";
 import { resolveSlugRedirect } from "@/lib/templates/repository";
 
@@ -65,7 +66,10 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
   const { template, categoryTrail } = content;
   const [previews, drawings] = await Promise.all([getSheetPreviews(template.id), getColoring(template.id)]);
   // As in the tool itself (lib/templates/coloring-access.ts): admins may open paid ones too.
-  const coloring = drawings && (template.isFree || subscribed || isTemplateAdmin(user) ? "open" : "plan");
+  const coloring: CraftColoring | null = drawings && {
+    access: template.isFree || subscribed || isTemplateAdmin(user) ? "open" : "plan",
+    pages: drawings.pages.map(({ page, width, height }) => ({ page, width, height, picture: colorsAddress(template.id, drawings, page) })),
+  };
 
   return <TemplateDetailClient coloring={coloring} previews={previews} subscribed={subscribed} signedIn={Boolean(user)} askProfile={Boolean(user) && !profileDone} canAddTemplates={canUserAddTemplates(user)} initialTemplate={template} categoryTrail={categoryTrail} />;
 }
